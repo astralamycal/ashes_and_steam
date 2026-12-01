@@ -16,13 +16,7 @@ enum ROLES {
     User
     Editor
     Admin
-} //TODO move this to a separate file and import it in the schema.prisma file
-
-enum Type {
-    INFO
-    WARNING
-    ERROR
-}
+} 
 
 enum EntryPeriod {
   MORNING
