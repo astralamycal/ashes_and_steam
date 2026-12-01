@@ -1,35 +1,71 @@
-export class Event_model {
-    private readonly id!: number;
-    private eventName!: string;
-    private quarter!: number;
+export class EventModel {
+    private readonly id: number;
+    private title: string;
+    private date: Date;
 
-    constructor(id: number, eventName: string, quarter: number) {
-        Event_model.validateId(id);
-        this.id = id;
-        this.setEventName(eventName);
-        this.setQuarter(quarter);
-    }
-
-    public getId(): number { return this.id; }
-    public getEventName(): string { return this.eventName; }
-    public setEventName(value: string): void { this.eventName = Event_model.validateRequiredText(value, "eventName"); }
-    public getQuarter(): number { return this.quarter; }
-    public setQuarter(value: number): void {
-        Event_model.validateQuarter(value);
-        this.quarter = value;
+    public constructor(data: {
+        id: number;
+        title: string;
+        date?: Date;
+    }) {
+        this.validateInteger(data.id, "id");
+        this.id = data.id;
+        this.setTitle(data.title);
+        this.setDate(data.date ?? new Date());
     }
 
-    private static validateId(value: number): void {
-        if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError("id doit être un entier strictement positif.");
+    public getId(): number {
+        return this.id;
     }
-    private static validateRequiredText(value: string, field: string): string {
-        if (typeof value !== "string") throw new TypeError(`${field} doit être une chaîne de caractères.`);
-        const normalized = value.trim();
-        if (!normalized) throw new RangeError(`${field} ne peut pas être vide.`);
-        if (normalized.length > 255) throw new RangeError(`${field} ne peut pas dépasser 255 caractères.`);
-        return normalized;
+
+    public getTitle(): string {
+        return this.title;
     }
-    private static validateQuarter(value: number): void {
-        if (!Number.isInteger(value) || value < 1 || value > 4) throw new RangeError("quarter doit être un entier compris entre 1 et 4.");
+
+    public setTitle(value: string): void {
+        this.validateString(value, "title");
+        this.title = value;
+    }
+
+    public getDate(): Date {
+        return this.date;
+    }
+
+    public setDate(value: Date): void {
+        this.validateDate(value, "date");
+        this.date = value;
+    }
+
+    private validateInteger(value: number, fieldName: string, minimum = 1): void {
+        if (!Number.isInteger(value) || value < minimum) {
+            throw new Error(`${fieldName} doit être un entier supérieur ou égal à ${minimum}.`);
+        }
+    }
+
+    private validateDecimal(value: number, fieldName: string): void {
+        if (!Number.isFinite(value) || value < 0 || value > 99999999.99) {
+            throw new Error(`${fieldName} doit être compris entre 0 et 99999999.99.`);
+        }
+        if (Math.abs(value * 100 - Math.round(value * 100)) > 1e-8) {
+            throw new Error(`${fieldName} doit avoir au maximum deux décimales.`);
+        }
+    }
+
+    private validateString(value: string, fieldName: string): void {
+        if (typeof value !== "string" || value.trim().length === 0) {
+            throw new Error(`${fieldName} ne peut pas être vide.`);
+        }
+    }
+
+    private validateDate(value: Date, fieldName: string): void {
+        if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+            throw new Error(`${fieldName} doit être une date valide.`);
+        }
+    }
+
+    private validateBoolean(value: boolean, fieldName: string): void {
+        if (typeof value !== "boolean") {
+            throw new Error(`${fieldName} doit être un booléen.`);
+        }
     }
 }

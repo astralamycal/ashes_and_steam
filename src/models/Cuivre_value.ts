@@ -1,33 +1,84 @@
-export class Cuivre_value {
-    private readonly id!: number;
-    private baseValue!: number;
-    private multiplicator!: number;
+export class CuivreValue {
+    private readonly id: number;
+    private value: number;
+    private trend: number;
+    private date: Date;
 
-    constructor(id: number, baseValue: number, multiplicator: number) {
-        Cuivre_value.validateId(id);
-        this.id = id;
-        this.setBaseValue(baseValue);
-        this.setMultiplicator(multiplicator);
+    public constructor(data: {
+        id: number;
+        value: number;
+        trend: number;
+        date?: Date;
+    }) {
+        this.validateInteger(data.id, "id");
+        this.id = data.id;
+        this.setValue(data.value);
+        this.setTrend(data.trend);
+        this.setDate(data.date ?? new Date());
     }
 
-    public getId(): number { return this.id; }
-    public getBaseValue(): number { return this.baseValue; }
-    public setBaseValue(value: number): void {
-        Cuivre_value.validateNonNegativeNumber(value, "baseValue");
-        this.baseValue = value;
+    public getId(): number {
+        return this.id;
     }
-    public getMultiplicator(): number { return this.multiplicator; }
-    public setMultiplicator(value: number): void {
-        if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-            throw new TypeError("multiplicator doit être un nombre fini strictement positif.");
+
+    public getValue(): number {
+        return this.value;
+    }
+
+    public setValue(value: number): void {
+        this.validateDecimal(value, "value");
+        this.value = value;
+    }
+
+    public getTrend(): number {
+        return this.trend;
+    }
+
+    public setTrend(value: number): void {
+        this.validateDecimal(value, "trend");
+        this.trend = value;
+    }
+
+    public getDate(): Date {
+        return this.date;
+    }
+
+    public setDate(value: Date): void {
+        this.validateDate(value, "date");
+        this.date = value;
+    }
+
+    private validateInteger(value: number, fieldName: string, minimum = 1): void {
+        if (!Number.isInteger(value) || value < minimum) {
+            throw new Error(`${fieldName} doit être un entier supérieur ou égal à ${minimum}.`);
         }
-        this.multiplicator = value;
     }
 
-    private static validateId(value: number): void {
-        if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError("id doit être un entier strictement positif.");
+    private validateDecimal(value: number, fieldName: string): void {
+        if (!Number.isFinite(value) || value < 0 || value > 99999999.99) {
+            throw new Error(`${fieldName} doit être compris entre 0 et 99999999.99.`);
+        }
+        if (Math.abs(value * 100 - Math.round(value * 100)) > 1e-8) {
+            throw new Error(`${fieldName} doit avoir au maximum deux décimales.`);
+        }
     }
-    private static validateNonNegativeNumber(value: number, field: string): void {
-        if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new TypeError(`${field} doit être un nombre fini positif ou nul.`);
+
+    private validateString(value: string, fieldName: string): void {
+        if (typeof value !== "string" || value.trim().length === 0) {
+            throw new Error(`${fieldName} ne peut pas être vide.`);
+        }
+    }
+
+    private validateDate(value: Date, fieldName: string): void {
+        if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+            throw new Error(`${fieldName} doit être une date valide.`);
+        }
+    }
+
+    private validateBoolean(value: boolean, fieldName: string): void {
+        if (typeof value !== "boolean") {
+            throw new Error(`${fieldName} doit être un booléen.`);
+        }
     }
 }
+    
