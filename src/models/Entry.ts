@@ -1,4 +1,4 @@
-export class Entrie {
+export class Entry {
     private readonly id!: number;
     private userId!: number;
     private notes!: string;
@@ -6,7 +6,7 @@ export class Entrie {
     private eventId!: number;
 
     constructor(id: number, userId: number, notes: string, quarter: number, eventId: number) {
-        Entrie.validateId(id);
+        Entry.validateId(id);
         this.id = id;
         this.setUserId(userId);
         this.setNotes(notes);
@@ -16,13 +16,13 @@ export class Entrie {
 
     public getId(): number { return this.id; }
     public getUserId(): number { return this.userId; }
-    public setUserId(value: number): void { Entrie.validateForeignKey(value, "userId"); this.userId = value; }
+    public setUserId(value: number): void { Entry.validateForeignKey(value, "userId"); this.userId = value; }
     public getNotes(): string { return this.notes; }
-    public setNotes(value: string): void { this.notes = Entrie.validateOptionalText(value, "notes"); }
+    public setNotes(value: string): void { this.notes = Entry.validateOptionalText(value, "notes"); }
     public getQuarter(): number { return this.quarter; }
-    public setQuarter(value: number): void { Entrie.validateQuarter(value); this.quarter = value; }
+    public setQuarter(value: number): void { Entry.validateQuarter(value); this.quarter = value; }
     public getEventId(): number { return this.eventId; }
-    public setEventId(value: number): void { Entrie.validateForeignKey(value, "eventId"); this.eventId = value; }
+    public setEventId(value: number): void { Entry.validateForeignKey(value, "eventId"); this.eventId = value; }
 
     private static validateId(value: number): void {
         if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError("id doit être un entier strictement positif.");
