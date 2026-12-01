@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "devstart": "node --watch server.js"
+    "devstart": "node --watch server.js",
+    "db:generate": "prisma7 generate --config prisma7.config.ts",
+    "pretest": "npm run db:generate",
+    "test": "tsx --test"
   },
   "repository": {
     "type": "git",
