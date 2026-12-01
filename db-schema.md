@@ -1,184 +1,282 @@
-# Untitled Diagram documentation
+# Database Schema
+
 ## Summary
 
-- [Introduction](#introduction)
 - [Database Type](#database-type)
+- [Enums](#enums)
 - [Table Structure](#table-structure)
-	- [users](#users)
-	- [products](#products)
-	- [transactions](#transactions)
-	- [events](#events)
-	- [entries](#entries)
-	- [decrees](#decrees)
-	- [votes](#votes)
-	- [cuivre_value](#cuivre_value)
 - [Relationships](#relationships)
 - [Database Diagram](#database-diagram)
 
-## Introduction
-
-## Database type
+## Database Type
 
 - **Database system:** PostgreSQL
-## Table structure
+
+## Enums
+
+### ROLES
+
+- `User`
+- `Editor`
+- `Admin`
+
+### Type
+
+- `INFO`
+- `WARNING`
+- `ERROR`
+
+## Table Structure
 
 ### users
 
-| Name         | Type         | Settings                       | References | Note |
-| ------------ | ------------ | ------------------------------ | ---------- | ---- |
-| **id**       | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
-| **role**     | VARCHAR(255) | not null                       |            |      |
-| **username** | VARCHAR(255) | not null, unique               |            |      |
-| **email**    | VARCHAR(255) | not null, unique               |            |      |
-| **password** | VARCHAR(255) | not null                       |            |      |
-| **wallet**   | NUMERIC      | not null                       |            |      | 
-
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **role** | ROLES | not null, default `User` | | |
+| **username** | VARCHAR | not null, unique | | |
+| **email** | VARCHAR | not null, unique | | |
+| **password** | VARCHAR | not null | | |
+| **wallet** | NUMERIC(10,2) | nullable, default `10.00` | | |
+| **promoCodeId** | INTEGER | not null | fk_users_promoCodeId_promo_codes | |
 
 ### products
 
-| Name            | Type         | Settings                       | References | Note |
-| --------------- | ------------ | ------------------------------ | ---------- | ---- |
-| **id**          | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
-| **name**        | VARCHAR(255) | not null, unique               |            |      |
-| **description** | VARCHAR(255) | not null                       |            |      |
-| **unit_price**  | NUMERIC      | not null                       |            |      | 
-
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **name** | VARCHAR | not null, unique | | |
+| **description** | VARCHAR | not null | | |
+| **unit_price** | NUMERIC(10,2) | not null | | |
+| **stock** | INTEGER | not null | | |
+| **image_url** | VARCHAR | not null | | |
+| **like** | INTEGER | not null, default `0` | | |
+| **vue** | INTEGER | not null, default `0` | | |
 
 ### transactions
 
-| Name                  | Type    | Settings                       | References                          | Note |
-| --------------------- | ------- | ------------------------------ | ----------------------------------- | ---- |
-| **id**                | INTEGER | 🔑 PK, not null, autoincrement |                                     |      |
-| **buyer_id**          | INTEGER | not null                       | fk_transactions_buyer_id_users      |      |
-| **product_id**        | INTEGER | not null                       | fk_transactions_product_id_products |      |
-| **transaction_value** | NUMERIC | not null                       |                                     |      | 
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **userId** | INTEGER | not null | fk_transactions_userId_users | |
+| **total_price** | NUMERIC(10,2) | not null | | |
+| **date** | TIMESTAMP | not null, default current timestamp | | |
 
+### product_transactions
 
-### events
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **transactionId** | INTEGER | not null | fk_product_transactions_transactionId_transactions | |
+| **productId** | INTEGER | not null | fk_product_transactions_productId_products | |
+| **quantity** | INTEGER | not null | | |
 
-| Name           | Type         | Settings                       | References | Note |
-| -------------- | ------------ | ------------------------------ | ---------- | ---- |
-| **id**         | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
-| **event_name** | VARCHAR(255) | not null                       |            |      |
-| **quarter**    | INTEGER      | null                           |            |      | 
+### event
 
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **title** | VARCHAR | not null | | |
+| **date** | TIMESTAMP | not null, default current timestamp | | |
 
 ### entries
 
-| Name         | Type         | Settings                       | References                 | Note |
-| ------------ | ------------ | ------------------------------ | -------------------------- | ---- |
-| **id**       | INTEGER      | 🔑 PK, not null, autoincrement |                            |      |
-| **user_id**  | INTEGER      | not null, unique               | fk_entries_user_id_users   |      |
-| **notes**    | VARCHAR(255) | not null                       |                            |      |
-| **quarter**  | INTEGER      | not null                       | fk_entries_quarter_events  |      |
-| **event_id** | INTEGER      | not null                       | fk_entries_event_id_events |      | 
-
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **eventId** | INTEGER | not null | fk_entries_eventId_event | |
+| **userId** | INTEGER | not null | fk_entries_userId_users | |
+| **notes** | VARCHAR | not null | | |
+| **date** | TIMESTAMP | not null, default current timestamp | | |
 
 ### decrees
 
-| Name            | Type         | Settings                       | References | Note |
-| --------------- | ------------ | ------------------------------ | ---------- | ---- |
-| **id**          | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
-| **title**       | VARCHAR(255) | not null                       |            |      |
-| **description** | VARCHAR(255) | not null                       |            |      |
-| **open**        | BOOLEAN      | not null                       |            |      | 
-
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **title** | VARCHAR | not null | | |
+| **creatorId** | INTEGER | not null | fk_decrees_creatorId_users | |
+| **description** | VARCHAR | not null | | |
+| **expiration** | TIMESTAMP | not null | | |
+| **open** | BOOLEAN | not null, default `true` | | |
 
 ### votes
 
-| Name          | Type    | Settings                       | References                 | Note |
-| ------------- | ------- | ------------------------------ | -------------------------- | ---- |
-| **id**        | INTEGER | 🔑 PK, not null, autoincrement |                            |      |
-| **user_id**   | INTEGER | not null                       | fk_votes_user_id_users     |      |
-| **decree_id** | INTEGER | not null                       | fk_votes_decree_id_decrees |      |
-| **endorses**  | BOOLEAN | null                           |                            |      | 
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **decreeId** | INTEGER | not null | fk_votes_decreeId_decrees | |
+| **userId** | INTEGER | not null | fk_votes_userId_users | |
+| **vote** | BOOLEAN | not null | | |
 
+### copper_values
 
-### cuivre_value
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **value** | NUMERIC(10,2) | not null | | |
+| **trend** | NUMERIC(10,2) | not null | | |
+| **date** | TIMESTAMP | not null, default current timestamp | | |
 
-| Name              | Type    | Settings                       | References | Note |
-| ----------------- | ------- | ------------------------------ | ---------- | ---- |
-| **id**            | INTEGER | 🔑 PK, not null, autoincrement |            |      |
-| **base_value**    | NUMERIC | not null                       |            |      |
-| **multiplicator** | NUMERIC | null                           |            |      | 
+### two_factor_auth
 
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **userId** | INTEGER | not null | fk_two_factor_auth_userId_users | |
+| **code** | VARCHAR | not null | | |
+| **enabled** | BOOLEAN | not null, default `false` | | |
+| **expiration** | TIMESTAMP | not null | | |
+| **date** | TIMESTAMP | not null, default current timestamp | | |
+
+### promo_codes
+
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **code** | VARCHAR | not null, unique | | |
+| **discount** | NUMERIC(10,2) | not null | | |
+| **expiration** | TIMESTAMP | not null | | |
+| **active** | BOOLEAN | not null, default `true` | | |
+
+### messages
+
+| Name | Type | Settings | References | Note |
+| --- | --- | --- | --- | --- |
+| **id** | INTEGER | 🔑 PK, not null, autoincrement | | |
+| **senderId** | INTEGER | not null | fk_messages_senderId_users | |
+| **receiverId** | INTEGER | nullable | fk_messages_receiverId_users | |
+| **content** | VARCHAR | not null | | |
+| **createdAt** | TIMESTAMP | not null, default current timestamp | | |
 
 ## Relationships
 
-- **transactions to users**: many_to_one
-- **transactions to products**: many_to_one
-- **entries to events**: many_to_one
-- **entries to events**: one_to_one
-- **entries to users**: one_to_one
-- **votes to users**: many_to_one
-- **votes to decrees**: many_to_one
+- `users.promoCodeId` → `promo_codes.id`: many-to-one (`UsedPromoCode`)
+- `promo_codes.authorized_users` ↔ `users.authorized_code`: many-to-many (`AuthorizedCodes`)
+- `transactions.userId` → `users.id`: many-to-one
+- `product_transactions.transactionId` → `transactions.id`: many-to-one
+- `product_transactions.productId` → `products.id`: many-to-one
+- `entries.eventId` → `event.id`: many-to-one
+- `entries.userId` → `users.id`: many-to-one
+- `decrees.creatorId` → `users.id`: many-to-one
+- `votes.decreeId` → `decrees.id`: many-to-one
+- `votes.userId` → `users.id`: many-to-one
+- `two_factor_auth.userId` → `users.id`: many-to-one
+- `messages.senderId` → `users.id`: many-to-one (`SentMessages`)
+- `messages.receiverId` → `users.id`: many-to-one (`ReceivedMessages`)
 
 ## Database Diagram
 
 ```mermaid
 erDiagram
-	transactions }o--|| users : references
-	transactions }o--|| products : references
-	entries }o--|| events : references
-	entries ||--|| events : references
-	entries ||--|| users : references
-	votes }o--|| users : references
+	users }o--|| promo_codes : uses
+	promo_codes }o--o{ users : authorizes
+	transactions }o--|| users : belongs_to
+	product_transactions }o--|| transactions : references
+	product_transactions }o--|| products : references
+	entries }o--|| event : references
+	entries }o--|| users : belongs_to
+	decrees }o--|| users : created_by
 	votes }o--|| decrees : references
+	votes }o--|| users : cast_by
+	two_factor_auth }o--|| users : belongs_to
+	messages }o--|| users : sent_by
+	messages }o--o| users : received_by
 
 	users {
-		INTEGER id
-		VARCHAR(255) role
-		VARCHAR(255) username
-		VARCHAR(255) email
-		VARCHAR(255) password
+		INTEGER id PK
+		ROLES role
+		VARCHAR username UK
+		VARCHAR email UK
+		VARCHAR password
 		NUMERIC wallet
+		INTEGER promoCodeId FK
+	}
+
+	promo_codes {
+		INTEGER id PK
+		VARCHAR code UK
+		NUMERIC discount
+		TIMESTAMP expiration
+		BOOLEAN active
 	}
 
 	products {
-		INTEGER id
-		VARCHAR(255) name
-		VARCHAR(255) description
+		INTEGER id PK
+		VARCHAR name UK
+		VARCHAR description
 		NUMERIC unit_price
+		INTEGER stock
+		VARCHAR image_url
+		INTEGER like
+		INTEGER vue
 	}
 
 	transactions {
-		INTEGER id
-		INTEGER buyer_id
-		INTEGER product_id
-		NUMERIC transaction_value
+		INTEGER id PK
+		INTEGER userId FK
+		NUMERIC total_price
+		TIMESTAMP date
 	}
 
-	events {
-		INTEGER id
-		VARCHAR(255) event_name
-		INTEGER quarter
+	product_transactions {
+		INTEGER id PK
+		INTEGER transactionId FK
+		INTEGER productId FK
+		INTEGER quantity
+	}
+
+	event {
+		INTEGER id PK
+		VARCHAR title
+		TIMESTAMP date
 	}
 
 	entries {
-		INTEGER id
-		INTEGER user_id
-		VARCHAR(255) notes
-		INTEGER quarter
-		INTEGER event_id
+		INTEGER id PK
+		INTEGER eventId FK
+		INTEGER userId FK
+		VARCHAR notes
+		TIMESTAMP date
 	}
 
 	decrees {
-		INTEGER id
-		VARCHAR(255) title
-		VARCHAR(255) description
+		INTEGER id PK
+		VARCHAR title
+		INTEGER creatorId FK
+		VARCHAR description
+		TIMESTAMP expiration
 		BOOLEAN open
 	}
 
 	votes {
-		INTEGER id
-		INTEGER user_id
-		INTEGER decree_id
-		BOOLEAN endorses
+		INTEGER id PK
+		INTEGER decreeId FK
+		INTEGER userId FK
+		BOOLEAN vote
 	}
 
-	cuivre_value {
-		INTEGER id
-		NUMERIC base_value
-		NUMERIC multiplicator
+	copper_values {
+		INTEGER id PK
+		NUMERIC value
+		NUMERIC trend
+		TIMESTAMP date
+	}
+
+	two_factor_auth {
+		INTEGER id PK
+		INTEGER userId FK
+		VARCHAR code
+		BOOLEAN enabled
+		TIMESTAMP expiration
+		TIMESTAMP date
+	}
+
+	messages {
+		INTEGER id PK
+		INTEGER senderId FK
+		INTEGER receiverId FK
+		VARCHAR content
+		TIMESTAMP createdAt
 	}
 ```
