@@ -10,17 +10,46 @@ export interface UserInput {
   promoCodeId?: number;
 }
 
+export class InvalidRegistrationInputError extends Error {
+  constructor(message = "INVALID_REGISTRATION_INPUT") {
+    super(message);
+    this.name = "InvalidRegistrationInputError";
+  }
+}
+
+export class RegistrationConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RegistrationConflictError";
+  }
+}
+
 export class Register {
     constructor(private readonly db: typeof defaultPrisma = defaultPrisma) {}
 
     async saveUsertoDB(user: UserInput) {
+        if (!user || typeof user.username !== "string" || typeof user.email !== "string" || typeof user.password !== "string") {
+            throw new InvalidRegistrationInputError();
+        }
+
         const username = user.username.trim();
         const email = user.email.trim().toLowerCase();
         const password = user.password;
-        const promoCodeId = user.promoCodeId;
 
-        if (!username || !email || password.length < 8) {
-            throw new Error("INVALID_REGISTRATION_INPUT");
+        if (!username || !email || !password) {
+            throw new InvalidRegistrationInputError();
+        }
+
+        if (password.length < 8) {
+            throw new InvalidRegistrationInputError("PASSWORD_TOO_SHORT");
+        }
+
+        if (!email.includes("@")) {
+            throw new InvalidRegistrationInputError("INVALID_EMAIL");
+        }
+
+        if (user.promoCodeId !== undefined && (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)) {
+            throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
         }
 
         const hashedPassword = await hashPassword(password);
@@ -32,7 +61,7 @@ export class Register {
           email,
           password: hashedPassword,
           role: "User",
-          promoCodeId: promoCodeId || null,
+          ...(user.promoCodeId !== undefined && { promoCodeId: user.promoCodeId }),
         }
       });
     } catch (error) {
@@ -40,14 +69,17 @@ export class Register {
                 const target = error.meta?.target;
                 const fields = Array.isArray(target) ? target : [String(target)];
 
-                if (fields.some((f) => f.includes("email"))) {
-                throw new Error("EMAIL_TAKEN");
+                if (fields.some((field) => field.includes("email"))) {
+                  throw new RegistrationConflictError("EMAIL_TAKEN");
                 }
-                if (fields.some((f) => f.includes("username"))) {
-                throw new Error("USERNAME_TAKEN");
+
+                if (fields.some((field) => field.includes("username"))) {
+                  throw new RegistrationConflictError("USERNAME_TAKEN");
                 }
-                throw new Error("USER_ALREADY_EXISTS");
+
+                throw new RegistrationConflictError("USER_ALREADY_EXISTS");
             }
+
             throw error;
         }
     }
