@@ -32,6 +32,7 @@ model User {
     password String
     wallet Decimal? @default(10.00) @db.Decimal(10, 2)
     promoCodeId Int
+    
     authorized_code PromoCode[] @relation("AuthorizedCodes")
 
     promoCode PromoCode @relation("UsedPromoCode", fields: [promoCodeId], references: [id])
