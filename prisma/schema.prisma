@@ -24,6 +24,11 @@ enum Type {
     ERROR
 }
 
+enum EntryPeriod {
+  MORNING
+  EVENING
+}
+
 model User {
     id       Int      @id @default(autoincrement())
     role     ROLES    @default(User)
@@ -88,6 +93,7 @@ model ProductTransaction {
   transactionId Int
   productId Int
   quantity Int
+  unit_price Decimal @db.Decimal(10, 2)
 
 
   transaction Transaction @relation(fields: [transactionId], references: [id])
@@ -114,7 +120,8 @@ model Entries {
   userId Int
   notes String
   date DateTime @default(now())
-  
+  period EntryPeriod
+
   event Event @relation(fields: [eventId], references: [id])
   user User @relation(fields: [userId], references: [id])
 
