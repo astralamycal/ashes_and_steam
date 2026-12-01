@@ -1,5 +1,6 @@
 import { hashPassword } from "../../utils/SecurityConfig";
 import defaultPrisma from "../../utils/PrismaClient";
+import { Prisma } from "../../../generated/prisma/client";
 
 
 export interface UserInput {
@@ -35,9 +36,19 @@ export class Register {
         }
       });
     } catch (error) {
-            console.error("Error saving user to database:", error);
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                const target = error.meta?.target;
+                const fields = Array.isArray(target) ? target : [String(target)];
+
+                if (fields.some((f) => f.includes("email"))) {
+                throw new Error("EMAIL_TAKEN");
+                }
+                if (fields.some((f) => f.includes("username"))) {
+                throw new Error("USERNAME_TAKEN");
+                }
+                throw new Error("USER_ALREADY_EXISTS");
+            }
             throw error;
         }
     }
-    
 }
