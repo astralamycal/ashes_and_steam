@@ -28,7 +28,6 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "@prisma/orm-postgres": "^8.0.0-rc.25",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "debug": "^4.4.3",
