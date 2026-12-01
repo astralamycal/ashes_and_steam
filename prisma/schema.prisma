@@ -11,4 +11,95 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-//TODO match schema to db-schema.md
+
+enum ROLES {
+    Guest
+    User
+    Editor
+    Admin
+} //TODO move this to a separate file and import it in the schema.prisma file
+
+model User {
+    id       Int      @id @default(autoincrement())
+    role     ROLES    @default(Guest)
+    username String   @unique
+    email    String   @unique
+    password String
+    wallet Decimal? @default(10.00) @db.Decimal(10, 2)
+    transactions Transaction[]
+
+    entries Entries[] //virtual only, not seen in table relations
+    votes   Votes[]
+    @@map("users")
+}
+
+model Product {
+  id Int @id @default(autoincrement())
+  name String @unique
+  description String
+  unit_price Decimal @db.Decimal(10, 2)
+  stock Int
+  transactions Transaction[]
+  @@map("products")
+}
+
+model Transaction {
+  id Int @id @default(autoincrement())
+  userId Int
+  productId Int
+  quantity Int
+  total_price Decimal @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("transactions")
+}
+
+model Event {
+  id Int @id @default(autoincrement())
+  title String
+  quarter Int
+  entries Entries[]
+  @@map("event")
+}
+
+model Entries {
+  id Int @id @default(autoincrement())
+  eventId Int
+  userId Int
+  notes String
+  quarter Int
+  
+  event Event @relation(fields: [eventId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  @@map("entries")
+}
+
+model Decree {
+  id Int @id @default(autoincrement())
+  title String
+  description String
+  open Boolean @default(true)
+  votes Votes[]
+  @@map("decrees")
+}
+
+model Votes {
+  id Int @id @default(autoincrement())
+  decreeId Int
+  userId Int
+  vote Boolean
+  
+  decree Decree @relation(fields: [decreeId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  @@map("votes")
+}
+
+model CopperValue {
+  id Int @id @default(autoincrement())
+  value Decimal @db.Decimal(10, 2)
+  trend Decimal @db.Decimal(10, 2)
+  @@map("copper_values")
+}
