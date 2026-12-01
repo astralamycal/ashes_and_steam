@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "devstart": "node --watch server.js"
+    "devstart": "node --watch server.js",
+    "db:generate": "prisma7 generate --config prisma7.config.ts",
+    "pretest": "npm run db:generate",
+    "test": "tsx --test"
   },
   "repository": {
     "type": "git",
@@ -22,10 +25,29 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "^8.0.0-rc.25",
     "debug": "^4.4.3",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "http-errors": "^2.0.1",
     "morgan": "^1.12.1",
+    "pg": "^8.23.1",
     "pug": "^3.0.4"
+  },
+  "devDependencies": {
+    "@prisma/prisma7": "^7.10.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "prisma": "^8.0.0-rc.36",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "prisma@8.0.0-rc.36": true,
+    "@prisma/engines@7.10.1": true
   }
 }
