@@ -1,0 +1,86 @@
+import { hashPassword } from "../../utils/SecurityConfig";
+import defaultPrisma from "../../utils/PrismaClient";
+import { Prisma } from "../../../generated/prisma/client";
+
+
+export interface UserInput {
+  username: string;
+  email: string;
+  password: string;
+  promoCodeId?: number;
+}
+
+export class InvalidRegistrationInputError extends Error {
+  constructor(message = "INVALID_REGISTRATION_INPUT") {
+    super(message);
+    this.name = "InvalidRegistrationInputError";
+  }
+}
+
+export class RegistrationConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RegistrationConflictError";
+  }
+}
+
+export class Register {
+    constructor(private readonly db: typeof defaultPrisma = defaultPrisma) {}
+
+    async saveUsertoDB(user: UserInput) {
+        if (!user || typeof user.username !== "string" || typeof user.email !== "string" || typeof user.password !== "string") {
+            throw new InvalidRegistrationInputError();
+        }
+
+        const username = user.username.trim();
+        const email = user.email.trim().toLowerCase();
+        const password = user.password;
+
+        if (!username || !email || !password) {
+            throw new InvalidRegistrationInputError();
+        }
+
+        if (password.length < 8) {
+            throw new InvalidRegistrationInputError("PASSWORD_TOO_SHORT");
+        }
+
+        if (!email.includes("@")) {
+            throw new InvalidRegistrationInputError("INVALID_EMAIL");
+        }
+
+        if (user.promoCodeId !== undefined && (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)) {
+            throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+        }
+
+        const hashedPassword = await hashPassword(password);
+        
+    try {
+      return await this.db.user.create({
+        data: {
+          username,
+          email,
+          password: hashedPassword,
+          role: "User",
+          ...(user.promoCodeId !== undefined && { promoCodeId: user.promoCodeId }),
+        }
+      });
+    } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                const target = error.meta?.target;
+                const fields = Array.isArray(target) ? target : [String(target)];
+
+                if (fields.some((field) => field.includes("email"))) {
+                  throw new RegistrationConflictError("EMAIL_TAKEN");
+                }
+
+                if (fields.some((field) => field.includes("username"))) {
+                  throw new RegistrationConflictError("USERNAME_TAKEN");
+                }
+
+                throw new RegistrationConflictError("USER_ALREADY_EXISTS");
+            }
+
+            throw error;
+        }
+    }
+}

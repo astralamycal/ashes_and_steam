@@ -16,12 +16,11 @@ enum ROLES {
     User
     Editor
     Admin
-} //TODO move this to a separate file and import it in the schema.prisma file
+} 
 
-enum Type {
-    INFO
-    WARNING
-    ERROR
+enum EntryPeriod {
+  MORNING
+  EVENING
 }
 
 model User {
@@ -31,10 +30,10 @@ model User {
     email    String   @unique
     password String
     wallet Decimal? @default(10.00) @db.Decimal(10, 2)
-    promoCodeId Int
+    promoCodeId Int?
     authorized_code PromoCode[] @relation("AuthorizedCodes")
 
-    promoCode PromoCode @relation("UsedPromoCode", fields: [promoCodeId], references: [id])
+    promoCode PromoCode? @relation("UsedPromoCode", fields: [promoCodeId], references: [id])
 
     transactions Transaction[]
     entries Entries[] //virtual only, not seen in table relations
@@ -43,6 +42,7 @@ model User {
     twoFactorAuth TwoFactorAuth[]
     sentMessages Message[] @relation("SentMessages")
     receivedMessages Message[] @relation("ReceivedMessages")
+    productLikes ProductLike[]
 
     @@index([role])
     @@index([wallet])
@@ -61,6 +61,7 @@ model Product {
   vue Int @default(0)
 
   productTransactions ProductTransaction[]
+  productLikes ProductLike[]
   
   @@map("products")
 }
@@ -86,6 +87,7 @@ model ProductTransaction {
   transactionId Int
   productId Int
   quantity Int
+  unit_price Decimal @db.Decimal(10, 2)
 
 
   transaction Transaction @relation(fields: [transactionId], references: [id])
@@ -112,7 +114,8 @@ model Entries {
   userId Int
   notes String
   date DateTime @default(now())
-  
+  period EntryPeriod
+
   event Event @relation(fields: [eventId], references: [id])
   user User @relation(fields: [userId], references: [id])
 
@@ -201,4 +204,17 @@ model Message {
   @@index([receiverId, createdAt])
   @@index([createdAt])
   @@map("messages")
+}
+
+model ProductLike {
+  id        Int @id @default(autoincrement())
+  productId Int
+  userId    Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([userId])
+  @@map("product_likes")
 }
