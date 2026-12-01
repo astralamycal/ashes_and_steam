@@ -1,39 +1,35 @@
+export class Transaction {
+    private readonly id!: number;
+    private buyerId!: number;
+    private productId!: number;
+    private transactionValue!: number;
 
-class Transaction {
-	private id: Number = 0;
-	private buyer_id: Number = 0;
-	private product_id: Number = 0;
-	private transaction_value: Number = 0;
+    constructor(id: number, buyerId: number, productId: number, transactionValue: number) {
+        Transaction.validateId(id);
+        this.id = id;
+        this.setBuyerId(buyerId);
+        this.setProductId(productId);
+        this.setTransactionValue(transactionValue);
+    }
 
-	constructor(id: Number, buyer_id: Number, product_id: Number, transaction_value: Number) {
-		this.id = id;
-		this.buyer_id = buyer_id;
-		this.product_id = product_id;
-		this.transaction_value = transaction_value;
-	}
-	public getId(): Number {
-		return this.id;
-	}
-	public setId(id: Number): void {
-		this.id = id;
-	}
-	public getBuyer_id(): Number {
-		return this.buyer_id;
-	}
-	public setBuyer_id(buyer_id: Number): void {
-		this.buyer_id = buyer_id;
-	}
-	public getProduct_id(): Number {
-		return this.product_id;
-	}
-	public setProduct_id(product_id: Number): void {
-		this.product_id = product_id;
-	}
-	public getTransaction_value(): Number {
-		return this.transaction_value;
-	}
-	public setTransaction_value(transaction_value: Number): void {
-		this.transaction_value = transaction_value;
-	}
-	
+    public getId(): number { return this.id; }
+    public getBuyerId(): number { return this.buyerId; }
+    public setBuyerId(buyerId: number): void { Transaction.validateForeignKey(buyerId, "buyerId"); this.buyerId = buyerId; }
+    public getProductId(): number { return this.productId; }
+    public setProductId(productId: number): void { Transaction.validateForeignKey(productId, "productId"); this.productId = productId; }
+    public getTransactionValue(): number { return this.transactionValue; }
+    public setTransactionValue(value: number): void {
+        Transaction.validateNonNegativeNumber(value, "transactionValue");
+        this.transactionValue = value;
+    }
+
+    private static validateId(value: number): void {
+        if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError("id doit être un entier strictement positif.");
+    }
+    private static validateForeignKey(value: number, field: string): void {
+        if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError(`${field} doit être un entier strictement positif.`);
+    }
+    private static validateNonNegativeNumber(value: number, field: string): void {
+        if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new TypeError(`${field} doit être un nombre fini positif ou nul.`);
+    }
 }

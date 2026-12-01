@@ -1,38 +1,32 @@
+export class Vote {
+    private readonly id!: number;
+    private userId!: number;
+    private decreeId!: number;
+    private endorses!: boolean;
 
-class Vote {
-	private id: Number = 0;
-	private user_id: Number = 0;
-	private decree_id: Number = 0;
-	private endorses: boolean = false;
+    constructor(id: number, userId: number, decreeId: number, endorses: boolean) {
+        Vote.validateId(id);
+        this.id = id;
+        this.setUserId(userId);
+        this.setDecreeId(decreeId);
+        this.setEndorses(endorses);
+    }
 
-	constructor(id: Number, user_id: Number, decree_id: Number, endorses: boolean) {
-		this.id = id;
-		this.user_id = user_id;
-		this.decree_id = decree_id;
-		this.endorses = endorses;
-	}
-	public getId(): Number {
-		return this.id;
-	}
-	public setId(id: Number): void {
-		this.id = id;
-	}
-	public getUser_id(): Number {
-		return this.user_id;
-	}
-	public setUser_id(user_id: Number): void {
-		this.user_id = user_id;
-	}
-	public getDecree_id(): Number {
-		return this.decree_id;
-	}
-	public setDecree_id(decree_id: Number): void {
-		this.decree_id = decree_id;
-	}
-	public getEndorses(): boolean {
-		return this.endorses;
-	}
-	public setEndorses(endorses: boolean): void {
-		this.endorses = endorses;
-	}
+    public getId(): number { return this.id; }
+    public getUserId(): number { return this.userId; }
+    public setUserId(value: number): void { Vote.validateForeignKey(value, "userId"); this.userId = value; }
+    public getDecreeId(): number { return this.decreeId; }
+    public setDecreeId(value: number): void { Vote.validateForeignKey(value, "decreeId"); this.decreeId = value; }
+    public getEndorses(): boolean { return this.endorses; }
+    public setEndorses(value: boolean): void {
+        if (typeof value !== "boolean") throw new TypeError("endorses doit être un booléen.");
+        this.endorses = value;
+    }
+
+    private static validateId(value: number): void {
+        if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError("id doit être un entier strictement positif.");
+    }
+    private static validateForeignKey(value: number, field: string): void {
+        if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw new TypeError(`${field} doit être un entier strictement positif.`);
+    }
 }
