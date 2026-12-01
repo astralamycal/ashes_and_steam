@@ -1,5 +1,5 @@
-import { verifyPassword } from "../../utils/SecurityConfig";
-import defaultPrisma from "../../utils/PrismaClient";
+import { verifyPassword } from "../../utils/SecurityConfig.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
 
 export interface LoginInput {
   email: string;
@@ -21,7 +21,7 @@ export class InvalidCredentialsError extends Error {
 }
 
 export class Login {
-  constructor(private readonly db: typeof defaultPrisma = defaultPrisma) {}
+  constructor(private readonly db = getPrismaClient()) {}
 
   async validateUser(input: LoginInput) {
     if (!input || typeof input.email !== "string" || typeof input.password !== "string") {

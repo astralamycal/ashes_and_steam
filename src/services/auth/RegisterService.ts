@@ -1,6 +1,6 @@
-import { hashPassword } from "../../utils/SecurityConfig";
-import defaultPrisma from "../../utils/PrismaClient";
-import { Prisma } from "../../../generated/prisma/client";
+import { hashPassword } from "../../utils/SecurityConfig.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
 
 
 export interface UserInput {
@@ -25,7 +25,7 @@ export class RegistrationConflictError extends Error {
 }
 
 export class Register {
-    constructor(private readonly db: typeof defaultPrisma = defaultPrisma) {}
+    constructor(private readonly db = getPrismaClient()) {}
 
     async saveUsertoDB(user: UserInput) {
         if (!user || typeof user.username !== "string" || typeof user.email !== "string" || typeof user.password !== "string") {

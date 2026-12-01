@@ -1,20 +1,42 @@
+import { hashPassword } from "../utils/SecurityConfig.ts";
+import { getPrismaClient } from "../utils/PrismaClient.ts";
 
-export function createUser(data: any, client:any) {
-  return client.user.create({ data });
-}
+type UserClient = {
+  user: {
+    create(args: { data: any }): Promise<any>;
+    findUnique(args: { where: any }): Promise<any>;
+    update(args: { where: any; data: any }): Promise<any>;
+    delete(args: { where: any }): Promise<any>;
+  };
+};
 
-export function findUserById(id: number, client:any) {
-  return client.user.findUnique({ where: { id } });
-}
+export class UserService {
+  constructor(private readonly client: UserClient = getPrismaClient()) {}
 
-export function findUserByUsername(username: string, client:any) {
-  return client.user.findUnique({ where: { username } });
-}
+  async createUser(data: any) {
+    const hashedPassword = await hashPassword(data.password);
+    return this.client.user.create({
+      data: { ...data, password: hashedPassword },
+    });
+  }
 
-export function updateUser(id: number, data: any, client:any) {
-  return client.user.update({ where: { id }, data });
-}
+  findUserById(id: number) {
+    return this.client.user.findUnique({ where: { id } });
+  }
 
-export function deleteUser(id: number, client:any) {
-  return client.user.delete({ where: { id } });
+  findUserByUsername(username: string) {
+    return this.client.user.findUnique({ where: { username } });
+  }
+
+  findUserByEmail(email: string) {
+    return this.client.user.findUnique({ where: { email } });
+  }
+
+  updateUser(id: number, data: any) {
+    return this.client.user.update({ where: { id }, data });
+  }
+
+  deleteUser(id: number) {
+    return this.client.user.delete({ where: { id } });
+  }
 }

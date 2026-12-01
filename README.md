@@ -14,7 +14,7 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
 
 ### Code source (`src/`)
 
-* **`src/routes/`** : définition des endpoints de l'API (et des événements temps réel). Les routes restent fines : elles appliquent les middlewares d'authentification, de droits et de validation, puis délèguent au contrôleur.
+* **`src/routers/`** : définition des endpoints de l'API (et des événements temps réel). Les routes restent fines : elles appliquent les middlewares d'authentification, de droits et de validation, puis délèguent au contrôleur.
 * **`src/controllers/`** : gestion des requêtes et réponses HTTP. Récupère les données validées de la requête (`req`), appelle le service métier correspondant et renvoie la réponse JSON avec le bon code HTTP (`200`, `201`, `401`, `403`, `404`, `500`...)[cite: 3].
 * **`src/services/`** : cœur de la logique métier et des règles du domaine (gestion des rôles, authentification/2FA, calcul des prix et remises, achats/transactions, votes sur les décrets, notes de quart, fluctuation de la bourse du cuivre, simulation de toxicité, messagerie/logs)[cite: 3, 4, 5, 6].
 * **`src/models/`** : schémas de validation des entrées (ex. Zod), types/interfaces métier et structures de données manipulées par l'application.
