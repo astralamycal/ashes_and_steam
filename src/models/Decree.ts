@@ -1,63 +1,75 @@
-export class Entrie {
+export class Decree {
     private readonly id: number;
-    private eventId: number;
-    private userId: number;
-    private notes: string;
-    private date: Date;
+    private title: string;
+    private creatorId: number;
+    private description: string;
+    private expiration: Date;
+    private open: boolean;
 
     public constructor(data: {
         id: number;
-        eventId: number;
-        userId: number;
-        notes: string;
-        date?: Date;
+        title: string;
+        creatorId: number;
+        description: string;
+        expiration: Date;
+        open?: boolean;
     }) {
         this.validateInteger(data.id, "id");
         this.id = data.id;
-        this.setEventId(data.eventId);
-        this.setUserId(data.userId);
-        this.setNotes(data.notes);
-        this.setDate(data.date ?? new Date());
+        this.setTitle(data.title);
+        this.setCreatorId(data.creatorId);
+        this.setDescription(data.description);
+        this.setExpiration(data.expiration);
+        this.setOpen(data.open ?? true);
     }
 
     public getId(): number {
         return this.id;
     }
 
-    public getEventId(): number {
-        return this.eventId;
+    public getTitle(): string {
+        return this.title;
     }
 
-    public setEventId(value: number): void {
-        this.validateInteger(value, "eventId");
-        this.eventId = value;
+    public setTitle(value: string): void {
+        this.validateString(value, "title");
+        this.title = value;
     }
 
-    public getUserId(): number {
-        return this.userId;
+    public getCreatorId(): number {
+        return this.creatorId;
     }
 
-    public setUserId(value: number): void {
-        this.validateInteger(value, "userId");
-        this.userId = value;
+    public setCreatorId(value: number): void {
+        this.validateInteger(value, "creatorId");
+        this.creatorId = value;
     }
 
-    public getNotes(): string {
-        return this.notes;
+    public getDescription(): string {
+        return this.description;
     }
 
-    public setNotes(value: string): void {
-        this.validateString(value, "notes");
-        this.notes = value;
+    public setDescription(value: string): void {
+        this.validateString(value, "description");
+        this.description = value;
     }
 
-    public getDate(): Date {
-        return this.date;
+    public getExpiration(): Date {
+        return this.expiration;
     }
 
-    public setDate(value: Date): void {
-        this.validateDate(value, "date");
-        this.date = value;
+    public setExpiration(value: Date): void {
+        this.validateDate(value, "expiration");
+        this.expiration = value;
+    }
+
+    public getOpen(): boolean {
+        return this.open;
+    }
+
+    public setOpen(value: boolean): void {
+        this.validateBoolean(value, "open");
+        this.open = value;
     }
 
     private validateInteger(value: number, fieldName: string, minimum = 1): void {
