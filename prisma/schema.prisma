@@ -23,6 +23,12 @@ enum EntryPeriod {
   EVENING
 }
 
+enum Type {
+  INFO
+  WARNING
+  ERROR
+}
+
 model User {
     id       Int      @id @default(autoincrement())
     role     ROLES    @default(User)
@@ -43,6 +49,7 @@ model User {
     sentMessages Message[] @relation("SentMessages")
     receivedMessages Message[] @relation("ReceivedMessages")
     productLikes ProductLike[]
+    logs Log[]
 
     @@index([role])
     @@index([wallet])
@@ -217,4 +224,19 @@ model ProductLike {
   @@unique([productId, userId])
   @@index([userId])
   @@map("product_likes")
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  type      Type
+  message   String
+  public    Boolean  @default(false)
+  userId    Int?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([public])
+  @@map("logs")
 }
