@@ -1,24 +1,8 @@
 {
-<<<<<<< HEAD
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
-=======
-    "compilerOptions": {
-        "target": "ES2024",
-        "module": "NodeNext",
-        "moduleResolution": "NodeNext",
-        "strict": true,
-        "strictPropertyInitialization": false,
-        "noEmit": true,
-        "esModuleInterop": true,
-        "skipLibCheck": true,
-        "types": ["node"],
-        "allowImportingTsExtensions": true
-    },
-    "include": ["server.ts", "prisma7.config.ts", "db-conn/**/*.ts", "src/**/*.ts", "test/**/*.ts"],
-    "exclude": ["node_modules", "generated"]
->>>>>>> origin/main
+    "files": [],
+    "references": [
+        { "path": "./tsconfig.app.json" },
+        { "path": "./tsconfig.node.json" },
+        { "path": "./tsconfig.server.json" }
+    ]
 }
