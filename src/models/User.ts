@@ -41,7 +41,8 @@ export class User {
     }
 
     public setRole(value: ROLES): void {
-        if (!Object.values(ROLES).includes(value)) throw new Error("role doit être une valeur ROLES valide.");
+        if (!Object.values(ROLES).includes(value))
+            throw new Error("role doit être une valeur ROLES valide.");
         this.role = value;
     }
 
@@ -60,7 +61,8 @@ export class User {
 
     public setEmail(value: string): void {
         this.validateString(value, "email");
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new Error("email doit être une adresse valide.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+            throw new Error("email doit être une adresse valide.");
         this.email = value;
     }
 
