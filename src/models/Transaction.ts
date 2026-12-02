@@ -4,12 +4,7 @@ export class Transaction {
     private total_price: number;
     private date: Date;
 
-    public constructor(data: {
-        id: number;
-        userId: number;
-        total_price: number;
-        date?: Date;
-    }) {
+    public constructor(data: { id: number; userId: number; total_price: number; date?: Date }) {
         this.validateInteger(data.id, "id");
         this.id = data.id;
         this.setUserId(data.userId);

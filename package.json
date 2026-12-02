@@ -1,64 +1,73 @@
 {
-  "name": "ashes_and_steam",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "start": "node server.js",
-    "devstart": "node --watch server.js",
-    "db:generate": "prisma7 generate --config prisma7.config.ts",
-    "pretest": "npm run db:generate",
-    "test": "tsx --test"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/astralamycal/ashes_and_steam.git"
-  },
-  "keywords": [],
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/astralamycal/ashes_and_steam/issues"
-  },
-  "homepage": "https://github.com/astralamycal/ashes_and_steam#readme",
-  "private": true,
-  "engines": {
-    "node": ">=24.0.0"
-  },
-  "dependencies": {
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "@prisma/orm-postgres": "^8.0.0-rc.25",
-    "bcrypt": "^6.0.0",
-    "debug": "^4.4.3",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "http-errors": "^2.0.1",
-    "morgan": "^1.12.1",
-    "pg": "^8.23.1",
-    "pug": "^3.0.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@prisma/prisma7": "^7.10.1",
-    "@types/bcrypt": "^6.0.0",
-    "@types/node": "^26.6.11",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "prisma": "^8.0.0-rc.36",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "prisma@7.10.1": true,
-    "prisma@8.0.0-rc.36": true,
-    "@prisma/engines@7.10.1": true
-  }
+    "name": "ashes_and_steam",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "dev": "vite",
+        "build": "npm run db:generate && tsc -b && vite build",
+        "preview": "vite preview",
+        "start": "tsx server.ts",
+        "devstart": "tsx watch server.ts",
+        "db:generate": "prisma generate --config prisma7.config.ts",
+        "pretest": "npm run db:generate",
+        "pretypecheck": "npm run db:generate",
+        "lint": "oxlint .",
+        "format": "prettier --write .",
+        "test": "tsx --test",
+        "typecheck": "tsc -b"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/astralamycal/ashes_and_steam.git"
+    },
+    "keywords": [],
+    "type": "module",
+    "bugs": {
+        "url": "https://github.com/astralamycal/ashes_and_steam/issues"
+    },
+    "homepage": "https://github.com/astralamycal/ashes_and_steam#readme",
+    "private": true,
+    "engines": {
+        "node": ">=24.0.0"
+    },
+    "dependencies": {
+        "@prisma/adapter-pg": "^7.10.1",
+        "@prisma/client": "^7.10.1",
+        "bcrypt": "^6.0.0",
+        "connect-pg-simple": "^10.0.0",
+        "debug": "^4.4.3",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "express-session": "^1.19.0",
+        "http-errors": "^2.0.1",
+        "morgan": "^1.12.1",
+        "pg": "^8.23.1",
+        "pug": "^3.0.4",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@types/bcrypt": "^6.0.0",
+        "@types/connect-pg-simple": "^7.0.3",
+        "@types/express": "^5.0.6",
+        "@types/express-session": "^1.19.0",
+        "@types/node": "^26.6.11",
+        "@types/pg": "^8.23.1",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.1",
+        "oxlint": "^1.96.0",
+        "prettier": "^3.10.1",
+        "prisma": "^7.10.1",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.1"
+    },
+    "allowScripts": {
+        "esbuild@0.28.2": true,
+        "prisma@7.10.1": true,
+        "@prisma/engines@7.10.1": true
+    }
 }

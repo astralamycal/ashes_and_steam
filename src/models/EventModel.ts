@@ -3,11 +3,7 @@ export class EventModel {
     private title: string;
     private date: Date;
 
-    public constructor(data: {
-        id: number;
-        title: string;
-        date?: Date;
-    }) {
+    public constructor(data: { id: number; title: string; date?: Date }) {
         this.validateInteger(data.id, "id");
         this.id = data.id;
         this.setTitle(data.title);
