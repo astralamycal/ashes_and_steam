@@ -5,6 +5,7 @@
 - [Database Type](#database-type)
 - [Enums](#enums)
 - [Table Structure](#table-structure)
+- [Indexes and Constraints](#indexes-and-constraints)
 - [Relationships](#relationships)
 - [Database Diagram](#database-diagram)
 
@@ -20,6 +21,11 @@
 - `Editor`
 - `Admin`
 
+### EntryPeriod
+
+- `MORNING`
+- `EVENING`
+
 ### Type
 
 - `INFO`
@@ -28,17 +34,19 @@
 
 ## Table Structure
 
+`?` marks an optional (nullable) field. Prisma `String` fields are represented as text in PostgreSQL unless a database annotation specifies otherwise.
+
 ### users
 
-| Name            | Type          | Settings                       | References                       | Note |
-| --------------- | ------------- | ------------------------------ | -------------------------------- | ---- |
-| **id**          | INTEGER       | 🔑 PK, not null, autoincrement |                                  |      |
-| **role**        | ROLES         | not null, default `User`       |                                  |      |
-| **username**    | VARCHAR       | not null, unique               |                                  |      |
-| **email**       | VARCHAR       | not null, unique               |                                  |      |
-| **password**    | VARCHAR       | not null                       |                                  |      |
-| **wallet**      | NUMERIC(10,2) | nullable, default `10.00`      |                                  |      |
-| **promoCodeId** | INTEGER       | not null                       | fk_users_promoCodeId_promo_codes |      |
+| Name            | Type           | Settings                 | References       |
+| --------------- | -------------- | ------------------------ | ---------------- |
+| **id**          | INTEGER        | PK, autoincrement        |                  |
+| **role**        | ROLES          | not null, default `User` |                  |
+| **username**    | TEXT           | not null, unique         |                  |
+| **email**       | TEXT           | not null, unique         |                  |
+| **password**    | TEXT           | not null                 |                  |
+| **wallet**      | NUMERIC(10,2)? | default `10.00`          |                  |
+| **promoCodeId** | INTEGER?       | nullable                 | `promo_codes.id` |
 
 ### products
 
@@ -151,26 +159,29 @@
 
 ## Relationships
 
-- `users.promoCodeId` → `promo_codes.id`: many-to-one (`UsedPromoCode`)
-- `promo_codes.authorized_users` ↔ `users.authorized_code`: many-to-many (`AuthorizedCodes`)
-- `transactions.userId` → `users.id`: many-to-one
-- `product_transactions.transactionId` → `transactions.id`: many-to-one
-- `product_transactions.productId` → `products.id`: many-to-one
-- `entries.eventId` → `event.id`: many-to-one
-- `entries.userId` → `users.id`: many-to-one
-- `decrees.creatorId` → `users.id`: many-to-one
-- `votes.decreeId` → `decrees.id`: many-to-one
-- `votes.userId` → `users.id`: many-to-one
-- `two_factor_auth.userId` → `users.id`: many-to-one
-- `messages.senderId` → `users.id`: many-to-one (`SentMessages`)
-- `messages.receiverId` → `users.id`: many-to-one (`ReceivedMessages`)
+- `users.promoCodeId` → `promo_codes.id`: optional many-to-one (`UsedPromoCode`).
+- `promo_codes` ↔ `users`: implicit many-to-many (`AuthorizedCodes`); Prisma manages the join table.
+- `transactions.userId` → `users.id`: many-to-one.
+- `product_transactions.transactionId` → `transactions.id`: many-to-one.
+- `product_transactions.productId` → `products.id`: many-to-one.
+- `entries.eventId` → `event.id`: many-to-one.
+- `entries.userId` → `users.id`: many-to-one.
+- `decrees.creatorId` → `users.id`: many-to-one.
+- `votes.decreeId` → `decrees.id`: many-to-one.
+- `votes.userId` → `users.id`: many-to-one.
+- `two_factor_auth.userId` → `users.id`: many-to-one.
+- `messages.senderId` → `users.id`: many-to-one (`SentMessages`).
+- `messages.receiverId` → `users.id`: optional many-to-one (`ReceivedMessages`).
+- `product_likes.productId` → `products.id`: many-to-one, cascade delete.
+- `product_likes.userId` → `users.id`: many-to-one, cascade delete.
+- `logs.userId` → `users.id`: optional many-to-one; deleting a user sets `logs.userId` to null.
 
 ## Database Diagram
 
 ```mermaid
 erDiagram
-	users }o--|| promo_codes : uses
-	promo_codes }o--o{ users : authorizes
+	users }o--o| promo_codes : uses
+	users }o--o{ promo_codes : authorizes
 	transactions }o--|| users : belongs_to
 	product_transactions }o--|| transactions : references
 	product_transactions }o--|| products : references
@@ -182,101 +193,108 @@ erDiagram
 	two_factor_auth }o--|| users : belongs_to
 	messages }o--|| users : sent_by
 	messages }o--o| users : received_by
+	product_likes }o--|| products : likes
+	product_likes }o--|| users : created_by
+	logs }o--o| users : authored_by
 
 	users {
 		INTEGER id PK
 		ROLES role
-		VARCHAR username UK
-		VARCHAR email UK
-		VARCHAR password
+		TEXT username UK
+		TEXT email UK
+		TEXT password
 		NUMERIC wallet
 		INTEGER promoCodeId FK
 	}
-
-	promo_codes {
-		INTEGER id PK
-		VARCHAR code UK
-		NUMERIC discount
-		TIMESTAMP expiration
-		BOOLEAN active
-	}
-
 	products {
 		INTEGER id PK
-		VARCHAR name UK
-		VARCHAR description
+		TEXT name UK
+		TEXT description
 		NUMERIC unit_price
 		INTEGER stock
-		VARCHAR image_url
+		TEXT image_url
 		INTEGER like
 		INTEGER vue
 	}
-
 	transactions {
 		INTEGER id PK
 		INTEGER userId FK
 		NUMERIC total_price
 		TIMESTAMP date
 	}
-
 	product_transactions {
 		INTEGER id PK
 		INTEGER transactionId FK
 		INTEGER productId FK
 		INTEGER quantity
+		NUMERIC unit_price
 	}
-
 	event {
 		INTEGER id PK
-		VARCHAR title
+		TEXT title
 		TIMESTAMP date
 	}
-
 	entries {
 		INTEGER id PK
 		INTEGER eventId FK
 		INTEGER userId FK
-		VARCHAR notes
+		TEXT notes
 		TIMESTAMP date
+		EntryPeriod period
 	}
-
 	decrees {
 		INTEGER id PK
-		VARCHAR title
+		TEXT title
 		INTEGER creatorId FK
-		VARCHAR description
+		TEXT description
 		TIMESTAMP expiration
 		BOOLEAN open
 	}
-
 	votes {
 		INTEGER id PK
 		INTEGER decreeId FK
 		INTEGER userId FK
 		BOOLEAN vote
 	}
-
 	copper_values {
 		INTEGER id PK
 		NUMERIC value
 		NUMERIC trend
 		TIMESTAMP date
 	}
-
 	two_factor_auth {
 		INTEGER id PK
 		INTEGER userId FK
-		VARCHAR code
+		TEXT code
 		BOOLEAN enabled
 		TIMESTAMP expiration
 		TIMESTAMP date
 	}
-
+	promo_codes {
+		INTEGER id PK
+		TEXT code UK
+		NUMERIC discount
+		TIMESTAMP expiration
+		BOOLEAN active
+	}
 	messages {
 		INTEGER id PK
 		INTEGER senderId FK
 		INTEGER receiverId FK
-		VARCHAR content
+		TEXT content
+		TIMESTAMP createdAt
+	}
+	product_likes {
+		INTEGER id PK
+		INTEGER productId FK
+		INTEGER userId FK
+	}
+	logs {
+		INTEGER id PK
+		Type type
+		TEXT message
+		BOOLEAN public
+		INTEGER userId FK
 		TIMESTAMP createdAt
 	}
 ```
