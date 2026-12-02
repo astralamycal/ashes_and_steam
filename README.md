@@ -8,23 +8,23 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
 
 ### Racine du projet
 
-* **`server.js`** : point d'entrée du serveur backend (initialisation de l'application Express, middlewares globaux, branchement des routes et démarrage du serveur HTTP/WebSocket).
-* **`db-schema.md`** : documentation de la base de données PostgreSQL et diagramme relationnel.
-* **`rules.md`** : règles de développement de l'équipe (bonnes pratiques, sécurité/RGPD, clean code, conventions de commits).
+- **`server.js`** : point d'entrée du serveur backend (initialisation de l'application Express, middlewares globaux, branchement des routes et démarrage du serveur HTTP/WebSocket).
+- **`db-schema.md`** : documentation de la base de données PostgreSQL et diagramme relationnel.
+- **`rules.md`** : règles de développement de l'équipe (bonnes pratiques, sécurité/RGPD, clean code, conventions de commits).
 
 ### Code source (`src/`)
 
-* **`src/routers/`** : définition des endpoints de l'API (et des événements temps réel). Les routes restent fines : elles appliquent les middlewares d'authentification, de droits et de validation, puis délèguent au contrôleur.
-* **`src/controllers/`** : gestion des requêtes et réponses HTTP. Récupère les données validées de la requête (`req`), appelle le service métier correspondant et renvoie la réponse JSON avec le bon code HTTP (`200`, `201`, `401`, `403`, `404`, `500`...)[cite: 3].
-* **`src/services/`** : cœur de la logique métier et des règles du domaine (gestion des rôles, authentification/2FA, calcul des prix et remises, achats/transactions, votes sur les décrets, notes de quart, fluctuation de la bourse du cuivre, simulation de toxicité, messagerie/logs)[cite: 3, 4, 5, 6].
-* **`src/models/`** : schémas de validation des entrées (ex. Zod), types/interfaces métier et structures de données manipulées par l'application.
-* **`src/db/`** : configuration et instance unique du client Prisma, connexion à PostgreSQL, scripts de seed et helpers d'accès aux données.
-* **`src/middleware/`** : fonctions intermédiaires Express (vérification de session/2FA, contrôle des 4 niveaux de rôles `Invité`, `Utilisateur`, `Éditeur`, `Administrateur`, validation des requêtes, gestion centralisée des erreurs)[cite: 3].
-* **`src/utils/`** : fonctions utilitaires génériques et réutilisables (formatage de dates, calculs simples, helpers sans logique métier ni dépendance HTTP).
-* **`src/views/`** : interface utilisateur frontend en React :
-  * **`src/views/pages/`** : pages principales de l'application (vitrine, panier/facture, calendrier de rotation, dashboard admin, télégraphe de l'ombre, contact, journal des survivants)[cite: 4, 5, 6].
-  * **`src/views/components/`** *(actuellement `conponents/` à renommer)* : composants React réutilisables (cartes produit, modales, navigation, indicateurs de toxicité et de cours du cuivre)[cite: 5].
-  * **`src/views/assets/`** : fichiers statiques de l'interface (styles CSS 3, icônes SVG, polices, médias)[cite: 4, 7].
+- **`src/routers/`** : définition des endpoints de l'API (et des événements temps réel). Les routes restent fines : elles appliquent les middlewares d'authentification, de droits et de validation, puis délèguent au contrôleur.
+- **`src/controllers/`** : gestion des requêtes et réponses HTTP. Récupère les données validées de la requête (`req`), appelle le service métier correspondant et renvoie la réponse JSON avec le bon code HTTP (`200`, `201`, `401`, `403`, `404`, `500`...)[cite: 3].
+- **`src/services/`** : cœur de la logique métier et des règles du domaine (gestion des rôles, authentification/2FA, calcul des prix et remises, achats/transactions, votes sur les décrets, notes de quart, fluctuation de la bourse du cuivre, simulation de toxicité, messagerie/logs)[cite: 3, 4, 5, 6].
+- **`src/models/`** : schémas de validation des entrées (ex. Zod), types/interfaces métier et structures de données manipulées par l'application.
+- **`src/db/`** : configuration et instance unique du client Prisma, connexion à PostgreSQL, scripts de seed et helpers d'accès aux données.
+- **`src/middleware/`** : fonctions intermédiaires Express (vérification de session/2FA, contrôle des 4 niveaux de rôles `Invité`, `Utilisateur`, `Éditeur`, `Administrateur`, validation des requêtes, gestion centralisée des erreurs)[cite: 3].
+- **`src/utils/`** : fonctions utilitaires génériques et réutilisables (formatage de dates, calculs simples, helpers sans logique métier ni dépendance HTTP).
+- **`src/views/`** : interface utilisateur frontend en React :
+    - **`src/views/pages/`** : pages principales de l'application (vitrine, panier/facture, calendrier de rotation, dashboard admin, télégraphe de l'ombre, contact, journal des survivants)[cite: 4, 5, 6].
+    - **`src/views/components/`** _(actuellement `conponents/` à renommer)_ : composants React réutilisables (cartes produit, modales, navigation, indicateurs de toxicité et de cours du cuivre)[cite: 5].
+    - **`src/views/assets/`** : fichiers statiques de l'interface (styles CSS 3, icônes SVG, polices, médias)[cite: 4, 7].
 
 ---
 

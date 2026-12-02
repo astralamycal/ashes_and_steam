@@ -75,7 +75,11 @@ export class Product {
 
     public setImage_url(value: string): void {
         this.validateString(value, "image_url");
-        try { new URL(value); } catch { throw new Error("image_url doit être une URL valide."); }
+        try {
+            new URL(value);
+        } catch {
+            throw new Error("image_url doit être une URL valide.");
+        }
         this.image_url = value;
     }
 

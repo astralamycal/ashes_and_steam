@@ -3,25 +3,25 @@ export class Router {
 
     addRoute(method: string, path: string, controller: any): void {
         this.routes.push({
-            'method': method,
-            'path': path,
-            'controller': controller
+            method: method,
+            path: path,
+            controller: controller,
         });
     }
 
     post(path: string, controller: any): void {
-        this.addRoute('POST', path, controller);
+        this.addRoute("POST", path, controller);
     }
 
     get(path: string, controller: any): void {
-        this.addRoute('GET', path, controller);
+        this.addRoute("GET", path, controller);
     }
 
     put(path: string, controller: any): void {
-        this.addRoute('PUT', path, controller);
+        this.addRoute("PUT", path, controller);
     }
 
     delete(path: string, controller: any): void {
-        this.addRoute('DELETE', path, controller);
+        this.addRoute("DELETE", path, controller);
     }
 }

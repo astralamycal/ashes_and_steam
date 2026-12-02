@@ -1,0 +1,12 @@
+// Needed for the lint
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "categories": {
+        "correctness": "error"
+    },
+    "rules": {
+        "eslint/no-var": "error",
+        "eslint/prefer-const": "error",
+        "typescript/no-wrapper-object-types": "off"
+    }
+}

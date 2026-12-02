@@ -6,35 +6,35 @@ import type { AuthControllerServices } from "./controllers/AuthController.ts";
 import type { Store } from "express-session";
 
 interface AppOptions {
-  sessionStore?: Store;
-  sessionSecret?: string;
-  secureCookie?: boolean;
-  apiServices?: AuthControllerServices;
+    sessionStore?: Store;
+    sessionSecret?: string;
+    secureCookie?: boolean;
+    apiServices?: AuthControllerServices;
 }
 
 export function createApp(sessionOptions: AppOptions = {}) {
-  const app = express();
+    const app = express();
 
-  app.use(express.json());
-  app.get("/", (_req, res) => {
-    res.send("Hello World!");
-  });
+    app.use(express.json());
+    app.get("/", (_req, res) => {
+        res.send("Hello World!");
+    });
 
-  if (process.env.NODE_ENV === "production") {
-    app.set("trust proxy", 1);
-  }
+    if (process.env.NODE_ENV === "production") {
+        app.set("trust proxy", 1);
+    }
 
-  app.use(
-    "/api",
-    createSessionMiddleware({
-      store: sessionOptions.sessionStore,
-      secret: sessionOptions.sessionSecret,
-      secureCookie: sessionOptions.secureCookie,
-    }),
-    createApiRouter(sessionOptions.apiServices),
-  );
-  app.use("/api", apiNotFoundHandler);
-  app.use("/api", apiErrorHandler);
+    app.use(
+        "/api",
+        createSessionMiddleware({
+            store: sessionOptions.sessionStore,
+            secret: sessionOptions.sessionSecret,
+            secureCookie: sessionOptions.secureCookie,
+        }),
+        createApiRouter(sessionOptions.apiServices),
+    );
+    app.use("/api", apiNotFoundHandler);
+    app.use("/api", apiErrorHandler);
 
-  return app;
+    return app;
 }
