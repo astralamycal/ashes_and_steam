@@ -1,10 +1,5 @@
 import { z } from "zod";
-
-const email = z
-    .string()
-    .trim()
-    .email()
-    .transform((value) => value.toLowerCase());
+import { emailSchema as email } from "./common.schema.ts";
 
 export const registerSchema = z
     .object({
