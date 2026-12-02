@@ -1,7 +1,7 @@
 type ToxicityIndicatorProps = {
-    level: number
-}
+    level: number;
+};
 
 export default function ToxicityIndicator({ level }: ToxicityIndicatorProps) {
-    return <p>Toxicity: {level}</p>
+    return <p>Toxicity: {level}</p>;
 }

@@ -1,15 +1,19 @@
 type NavigationItem<T extends string> = {
-    id: T
-    label: string
-}
+    id: T;
+    label: string;
+};
 
 type NavigationProps<T extends string> = {
-    current: T
-    items: NavigationItem<T>[]
-    onNavigate: (id: T) => void
-}
+    current: T;
+    items: NavigationItem<T>[];
+    onNavigate: (id: T) => void;
+};
 
-export default function Navigation<T extends string>({ current, items, onNavigate }: NavigationProps<T>) {
+export default function Navigation<T extends string>({
+    current,
+    items,
+    onNavigate,
+}: NavigationProps<T>) {
     return (
         <nav>
             {items.map((item) => (
@@ -23,5 +27,5 @@ export default function Navigation<T extends string>({ current, items, onNavigat
                 </button>
             ))}
         </nav>
-    )
+    );
 }

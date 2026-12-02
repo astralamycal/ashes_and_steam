@@ -1,7 +1,7 @@
 type CopperRateIndicatorProps = {
-    rate: number
-}
+    rate: number;
+};
 
 export default function CopperRateIndicator({ rate }: CopperRateIndicatorProps) {
-    return <p>Copper rate: {rate}</p>
+    return <p>Copper rate: {rate}</p>;
 }
