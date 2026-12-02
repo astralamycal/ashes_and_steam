@@ -8,6 +8,7 @@
         "devstart": "tsx watch server.ts",
         "db:generate": "prisma generate --config prisma7.config.ts",
         "pretest": "npm run db:generate",
+        "pretypecheck": "npm run db:generate",
         "lint": "oxlint .",
         "format": "prettier --write .",
         "test": "tsx --test",
