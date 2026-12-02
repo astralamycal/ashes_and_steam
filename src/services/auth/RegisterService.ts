@@ -1,34 +1,38 @@
-import { hashPassword } from "../../utils/SecurityConfig";
-import defaultPrisma from "../../utils/PrismaClient";
-import { Prisma } from "../../../generated/prisma/client";
-
+import { hashPassword } from "../../utils/SecurityConfig.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
 
 export interface UserInput {
-  username: string;
-  email: string;
-  password: string;
-  promoCodeId?: number;
+    username: string;
+    email: string;
+    password: string;
+    promoCodeId?: number;
 }
 
 export class InvalidRegistrationInputError extends Error {
-  constructor(message = "INVALID_REGISTRATION_INPUT") {
-    super(message);
-    this.name = "InvalidRegistrationInputError";
-  }
+    constructor(message = "INVALID_REGISTRATION_INPUT") {
+        super(message);
+        this.name = "InvalidRegistrationInputError";
+    }
 }
 
 export class RegistrationConflictError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "RegistrationConflictError";
-  }
+    constructor(message: string) {
+        super(message);
+        this.name = "RegistrationConflictError";
+    }
 }
 
 export class Register {
-    constructor(private readonly db: typeof defaultPrisma = defaultPrisma) {}
+    constructor(private readonly db = getPrismaClient()) {}
 
     async saveUsertoDB(user: UserInput) {
-        if (!user || typeof user.username !== "string" || typeof user.email !== "string" || typeof user.password !== "string") {
+        if (
+            !user ||
+            typeof user.username !== "string" ||
+            typeof user.email !== "string" ||
+            typeof user.password !== "string"
+        ) {
             throw new InvalidRegistrationInputError();
         }
 
@@ -48,33 +52,36 @@ export class Register {
             throw new InvalidRegistrationInputError("INVALID_EMAIL");
         }
 
-        if (user.promoCodeId !== undefined && (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)) {
+        if (
+            user.promoCodeId !== undefined &&
+            (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)
+        ) {
             throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
         }
 
         const hashedPassword = await hashPassword(password);
-        
-    try {
-      return await this.db.user.create({
-        data: {
-          username,
-          email,
-          password: hashedPassword,
-          role: "User",
-          ...(user.promoCodeId !== undefined && { promoCodeId: user.promoCodeId }),
-        }
-      });
-    } catch (error) {
+
+        try {
+            return await this.db.user.create({
+                data: {
+                    username,
+                    email,
+                    password: hashedPassword,
+                    role: "User",
+                    ...(user.promoCodeId !== undefined && { promoCodeId: user.promoCodeId }),
+                },
+            });
+        } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 const target = error.meta?.target;
                 const fields = Array.isArray(target) ? target : [String(target)];
 
                 if (fields.some((field) => field.includes("email"))) {
-                  throw new RegistrationConflictError("EMAIL_TAKEN");
+                    throw new RegistrationConflictError("EMAIL_TAKEN");
                 }
 
                 if (fields.some((field) => field.includes("username"))) {
-                  throw new RegistrationConflictError("USERNAME_TAKEN");
+                    throw new RegistrationConflictError("USERNAME_TAKEN");
                 }
 
                 throw new RegistrationConflictError("USER_ALREADY_EXISTS");

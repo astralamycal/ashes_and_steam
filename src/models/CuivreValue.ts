@@ -4,12 +4,7 @@ export class CuivreValue {
     private trend: number;
     private date: Date;
 
-    public constructor(data: {
-        id: number;
-        value: number;
-        trend: number;
-        date?: Date;
-    }) {
+    public constructor(data: { id: number; value: number; trend: number; date?: Date }) {
         this.validateInteger(data.id, "id");
         this.id = data.id;
         this.setValue(data.value);
@@ -81,4 +76,3 @@ export class CuivreValue {
         }
     }
 }
-    

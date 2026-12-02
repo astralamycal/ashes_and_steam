@@ -4,12 +4,7 @@ export class Vote {
     private userId: number;
     private vote: boolean;
 
-    public constructor(data: {
-        id: number;
-        decreeId: number;
-        userId: number;
-        vote: boolean;
-    }) {
+    public constructor(data: { id: number; decreeId: number; userId: number; vote: boolean }) {
         this.validateInteger(data.id, "id");
         this.id = data.id;
         this.setDecreeId(data.decreeId);
