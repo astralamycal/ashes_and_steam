@@ -16,9 +16,6 @@ export function createApp(sessionOptions: AppOptions = {}) {
     const app = express();
 
     app.use(express.json());
-    app.get("/", (_req, res) => {
-        res.send("Hello World!");
-    });
 
     if (process.env.NODE_ENV === "production") {
         app.set("trust proxy", 1);

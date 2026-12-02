@@ -1,3 +1,25 @@
+/* Charte graphique temporaire */
+@font-face {
+    font-family: "Kyiv Type Serif";
+    src: url("../fonts/KyivTypeSerif-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-display: swap;
+}
+
 :root {
-    --color-test: red;
+    --color-bg: #181a1c;
+    --color-surface: #2a3b42;
+    --color-surface-secondary: #4f4234;
+    --color-border: #4f4234;
+    --color-text: #dcd7ce;
+    --color-button: #8c4924;
+    --color-button-secondary: #5d693e;
+    --color-disabled: #262c1b;
+    --color-hover: #424d2b;
+    --color-focus: #869458;
+    --color-detail: #6e7a48;
+
+    --font-ui: Inter, system-ui, sans-serif;
+    --font-content: "Kyiv Type Serif", Georgia, serif;
+    --font-content-weight: 400;
 }
