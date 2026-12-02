@@ -1,11 +1,11 @@
-import { useState } from "react"
-import CopperRateIndicator from "../components/CopperRateIndicator"
-import Modal from "../components/Modal"
-import ProductCard from "../components/ProductCard"
-import ToxicityIndicator from "../components/ToxicityIndicator"
+import { useState } from "react";
+import CopperRateIndicator from "../components/CopperRateIndicator";
+import Modal from "../components/Modal";
+import ProductCard from "../components/ProductCard";
+import ToxicityIndicator from "../components/ToxicityIndicator";
 
 export default function StorefrontPage() {
-    const [detailsOpen, setDetailsOpen] = useState(false)
+    const [detailsOpen, setDetailsOpen] = useState(false);
 
     return (
         <>
@@ -21,5 +21,5 @@ export default function StorefrontPage() {
                 <p>12 cuivre</p>
             </Modal>
         </>
-    )
+    );
 }

@@ -18,7 +18,7 @@ const pages = {
     adminDashboard: AdminDashboardPage,
 };
 
-type PageId = keyof typeof pages
+type PageId = keyof typeof pages;
 
 const navigationItems: { id: PageId; label: string }[] = [
     { id: "storefront", label: "Storefront" },
@@ -28,16 +28,16 @@ const navigationItems: { id: PageId; label: string }[] = [
     { id: "shadowTelegraph", label: "Shadow telegraph" },
     { id: "contact", label: "Contact" },
     { id: "survivors", label: "Survivors journal" },
-]
+];
 
 export default function App() {
-    const [page, setPage] = useState<PageId>("storefront")
-    const Page = pages[page]
+    const [page, setPage] = useState<PageId>("storefront");
+    const Page = pages[page];
 
     return (
         <>
             <Navigation current={page} items={navigationItems} onNavigate={setPage} />
             <Page />
         </>
-    )
+    );
 }
