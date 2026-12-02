@@ -43,6 +43,6 @@ function createPostgresStore(): Store {
 
     return new PostgresSessionStore({
         conString: connectionString,
-        createTableIfMissing: true,
+        createTableIfMissing: false,
     });
 }
