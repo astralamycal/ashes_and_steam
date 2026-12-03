@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
+import LoginPage from "../src/views/pages/LoginPage.tsx";
+import RegisterPage from "../src/views/pages/RegisterPage.tsx";
+import TwoFactorPage from "../src/views/pages/TwoFactorPage.tsx";
+import { passwordStrength } from "../src/views/passwordStrength.ts";
+
+const render = (page: () => ReactElement) =>
+    renderToStaticMarkup(createElement(MemoryRouter, null, createElement(page)));
+
+const input = (html: string, name: string) =>
+    html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+
+test("registration asks for an account, an optional promo code and consent", () => {
+    const html = render(RegisterPage);
+
+    for (const name of ["username", "email", "password", "consent"]) {
+        assert.match(input(html, name), /required=""/);
+    }
+    assert.ok(input(html, "promoCode"));
+    assert.doesNotMatch(input(html, "promoCode"), /required/);
+    assert.equal(input(html, "confirmPassword"), "");
+    assert.match(html, /Why register\?/);
+});
+
+test("login hides the password, marks the first step and links to registration", () => {
+    const html = render(LoginPage);
+
+    assert.match(input(html, "password"), /type="password"/);
+    assert.match(input(html, "remember"), /role="switch"/);
+    assert.match(html, /aria-current="step">Credentials/);
+    assert.match(html, /href="\/register"/);
+});
+
+test("the 2FA page expects 6 digits and blocks resending at first", () => {
+    const html = render(TwoFactorPage);
+
+    assert.match(input(html, "code"), /pattern="\[0-9\]\{6\}"/);
+    assert.match(input(html, "code"), /class="field-control auth-code"/);
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Resend in 0:45/);
+    assert.match(html, /aria-current="step">E-mail code/);
+});
+
+test("password strength grows with length and variety", () => {
+    assert.deepEqual(passwordStrength("Ab1"), { score: 0, label: "too short" });
+    assert.deepEqual(passwordStrength("abcdefgh"), { score: 1, label: "fair" });
+    assert.deepEqual(passwordStrength("Abcdefg1"), { score: 3, label: "good" });
+    assert.deepEqual(passwordStrength("Abcdefghijk1"), { score: 4, label: "strong" });
+});

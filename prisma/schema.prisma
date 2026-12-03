@@ -18,17 +18,30 @@ enum Roles {
     Admin
 } 
 
-enum EntryPeriod {
-  MORNING
-  EVENING
-}
-
 enum Type {
   INFO
   WARNING
   ERROR
 }
 
+enum Status {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+}
+
+enum Shift {
+  MATIN
+  SOIR
+}
+
+enum EventType {
+  RAVITAILLEMENT
+  MAINTENANCE
+  COUVRE_FEU
+  AUTRE
+}
 model User {
     id       Int      @id @default(autoincrement())
     role     Roles    @default(User)
@@ -50,6 +63,7 @@ model User {
     received_messages Message[] @relation("ReceivedMessages")
     product_likes ProductLike[]
     logs Log[]
+    cart Cart?
 
     @@index([role])
     @@index([wallet])
@@ -61,29 +75,49 @@ model Product {
   id Int @id @default(autoincrement())
   name String @unique
   description String
+  category_id Int
   unit_price Decimal @db.Decimal(10, 2)
   stock Int
   image_url String
   like Int @default(0)
   vue Int @default(0)
 
+  category Category @relation(fields: [category_id], references: [id])
   productTransactions ProductTransaction[]
   productLikes ProductLike[]
+  cartProducts CartProducts[]
+  productPrice ProductPrice[]
+
+  @@index([category_id])
   
   @@map("products")
+}
+
+model Category {
+  id Int @id @default(autoincrement())
+  name String @unique
+  products Product[]
+
+  @@map("categories")
 }
 
 model Transaction {
   id Int @id @default(autoincrement())
   user_id Int
   total_price Decimal @db.Decimal(10, 2)
+  discountAmount Decimal @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  promo_code_id Int?
+  status Status @default(PENDING)
+  stripeSessionId String? @map("stripe_session_id")
   products ProductTransaction[]
   date DateTime @default(now())
 
 
   user User @relation(fields: [user_id], references: [id])
+  promoCode PromoCode? @relation(fields: [promo_code_id], references: [id])
 
-
+  @@index([promo_code_id])
+  @@unique([stripeSessionId])
   @@index([user_id])
   
   @@map("transactions")
@@ -94,7 +128,7 @@ model ProductTransaction {
   transaction_id Int
   product_id Int
   quantity Int
-  unit_price Decimal @db.Decimal(10, 2)
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
 
 
   transaction Transaction @relation(fields: [transaction_id], references: [id])
@@ -108,8 +142,9 @@ model ProductTransaction {
 model Event {
   id Int @id @default(autoincrement())
   title String
+  type EventType
   entries Entry[]
-  date DateTime @default(now())
+  date DateTime
 
   @@index([date])
   @@map("event")
@@ -117,17 +152,18 @@ model Event {
 
 model Entry {
   id Int @id @default(autoincrement())
-  event_id Int
-  user_id Int
+  eventId Int? @map("event_id")
+  userId Int @map("user_id")
   notes String
-  date DateTime @default(now())
-  period EntryPeriod
+  date DateTime @db.Date
+  shift Shift
 
-  event Event @relation(fields: [event_id], references: [id])
-  user User @relation(fields: [user_id], references: [id])
+  event Event? @relation(fields: [eventId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 
-  @@index([event_id])
-  @@index([user_id])
+  @@unique([userId, date, shift])
+  @@index([eventId])
+  @@index([userId])
   @@index([date])
   
   @@map("entries")
@@ -173,12 +209,13 @@ model CopperValue {
 model TwoFactorAuth {
   id Int @id @default(autoincrement())
   user_id Int
-  code String
-  enabled Boolean @default(false)
+  codeHash String @map("code_hash")
+  usedAt DateTime? @map("used_at")
+  enabled Boolean @default(false) // Whether two-factor authentication is enabled for the user.
   expiration DateTime
 
   date DateTime @default(now())
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@index([user_id])
   @@map("two_factor_auth")
 }
@@ -193,6 +230,7 @@ model PromoCode {
 
   authorized_users User[] @relation("AuthorizedCodes")
   users User[] @relation("UsedPromoCode")
+  transactions Transaction[]
 
 
   @@map("promo_codes")
@@ -248,4 +286,42 @@ model Session {
 
   @@index([expire], map: "IDX_session_expire")
   @@map("session")
+}
+
+model Cart {
+    id Int @id @default(autoincrement())
+    user_id Int
+
+    user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+    products CartProducts[]
+
+    @@unique([user_id])
+    @@index([user_id])
+    @@map("cart")
+}
+
+model CartProducts {
+    id Int @id @default(autoincrement())
+    cart_id Int
+    product_id Int
+    quantity Int
+
+    cart Cart @relation(fields: [cart_id], references: [id], onDelete: Cascade)
+    product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+    @@unique([cart_id, product_id])
+    @@index([product_id])
+    @@map("cart_products")
+}
+
+model ProductPrice {
+    id Int @id @default(autoincrement())
+    product_id Int
+    price Decimal @db.Decimal(10, 2)
+    created_at DateTime @default(now())
+
+    product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+    @@index([product_id, created_at])
+    @@map("product_prices")
 }

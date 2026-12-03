@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import Button from "./Button.tsx";
 
 type ModalProps = {
     title: string;
@@ -8,17 +9,26 @@ type ModalProps = {
 };
 
 export default function Modal({ title, open, onClose, children }: ModalProps) {
-    if (!open) {
-        return null;
-    }
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const titleId = useId();
+
+    // showModal() fournit le piège à focus, la touche Échap et le retour du focus.
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (open && !dialog?.open) {
+            dialog?.showModal();
+        } else if (!open) {
+            dialog?.close();
+        }
+    }, [open]);
 
     return (
-        <dialog open>
-            <h2>{title}</h2>
+        <dialog className="modal" ref={dialogRef} onClose={onClose} aria-labelledby={titleId}>
+            <h2 id={titleId}>{title}</h2>
             {children}
-            <button type="button" onClick={onClose}>
+            <Button variant="secondary" onClick={() => dialogRef.current?.close()}>
                 Close
-            </button>
+            </Button>
         </dialog>
     );
 }

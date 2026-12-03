@@ -7,14 +7,16 @@
         "dev": "vite",
         "build": "npm run db:generate && tsc -b && vite build",
         "preview": "vite preview",
+        "prestart": "npm run db:generate",
         "start": "tsx server.ts",
+        "predevstart": "npm run db:generate",
         "devstart": "tsx watch server.ts",
         "db:generate": "prisma generate --config prisma7.config.ts",
         "pretest": "npm run db:generate",
         "pretypecheck": "npm run db:generate",
         "lint": "oxlint .",
         "format": "prettier --write .",
-        "test": "tsx --test",
+        "test": "tsx --tsconfig tsconfig.app.json --test",
         "typecheck": "tsc -b"
     },
     "repository": {

@@ -1,15 +1,14 @@
 import express from "express";
 import { apiErrorHandler, apiNotFoundHandler } from "./middlewares/errors.ts";
 import { createSessionMiddleware } from "./middlewares/session.ts";
-import { createApiRouter } from "./routers/API.ts";
-import type { AuthControllerServices } from "./controllers/AuthController.ts";
+import { API, type ApiServices } from "./routers/API.ts";
 import type { Store } from "express-session";
 
 interface AppOptions {
     sessionStore?: Store;
     sessionSecret?: string;
     secureCookie?: boolean;
-    apiServices?: AuthControllerServices;
+    apiServices?: ApiServices;
 }
 
 export function createApp(sessionOptions: AppOptions = {}) {
@@ -31,7 +30,7 @@ export function createApp(sessionOptions: AppOptions = {}) {
             secret: sessionOptions.sessionSecret,
             secureCookie: sessionOptions.secureCookie,
         }),
-        createApiRouter(sessionOptions.apiServices),
+        new API(sessionOptions.apiServices).router,
     );
     app.use("/api", apiNotFoundHandler);
     app.use("/api", apiErrorHandler);

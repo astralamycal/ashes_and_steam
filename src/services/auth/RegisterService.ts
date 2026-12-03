@@ -1,12 +1,24 @@
 import { hashPassword } from "../../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
-import { Prisma } from "../../../generated/prisma/client.ts";
+import { Prisma, type User } from "../../../generated/prisma/client.ts";
+
+interface RegisterDatabase {
+    promoCode: {
+        findUnique(args: {
+            where: { id: number };
+            select: { id: true };
+        }): Promise<{ id: number } | null>;
+    };
+    user: {
+        create(args: { data: Prisma.UserUncheckedCreateInput }): Promise<User>;
+    };
+}
 
 export interface UserInput {
     username: string;
     email: string;
     password: string;
-    promoCodeId?: number;
+    promo_code_id?: number;
 }
 
 export class InvalidRegistrationInputError extends Error {
@@ -24,7 +36,7 @@ export class RegistrationConflictError extends Error {
 }
 
 export class Register {
-    constructor(private readonly db = getPrismaClient()) {}
+    constructor(private readonly db: RegisterDatabase = getPrismaClient()) {}
 
     async saveUsertoDB(user: UserInput) {
         if (
@@ -53,26 +65,45 @@ export class Register {
         }
 
         if (
-            user.promoCodeId !== undefined &&
-            (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)
+            user.promo_code_id !== undefined &&
+            (!Number.isInteger(user.promo_code_id) || user.promo_code_id <= 0)
         ) {
             throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
         }
 
+        if (user.promo_code_id !== undefined) {
+            const promoCode = await this.db.promoCode.findUnique({
+                where: { id: user.promo_code_id },
+                select: { id: true },
+            });
+            if (!promoCode) {
+                throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+            }
+        }
+
         const hashedPassword = await hashPassword(password);
+        const data: Prisma.UserUncheckedCreateInput = {
+            username,
+            email,
+            password: hashedPassword,
+            role: "User",
+            ...(user.promo_code_id !== undefined && {
+                promo_code_id: user.promo_code_id,
+            }),
+        };
 
         try {
-            return await this.db.user.create({
-                data: {
-                    username,
-                    email,
-                    password: hashedPassword,
-                    role: "User",
-                    ...(user.promoCodeId !== undefined && { promoCodeId: user.promoCodeId }),
-                },
-            });
+            return await this.db.user.create({ data });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code === "P2003" && user.promo_code_id !== undefined) {
+                    throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+                }
+
+                if (error.code !== "P2002") {
+                    throw error;
+                }
+
                 const target = error.meta?.target;
                 const fields = Array.isArray(target) ? target : [String(target)];
 

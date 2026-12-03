@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router";
+import { Link, Outlet } from "react-router";
 import { api } from "../api";
-import Navigation, { type Role } from "./Navigation";
+import { currentReading } from "../mocks/air.ts";
+import RedAlertBanner from "./RedAlertBanner.tsx";
+import Sidebar from "./Sidebar";
+import type { Role } from "./sidebarItems";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
@@ -19,14 +22,20 @@ export default function Layout() {
 
     return (
         <div className="layout">
-            <a className="skip-link" href="#contenu">
-                Aller au contenu
+            <a className="skip-link" href="#content">
+                Skip to content
             </a>
+            <RedAlertBanner level={currentReading.sulfur} />
             <header className="layout-header">
                 <strong>Ashes &amp; Steam</strong>
-                <Navigation role={role} />
+                <Sidebar role={role} />
+                {role === "Guest" && (
+                    <nav className="layout-account" aria-label="Account">
+                        <Link to="/login">Log in</Link> <Link to="/register">Sign up</Link>
+                    </nav>
+                )}
             </header>
-            <main className="layout-main" id="contenu">
+            <main className="layout-main" id="content">
                 <Outlet />
             </main>
             <footer className="layout-footer">

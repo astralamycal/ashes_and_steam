@@ -2,10 +2,16 @@
 CREATE TYPE "Roles" AS ENUM ('User', 'Editor', 'Admin');
 
 -- CreateEnum
-CREATE TYPE "EntryPeriod" AS ENUM ('MORNING', 'EVENING');
+CREATE TYPE "Type" AS ENUM ('INFO', 'WARNING', 'ERROR');
 
 -- CreateEnum
-CREATE TYPE "Type" AS ENUM ('INFO', 'WARNING', 'ERROR');
+CREATE TYPE "Status" AS ENUM ('PENDING', 'PAID', 'FAILED', 'CANCELED');
+
+-- CreateEnum
+CREATE TYPE "Shift" AS ENUM ('MATIN', 'SOIR');
+
+-- CreateEnum
+CREATE TYPE "EventType" AS ENUM ('RAVITAILLEMENT', 'MAINTENANCE', 'COUVRE_FEU', 'AUTRE');
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -39,6 +45,10 @@ CREATE TABLE "transactions" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
     "total_price" DECIMAL(10,2) NOT NULL,
+    "discount_amount" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "promo_code_id" INTEGER,
+    "status" "Status" NOT NULL DEFAULT 'PENDING',
+    "stripe_session_id" TEXT,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "transactions_pkey" PRIMARY KEY ("id")
@@ -59,7 +69,8 @@ CREATE TABLE "product_transactions" (
 CREATE TABLE "event" (
     "id" SERIAL NOT NULL,
     "title" TEXT NOT NULL,
-    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "type" "EventType" NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "event_pkey" PRIMARY KEY ("id")
 );
@@ -67,11 +78,11 @@ CREATE TABLE "event" (
 -- CreateTable
 CREATE TABLE "entries" (
     "id" SERIAL NOT NULL,
-    "event_id" INTEGER NOT NULL,
+    "event_id" INTEGER,
     "user_id" INTEGER NOT NULL,
     "notes" TEXT NOT NULL,
-    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "period" "EntryPeriod" NOT NULL,
+    "date" DATE NOT NULL,
+    "shift" "Shift" NOT NULL,
 
     CONSTRAINT "entries_pkey" PRIMARY KEY ("id")
 );
@@ -112,7 +123,8 @@ CREATE TABLE "copper_values" (
 CREATE TABLE "two_factor_auth" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
-    "code" TEXT NOT NULL,
+    "code_hash" TEXT NOT NULL,
+    "used_at" TIMESTAMP(3),
     "enabled" BOOLEAN NOT NULL DEFAULT false,
     "expiration" TIMESTAMP(3) NOT NULL,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -173,6 +185,34 @@ CREATE TABLE "session" (
 );
 
 -- CreateTable
+CREATE TABLE "cart" (
+    "id" SERIAL NOT NULL,
+    "user_id" INTEGER NOT NULL,
+
+    CONSTRAINT "cart_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "cart_products" (
+    "id" SERIAL NOT NULL,
+    "cart_id" INTEGER NOT NULL,
+    "product_id" INTEGER NOT NULL,
+    "quantity" INTEGER NOT NULL,
+
+    CONSTRAINT "cart_products_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "product_prices" (
+    "id" SERIAL NOT NULL,
+    "product_id" INTEGER NOT NULL,
+    "price" DECIMAL(10,2) NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "product_prices_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_AuthorizedCodes" (
     "A" INTEGER NOT NULL,
     "B" INTEGER NOT NULL,
@@ -196,7 +236,13 @@ CREATE INDEX "users_wallet_idx" ON "users"("wallet");
 CREATE UNIQUE INDEX "products_name_key" ON "products"("name");
 
 -- CreateIndex
+CREATE INDEX "transactions_promo_code_id_idx" ON "transactions"("promo_code_id");
+
+-- CreateIndex
 CREATE INDEX "transactions_user_id_idx" ON "transactions"("user_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "transactions_stripe_session_id_key" ON "transactions"("stripe_session_id");
 
 -- CreateIndex
 CREATE INDEX "product_transactions_transaction_id_idx" ON "product_transactions"("transaction_id");
@@ -215,6 +261,9 @@ CREATE INDEX "entries_user_id_idx" ON "entries"("user_id");
 
 -- CreateIndex
 CREATE INDEX "entries_date_idx" ON "entries"("date");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "entries_user_id_date_shift_key" ON "entries"("user_id", "date", "shift");
 
 -- CreateIndex
 CREATE INDEX "decrees_open_idx" ON "decrees"("open");
@@ -256,6 +305,21 @@ CREATE INDEX "logs_public_idx" ON "logs"("public");
 CREATE INDEX "IDX_session_expire" ON "session"("expire");
 
 -- CreateIndex
+CREATE INDEX "cart_user_id_idx" ON "cart"("user_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "cart_user_id_key" ON "cart"("user_id");
+
+-- CreateIndex
+CREATE INDEX "cart_products_product_id_idx" ON "cart_products"("product_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "cart_products_cart_id_product_id_key" ON "cart_products"("cart_id", "product_id");
+
+-- CreateIndex
+CREATE INDEX "product_prices_product_id_created_at_idx" ON "product_prices"("product_id", "created_at");
+
+-- CreateIndex
 CREATE INDEX "_AuthorizedCodes_B_index" ON "_AuthorizedCodes"("B");
 
 -- AddForeignKey
@@ -265,13 +329,16 @@ ALTER TABLE "users" ADD CONSTRAINT "users_promo_code_id_fkey" FOREIGN KEY ("prom
 ALTER TABLE "transactions" ADD CONSTRAINT "transactions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "transactions" ADD CONSTRAINT "transactions_promo_code_id_fkey" FOREIGN KEY ("promo_code_id") REFERENCES "promo_codes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "product_transactions" ADD CONSTRAINT "product_transactions_transaction_id_fkey" FOREIGN KEY ("transaction_id") REFERENCES "transactions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "product_transactions" ADD CONSTRAINT "product_transactions_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "entries" ADD CONSTRAINT "entries_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "event"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "entries" ADD CONSTRAINT "entries_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "event"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "entries" ADD CONSTRAINT "entries_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -286,7 +353,7 @@ ALTER TABLE "votes" ADD CONSTRAINT "votes_decree_id_fkey" FOREIGN KEY ("decree_i
 ALTER TABLE "votes" ADD CONSTRAINT "votes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "two_factor_auth" ADD CONSTRAINT "two_factor_auth_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "two_factor_auth" ADD CONSTRAINT "two_factor_auth_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "messages" ADD CONSTRAINT "messages_sender_id_fkey" FOREIGN KEY ("sender_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -302,6 +369,18 @@ ALTER TABLE "product_likes" ADD CONSTRAINT "product_likes_user_id_fkey" FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE "logs" ADD CONSTRAINT "logs_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cart" ADD CONSTRAINT "cart_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "cart"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "product_prices" ADD CONSTRAINT "product_prices_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_AuthorizedCodes" ADD CONSTRAINT "_AuthorizedCodes_A_fkey" FOREIGN KEY ("A") REFERENCES "promo_codes"("id") ON DELETE CASCADE ON UPDATE CASCADE;
