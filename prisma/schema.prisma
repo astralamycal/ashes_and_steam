@@ -196,12 +196,13 @@ model CopperValue {
 model TwoFactorAuth {
   id Int @id @default(autoincrement())
   user_id Int
-  code String
-  enabled Boolean @default(false)
+  codeHash String @map("code_hash")
+  usedAt DateTime? @map("used_at")
+  enabled Boolean @default(false) // Whether two-factor authentication is enabled for the user.
   expiration DateTime
 
   date DateTime @default(now())
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@index([user_id])
   @@map("two_factor_auth")
 }

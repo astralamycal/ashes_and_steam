@@ -2,13 +2,16 @@
 CREATE TYPE "Roles" AS ENUM ('User', 'Editor', 'Admin');
 
 -- CreateEnum
-CREATE TYPE "EntryPeriod" AS ENUM ('MORNING', 'EVENING');
-
--- CreateEnum
 CREATE TYPE "Type" AS ENUM ('INFO', 'WARNING', 'ERROR');
 
 -- CreateEnum
 CREATE TYPE "Status" AS ENUM ('PENDING', 'PAID', 'FAILED', 'CANCELED');
+
+-- CreateEnum
+CREATE TYPE "Shift" AS ENUM ('MATIN', 'SOIR');
+
+-- CreateEnum
+CREATE TYPE "EventType" AS ENUM ('RAVITAILLEMENT', 'MAINTENANCE', 'COUVRE_FEU', 'AUTRE');
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -66,7 +69,8 @@ CREATE TABLE "product_transactions" (
 CREATE TABLE "event" (
     "id" SERIAL NOT NULL,
     "title" TEXT NOT NULL,
-    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "type" "EventType" NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "event_pkey" PRIMARY KEY ("id")
 );
@@ -74,11 +78,11 @@ CREATE TABLE "event" (
 -- CreateTable
 CREATE TABLE "entries" (
     "id" SERIAL NOT NULL,
-    "event_id" INTEGER NOT NULL,
+    "event_id" INTEGER,
     "user_id" INTEGER NOT NULL,
     "notes" TEXT NOT NULL,
-    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "period" "EntryPeriod" NOT NULL,
+    "date" DATE NOT NULL,
+    "shift" "Shift" NOT NULL,
 
     CONSTRAINT "entries_pkey" PRIMARY KEY ("id")
 );
@@ -119,7 +123,8 @@ CREATE TABLE "copper_values" (
 CREATE TABLE "two_factor_auth" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
-    "code" TEXT NOT NULL,
+    "code_hash" TEXT NOT NULL,
+    "used_at" TIMESTAMP(3),
     "enabled" BOOLEAN NOT NULL DEFAULT false,
     "expiration" TIMESTAMP(3) NOT NULL,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -248,6 +253,9 @@ CREATE INDEX "entries_user_id_idx" ON "entries"("user_id");
 CREATE INDEX "entries_date_idx" ON "entries"("date");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "entries_user_id_date_shift_key" ON "entries"("user_id", "date", "shift");
+
+-- CreateIndex
 CREATE INDEX "decrees_open_idx" ON "decrees"("open");
 
 -- CreateIndex
@@ -317,7 +325,7 @@ ALTER TABLE "product_transactions" ADD CONSTRAINT "product_transactions_transact
 ALTER TABLE "product_transactions" ADD CONSTRAINT "product_transactions_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "entries" ADD CONSTRAINT "entries_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "event"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "entries" ADD CONSTRAINT "entries_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "event"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "entries" ADD CONSTRAINT "entries_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -332,7 +340,7 @@ ALTER TABLE "votes" ADD CONSTRAINT "votes_decree_id_fkey" FOREIGN KEY ("decree_i
 ALTER TABLE "votes" ADD CONSTRAINT "votes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "two_factor_auth" ADD CONSTRAINT "two_factor_auth_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "two_factor_auth" ADD CONSTRAINT "two_factor_auth_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "messages" ADD CONSTRAINT "messages_sender_id_fkey" FOREIGN KEY ("sender_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
