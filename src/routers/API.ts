@@ -4,21 +4,9 @@ import { AuthController, type AuthControllerServices } from "../controllers/Auth
 import { CartController, type CartControllerServices } from "../controllers/CartController.ts";
 import { requireAuthenticated } from "../middlewares/auth.ts";
 import { validateBody } from "../middlewares/validateBody.ts";
+import { registerSchema } from "../models/auth.schema.ts";
 
 export interface ApiServices extends AuthControllerServices, CartControllerServices {}
-
-const registerBody = z
-    .object({
-        username: z.string().trim().min(1).max(255),
-        email: z
-            .string()
-            .trim()
-            .email()
-            .transform((email) => email.toLowerCase()),
-        password: z.string().min(8),
-        promoCodeId: z.number().int().positive().optional(),
-    })
-    .strict();
 
 const addCartItemBody = z
     .object({
@@ -56,7 +44,7 @@ export class API {
             res.status(200).json({ data: { status: "ok" } });
         });
 
-        router.post("/auth/register", validateBody(registerBody), auth.register);
+        router.post("/auth/register", validateBody(registerSchema), auth.register);
         router.post("/auth/login", validateBody(loginBody), auth.login);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);

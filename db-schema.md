@@ -295,9 +295,10 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 ```mermaid
 erDiagram
     users }o--o| promo_codes : uses
-    users }o--o{ promo_codes : authorized_codes
+    promo_codes ||--o{ _AuthorizedCodes : authorized_by
+    users ||--o{ _AuthorizedCodes : authorizes
     users ||--o{ transactions : places
-    promo_codes }o--o{ transactions : applied_to
+    promo_codes o|--o{ transactions : applied_to
     transactions ||--o{ product_transactions : contains
     products ||--o{ product_transactions : purchased
     event o|--o{ entries : linked_to
@@ -389,7 +390,8 @@ erDiagram
     two_factor_auth {
         INTEGER id PK
         INTEGER user_id FK
-        TEXT code
+        TEXT code_hash
+        TIMESTAMP used_at
         BOOLEAN enabled
         TIMESTAMP expiration
         TIMESTAMP date
@@ -400,6 +402,10 @@ erDiagram
         NUMERIC discount
         TIMESTAMP expiration
         BOOLEAN active
+    }
+    _AuthorizedCodes {
+        INTEGER A PK, FK
+        INTEGER B PK, FK
     }
     messages {
         INTEGER id PK
@@ -424,7 +430,7 @@ erDiagram
     session {
         VARCHAR sid PK
         JSON sess
-        TIMESTAMP expire
+        TIMESTAMP(6) expire
     }
     cart {
         INTEGER id PK
