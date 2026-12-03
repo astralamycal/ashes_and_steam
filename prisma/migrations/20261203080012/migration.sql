@@ -173,6 +173,24 @@ CREATE TABLE "session" (
 );
 
 -- CreateTable
+CREATE TABLE "Cart" (
+    "id" SERIAL NOT NULL,
+    "user_id" INTEGER NOT NULL,
+
+    CONSTRAINT "Cart_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "cart_products" (
+    "id" SERIAL NOT NULL,
+    "cart_id" INTEGER NOT NULL,
+    "product_id" INTEGER NOT NULL,
+    "quantity" INTEGER NOT NULL,
+
+    CONSTRAINT "cart_products_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_AuthorizedCodes" (
     "A" INTEGER NOT NULL,
     "B" INTEGER NOT NULL,
@@ -256,6 +274,18 @@ CREATE INDEX "logs_public_idx" ON "logs"("public");
 CREATE INDEX "IDX_session_expire" ON "session"("expire");
 
 -- CreateIndex
+CREATE INDEX "Cart_user_id_idx" ON "Cart"("user_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Cart_user_id_key" ON "Cart"("user_id");
+
+-- CreateIndex
+CREATE INDEX "cart_products_product_id_idx" ON "cart_products"("product_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "cart_products_cart_id_product_id_key" ON "cart_products"("cart_id", "product_id");
+
+-- CreateIndex
 CREATE INDEX "_AuthorizedCodes_B_index" ON "_AuthorizedCodes"("B");
 
 -- AddForeignKey
@@ -302,6 +332,15 @@ ALTER TABLE "product_likes" ADD CONSTRAINT "product_likes_user_id_fkey" FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE "logs" ADD CONSTRAINT "logs_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cart" ADD CONSTRAINT "Cart_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "Cart"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_AuthorizedCodes" ADD CONSTRAINT "_AuthorizedCodes_A_fkey" FOREIGN KEY ("A") REFERENCES "promo_codes"("id") ON DELETE CASCADE ON UPDATE CASCADE;
