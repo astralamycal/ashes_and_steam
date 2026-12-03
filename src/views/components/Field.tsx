@@ -15,13 +15,15 @@ export default function Field({ label, error, ...control }: FieldProps) {
         "aria-describedby": error ? errorId : undefined,
     };
 
+    const controlClass = control.className ? `field-control ${control.className}` : "field-control";
+
     let input;
     if (control.multiline) {
         const { multiline: _, ...props } = control;
-        input = <textarea className="field-control" {...props} {...shared} />;
+        input = <textarea {...props} {...shared} className={controlClass} />;
     } else {
         const { multiline: _, ...props } = control;
-        input = <input className="field-control" {...props} {...shared} />;
+        input = <input {...props} {...shared} className={controlClass} />;
     }
 
     return (

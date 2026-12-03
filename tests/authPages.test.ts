@@ -6,37 +6,47 @@ import { MemoryRouter } from "react-router";
 import LoginPage from "../src/views/pages/LoginPage.tsx";
 import RegisterPage from "../src/views/pages/RegisterPage.tsx";
 import TwoFactorPage from "../src/views/pages/TwoFactorPage.tsx";
+import { passwordStrength } from "../src/views/passwordStrength.ts";
 
 const render = (page: () => ReactElement) =>
     renderToStaticMarkup(createElement(MemoryRouter, null, createElement(page)));
 
-test("every register field is labelled and required", () => {
-    const html = render(RegisterPage);
-    const inputs = html.match(/<input[^>]*>/g) ?? [];
+const input = (html: string, name: string) =>
+    html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
 
-    assert.equal(inputs.length, 5);
-    for (const input of inputs) assert.match(input, /required=""/);
-    const ids = [...html.matchAll(/<input[^>]*\sid="([^"]+)"/g)].map(([, id]) => id);
-    assert.equal(ids.length, 4);
-    for (const id of ids) assert.ok(html.includes(`for="${id}"`));
-    assert.match(html, /<label class="auth-consent"><input type="checkbox"/);
-    assert.match(html, /href="\/login"/);
+test("registration asks for an account, an optional promo code and consent", () => {
+    const html = render(RegisterPage);
+
+    for (const name of ["username", "email", "password", "consent"]) {
+        assert.match(input(html, name), /required=""/);
+    }
+    assert.ok(input(html, "promoCode"));
+    assert.doesNotMatch(input(html, "promoCode"), /required/);
+    assert.equal(input(html, "confirmPassword"), "");
+    assert.match(html, /Why register\?/);
 });
 
-test("the login page asks for an e-mail and a password, and links to register", () => {
+test("login hides the password, marks the first step and links to registration", () => {
     const html = render(LoginPage);
 
-    assert.equal((html.match(/<input[^>]*required=""/g) ?? []).length, 2);
-    assert.match(html, /type="email"/);
-    assert.match(html, /autoComplete="current-password"/i);
+    assert.match(input(html, "password"), /type="password"/);
+    assert.match(input(html, "remember"), /role="switch"/);
+    assert.match(html, /aria-current="step">Credentials/);
     assert.match(html, /href="\/register"/);
 });
 
-test("the 2FA page has one required code field and a resend button that does not submit", () => {
+test("the 2FA page expects 6 digits and blocks resending at first", () => {
     const html = render(TwoFactorPage);
 
-    assert.equal((html.match(/<input[^>]*required=""/g) ?? []).length, 1);
-    assert.match(html, /autoComplete="one-time-code"/i);
-    assert.match(html, /<button type="button"[^>]*>Resend e-mail/);
-    assert.match(html, /<button type="submit"[^>]*>Enter/);
+    assert.match(input(html, "code"), /pattern="\[0-9\]\{6\}"/);
+    assert.match(input(html, "code"), /class="field-control auth-code"/);
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Resend in 0:45/);
+    assert.match(html, /aria-current="step">E-mail code/);
+});
+
+test("password strength grows with length and variety", () => {
+    assert.deepEqual(passwordStrength("Ab1"), { score: 0, label: "too short" });
+    assert.deepEqual(passwordStrength("abcdefgh"), { score: 1, label: "fair" });
+    assert.deepEqual(passwordStrength("Abcdefg1"), { score: 3, label: "good" });
+    assert.deepEqual(passwordStrength("Abcdefghijk1"), { score: 4, label: "strong" });
 });
