@@ -1,19 +1,36 @@
+import { Prisma, type User } from "../../generated/prisma/client.ts";
 import { hashPassword } from "../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 
-type UserClient = {
+export interface CreateUserInput {
+    username: string;
+    email: string;
+    password: string;
+    role?: Prisma.UserUncheckedCreateInput["role"];
+    wallet?: number | string | Prisma.Decimal | null;
+    promo_code_id?: number | null;
+}
+
+export type UpdateUserInput = Partial<
+    Pick<CreateUserInput, "username" | "email" | "role" | "wallet" | "promo_code_id">
+> & { password?: string };
+
+interface UserClient {
     user: {
-        create(args: { data: any }): Promise<any>;
-        findUnique(args: { where: any }): Promise<any>;
-        update(args: { where: any; data: any }): Promise<any>;
-        delete(args: { where: any }): Promise<any>;
+        create(args: { data: CreateUserInput }): Promise<User>;
+        findUnique(args: { where: Prisma.UserWhereUniqueInput }): Promise<User | null>;
+        update(args: {
+            where: Prisma.UserWhereUniqueInput;
+            data: Prisma.UserUncheckedUpdateInput;
+        }): Promise<User>;
+        delete(args: { where: Prisma.UserWhereUniqueInput }): Promise<User>;
     };
-};
+}
 
 export class UserService {
     constructor(private readonly client: UserClient = getPrismaClient()) {}
 
-    async createUser(data: any) {
+    async createUser(data: CreateUserInput): Promise<User> {
         const hashedPassword = await hashPassword(data.password);
         return this.client.user.create({
             data: { ...data, password: hashedPassword },
@@ -32,8 +49,13 @@ export class UserService {
         return this.client.user.findUnique({ where: { email } });
     }
 
-    updateUser(id: number, data: any) {
-        return this.client.user.update({ where: { id }, data });
+    async updateUser(id: number, data: UpdateUserInput): Promise<User> {
+        const { password, ...userData } = data;
+        const updateData: Prisma.UserUncheckedUpdateInput = {
+            ...userData,
+            ...(password === undefined ? {} : { password: await hashPassword(password) }),
+        };
+        return this.client.user.update({ where: { id }, data: updateData });
     }
 
     deleteUser(id: number) {

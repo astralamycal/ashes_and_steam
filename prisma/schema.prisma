@@ -50,6 +50,7 @@ model User {
     received_messages Message[] @relation("ReceivedMessages")
     product_likes ProductLike[]
     logs Log[]
+    cart Cart?
 
     @@index([role])
     @@index([wallet])
@@ -69,6 +70,7 @@ model Product {
 
   productTransactions ProductTransaction[]
   productLikes ProductLike[]
+  cartProducts CartProducts[]
   
   @@map("products")
 }
@@ -248,4 +250,29 @@ model Session {
 
   @@index([expire], map: "IDX_session_expire")
   @@map("session")
+}
+
+model Cart {
+    id Int @id @default(autoincrement())
+    user_id Int
+
+    user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+    products CartProducts[]
+
+    @@unique([user_id])
+    @@index([user_id])
+}
+
+model CartProducts {
+    id Int @id @default(autoincrement())
+    cart_id Int
+    product_id Int
+    quantity Int
+
+    cart Cart @relation(fields: [cart_id], references: [id], onDelete: Cascade)
+    product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+    @@unique([cart_id, product_id])
+    @@index([product_id])
+    @@map("cart_products")
 }

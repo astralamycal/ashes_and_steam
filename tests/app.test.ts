@@ -14,6 +14,7 @@ const account = {
     email: "robin@example.test",
     role: "User" as const,
 };
+const emptyCart = { items: [], total: "0.00" };
 const app = createApp({
     sessionStore: new session.MemoryStore(),
     sessionSecret: "test-session-secret",
@@ -33,6 +34,12 @@ const app = createApp({
                 }
                 return account;
             },
+        },
+        cart: {
+            getCart: async () => emptyCart,
+            addItem: async () => emptyCart,
+            updateItem: async () => emptyCart,
+            removeItem: async () => emptyCart,
         },
     },
 });
@@ -81,6 +88,73 @@ test("a guest is rejected by a protected API route with JSON", async () => {
             message: "Authentication is required",
         },
     });
+});
+
+test("all cart routes reject guests with JSON 401 errors", async () => {
+    const responses = await Promise.all([
+        fetch(`${baseUrl}/api/cart`),
+        fetch(`${baseUrl}/api/cart/items`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ productId: 1, quantity: 1 }),
+        }),
+        fetch(`${baseUrl}/api/cart/items/1`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ quantity: 2 }),
+        }),
+        fetch(`${baseUrl}/api/cart/items/1`, { method: "DELETE" }),
+    ]);
+
+    for (const response of responses) {
+        assert.equal(response.status, 401);
+        assert.equal((await response.json()).error.code, "UNAUTHENTICATED");
+    }
+});
+
+test("authenticated cart routes return a cart and reject client-supplied prices", async () => {
+    const registration = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            username: "cart-user",
+            email: "cart-user@example.test",
+            password: "long-enough-password",
+        }),
+    });
+    const cookie = sessionCookie(registration);
+    const cart = await fetch(`${baseUrl}/api/cart`, { headers: { cookie } });
+
+    assert.equal(cart.status, 200);
+    assert.deepEqual((await cart.json()).data, emptyCart);
+
+    const add = await fetch(`${baseUrl}/api/cart/items`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ productId: 1, quantity: 1 }),
+    });
+    const update = await fetch(`${baseUrl}/api/cart/items/1`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ quantity: 2 }),
+    });
+    const remove = await fetch(`${baseUrl}/api/cart/items/1`, {
+        method: "DELETE",
+        headers: { cookie },
+    });
+
+    assert.equal(add.status, 200);
+    assert.equal(update.status, 200);
+    assert.equal(remove.status, 200);
+
+    const addWithClientPrice = await fetch(`${baseUrl}/api/cart/items`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ productId: 1, quantity: 1, unitPrice: 0.01 }),
+    });
+
+    assert.equal(addWithClientPrice.status, 400);
+    assert.equal((await addWithClientPrice.json()).error.code, "VALIDATION_ERROR");
 });
 
 test("registration creates a session and returns no password", async () => {

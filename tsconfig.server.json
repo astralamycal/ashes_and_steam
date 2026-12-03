@@ -12,6 +12,12 @@
         "types": ["node"],
         "allowImportingTsExtensions": true
     },
-    "include": ["server.ts", "prisma7.config.ts", "db-conn/**/*.ts", "src/**/*.ts", "test/**/*.ts"],
+    "include": [
+        "server.ts",
+        "prisma7.config.ts",
+        "db-conn/**/*.ts",
+        "src/**/*.ts",
+        "tests/**/*.ts"
+    ],
     "exclude": ["node_modules", "generated"]
 }
