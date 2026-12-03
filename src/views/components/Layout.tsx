@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { api } from "../api";
-import Navigation, { type Role } from "./Navigation";
+import Sidebar, { type Role } from "./Sidebar";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
@@ -24,7 +24,7 @@ export default function Layout() {
             </a>
             <header className="layout-header">
                 <strong>Ashes &amp; Steam</strong>
-                <Navigation role={role} />
+                <Sidebar role={role} />
             </header>
             <main className="layout-main" id="contenu">
                 <Outlet />
