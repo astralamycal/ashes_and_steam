@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import { after, before, test } from "node:test";
 import session from "express-session";
+import { Prisma } from "../generated/prisma/client.ts";
 import { createApp } from "../src/app.ts";
 import { InvalidCredentialsError, type LoginInput } from "../src/services/auth/LoginService.ts";
 import type { UserInput } from "../src/services/auth/RegisterService.ts";
@@ -16,6 +17,7 @@ const account = {
 };
 const emptyCart = { items: [], total: "0.00" };
 let registeredInput: UserInput | undefined;
+let createdMessageSenderId: number | undefined;
 const app = createApp({
     sessionStore: new session.MemoryStore(),
     sessionSecret: "test-session-secret",
@@ -33,6 +35,27 @@ const app = createApp({
         },
         login: {
             validateUser: async (input: LoginInput) => {
+                if (
+                    input.email === "editor@example.test" &&
+                    input.password === "correct-password"
+                ) {
+                    return {
+                        ...account,
+                        id: 2,
+                        username: "editor",
+                        email: input.email,
+                        role: "Editor",
+                    };
+                }
+                if (input.email === "admin@example.test" && input.password === "correct-password") {
+                    return {
+                        ...account,
+                        id: 3,
+                        username: "admin",
+                        email: input.email,
+                        role: "Admin",
+                    };
+                }
                 if (input.email !== account.email || input.password !== "correct-password") {
                     throw new InvalidCredentialsError();
                 }
@@ -44,6 +67,74 @@ const app = createApp({
             addItem: async () => emptyCart,
             updateItem: async () => emptyCart,
             removeItem: async () => emptyCart,
+        },
+        messages: {
+            getMessages: async () => [],
+            createMessage: async (senderId, input) => {
+                createdMessageSenderId = senderId;
+                return {
+                    id: 1,
+                    content: input.content,
+                    sender_id: senderId,
+                    receiver_id: input.receiverId ?? null,
+                    created_at: new Date("2026-01-01T00:00:00Z"),
+                    sender: { id: senderId, username: "editor" },
+                    receiver: null,
+                };
+            },
+        },
+        logs: {
+            getLogs: async () => [
+                {
+                    id: 1,
+                    type: "INFO",
+                    message: "System started",
+                    userId: null,
+                    createdAt: new Date("2026-01-01T00:00:00Z"),
+                },
+            ],
+        },
+        adminUsers: {
+            listUsers: async () => ({
+                users: [
+                    {
+                        id: 3,
+                        username: "admin",
+                        email: "admin@example.test",
+                        role: "Admin",
+                        wallet: new Prisma.Decimal(10),
+                    },
+                ],
+                total: 1,
+            }),
+            getUser: async () => ({
+                id: 3,
+                username: "admin",
+                email: "admin@example.test",
+                role: "Admin",
+                wallet: new Prisma.Decimal(10),
+            }),
+            createUser: async (input) => ({
+                id: 4,
+                username: input.username,
+                email: input.email,
+                role: input.role ?? "User",
+                wallet: new Prisma.Decimal(input.wallet ?? 10),
+            }),
+            updateUser: async (_actorId, id, input) => ({
+                id,
+                username: input.username ?? "updated",
+                email: input.email ?? "updated@example.test",
+                role: input.role ?? "User",
+                wallet: new Prisma.Decimal(input.wallet ?? 10),
+            }),
+            deleteUser: async (_actorId, id) => ({
+                id,
+                username: "deleted",
+                email: "deleted@example.test",
+                role: "User",
+                wallet: new Prisma.Decimal(10),
+            }),
         },
     },
 });
@@ -114,6 +205,141 @@ test("all cart routes reject guests with JSON 401 errors", async () => {
         assert.equal(response.status, 401);
         assert.equal((await response.json()).error.code, "UNAUTHENTICATED");
     }
+});
+
+test("logs are readable by guests while message routes require Editor or Admin", async () => {
+    const logs = await fetch(`${baseUrl}/api/logs`);
+    const guestMessages = await fetch(`${baseUrl}/api/messages`);
+    const guestCreate = await fetch(`${baseUrl}/api/messages`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: "Guest message" }),
+    });
+
+    assert.equal(logs.status, 200);
+    assert.equal((await logs.json()).data[0].message, "System started");
+    assert.equal(guestMessages.status, 401);
+    assert.equal(guestCreate.status, 401);
+
+    const registration = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            username: "regular-user",
+            email: "regular-user@example.test",
+            password: "long-enough-password",
+        }),
+    });
+    const userCookie = sessionCookie(registration);
+    const userMessages = await fetch(`${baseUrl}/api/messages`, {
+        headers: { cookie: userCookie },
+    });
+    assert.equal(userMessages.status, 403);
+});
+
+test("editors can read and create messages with their session identity", async () => {
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            email: "editor@example.test",
+            password: "correct-password",
+        }),
+    });
+    const cookie = sessionCookie(login);
+    const messages = await fetch(`${baseUrl}/api/messages`, { headers: { cookie } });
+    assert.equal(messages.status, 200);
+
+    const created = await fetch(`${baseUrl}/api/messages`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ content: "Editor announcement" }),
+    });
+    assert.equal(created.status, 201);
+    assert.equal(createdMessageSenderId, 2);
+
+    const spoofedSender = await fetch(`${baseUrl}/api/messages`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ content: "Spoofed", senderId: 99 }),
+    });
+    assert.equal(spoofedSender.status, 400);
+});
+
+test("admin management routes reject regular users and keep passwords private", async () => {
+    const registration = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            username: "admin-route-user",
+            email: "admin-route-user@example.test",
+            password: "long-enough-password",
+        }),
+    });
+    const userCookie = sessionCookie(registration);
+    const forbiddenRequests = [
+        fetch(`${baseUrl}/api/products`, {
+            method: "POST",
+            headers: { "content-type": "application/json", cookie: userCookie },
+            body: JSON.stringify({}),
+        }),
+        fetch(`${baseUrl}/api/admin/categories`, {
+            method: "POST",
+            headers: { "content-type": "application/json", cookie: userCookie },
+            body: JSON.stringify({}),
+        }),
+        fetch(`${baseUrl}/api/events`, {
+            method: "POST",
+            headers: { "content-type": "application/json", cookie: userCookie },
+            body: JSON.stringify({}),
+        }),
+        fetch(`${baseUrl}/api/admin/promo-codes`, { headers: { cookie: userCookie } }),
+        fetch(`${baseUrl}/api/admin/users`, { headers: { cookie: userCookie } }),
+        fetch(`${baseUrl}/api/admin/transactions`, { headers: { cookie: userCookie } }),
+        fetch(`${baseUrl}/api/admin/transactions/1`, { headers: { cookie: userCookie } }),
+        fetch(`${baseUrl}/api/decrees`, {
+            method: "PUT",
+            headers: { "content-type": "application/json", cookie: userCookie },
+            body: JSON.stringify({}),
+        }),
+        fetch(`${baseUrl}/api/decrees/1`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json", cookie: userCookie },
+            body: JSON.stringify({ open: true }),
+        }),
+    ];
+    for (const response of await Promise.all(forbiddenRequests)) {
+        assert.equal(response.status, 403);
+    }
+
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            email: "admin@example.test",
+            password: "correct-password",
+        }),
+    });
+    const adminCookie = sessionCookie(login);
+    const users = await fetch(`${baseUrl}/api/admin/users?limit=10&offset=0`, {
+        headers: { cookie: adminCookie },
+    });
+    assert.equal(users.status, 200);
+    assert.equal((await users.json()).data.total, 1);
+
+    const created = await fetch(`${baseUrl}/api/admin/users`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+            username: "new-admin-user",
+            email: "new-admin-user@example.test",
+            password: "long-enough-password",
+        }),
+    });
+    const createdBody = await created.json();
+    assert.equal(created.status, 201);
+    assert.equal(createdBody.data.username, "new-admin-user");
+    assert.equal("password" in createdBody.data, false);
 });
 
 test("authenticated cart routes return a cart and reject client-supplied prices", async () => {

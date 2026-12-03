@@ -10,4 +10,11 @@ export const createDecreeSchema = z
     })
     .strict();
 
+export const updateDecreeStatusSchema = z
+    .object({
+        open: z.boolean(),
+    })
+    .strict();
+
 export type CreateDecreeInput = z.infer<typeof createDecreeSchema>;
+export type UpdateDecreeStatusInput = z.infer<typeof updateDecreeStatusSchema>;

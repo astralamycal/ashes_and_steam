@@ -1,12 +1,47 @@
 import { Router } from "express";
 import { z } from "zod";
+import { AdminUserController } from "../controllers/AdminUserController.ts";
+import { AdminTransactionController } from "../controllers/AdminTransactionController.ts";
 import { AuthController, type AuthControllerServices } from "../controllers/AuthController.ts";
+import { CategoryController } from "../controllers/CategoryController.ts";
 import { CartController, type CartControllerServices } from "../controllers/CartController.ts";
-import { requireAuthenticated } from "../middlewares/auth.ts";
+import { DecreeController } from "../controllers/DecreeController.ts";
+import { EventController } from "../controllers/EventController.ts";
+import { LogController } from "../controllers/LogController.ts";
+import { MessageController } from "../controllers/MessageController.ts";
+import { ProductController } from "../controllers/ProductController.ts";
+import { PromoCodeController } from "../controllers/PromoCodeController.ts";
+import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
+import { createAdminUserSchema, updateAdminUserSchema } from "../models/adminUser.schema.ts";
+import { createCategorySchema, updateCategorySchema } from "../models/category.schema.ts";
+import { createDecreeSchema, updateDecreeStatusSchema } from "../models/decree.schema.ts";
+import { createEventSchema, updateEventSchema } from "../models/event.schema.ts";
+import { createMessageSchema } from "../models/message.schema.ts";
+import { createProductSchema, updateProductSchema } from "../models/product.schema.ts";
+import { createPromoCodeSchema, updatePromoCodeSchema } from "../models/promoCode.schema.ts";
 import { validateBody } from "../middlewares/validateBody.ts";
 import { registerSchema } from "../models/auth.schema.ts";
+import type { AdminUserServiceContract } from "../services/AdminUserService.ts";
+import type { AdminTransactionServiceContract } from "../services/AdminTransactionService.ts";
+import type { CategoryServiceContract } from "../services/CategoryService.ts";
+import type { DecreeServiceContract } from "../services/DecreeService.ts";
+import type { EventServiceContract } from "../services/EventService.ts";
+import type { ProductServiceContract } from "../services/ProductService.ts";
+import type { PromoCodeServiceContract } from "../services/PromoCodeService.ts";
+import type { LogServiceContract } from "../services/LogService.ts";
+import type { MessageServiceContract } from "../services/MessageService.ts";
 
-export interface ApiServices extends AuthControllerServices, CartControllerServices {}
+export interface ApiServices extends AuthControllerServices, CartControllerServices {
+    messages?: MessageServiceContract;
+    logs?: LogServiceContract;
+    products?: ProductServiceContract;
+    categories?: CategoryServiceContract;
+    events?: EventServiceContract;
+    promoCodes?: PromoCodeServiceContract;
+    adminUsers?: AdminUserServiceContract;
+    adminTransactions?: AdminTransactionServiceContract;
+    decrees?: DecreeServiceContract;
+}
 
 const addCartItemBody = z
     .object({
@@ -39,6 +74,15 @@ export class API {
         const router = Router();
         const auth = new AuthController(services);
         const cart = new CartController(services.cart);
+        const messages = new MessageController(services.messages);
+        const logs = new LogController(services.logs);
+        const products = new ProductController(services.products);
+        const categories = new CategoryController(services.categories);
+        const events = new EventController(services.events);
+        const promoCodes = new PromoCodeController(services.promoCodes);
+        const adminUsers = new AdminUserController(services.adminUsers);
+        const adminTransactions = new AdminTransactionController(services.adminTransactions);
+        const decrees = new DecreeController(services.decrees);
 
         router.get("/health", (_req, res) => {
             res.status(200).json({ data: { status: "ok" } });
@@ -63,6 +107,113 @@ export class API {
             cart.updateItem,
         );
         router.delete("/cart/items/:productId", requireAuthenticated, cart.removeItem);
+
+        router.get("/products", products.list);
+        router.get("/products/:productId", products.get);
+        router.post(
+            "/products",
+            requireRole("Admin"),
+            validateBody(createProductSchema),
+            products.create,
+        );
+        router.patch(
+            "/products/:productId",
+            requireRole("Admin"),
+            validateBody(updateProductSchema),
+            products.update,
+        );
+        router.delete("/products/:productId", requireRole("Admin"), products.delete);
+
+        router.get("/categories", categories.list);
+        router.post(
+            "/admin/categories",
+            requireRole("Admin"),
+            validateBody(createCategorySchema),
+            categories.create,
+        );
+        router.patch(
+            "/admin/categories/:categoryId",
+            requireRole("Admin"),
+            validateBody(updateCategorySchema),
+            categories.update,
+        );
+        router.delete("/admin/categories/:categoryId", requireRole("Admin"), categories.delete);
+
+        router.get("/events", events.list);
+        router.post(
+            "/events",
+            requireRole("Admin"),
+            validateBody(createEventSchema),
+            events.create,
+        );
+        router.patch(
+            "/events/:eventId",
+            requireRole("Admin"),
+            validateBody(updateEventSchema),
+            events.update,
+        );
+        router.delete("/events/:eventId", requireRole("Admin"), events.delete);
+
+        router.get("/admin/promo-codes", requireRole("Admin"), promoCodes.list);
+        router.post(
+            "/admin/promo-codes",
+            requireRole("Admin"),
+            validateBody(createPromoCodeSchema),
+            promoCodes.create,
+        );
+        router.patch(
+            "/admin/promo-codes/:promoCodeId",
+            requireRole("Admin"),
+            validateBody(updatePromoCodeSchema),
+            promoCodes.update,
+        );
+
+        router.get("/admin/users", requireRole("Admin"), adminUsers.list);
+        router.get("/admin/users/:userId", requireRole("Admin"), adminUsers.get);
+        router.post(
+            "/admin/users",
+            requireRole("Admin"),
+            validateBody(createAdminUserSchema),
+            adminUsers.create,
+        );
+        router.patch(
+            "/admin/users/:userId",
+            requireRole("Admin"),
+            validateBody(updateAdminUserSchema),
+            adminUsers.update,
+        );
+        router.delete("/admin/users/:userId", requireRole("Admin"), adminUsers.delete);
+
+        router.get("/admin/transactions", requireRole("Admin"), adminTransactions.list);
+        router.get(
+            "/admin/transactions/:transactionId",
+            requireRole("Admin"),
+            adminTransactions.get,
+        );
+
+        router.get("/decrees", decrees.list);
+        router.get("/decrees/:decreeId", decrees.get);
+        router.put(
+            "/decrees",
+            requireRole("Editor", "Admin"),
+            validateBody(createDecreeSchema),
+            decrees.create,
+        );
+        router.patch(
+            "/decrees/:decreeId",
+            requireRole("Editor", "Admin"),
+            validateBody(updateDecreeStatusSchema),
+            decrees.updateStatus,
+        );
+
+        router.get("/messages", requireRole("Editor", "Admin"), messages.get);
+        router.post(
+            "/messages",
+            requireRole("Editor", "Admin"),
+            validateBody(createMessageSchema),
+            messages.create,
+        );
+        router.get("/logs", logs.get);
 
         router.get("/test/protected", requireAuthenticated, (_req, res) => {
             res.status(200).json({ data: { message: "Authenticated" } });
