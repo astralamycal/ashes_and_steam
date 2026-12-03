@@ -3,6 +3,12 @@ import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { Prisma, type User } from "../../../generated/prisma/client.ts";
 
 interface RegisterDatabase {
+    promoCode: {
+        findUnique(args: {
+            where: { id: number };
+            select: { id: true };
+        }): Promise<{ id: number } | null>;
+    };
     user: {
         create(args: { data: Prisma.UserUncheckedCreateInput }): Promise<User>;
     };
@@ -65,6 +71,16 @@ export class Register {
             throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
         }
 
+        if (user.promoCodeId !== undefined) {
+            const promoCode = await this.db.promoCode.findUnique({
+                where: { id: user.promoCodeId },
+                select: { id: true },
+            });
+            if (!promoCode) {
+                throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+            }
+        }
+
         const hashedPassword = await hashPassword(password);
         const data: Prisma.UserUncheckedCreateInput = {
             username,
@@ -80,6 +96,14 @@ export class Register {
             return await this.db.user.create({ data });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code === "P2003" && user.promoCodeId !== undefined) {
+                    throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+                }
+
+                if (error.code !== "P2002") {
+                    throw error;
+                }
+
                 const target = error.meta?.target;
                 const fields = Array.isArray(target) ? target : [String(target)];
 
