@@ -154,10 +154,13 @@
 | ------------ | --------------- | ----------------------------------- | ---------- |
 | `id`         | SERIAL          | PK                                  |            |
 | `user_id`    | INTEGER         | NOT NULL                            | `users.id` |
-| `code`       | TEXT            | NOT NULL                            |            |
+| `code_hash`  | TEXT            | NOT NULL                            |            |
+| `used_at`    | TIMESTAMP(3)?   |                                     |            |
 | `enabled`    | BOOLEAN         | NOT NULL, default `false`           |            |
 | `expiration` | TIMESTAMP(3)    | NOT NULL                            |            |
 | `date`       | TIMESTAMP(3)    | NOT NULL, default current timestamp |            |
+
+`code_hash` stores the hashed verification code, never the plaintext code. `used_at` records when the one-time code was consumed. `enabled` indicates whether two-factor authentication is enabled for the user; it does not indicate whether a particular code is valid or unused. Failed-attempt counting is handled by application logic and is not persisted in this table.
 
 ### promo_codes
 
@@ -276,7 +279,7 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 - `decrees.creator_id` -> `users.id`: many-to-one.
 - `votes.decree_id` -> `decrees.id`: many-to-one.
 - `votes.user_id` -> `users.id`: many-to-one.
-- `two_factor_auth.user_id` -> `users.id`: many-to-one.
+- `two_factor_auth.user_id` -> `users.id`: many-to-one, cascade delete.
 - `messages.sender_id` -> `users.id`: many-to-one (`SentMessages`).
 - `messages.receiver_id` -> `users.id`: optional many-to-one (`ReceivedMessages`).
 - `product_likes.product_id` -> `products.id`: many-to-one, cascade delete.
