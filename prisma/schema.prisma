@@ -29,6 +29,12 @@ enum Type {
   ERROR
 }
 
+enum Status {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+}
 model User {
     id       Int      @id @default(autoincrement())
     role     Roles    @default(User)
@@ -79,13 +85,19 @@ model Transaction {
   id Int @id @default(autoincrement())
   user_id Int
   total_price Decimal @db.Decimal(10, 2)
+  discountAmount Decimal @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  promo_code_id Int?
+  status Status @default(PENDING)
+  stripeSessionId String? @map("stripe_session_id")
   products ProductTransaction[]
   date DateTime @default(now())
 
 
   user User @relation(fields: [user_id], references: [id])
+  promoCode PromoCode? @relation(fields: [promo_code_id], references: [id])
 
-
+  @@index([promo_code_id])
+  @@unique([stripeSessionId])
   @@index([user_id])
   
   @@map("transactions")
@@ -96,7 +108,7 @@ model ProductTransaction {
   transaction_id Int
   product_id Int
   quantity Int
-  unit_price Decimal @db.Decimal(10, 2)
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
 
 
   transaction Transaction @relation(fields: [transaction_id], references: [id])
@@ -195,6 +207,7 @@ model PromoCode {
 
   authorized_users User[] @relation("AuthorizedCodes")
   users User[] @relation("UsedPromoCode")
+  transactions Transaction[]
 
 
   @@map("promo_codes")
