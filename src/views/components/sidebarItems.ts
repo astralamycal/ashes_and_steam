@@ -1,22 +1,32 @@
 export type Role = "Guest" | "User" | "Editor" | "Admin";
 
-type SidebarItem = { to: string; label: string; roles?: Role[] };
+export const sections = ["Shop", "Colony", "Engine room"] as const;
+
+type SidebarItem = {
+    to: string;
+    label: string;
+    section: (typeof sections)[number];
+    roles?: Role[];
+};
 
 const connected: Role[] = ["User", "Editor", "Admin"];
 
 // Sans `roles`, le lien est visible par tous. Masquer un lien ne protège pas : l'API vérifie les droits.
 const items: SidebarItem[] = [
-    { to: "/", label: "Storefront" },
-    { to: "/survivors", label: "Survivors journal" },
-    { to: "/air-quality", label: "Air quality" },
-    { to: "/cart", label: "Cart", roles: connected },
-    { to: "/profile", label: "Profile", roles: connected },
-    { to: "/votes", label: "Votes", roles: connected },
-    { to: "/rotation-calendar", label: "Rotation calendar", roles: connected },
-    { to: "/shadow-telegraph", label: "Shadow telegraph", roles: ["Editor", "Admin"] },
-    { to: "/editor", label: "Editor panel", roles: ["Editor"] },
-    { to: "/admin", label: "Admin", roles: ["Admin"] },
-    { to: "/contact", label: "Contact" },
+    { to: "/", label: "All items", section: "Shop" },
+    { to: "/votes", label: "Votes", section: "Colony", roles: connected },
+    { to: "/survivors", label: "Journal", section: "Colony" },
+    { to: "/rotation-calendar", label: "Calendar", section: "Colony", roles: connected },
+    { to: "/air-quality", label: "Air quality", section: "Colony" },
+    { to: "/contact", label: "Contact", section: "Colony" },
+    { to: "/editor", label: "Editor panel", section: "Engine room", roles: ["Editor"] },
+    { to: "/admin", label: "Admin", section: "Engine room", roles: ["Admin"] },
+    {
+        to: "/shadow-telegraph",
+        label: "Telegraph",
+        section: "Engine room",
+        roles: ["Editor", "Admin"],
+    },
 ];
 
 export function itemsForRole(role: Role): SidebarItem[] {
