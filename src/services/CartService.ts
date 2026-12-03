@@ -148,7 +148,7 @@ export class CartService implements CartServiceContract {
 
                 return this.readCart(transaction, userId);
             },
-            { isolationLevel: "Serializable" }
+            { isolationLevel: "Serializable" },
         );
     }
 
@@ -178,7 +178,7 @@ export class CartService implements CartServiceContract {
 
                 return this.readCart(transaction, userId);
             },
-            { isolationLevel: "Serializable" }
+            { isolationLevel: "Serializable" },
         );
     }
 
