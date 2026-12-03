@@ -6,29 +6,6 @@ import { validateBody } from "../middlewares/validateBody.ts";
 import { loginSchema, registerSchema } from "../models/auth.schema.ts";
 import { ProductController } from "../controllers/ProductController.ts";
 
-const registerBody = z
-    .object({
-        username: z.string().trim().min(1).max(255),
-        email: z
-            .string()
-            .trim()
-            .email()
-            .transform((email) => email.toLowerCase()),
-        password: z.string().min(8),
-        promoCodeId: z.number().int().positive().optional(),
-    })
-    .strict();
-
-const loginBody = z
-    .object({
-        email: z
-            .string()
-            .trim()
-            .email()
-            .transform((email) => email.toLowerCase()),
-        password: z.string().min(1),
-    })
-    .strict();
 export function createApiRouter(services: AuthControllerServices = {}) {
     const router = Router();
     const auth = new AuthController(services);

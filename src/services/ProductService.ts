@@ -67,12 +67,16 @@ function toApiError(error: unknown): unknown {
             "A product with this name already exists",
         );
     }
+
     if (hasErrorCode(error, RECORD_NOT_FOUND_ERROR_CODE)) {
-        return new ApiError(404, "PRODUCT_NOT_FOUND", "Product not found");
+        return productNotFoundError();
     }
     return error;
 }
 
 function hasErrorCode(error: unknown, code: string): boolean {
     return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+export function productNotFoundError(): ApiError {
+    return new ApiError(404, "PRODUCT_NOT_FOUND", "Product not found");
 }
