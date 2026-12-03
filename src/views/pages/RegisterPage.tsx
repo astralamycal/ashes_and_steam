@@ -1,18 +1,11 @@
-import type { FormEvent } from "react";
 import { Link } from "react-router";
+import AuthForm from "../components/AuthForm.tsx";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 
-// Page statique : l'envoi au back sera fait par l'équipe backend.
-// Sans preventDefault, le navigateur rechargerait la page avec les champs dans l'adresse.
-function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-}
-
 export default function RegisterPage() {
     return (
-        <form className="auth-form" onSubmit={handleSubmit}>
-            <h2>Register</h2>
+        <AuthForm title="Register">
             <Field
                 label="Username"
                 name="username"
@@ -45,6 +38,6 @@ export default function RegisterPage() {
                 Already have an account? <Link to="/login">Log in</Link>
             </p>
             <Button type="submit">Enter</Button>
-        </form>
+        </AuthForm>
     );
 }

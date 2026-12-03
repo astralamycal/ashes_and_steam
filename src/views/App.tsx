@@ -8,6 +8,7 @@ import CartPage from "./pages/CartPage";
 import ContactPage from "./pages/ContactPage";
 import EditorPage from "./pages/EditorPage";
 import ErrorPage from "./pages/ErrorPage";
+import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
 import RotationCalendarPage from "./pages/RotationCalendarPage";
@@ -20,7 +21,10 @@ const router = createBrowserRouter([
     {
         element: <AuthLayout />,
         errorElement: <ErrorPage />,
-        children: [{ path: "register", element: <RegisterPage /> }],
+        children: [
+            { path: "login", element: <LoginPage /> },
+            { path: "register", element: <RegisterPage /> },
+        ],
     },
     {
         element: <Layout />,

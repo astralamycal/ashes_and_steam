@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
+import LoginPage from "../src/views/pages/LoginPage.tsx";
 import RegisterPage from "../src/views/pages/RegisterPage.tsx";
 
 const render = (page: () => ReactElement) =>
@@ -19,4 +20,13 @@ test("every register field is labelled and required", () => {
     for (const id of ids) assert.ok(html.includes(`for="${id}"`));
     assert.match(html, /<label class="auth-consent"><input type="checkbox"/);
     assert.match(html, /href="\/login"/);
+});
+
+test("the login page asks for an e-mail and a password, and links to register", () => {
+    const html = render(LoginPage);
+
+    assert.equal((html.match(/<input[^>]*required=""/g) ?? []).length, 2);
+    assert.match(html, /type="email"/);
+    assert.match(html, /autoComplete="current-password"/i);
+    assert.match(html, /href="\/register"/);
 });
