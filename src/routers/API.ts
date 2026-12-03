@@ -1,15 +1,26 @@
 
 import { Router } from "express";
 import { z } from "zod";
-import { AuthController, type AuthControllerServices } from "../controllers/AuthController.ts";
-import { CartController, type CartControllerServices } from "../controllers/CartController.ts";
+
+import {
+    AuthController,
+    type AuthControllerServices,
+} from "../controllers/AuthController.ts";
+import {
+    CartController,
+    type CartControllerServices,
+} from "../controllers/CartController.ts";
+import { ProductController } from "../controllers/ProductController.ts";
 import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
 import { validateBody } from "../middlewares/validateBody.ts";
-import { loginSchema, registerSchema } from "../models/auth.schema.ts";
-import { createProductSchema, updateProductSchema } from "../models/product.schema.ts";
-import { ProductController } from "../controllers/ProductController.ts";
+import { registerSchema } from "../models/auth.schema.ts";
+import {
+    createProductSchema,
+    updateProductSchema,
+} from "../models/product.schema.ts";
 
-export interface ApiServices extends AuthControllerServices, CartControllerServices {}
+export interface ApiServices
+    extends AuthControllerServices, CartControllerServices {}
 
 const addCartItemBody = z
     .object({
@@ -42,30 +53,19 @@ export class API {
         const router = Router();
         const auth = new AuthController(services);
         const cart = new CartController(services.cart);
+        const product = new ProductController();
 
         router.get("/health", (_req, res) => {
             res.status(200).json({ data: { status: "ok" } });
         });
 
+        // Authentication routes
         router.post("/auth/register", validateBody(registerSchema), auth.register);
         router.post("/auth/login", validateBody(loginBody), auth.login);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
-        
-        // Product routes
-        router.get("/products", product.getAllProducts.bind(product));
-        router.get("/products/:id", product.getProductById.bind(product));
-    
-        // Authenticated users can like products
-        router.post(
-            "/products/:id/like",
-            requireAuthenticated,
-            product.likeProduct.bind(product),
-        );
-      
-        // Anyone can view products
-        router.post("/products/:id/view", product.viewProduct.bind(product));
 
+        // Cart routes
         router.get("/cart", requireAuthenticated, cart.get);
         router.post(
             "/cart/items",
@@ -81,6 +81,39 @@ export class API {
         );
         router.delete("/cart/items/:productId", requireAuthenticated, cart.removeItem);
 
+        // Product routes
+        router.get("/products", product.getAllProducts.bind(product));
+        router.get("/products/:id", product.getProductById.bind(product));
+
+        router.post(
+            "/products",
+            requireRole("Admin"),
+            validateBody(createProductSchema),
+            product.createProduct.bind(product),
+        );
+
+        router.put(
+            "/products/:id",
+            requireRole("Admin", "Editor"),
+            validateBody(updateProductSchema),
+            product.updateProduct.bind(product),
+        );
+
+        router.delete(
+            "/products/:id",
+            requireRole("Admin"),
+            product.deleteProduct.bind(product),
+        );
+
+        router.post(
+            "/products/:id/like",
+            requireAuthenticated,
+            product.likeProduct.bind(product),
+        );
+
+        router.post("/products/:id/view", product.viewProduct.bind(product));
+
+        // Test routes
         router.get("/test/protected", requireAuthenticated, (_req, res) => {
             res.status(200).json({ data: { message: "Authenticated" } });
         });
@@ -97,7 +130,9 @@ export class API {
     }
 }
 
-export function createApiRouter(services: ApiServices = {}): ReturnType<typeof Router> {
+export function createApiRouter(
+    services: ApiServices = {},
+): ReturnType<typeof Router> {
     return new API(services).router;
 }
 
