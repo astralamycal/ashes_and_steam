@@ -27,6 +27,13 @@
 - `MATIN`
 - `SOIR`
 
+### EventType
+
+- `RAVITAILLEMENT`
+- `MAINTENANCE`
+- `COUVRE_FEU`
+- `AUTRE`
+
 ### Type
 
 - `INFO`
@@ -94,11 +101,12 @@
 
 ### event
 
-| Column  | PostgreSQL type | Constraints                         | References |
-| ------- | --------------- | ----------------------------------- | ---------- |
-| `id`    | SERIAL          | PK                                  |            |
-| `title` | TEXT            | NOT NULL                            |            |
-| `date`  | TIMESTAMP(3)    | NOT NULL, default current timestamp |            |
+| Column  | PostgreSQL type | Constraints | References |
+| ------- | --------------- | ----------- | ---------- |
+| `id`    | SERIAL          | PK          |            |
+| `title` | TEXT            | NOT NULL    |            |
+| `type`  | EventType       | NOT NULL    |            |
+| `date`  | TIMESTAMP(3)    | NOT NULL    |            |
 
 ### entries
 
@@ -330,6 +338,7 @@ erDiagram
     event {
         INTEGER id PK
         TEXT title
+        EventType type
         TIMESTAMP date
     }
     entries {

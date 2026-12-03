@@ -35,6 +35,13 @@ enum Shift {
   MATIN
   SOIR
 }
+
+enum EventType {
+  RAVITAILLEMENT
+  MAINTENANCE
+  COUVRE_FEU
+  AUTRE
+}
 model User {
     id       Int      @id @default(autoincrement())
     role     Roles    @default(User)
@@ -122,8 +129,9 @@ model ProductTransaction {
 model Event {
   id Int @id @default(autoincrement())
   title String
+  type EventType
   entries Entry[]
-  date DateTime @default(now())
+  date DateTime
 
   @@index([date])
   @@map("event")
