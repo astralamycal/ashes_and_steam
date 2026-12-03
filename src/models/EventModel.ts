@@ -1,13 +1,17 @@
+import { EventType } from "../../generated/prisma/enums.ts";
+
 export class EventModel {
     private readonly id: number;
     private title: string;
+    private type: EventType;
     private date: Date;
 
-    public constructor(data: { id: number; title: string; date?: Date }) {
+    public constructor(data: { id: number; title: string; type: EventType; date: Date }) {
         this.validateInteger(data.id, "id");
         this.id = data.id;
         this.setTitle(data.title);
-        this.setDate(data.date ?? new Date());
+        this.setType(data.type);
+        this.setDate(data.date);
     }
 
     public getId(): number {
@@ -21,6 +25,17 @@ export class EventModel {
     public setTitle(value: string): void {
         this.validateString(value, "title");
         this.title = value;
+    }
+
+    public getType(): EventType {
+        return this.type;
+    }
+
+    public setType(value: EventType): void {
+        if (!Object.values(EventType).includes(value)) {
+            throw new Error("type doit être un type d'événement valide.");
+        }
+        this.type = value;
     }
 
     public getDate(): Date {

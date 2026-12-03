@@ -18,11 +18,6 @@ enum Roles {
     Admin
 } 
 
-enum EntryPeriod {
-  MORNING
-  EVENING
-}
-
 enum Type {
   INFO
   WARNING
@@ -34,6 +29,18 @@ enum Status {
   PAID
   FAILED
   CANCELED
+}
+
+enum Shift {
+  MATIN
+  SOIR
+}
+
+enum EventType {
+  RAVITAILLEMENT
+  MAINTENANCE
+  COUVRE_FEU
+  AUTRE
 }
 model User {
     id       Int      @id @default(autoincrement())
@@ -122,8 +129,9 @@ model ProductTransaction {
 model Event {
   id Int @id @default(autoincrement())
   title String
+  type EventType
   entries Entry[]
-  date DateTime @default(now())
+  date DateTime
 
   @@index([date])
   @@map("event")
@@ -131,17 +139,18 @@ model Event {
 
 model Entry {
   id Int @id @default(autoincrement())
-  event_id Int
-  user_id Int
+  eventId Int? @map("event_id")
+  userId Int @map("user_id")
   notes String
-  date DateTime @default(now())
-  period EntryPeriod
+  date DateTime @db.Date
+  shift Shift
 
-  event Event @relation(fields: [event_id], references: [id])
-  user User @relation(fields: [user_id], references: [id])
+  event Event? @relation(fields: [eventId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 
-  @@index([event_id])
-  @@index([user_id])
+  @@unique([userId, date, shift])
+  @@index([eventId])
+  @@index([userId])
   @@index([date])
   
   @@map("entries")
