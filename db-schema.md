@@ -22,10 +22,10 @@
 - `Editor`
 - `Admin`
 
-### EntryPeriod
+### Shift
 
-- `MORNING`
-- `EVENING`
+- `MATIN`
+- `SOIR`
 
 ### Type
 
@@ -102,14 +102,14 @@
 
 ### entries
 
-| Column     | PostgreSQL type | Constraints                         | References |
-| ---------- | --------------- | ----------------------------------- | ---------- |
-| `id`       | SERIAL          | PK                                  |            |
-| `event_id` | INTEGER         | NOT NULL                            | `event.id` |
-| `user_id`  | INTEGER         | NOT NULL                            | `users.id` |
-| `notes`    | TEXT            | NOT NULL                            |            |
-| `date`     | TIMESTAMP(3)    | NOT NULL, default current timestamp |            |
-| `period`   | EntryPeriod     | NOT NULL                            |            |
+| Column     | PostgreSQL type | Constraints | References |
+| ---------- | --------------- | ----------- | ---------- |
+| `id`       | SERIAL          | PK          |            |
+| `event_id` | INTEGER?        |             | `event.id` |
+| `user_id`  | INTEGER         | NOT NULL    | `users.id` |
+| `notes`    | TEXT            | NOT NULL    |            |
+| `date`     | DATE            | NOT NULL    |            |
+| `shift`    | Shift           | NOT NULL    |            |
 
 ### decrees
 
@@ -230,7 +230,7 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 - `transactions`: unique `stripe_session_id`; indexes on `user_id` and `promo_code_id`.
 - `product_transactions`: indexes on `transaction_id` and `product_id`.
 - `event`: index on `date`.
-- `entries`: indexes on `event_id`, `user_id`, and `date`.
+- `entries`: unique (`user_id`, `date`, `shift`); indexes on `event_id`, `user_id`, and `date`.
 - `decrees`: index on `open`.
 - `votes`: unique (`decree_id`, `user_id`); index on `user_id`.
 - `two_factor_auth`: index on `user_id`.
@@ -251,7 +251,7 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 - `transactions.promo_code_id` -> `promo_codes.id`: optional many-to-one.
 - `product_transactions.transaction_id` -> `transactions.id`: many-to-one.
 - `product_transactions.product_id` -> `products.id`: many-to-one.
-- `entries.event_id` -> `event.id`: many-to-one.
+- `entries.event_id` -> `event.id`: optional many-to-one.
 - `entries.user_id` -> `users.id`: many-to-one.
 - `decrees.creator_id` -> `users.id`: many-to-one.
 - `votes.decree_id` -> `decrees.id`: many-to-one.
@@ -276,7 +276,7 @@ erDiagram
     promo_codes }o--o{ transactions : applied_to
     transactions ||--o{ product_transactions : contains
     products ||--o{ product_transactions : purchased
-    event ||--o{ entries : has
+    event o|--o{ entries : linked_to
     users ||--o{ entries : registers
     users ||--o{ decrees : creates
     decrees ||--o{ votes : receives
@@ -337,8 +337,8 @@ erDiagram
         INTEGER event_id FK
         INTEGER user_id FK
         TEXT notes
-        TIMESTAMP date
-        EntryPeriod period
+        DATE date
+        Shift shift
     }
     decrees {
         INTEGER id PK
