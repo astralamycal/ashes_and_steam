@@ -32,11 +32,11 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
 
 Le seed crée uniquement des comptes fictifs, destinés au développement et aux tests. Les identifiants sont :
 
-| Rôle | Email |
-| --- | --- |
-| User | `user@seed.ashes-and-steam.local` |
+| Rôle   | Email                               |
+| ------ | ----------------------------------- |
+| User   | `user@seed.ashes-and-steam.local`   |
 | Editor | `editor@seed.ashes-and-steam.local` |
-| Admin | `admin@seed.ashes-and-steam.local` |
+| Admin  | `admin@seed.ashes-and-steam.local`  |
 
 Les trois comptes utilisent le mot de passe défini par `SEED_PASSWORD` dans `.env` (au moins 12 caractères). La valeur est hachée avant d'être stockée en base; elle n'est pas inscrite ici.
 
