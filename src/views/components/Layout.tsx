@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { api } from "../api";
-import Sidebar, { type Role } from "./Sidebar";
+import Sidebar from "./Sidebar";
+import type { Role } from "./sidebarItems";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
@@ -19,14 +20,14 @@ export default function Layout() {
 
     return (
         <div className="layout">
-            <a className="skip-link" href="#contenu">
-                Aller au contenu
+            <a className="skip-link" href="#content">
+                Skip to content
             </a>
             <header className="layout-header">
                 <strong>Ashes &amp; Steam</strong>
                 <Sidebar role={role} />
             </header>
-            <main className="layout-main" id="contenu">
+            <main className="layout-main" id="content">
                 <Outlet />
             </main>
             <footer className="layout-footer">

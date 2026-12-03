@@ -26,22 +26,18 @@ export async function api<T>(path: string, { method = "GET", body }: ApiOptions 
             body: body === undefined ? undefined : JSON.stringify(body),
         });
     } catch {
-        throw new ApiClientError(0, "NETWORK_ERROR", "Impossible de joindre le serveur");
+        throw new ApiClientError(0, "NETWORK_ERROR", "Unable to reach the server");
     }
 
     let payload: { data?: T; error?: { code: string; message: string; details?: ApiFieldError[] } };
     try {
         payload = await response.json();
     } catch {
-        throw new ApiClientError(
-            response.status,
-            "INVALID_RESPONSE",
-            "Réponse du serveur illisible",
-        );
+        throw new ApiClientError(response.status, "INVALID_RESPONSE", "Unreadable server response");
     }
 
     if (!response.ok || payload.error) {
-        const { code = "UNKNOWN", message = "Erreur inconnue", details } = payload.error ?? {};
+        const { code = "UNKNOWN", message = "Unknown error", details } = payload.error ?? {};
         throw new ApiClientError(response.status, code, message, details);
     }
 
