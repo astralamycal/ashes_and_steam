@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import AuthLayout from "./components/AuthLayout";
 import Layout from "./components/Layout";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
@@ -8,6 +9,7 @@ import ContactPage from "./pages/ContactPage";
 import EditorPage from "./pages/EditorPage";
 import ErrorPage from "./pages/ErrorPage";
 import ProfilePage from "./pages/ProfilePage";
+import RegisterPage from "./pages/RegisterPage";
 import RotationCalendarPage from "./pages/RotationCalendarPage";
 import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
 import StorefrontPage from "./pages/StorefrontPage";
@@ -15,6 +17,11 @@ import SurvivorsPage from "./pages/SurvivorsPage";
 import VotesPage from "./pages/VotesPage";
 
 const router = createBrowserRouter([
+    {
+        element: <AuthLayout />,
+        errorElement: <ErrorPage />,
+        children: [{ path: "register", element: <RegisterPage /> }],
+    },
     {
         element: <Layout />,
         errorElement: <ErrorPage />,
