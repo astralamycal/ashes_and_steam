@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import Layout from "./components/Layout";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
@@ -8,30 +9,39 @@ import EditorPage from "./pages/EditorPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProfilePage from "./pages/ProfilePage";
 import RotationCalendarPage from "./pages/RotationCalendarPage";
+import ServerErrorPage from "./pages/ServerErrorPage";
 import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
 import StorefrontPage from "./pages/StorefrontPage";
 import SurvivorsPage from "./pages/SurvivorsPage";
 import VotesPage from "./pages/VotesPage";
 
+const router = createBrowserRouter([
+    {
+        element: <Layout />,
+        errorElement: <ServerErrorPage />,
+        children: [
+            {
+                // Une page qui plante est remplacée sans faire disparaître le menu.
+                errorElement: <ServerErrorPage />,
+                children: [
+                    { index: true, element: <StorefrontPage /> },
+                    { path: "cart", element: <CartPage /> },
+                    { path: "rotation-calendar", element: <RotationCalendarPage /> },
+                    { path: "shadow-telegraph", element: <ShadowTelegraphPage /> },
+                    { path: "survivors", element: <SurvivorsPage /> },
+                    { path: "contact", element: <ContactPage /> },
+                    { path: "profile", element: <ProfilePage /> },
+                    { path: "votes", element: <VotesPage /> },
+                    { path: "air-quality", element: <AirQualityPage /> },
+                    { path: "editor", element: <EditorPage /> },
+                    { path: "admin", element: <AdminDashboardPage /> },
+                    { path: "*", element: <NotFoundPage /> },
+                ],
+            },
+        ],
+    },
+]);
+
 export default function App() {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route element={<Layout />}>
-                    <Route index element={<StorefrontPage />} />
-                    <Route path="cart" element={<CartPage />} />
-                    <Route path="rotation-calendar" element={<RotationCalendarPage />} />
-                    <Route path="shadow-telegraph" element={<ShadowTelegraphPage />} />
-                    <Route path="survivors" element={<SurvivorsPage />} />
-                    <Route path="contact" element={<ContactPage />} />
-                    <Route path="profile" element={<ProfilePage />} />
-                    <Route path="votes" element={<VotesPage />} />
-                    <Route path="air-quality" element={<AirQualityPage />} />
-                    <Route path="editor" element={<EditorPage />} />
-                    <Route path="admin" element={<AdminDashboardPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                </Route>
-            </Routes>
-        </BrowserRouter>
-    );
+    return <RouterProvider router={router} />;
 }

@@ -14,7 +14,7 @@
         "pretypecheck": "npm run db:generate",
         "lint": "oxlint .",
         "format": "prettier --write .",
-        "test": "tsx --test",
+        "test": "tsx --tsconfig tsconfig.app.json --test",
         "typecheck": "tsc -b"
     },
     "repository": {
