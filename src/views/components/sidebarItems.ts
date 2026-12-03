@@ -1,24 +1,49 @@
 export type Role = "Guest" | "User" | "Editor" | "Admin";
 
-type SidebarItem = { to: string; label: string; roles?: Role[] };
+type SidebarItem = {
+    to: string;
+    label: string;
+};
 
-const connected: Role[] = ["User", "Editor", "Admin"];
+type SidebarSection = {
+    title: string;
+    items: SidebarItem[];
+};
 
-// Sans `roles`, le lien est visible par tous. Masquer un lien ne protège pas : l'API vérifie les droits.
-const items: SidebarItem[] = [
-    { to: "/", label: "Storefront" },
-    { to: "/survivors", label: "Survivors journal" },
-    { to: "/air-quality", label: "Air quality" },
-    { to: "/cart", label: "Cart", roles: connected },
-    { to: "/profile", label: "Profile", roles: connected },
-    { to: "/votes", label: "Votes", roles: connected },
-    { to: "/rotation-calendar", label: "Rotation calendar", roles: connected },
-    { to: "/shadow-telegraph", label: "Shadow telegraph", roles: ["Editor", "Admin"] },
-    { to: "/editor", label: "Editor panel", roles: ["Editor"] },
-    { to: "/admin", label: "Admin", roles: ["Admin"] },
-    { to: "/contact", label: "Contact" },
+export const sidebarSections: SidebarSection[] = [
+    {
+        title: "COMPTOIR",
+        items: [
+            { to: "/", label: "Tous les articles" },
+            { to: "/?category=nourriture", label: "Nourriture" },
+            { to: "/?category=medecine", label: "Médecine" },
+            { to: "/?category=soins", label: "Soins" },
+            { to: "/?category=outils", label: "Outils" },
+        ],
+    },
+    {
+        title: "COLONIE",
+        items: [
+            { to: "/votes", label: "Votes" },
+            { to: "/shadow-telegraph", label: "Journal" },
+            { to: "/rotation-calendar", label: "Calendrier" },
+            { to: "/air-quality", label: "Qualité de l'air" },
+            { to: "/contact", label: "Nous écrire" },
+        ],
+    },
+    {
+        title: "AUTRES PAGES",
+        items: [
+            { to: "/profile", label: "Mon profil" },
+            { to: "/profile/edit", label: "Modifier le profil" },
+            { to: "/cart", label: "Panier" },
+            { to: "/profile/purchases", label: "Mes achats" },
+            { to: "/survivors", label: "Survivants" },
+            { to: "/login", label: "Connexion" },
+            { to: "/register", label: "Inscription" },
+            { to: "/verify", label: "Double authentification" },
+            { to: "/admin", label: "Administration" },
+            { to: "/editor", label: "Éditeur" },
+        ],
+    },
 ];
-
-export function itemsForRole(role: Role): SidebarItem[] {
-    return items.filter((item) => !item.roles || item.roles.includes(role));
-}

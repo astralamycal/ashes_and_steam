@@ -28,7 +28,7 @@ export default function Layout() {
             <RedAlertBanner level={currentReading.sulfur} />
             <header className="layout-header">
                 <strong>Ashes &amp; Steam</strong>
-                <Sidebar role={role} />
+                <Sidebar />
                 {role === "Guest" && (
                     <nav className="layout-account" aria-label="Account">
                         <Link to="/login">Log in</Link> <Link to="/register">Sign up</Link>

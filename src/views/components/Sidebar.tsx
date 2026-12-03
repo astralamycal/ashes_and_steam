@@ -1,18 +1,26 @@
-import { NavLink } from "react-router";
-import { itemsForRole, type Role } from "./sidebarItems";
+import { Link } from "react-router";
+import { sidebarSections } from "./sidebarItems";
 
-export default function Sidebar({ role }: { role: Role }) {
+export default function Sidebar() {
     return (
-        <nav className="sidebar" aria-label="Main navigation">
-            <ul className="sidebar-list">
-                {itemsForRole(role).map((item) => (
-                    <li className="sidebar-item" key={item.to}>
-                        <NavLink className="sidebar-link" to={item.to} end>
-                            {item.label}
-                        </NavLink>
-                    </li>
+        <aside>
+            <header>
+                <Link to="/">A&amp;S</Link>
+            </header>
+            <nav aria-label="Navigation principale">
+                {sidebarSections.map((section) => (
+                    <section key={section.title}>
+                        <h2>{section.title}</h2>
+                        <ul>
+                            {section.items.map((item) => (
+                                <li key={`${item.to}-${item.label}`}>
+                                    <Link to={item.to}>{item.label}</Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
                 ))}
-            </ul>
-        </nav>
+            </nav>
+        </aside>
     );
 }
