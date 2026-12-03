@@ -9,9 +9,7 @@ export default function ContactPage() {
         <section>
             <header>
                 <h1>Nous écrire</h1>
-                <p>
-                    Le message est envoyé par e-mail à l'équipe de la colonie.
-                </p>
+                <p>Le message est envoyé par e-mail à l'équipe de la colonie.</p>
             </header>
 
             <div
@@ -47,34 +45,17 @@ export default function ContactPage() {
 
                 <form onSubmit={handleSubmit}>
                     <div style={{ display: "grid", gap: "16px" }}>
-                        <label
-                            style={{ display: "grid", gap: "8px" }}
-                            htmlFor="contact-name"
-                        >
+                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-name">
                             Nom
-                            <input
-                                id="contact-name"
-                                type="text"
-                                placeholder="Votre nom"
-                            />
+                            <input id="contact-name" type="text" placeholder="Votre nom" />
                         </label>
 
-                        <label
-                            style={{ display: "grid", gap: "8px" }}
-                            htmlFor="contact-email"
-                        >
+                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-email">
                             E-mail
-                            <input
-                                id="contact-email"
-                                type="email"
-                                placeholder="vous@exemple.fr"
-                            />
+                            <input id="contact-email" type="email" placeholder="vous@exemple.fr" />
                         </label>
 
-                        <label
-                            style={{ display: "grid", gap: "8px" }}
-                            htmlFor="contact-message"
-                        >
+                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-message">
                             Message
                             <textarea
                                 id="contact-message"
