@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router";
+import { Link, Outlet } from "react-router";
 import { api } from "../api";
 import Sidebar from "./Sidebar";
 import type { Role } from "./sidebarItems";
@@ -26,6 +26,11 @@ export default function Layout() {
             <header className="layout-header">
                 <strong>Ashes &amp; Steam</strong>
                 <Sidebar role={role} />
+                {role === "Guest" && (
+                    <nav className="layout-account" aria-label="Account">
+                        <Link to="/login">Log in</Link> <Link to="/register">Sign up</Link>
+                    </nav>
+                )}
             </header>
             <main className="layout-main" id="content">
                 <Outlet />

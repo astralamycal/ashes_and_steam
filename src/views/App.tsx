@@ -1,6 +1,5 @@
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import AuthLayout from "./components/AuthLayout";
 import Layout from "./components/Layout";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
@@ -22,15 +21,6 @@ import VotesPage from "./pages/VotesPage";
 
 const router = createBrowserRouter([
     {
-        element: <AuthLayout />,
-        errorElement: <ErrorPage />,
-        children: [
-            { path: "login", element: <LoginPage /> },
-            { path: "register", element: <RegisterPage /> },
-            { path: "verify", element: <TwoFactorPage /> },
-        ],
-    },
-    {
         element: <Layout />,
         errorElement: <ErrorPage />,
         children: [
@@ -39,6 +29,9 @@ const router = createBrowserRouter([
                 errorElement: <ErrorPage />,
                 children: [
                     { index: true, element: <StorefrontPage /> },
+                    { path: "login", element: <LoginPage /> },
+                    { path: "register", element: <RegisterPage /> },
+                    { path: "verify", element: <TwoFactorPage /> },
                     { path: "cart", element: <CartPage /> },
                     { path: "rotation-calendar", element: <RotationCalendarPage /> },
                     { path: "shadow-telegraph", element: <ShadowTelegraphPage /> },
