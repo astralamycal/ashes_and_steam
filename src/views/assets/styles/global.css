@@ -1,0 +1,20 @@
+@import url('./variables.css');
+
+body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    color: var(--color-text);
+    background: url('../images/cog_bg.png') repeat;
+}
+
+a {
+    color: var(--color-link);
+    text-shadow: 0 0 3px var(--color-link);
+}
+
+a:hover {
+    color: var(--color-hover);
+    text-shadow: 0 0 3px var(--color-hover);
+}
