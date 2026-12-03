@@ -32,6 +32,13 @@
 - `WARNING`
 - `ERROR`
 
+### Status
+
+- `PENDING`
+- `PAID`
+- `FAILED`
+- `CANCELED`
+
 ## Table Structure
 
 `?` marks an optional (nullable) field. Prisma `String` fields are represented as text in PostgreSQL unless a database annotation specifies otherwise.
@@ -68,6 +75,10 @@
 | **id**          | INTEGER       | 🔑 PK, not null, autoincrement      |                              |      |
 | **userId**      | INTEGER       | not null                            | fk_transactions_userId_users |      |
 | **total_price** | NUMERIC(10,2) | not null                            |                              |      |
+| **discount_amount** | NUMERIC(10,2) | not null, default `0.00`        |                              | Applied discount amount |
+| **promo_code_id** | INTEGER? | nullable                             | `promo_codes.id`             |      |
+| **status**      | Status        | not null, default `PENDING`          |                              |      |
+| **stripe_session_id** | TEXT? | nullable, unique                     |                              |      |
 | **date**        | TIMESTAMP     | not null, default current timestamp |                              |      |
 
 ### product_transactions
@@ -78,6 +89,7 @@
 | **transactionId** | INTEGER | not null                       | fk_product_transactions_transactionId_transactions |      |
 | **productId**     | INTEGER | not null                       | fk_product_transactions_productId_products         |      |
 | **quantity**      | INTEGER | not null                       |                                                    |      |
+| **unit_price**    | NUMERIC(10,2) | not null                 |                                                    | Price at purchase |
 
 ### event
 
@@ -162,6 +174,7 @@
 - `users.promoCodeId` → `promo_codes.id`: optional many-to-one (`UsedPromoCode`).
 - `promo_codes` ↔ `users`: implicit many-to-many (`AuthorizedCodes`); Prisma manages the join table.
 - `transactions.userId` → `users.id`: many-to-one.
+- `transactions.promo_code_id` → `promo_codes.id`: optional many-to-one.
 - `product_transactions.transactionId` → `transactions.id`: many-to-one.
 - `product_transactions.productId` → `products.id`: many-to-one.
 - `entries.eventId` → `event.id`: many-to-one.
