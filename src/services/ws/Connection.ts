@@ -1,3 +1,4 @@
+import WebSocket from "ws";
 const rooms = new Map<string, Set<WebSocket>>();
 
 export function joinRoom(room: string, ws: WebSocket) {
