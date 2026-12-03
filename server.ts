@@ -4,7 +4,6 @@ import { WebSocketServer } from "ws";
 import { joinRoom, leaveAllRooms } from "./src/services/ws/Connection.ts";
 import { createServer } from "node:http";
 
-
 const port = process.env.PORT || 3000;
 
 const app = createApp();
