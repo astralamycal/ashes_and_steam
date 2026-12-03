@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
 import Field from "../src/views/components/Field.tsx";
-import Message from "../src/views/components/Message.tsx";
+import Message, { MessageConfirmation } from "../src/views/components/Message.tsx";
 
 test("a field links its label and its error to the control", () => {
     const html = renderToStaticMarkup(
@@ -29,4 +30,23 @@ test("only error messages interrupt screen readers", () => {
 
     assert.match(render("error"), /role="alert"/);
     assert.match(render("empty"), /role="status"/);
+});
+
+test("message confirmation is shown only after a successful send", () => {
+    const render = (sent: boolean) =>
+        renderToStaticMarkup(
+            createElement(
+                MemoryRouter,
+                null,
+                createElement(MessageConfirmation, {
+                    sent,
+                    email: "survivor@example.test",
+                    onClose: () => undefined,
+                }),
+            ),
+        );
+
+    assert.equal(render(false), "");
+    assert.match(render(true), /role="dialog"/);
+    assert.match(render(true), /Une copie a été envoyée à survivor@example\.test\./);
 });

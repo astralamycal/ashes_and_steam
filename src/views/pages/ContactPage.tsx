@@ -1,8 +1,21 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import Field from "../components/Field";
+import { MessageConfirmation } from "../components/Message";
 
 export default function ContactPage() {
+    const [sent, setSent] = useState(false);
+    const [email, setEmail] = useState("");
+
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+
+        // TODO: brancher ici l'envoi réel quand un back-end existera.
+        // Pour l'instant, la confirmation est simulée : rien n'est envoyé.
+        setEmail(String(data.get("email") ?? ""));
+        setSent(true);
+        form.reset();
     }
 
     return (
@@ -11,6 +24,8 @@ export default function ContactPage() {
                 <h1>Nous écrire</h1>
                 <p>Le message est envoyé par e-mail à l'équipe de la colonie.</p>
             </header>
+
+            <MessageConfirmation sent={sent} email={email} onClose={() => setSent(false)} />
 
             <div
                 style={{
@@ -45,24 +60,30 @@ export default function ContactPage() {
 
                 <form onSubmit={handleSubmit}>
                     <div style={{ display: "grid", gap: "16px" }}>
-                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-name">
-                            Nom
-                            <input id="contact-name" type="text" placeholder="Votre nom" />
-                        </label>
-
-                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-email">
-                            E-mail
-                            <input id="contact-email" type="email" placeholder="vous@exemple.fr" />
-                        </label>
-
-                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-message">
-                            Message
-                            <textarea
-                                id="contact-message"
-                                placeholder="Votre message..."
-                                rows={5}
-                            />
-                        </label>
+                        <Field
+                            id="contact-name"
+                            label="Nom"
+                            name="name"
+                            placeholder="Votre nom"
+                            required
+                        />
+                        <Field
+                            id="contact-email"
+                            label="E-mail"
+                            name="email"
+                            type="email"
+                            placeholder="vous@exemple.fr"
+                            required
+                        />
+                        <Field
+                            id="contact-message"
+                            label="Message"
+                            name="message"
+                            multiline
+                            placeholder="Votre message..."
+                            rows={5}
+                            required
+                        />
 
                         <button type="submit">Envoyer</button>
                     </div>

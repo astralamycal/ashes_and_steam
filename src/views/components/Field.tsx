@@ -25,7 +25,7 @@ export default function Field({ label, error, ...control }: FieldProps) {
     }
 
     return (
-        <div className="field">
+        <div className="field" style={{ display: "grid", gap: "8px" }}>
             <label className="field-label" htmlFor={id}>
                 {label}
             </label>
