@@ -14,11 +14,11 @@ export default function StorefrontPage() {
             <ToxicityIndicator level={2} />
             <ProductCard
                 name="Copper ingot"
-                priceLabel="12 cuivre"
+                priceLabel="12 copper"
                 onOpen={() => setDetailsOpen(true)}
             />
             <Modal title="Copper ingot" open={detailsOpen} onClose={() => setDetailsOpen(false)}>
-                <p>12 cuivre</p>
+                <p>12 copper</p>
             </Modal>
         </>
     );
