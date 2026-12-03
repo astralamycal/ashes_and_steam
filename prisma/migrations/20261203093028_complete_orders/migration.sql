@@ -7,6 +7,9 @@ CREATE TYPE "EntryPeriod" AS ENUM ('MORNING', 'EVENING');
 -- CreateEnum
 CREATE TYPE "Type" AS ENUM ('INFO', 'WARNING', 'ERROR');
 
+-- CreateEnum
+CREATE TYPE "Status" AS ENUM ('PENDING', 'PAID', 'FAILED', 'CANCELED');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" SERIAL NOT NULL,
@@ -39,6 +42,10 @@ CREATE TABLE "transactions" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
     "total_price" DECIMAL(10,2) NOT NULL,
+    "discount_amount" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "promo_code_id" INTEGER,
+    "status" "Status" NOT NULL DEFAULT 'PENDING',
+    "stripe_session_id" TEXT,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "transactions_pkey" PRIMARY KEY ("id")
@@ -214,7 +221,13 @@ CREATE INDEX "users_wallet_idx" ON "users"("wallet");
 CREATE UNIQUE INDEX "products_name_key" ON "products"("name");
 
 -- CreateIndex
+CREATE INDEX "transactions_promo_code_id_idx" ON "transactions"("promo_code_id");
+
+-- CreateIndex
 CREATE INDEX "transactions_user_id_idx" ON "transactions"("user_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "transactions_stripe_session_id_key" ON "transactions"("stripe_session_id");
 
 -- CreateIndex
 CREATE INDEX "product_transactions_transaction_id_idx" ON "product_transactions"("transaction_id");
@@ -293,6 +306,9 @@ ALTER TABLE "users" ADD CONSTRAINT "users_promo_code_id_fkey" FOREIGN KEY ("prom
 
 -- AddForeignKey
 ALTER TABLE "transactions" ADD CONSTRAINT "transactions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "transactions" ADD CONSTRAINT "transactions_promo_code_id_fkey" FOREIGN KEY ("promo_code_id") REFERENCES "promo_codes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "product_transactions" ADD CONSTRAINT "product_transactions_transaction_id_fkey" FOREIGN KEY ("transaction_id") REFERENCES "transactions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
