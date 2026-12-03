@@ -6,7 +6,7 @@ export const shiftNoteSchema = z
         notes: z.string().trim().min(1).max(2000),
         date: z.iso.date(),
         shift: z.enum(Shift),
-        eventId: z.number().int().positive().optional(),
+        event_id: z.number().int().positive().optional(),
     })
     .strict();
 

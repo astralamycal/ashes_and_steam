@@ -15,17 +15,21 @@ const account = {
     role: "User" as const,
 };
 const emptyCart = { items: [], total: "0.00" };
+let registeredInput: UserInput | undefined;
 const app = createApp({
     sessionStore: new session.MemoryStore(),
     sessionSecret: "test-session-secret",
     secureCookie: false,
     apiServices: {
         register: {
-            saveUsertoDB: async (input: UserInput) => ({
-                ...account,
-                username: input.username,
-                email: input.email,
-            }),
+            saveUsertoDB: async (input: UserInput) => {
+                registeredInput = input;
+                return {
+                    ...account,
+                    username: input.username,
+                    email: input.email,
+                };
+            },
         },
         login: {
             validateUser: async (input: LoginInput) => {
@@ -185,6 +189,35 @@ test("registration creates a session and returns no password", async () => {
         id: account.id,
         role: "User",
     });
+});
+
+test("registration accepts promo_code_id and rejects the camelCase alias", async () => {
+    const response = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            username: "promo-user",
+            email: "promo-user@example.test",
+            password: "long-enough-password",
+            promo_code_id: 7,
+        }),
+    });
+
+    assert.equal(response.status, 201);
+    assert.equal(registeredInput?.promo_code_id, 7);
+
+    const invalidResponse = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            username: "promo-user-alias",
+            email: "promo-user-alias@example.test",
+            password: "long-enough-password",
+            promoCodeId: 7,
+        }),
+    });
+
+    assert.equal(invalidResponse.status, 400);
 });
 
 test("login starts a session and logout invalidates it", async () => {

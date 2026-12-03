@@ -18,7 +18,7 @@ export interface UserInput {
     username: string;
     email: string;
     password: string;
-    promoCodeId?: number;
+    promo_code_id?: number;
 }
 
 export class InvalidRegistrationInputError extends Error {
@@ -65,15 +65,15 @@ export class Register {
         }
 
         if (
-            user.promoCodeId !== undefined &&
-            (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)
+            user.promo_code_id !== undefined &&
+            (!Number.isInteger(user.promo_code_id) || user.promo_code_id <= 0)
         ) {
             throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
         }
 
-        if (user.promoCodeId !== undefined) {
+        if (user.promo_code_id !== undefined) {
             const promoCode = await this.db.promoCode.findUnique({
-                where: { id: user.promoCodeId },
+                where: { id: user.promo_code_id },
                 select: { id: true },
             });
             if (!promoCode) {
@@ -87,8 +87,8 @@ export class Register {
             email,
             password: hashedPassword,
             role: "User",
-            ...(user.promoCodeId !== undefined && {
-                promo_code_id: user.promoCodeId,
+            ...(user.promo_code_id !== undefined && {
+                promo_code_id: user.promo_code_id,
             }),
         };
 
@@ -96,7 +96,7 @@ export class Register {
             return await this.db.user.create({ data });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                if (error.code === "P2003" && user.promoCodeId !== undefined) {
+                if (error.code === "P2003" && user.promo_code_id !== undefined) {
                     throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
                 }
 

@@ -7,7 +7,7 @@ import {
 } from "../src/services/auth/RegisterService.ts";
 import { Prisma, type User } from "../generated/prisma/client.ts";
 
-test("registration maps the API promoCodeId to Prisma promo_code_id", async () => {
+test("registration passes promo_code_id to Prisma user.create", async () => {
     let createdData: Prisma.UserUncheckedCreateInput | undefined;
     const database = {
         promoCode: {
@@ -34,7 +34,7 @@ test("registration maps the API promoCodeId to Prisma promo_code_id", async () =
         username: "robin",
         email: "robin@example.test",
         password: "correct-horse-battery",
-        promoCodeId: 7,
+        promo_code_id: 7,
     });
 
     assert.equal(createdData?.promo_code_id, 7);
@@ -60,7 +60,7 @@ test("registration rejects an unknown promo code before creating the user", asyn
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
-            promoCodeId: 999,
+            promo_code_id: 999,
         }),
         (error: unknown) =>
             error instanceof InvalidRegistrationInputError &&
@@ -89,7 +89,7 @@ test("registration reports an unknown promo code as invalid input", async () => 
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
-            promoCodeId: 999,
+            promo_code_id: 999,
         }),
         (error: unknown) =>
             error instanceof InvalidRegistrationInputError &&
