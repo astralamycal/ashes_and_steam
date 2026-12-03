@@ -6,10 +6,9 @@ import AirQualityPage from "./pages/AirQualityPage";
 import CartPage from "./pages/CartPage";
 import ContactPage from "./pages/ContactPage";
 import EditorPage from "./pages/EditorPage";
-import NotFoundPage from "./pages/NotFoundPage";
+import ErrorPage from "./pages/ErrorPage";
 import ProfilePage from "./pages/ProfilePage";
 import RotationCalendarPage from "./pages/RotationCalendarPage";
-import ServerErrorPage from "./pages/ServerErrorPage";
 import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
 import StorefrontPage from "./pages/StorefrontPage";
 import SurvivorsPage from "./pages/SurvivorsPage";
@@ -18,11 +17,11 @@ import VotesPage from "./pages/VotesPage";
 const router = createBrowserRouter([
     {
         element: <Layout />,
-        errorElement: <ServerErrorPage />,
+        errorElement: <ErrorPage />,
         children: [
             {
                 // Une page qui plante est remplacée sans faire disparaître le menu.
-                errorElement: <ServerErrorPage />,
+                errorElement: <ErrorPage />,
                 children: [
                     { index: true, element: <StorefrontPage /> },
                     { path: "cart", element: <CartPage /> },
@@ -35,7 +34,7 @@ const router = createBrowserRouter([
                     { path: "air-quality", element: <AirQualityPage /> },
                     { path: "editor", element: <EditorPage /> },
                     { path: "admin", element: <AdminDashboardPage /> },
-                    { path: "*", element: <NotFoundPage /> },
+                    { path: "*", element: <ErrorPage /> },
                 ],
             },
         ],
