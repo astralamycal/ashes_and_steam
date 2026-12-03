@@ -75,18 +75,30 @@ model Product {
   id Int @id @default(autoincrement())
   name String @unique
   description String
+  category_id Int
   unit_price Decimal @db.Decimal(10, 2)
   stock Int
   image_url String
   like Int @default(0)
   vue Int @default(0)
 
+  category Category @relation(fields: [category_id], references: [id])
   productTransactions ProductTransaction[]
   productLikes ProductLike[]
   cartProducts CartProducts[]
   productPrice ProductPrice[]
+
+  @@index([category_id])
   
   @@map("products")
+}
+
+model Category {
+  id Int @id @default(autoincrement())
+  name String @unique
+  products Product[]
+
+  @@map("categories")
 }
 
 model Transaction {
