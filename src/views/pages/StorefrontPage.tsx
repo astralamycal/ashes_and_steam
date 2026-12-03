@@ -3,6 +3,7 @@ import CopperRateIndicator from "../components/CopperRateIndicator";
 import Modal from "../components/Modal";
 import ProductCard from "../components/ProductCard";
 import ToxicityIndicator from "../components/ToxicityIndicator";
+import { currentReading } from "../mocks/air.ts";
 
 export default function StorefrontPage() {
     const [detailsOpen, setDetailsOpen] = useState(false);
@@ -11,7 +12,7 @@ export default function StorefrontPage() {
         <>
             <h1>Storefront</h1>
             <CopperRateIndicator rate={12} />
-            <ToxicityIndicator level={2} />
+            <ToxicityIndicator level={currentReading.sulfur} />
             <ProductCard
                 name="Copper ingot"
                 priceLabel="12 copper"
