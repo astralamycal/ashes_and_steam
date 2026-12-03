@@ -17,6 +17,7 @@ import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
 import StorefrontPage from "./pages/StorefrontPage";
 import SurvivorsPage from "./pages/SurvivorsPage";
 import TwoFactorPage from "./pages/TwoFactorPage";
+import VotePage from "./pages/VotePage";
 import VotesPage from "./pages/VotesPage";
 
 const router = createBrowserRouter([
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
                     { path: "profile/edit", element: <EditProfilePage /> },
                     { path: "profile/purchases", element: <PurchasesPage /> },
                     { path: "votes", element: <VotesPage /> },
+                    { path: "votes/:id", element: <VotePage /> },
                     { path: "air-quality", element: <AirQualityPage /> },
                     { path: "editor", element: <EditorPage /> },
                     { path: "admin", element: <AdminDashboardPage /> },
