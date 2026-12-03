@@ -48,7 +48,7 @@ model User {
     username String   @unique
     email    String   @unique
     password String
-    wallet Decimal @default(10.00) @db.Decimal(10, 2)
+    wallet Decimal? @default(10.00) @db.Decimal(10, 2)
     promo_code_id Int?
     authorized_code PromoCode[] @relation("AuthorizedCodes")
 
