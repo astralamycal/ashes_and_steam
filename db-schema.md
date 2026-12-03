@@ -198,7 +198,7 @@
 | `sess`   | JSON            | NOT NULL    |
 | `expire` | TIMESTAMP(6)    | NOT NULL    |
 
-### Cart
+### cart
 
 | Column    | PostgreSQL type | Constraints      | References |
 | --------- | --------------- | ---------------- | ---------- |
@@ -210,9 +210,20 @@
 | Column       | PostgreSQL type | Constraints | References    |
 | ------------ | --------------- | ----------- | ------------- |
 | `id`         | SERIAL          | PK          |               |
-| `cart_id`    | INTEGER         | NOT NULL    | `Cart.id`     |
+| `cart_id`    | INTEGER         | NOT NULL    | `cart.id`     |
 | `product_id` | INTEGER         | NOT NULL    | `products.id` |
 | `quantity`   | INTEGER         | NOT NULL    |               |
+
+The pair (`cart_id`, `product_id`) is unique.
+
+### product_prices
+
+| Column       | PostgreSQL type | Constraints                         | References    |
+| ------------ | --------------- | ----------------------------------- | ------------- |
+| `id`         | SERIAL          | PK                                  |               |
+| `product_id` | INTEGER         | NOT NULL                            | `products.id` |
+| `price`      | NUMERIC(10,2)   | NOT NULL                            |               |
+| `created_at` | TIMESTAMP(3)    | NOT NULL, default current timestamp |               |
 
 ### _AuthorizedCodes
 
@@ -239,8 +250,9 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 - `product_likes`: unique (`product_id`, `user_id`); index on `user_id`.
 - `logs`: indexes on `created_at` and `public`.
 - `session`: index on `expire`, named `IDX_session_expire`.
-- `Cart`: unique `user_id`; index on `user_id`.
+- `cart`: unique `user_id`; index on `user_id`.
 - `cart_products`: unique (`cart_id`, `product_id`); index on `product_id`.
+- `product_prices`: index on (`product_id`, `created_at`).
 - `_AuthorizedCodes`: composite primary key (`A`, `B`); index on `B`.
 
 ## Relationships
@@ -262,9 +274,10 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 - `product_likes.product_id` -> `products.id`: many-to-one, cascade delete.
 - `product_likes.user_id` -> `users.id`: many-to-one, cascade delete.
 - `logs.user_id` -> `users.id`: optional many-to-one; deleting a user sets this field to null.
-- `Cart.user_id` -> `users.id`: one-to-one, cascade delete.
-- `cart_products.cart_id` -> `Cart.id`: many-to-one, cascade delete.
+- `cart.user_id` -> `users.id`: one-to-one, cascade delete.
+- `cart_products.cart_id` -> `cart.id`: many-to-one, cascade delete.
 - `cart_products.product_id` -> `products.id`: many-to-one, cascade delete.
+- `product_prices.product_id` -> `products.id`: many-to-one, cascade delete.
 
 ## Database Diagram
 
@@ -287,9 +300,10 @@ erDiagram
     products ||--o{ product_likes : receives
     users ||--o{ product_likes : creates
     users o|--o{ logs : authors
-    users ||--o| Cart : owns
-    Cart ||--o{ cart_products : contains
+    users ||--o| cart : owns
+    cart ||--o{ cart_products : contains
     products ||--o{ cart_products : selected
+    products ||--o{ product_prices : price_history
 
     users {
         INTEGER id PK
@@ -400,7 +414,7 @@ erDiagram
         JSON sess
         TIMESTAMP expire
     }
-    Cart {
+    cart {
         INTEGER id PK
         INTEGER user_id FK, UK
     }
@@ -409,5 +423,11 @@ erDiagram
         INTEGER cart_id FK
         INTEGER product_id FK
         INTEGER quantity
+    }
+    product_prices {
+        INTEGER id PK
+        INTEGER product_id FK
+        NUMERIC price
+        TIMESTAMP created_at
     }
 ```
