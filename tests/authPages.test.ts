@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import LoginPage from "../src/views/pages/LoginPage.tsx";
 import RegisterPage from "../src/views/pages/RegisterPage.tsx";
+import TwoFactorPage from "../src/views/pages/TwoFactorPage.tsx";
 
 const render = (page: () => ReactElement) =>
     renderToStaticMarkup(createElement(MemoryRouter, null, createElement(page)));
@@ -29,4 +30,13 @@ test("the login page asks for an e-mail and a password, and links to register", 
     assert.match(html, /type="email"/);
     assert.match(html, /autoComplete="current-password"/i);
     assert.match(html, /href="\/register"/);
+});
+
+test("the 2FA page has one required code field and a resend button that does not submit", () => {
+    const html = render(TwoFactorPage);
+
+    assert.equal((html.match(/<input[^>]*required=""/g) ?? []).length, 1);
+    assert.match(html, /autoComplete="one-time-code"/i);
+    assert.match(html, /<button type="button"[^>]*>Resend e-mail/);
+    assert.match(html, /<button type="submit"[^>]*>Enter/);
 });

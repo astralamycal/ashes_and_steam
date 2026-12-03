@@ -15,6 +15,7 @@ import RotationCalendarPage from "./pages/RotationCalendarPage";
 import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
 import StorefrontPage from "./pages/StorefrontPage";
 import SurvivorsPage from "./pages/SurvivorsPage";
+import TwoFactorPage from "./pages/TwoFactorPage";
 import VotesPage from "./pages/VotesPage";
 
 const router = createBrowserRouter([
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
         children: [
             { path: "login", element: <LoginPage /> },
             { path: "register", element: <RegisterPage /> },
+            { path: "verify", element: <TwoFactorPage /> },
         ],
     },
     {
