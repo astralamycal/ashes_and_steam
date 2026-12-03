@@ -1,6 +1,12 @@
 import { hashPassword } from "../../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
-import { Prisma } from "../../../generated/prisma/client.ts";
+import { Prisma, type User } from "../../../generated/prisma/client.ts";
+
+interface RegisterDatabase {
+    user: {
+        create(args: { data: Prisma.UserUncheckedCreateInput }): Promise<User>;
+    };
+}
 
 export interface UserInput {
     username: string;
@@ -24,7 +30,7 @@ export class RegistrationConflictError extends Error {
 }
 
 export class Register {
-    constructor(private readonly db = getPrismaClient()) {}
+    constructor(private readonly db: RegisterDatabase = getPrismaClient()) {}
 
     async saveUsertoDB(user: UserInput) {
         if (
@@ -60,17 +66,18 @@ export class Register {
         }
 
         const hashedPassword = await hashPassword(password);
+        const data: Prisma.UserUncheckedCreateInput = {
+            username,
+            email,
+            password: hashedPassword,
+            role: "User",
+            ...(user.promoCodeId !== undefined && {
+                promo_code_id: user.promoCodeId,
+            }),
+        };
 
         try {
-            return await this.db.user.create({
-                data: {
-                    username,
-                    email,
-                    password: hashedPassword,
-                    role: "User",
-                    ...(user.promoCodeId !== undefined && { promoCodeId: user.promoCodeId }),
-                },
-            });
+            return await this.db.user.create({ data });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 const target = error.meta?.target;

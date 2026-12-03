@@ -64,7 +64,7 @@ function createCartDatabase(initialProducts: TestProduct[]) {
                 create,
                 update,
             }: {
-                where: { cart_id_product_id: { product_id: number } };
+                where: { cart_id_product_id: { cart_id: number; product_id: number } };
                 create: { product_id: number; quantity: number };
                 update: { quantity: number };
             }) => {
@@ -78,7 +78,7 @@ function createCartDatabase(initialProducts: TestProduct[]) {
                 where,
                 data,
             }: {
-                where: { cart_id_product_id: { product_id: number } };
+                where: { cart_id_product_id: { cart_id: number; product_id: number } };
                 data: { quantity: number };
             }) => {
                 quantities.set(where.cart_id_product_id.product_id, data.quantity);
@@ -86,7 +86,7 @@ function createCartDatabase(initialProducts: TestProduct[]) {
             delete: async ({
                 where,
             }: {
-                where: { cart_id_product_id: { product_id: number } };
+                where: { cart_id_product_id: { cart_id: number; product_id: number } };
             }) => {
                 quantities.delete(where.cart_id_product_id.product_id);
             },

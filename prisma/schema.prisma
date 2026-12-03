@@ -84,6 +84,7 @@ model Product {
   productTransactions ProductTransaction[]
   productLikes ProductLike[]
   cartProducts CartProducts[]
+  productPrice ProductPrice[]
   
   @@map("products")
 }
@@ -283,6 +284,7 @@ model Cart {
 
     @@unique([user_id])
     @@index([user_id])
+    @@map("cart")
 }
 
 model CartProducts {
@@ -297,4 +299,16 @@ model CartProducts {
     @@unique([cart_id, product_id])
     @@index([product_id])
     @@map("cart_products")
+}
+
+model ProductPrice {
+    id Int @id @default(autoincrement())
+    product_id Int
+    price Decimal @db.Decimal(10, 2)
+    created_at DateTime @default(now())
+
+    product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+    @@index([product_id, created_at])
+    @@map("product_prices")
 }

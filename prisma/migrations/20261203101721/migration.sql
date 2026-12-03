@@ -180,11 +180,11 @@ CREATE TABLE "session" (
 );
 
 -- CreateTable
-CREATE TABLE "Cart" (
+CREATE TABLE "cart" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
 
-    CONSTRAINT "Cart_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "cart_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -195,6 +195,16 @@ CREATE TABLE "cart_products" (
     "quantity" INTEGER NOT NULL,
 
     CONSTRAINT "cart_products_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "product_prices" (
+    "id" SERIAL NOT NULL,
+    "product_id" INTEGER NOT NULL,
+    "price" DECIMAL(10,2) NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "product_prices_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -287,16 +297,19 @@ CREATE INDEX "logs_public_idx" ON "logs"("public");
 CREATE INDEX "IDX_session_expire" ON "session"("expire");
 
 -- CreateIndex
-CREATE INDEX "Cart_user_id_idx" ON "Cart"("user_id");
+CREATE INDEX "cart_user_id_idx" ON "cart"("user_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Cart_user_id_key" ON "Cart"("user_id");
+CREATE UNIQUE INDEX "cart_user_id_key" ON "cart"("user_id");
 
 -- CreateIndex
 CREATE INDEX "cart_products_product_id_idx" ON "cart_products"("product_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "cart_products_cart_id_product_id_key" ON "cart_products"("cart_id", "product_id");
+
+-- CreateIndex
+CREATE INDEX "product_prices_product_id_created_at_idx" ON "product_prices"("product_id", "created_at");
 
 -- CreateIndex
 CREATE INDEX "_AuthorizedCodes_B_index" ON "_AuthorizedCodes"("B");
@@ -350,13 +363,16 @@ ALTER TABLE "product_likes" ADD CONSTRAINT "product_likes_user_id_fkey" FOREIGN 
 ALTER TABLE "logs" ADD CONSTRAINT "logs_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Cart" ADD CONSTRAINT "Cart_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "cart" ADD CONSTRAINT "cart_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "Cart"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "cart"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "cart_products" ADD CONSTRAINT "cart_products_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "product_prices" ADD CONSTRAINT "product_prices_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_AuthorizedCodes" ADD CONSTRAINT "_AuthorizedCodes_A_fkey" FOREIGN KEY ("A") REFERENCES "promo_codes"("id") ON DELETE CASCADE ON UPDATE CASCADE;
