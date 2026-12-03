@@ -7,7 +7,6 @@ const sampleLog = {
     id: 1,
     type: Type.INFO,
     message: "System online",
-    public: true,
     user_id: null,
     created_at: new Date("2026-12-03T12:00:00.000Z"),
 };
@@ -27,14 +26,12 @@ test("addLog trims messages and returns the created record", async () => {
     const result = await service.addLog({
         type: Type.INFO,
         message: " System online ",
-        public: true,
     });
 
     assert.deepEqual(result, sampleLog);
     assert.deepEqual(createdData, {
         type: Type.INFO,
         message: "System online",
-        public: true,
         user_id: null,
     });
 });
@@ -57,7 +54,7 @@ test("addLog rejects invalid input before calling the database", async () => {
     assert.equal(createCalled, false);
 });
 
-test("getLogs returns fulfilled query results", async () => {
+test("getLogs returns logs without a visibility filter", async () => {
     const service = new LogService({
         log: {
             create: async () => sampleLog,
@@ -65,7 +62,7 @@ test("getLogs returns fulfilled query results", async () => {
         },
     });
 
-    assert.deepEqual(await service.getLogs({ publicOnly: true }), [sampleLog]);
+    assert.deepEqual(await service.getLogs(), [sampleLog]);
 });
 
 test("getLogs wraps rejected database promises and preserves their cause", async () => {

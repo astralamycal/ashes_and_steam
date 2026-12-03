@@ -5,12 +5,10 @@ import { getPrismaClient } from "../../utils/PrismaClient.ts";
 export interface AddLogInput {
     type: Type;
     message: string;
-    public?: boolean;
     user_id?: number;
 }
 
 export interface GetLogsOptions {
-    publicOnly?: boolean;
     limit?: number;
     before?: Date;
 }
@@ -48,7 +46,6 @@ export class LogService {
                 data: {
                     type: input.type,
                     message: input.message.trim(),
-                    public: input.public ?? false,
                     user_id: input.user_id ?? null,
                 },
             });
@@ -63,7 +60,6 @@ export class LogService {
         try {
             return await this.db.log.findMany({
                 where: {
-                    public: options.publicOnly ?? false,
                     created_at: options.before ? { lt: options.before } : undefined,
                 },
                 orderBy: { created_at: "desc" },
@@ -84,9 +80,6 @@ export class LogService {
         if (typeof input.message !== "string" || input.message.trim().length === 0) {
             throw new LogServiceError("INVALID_INPUT", "Log message must not be empty");
         }
-        if (input.public !== undefined && typeof input.public !== "boolean") {
-            throw new LogServiceError("INVALID_INPUT", "Log visibility must be a boolean");
-        }
         if (
             input.user_id !== undefined &&
             (!Number.isSafeInteger(input.user_id) || input.user_id <= 0)
@@ -98,9 +91,6 @@ export class LogService {
     private validateGetLogsOptions(options: GetLogsOptions): void {
         if (!options || typeof options !== "object") {
             throw new LogServiceError("INVALID_INPUT", "Log query options must be an object");
-        }
-        if (options.publicOnly !== undefined && typeof options.publicOnly !== "boolean") {
-            throw new LogServiceError("INVALID_INPUT", "publicOnly must be a boolean");
         }
         if (
             options.limit !== undefined &&

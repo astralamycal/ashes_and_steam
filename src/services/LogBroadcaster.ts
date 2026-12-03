@@ -8,17 +8,15 @@ export class LogBroadcaster {
     async logEvent(input: AddLogInput): Promise<Log> {
         const saved = await this.logs.addLog(input);
 
-        if (saved.public === true) {
-            sendToRoom("public", {
-                type: "log",
-                log: {
-                    id: saved.id,
-                    type: saved.type,
-                    message: saved.message,
-                    created_at: saved.created_at,
-                },
-            });
-        }
+        sendToRoom("public", {
+            type: "log",
+            log: {
+                id: saved.id,
+                type: saved.type,
+                message: saved.message,
+                created_at: saved.created_at,
+            },
+        });
 
         return saved;
     }
