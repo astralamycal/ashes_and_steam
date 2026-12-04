@@ -21,7 +21,11 @@ export default function StorefrontPage() {
                 priceLabel={copperIngot.priceLabel}
                 onOpen={() => setDetailsOpen(true)}
             />
-            <Modal title={copperIngot.name} open={detailsOpen} onClose={() => setDetailsOpen(false)}>
+            <Modal
+                title={copperIngot.name}
+                open={detailsOpen}
+                onClose={() => setDetailsOpen(false)}
+            >
                 <p>{copperIngot.priceLabel}</p>
             </Modal>
         </>
