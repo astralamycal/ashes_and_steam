@@ -1,7 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { Type } from "../../generated/prisma/enums.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { sendToRoom } from "./ws/Connection.ts";
+import { broadcast } from "./ws/Connection.ts";
 
 const logSelect = {
     id: true,
@@ -94,14 +94,11 @@ export class LogService implements LogServiceContract {
         }
 
         try {
-            sendToRoom("public", {
-                type: "log",
-                log: {
-                    id: saved.id,
-                    type: saved.type,
-                    message: saved.message,
-                    created_at: saved.created_at,
-                },
+            broadcast("public", "log", {
+                id: saved.id,
+                type: saved.type,
+                message: saved.message,
+                created_at: saved.created_at,
             });
         } catch (error) {
             console.error("Failed to broadcast public application log", error);
