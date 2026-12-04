@@ -156,19 +156,18 @@ export function getCart() {
 export type CartLine = ReturnType<typeof getCart>["items"][number];
 
 // Comme POST /api/transactions : tout est vérifié avant la moindre écriture.
-export function checkout(paymentMethod: Order["paymentMethod"]): Order | null {
+export function checkout(): Order | null {
     const { items, discount, total } = getCart();
     if (items.length === 0 || items.some((item) => item.quantity > item.stock)) return null;
 
     const balance = toCents(profile.wallet.toFixed(2));
-    const debit = paymentMethod === "copper" ? toCents(total) : 0;
+    const debit = toCents(total);
     if (debit > balance) return null;
 
     const order: Order = {
         id: Math.max(0, ...orders.map((item) => item.id)) + 1,
         date: new Date().toISOString(),
         status: "PAID",
-        paymentMethod,
         totalPrice: total,
         discountAmount: discount,
         products: items.map(({ productId, name, quantity, unitPrice }) => ({

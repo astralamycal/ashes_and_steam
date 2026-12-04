@@ -12,14 +12,12 @@ export type Order = {
     id: number;
     date: string;
     status: "PENDING" | "PAID" | "FAILED" | "CANCELED";
-    // Pas dans l'API : le back ne gère encore que le cuivre.
-    paymentMethod: "copper" | "card";
     totalPrice: string;
     discountAmount: string;
     products: { productId: number; name: string; quantity: number; unitPrice: string }[];
 };
 
-const paid = { status: "PAID", paymentMethod: "copper", discountAmount: "0.00" } as const;
+const paid = { status: "PAID", discountAmount: "0.00" } as const;
 
 export const orders: Order[] = [
     {

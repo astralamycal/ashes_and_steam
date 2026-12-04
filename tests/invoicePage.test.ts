@@ -47,7 +47,7 @@ test("an invoice lists the prices paid and its number", () => {
 
 test("the discount of a new order appears on its invoice", () => {
     applyPromo("STEAM10");
-    const html = invoice(checkout("copper")!.id);
+    const html = invoice(checkout()!.id);
 
     assert.match(html, /Subtotal<\/dt><dd>102 CPR/);
     assert.match(html, /Discount<\/dt><dd>−10 CPR/);

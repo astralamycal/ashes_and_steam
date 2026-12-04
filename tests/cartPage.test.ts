@@ -58,11 +58,11 @@ test("a quantity stays a whole number within the stock", () => {
     assert.equal(getCart().subtotal, "120.00");
 });
 
-test("a total above the balance is announced", () => {
+test("a total above the balance blocks the payment", () => {
     updateQuantity(1, 3);
 
     assert.match(cart(), /Insufficient balance: 66 CPR missing/);
-    assert.match(cart(), /still pay by card/);
+    assert.doesNotMatch(cart(), /href="\/checkout"/);
 });
 
 test("an emptied cart shows a message and the discount never goes below zero", () => {

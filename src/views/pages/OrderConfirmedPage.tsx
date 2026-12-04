@@ -25,7 +25,6 @@ export default function OrderConfirmedPage() {
 
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
-    const byCopper = order.paymentMethod === "copper";
 
     return (
         <section className="order-confirmed">
@@ -40,19 +39,15 @@ export default function OrderConfirmedPage() {
                     <time dateTime={order.date}>{formatDateTime(order.date)}</time>
                 </dd>
                 <dt>Payment</dt>
-                <dd>{byCopper ? "Copper" : "Bank card (test mode)"}</dd>
+                <dd>Copper</dd>
                 <dt>Items</dt>
                 <dd>{count}</dd>
                 <dt>Total</dt>
                 <dd>{formatCopper(order.totalPrice)}</dd>
                 <dt>Status</dt>
                 <dd>{order.status === "PAID" ? "Paid" : order.status}</dd>
-                {byCopper && (
-                    <>
-                        <dt>Current balance</dt>
-                        <dd>{formatCopper(profile.wallet.toFixed(2))}</dd>
-                    </>
-                )}
+                <dt>Current balance</dt>
+                <dd>{formatCopper(profile.wallet.toFixed(2))}</dd>
             </dl>
             <ul className="order-lines">
                 {order.products.map((line) => (

@@ -36,28 +36,28 @@ test("a guest can neither pay nor read an order", () => {
     assert.doesNotMatch(confirmed(12, "Guest"), /Filtering flask/);
 });
 
-test("paying with copper asks for the password and never for card numbers", () => {
+test("copper is the only payment method and no card number is asked", () => {
     const html = payment();
 
+    assert.equal(html.match(/type="radio"/g)?.length, 1);
     assert.match(html, /type="password"/);
     assert.match(html, /Pay 102 CPR/);
-    assert.doesNotMatch(html, /cc-number|Card number/);
+    assert.doesNotMatch(html, /cc-number|Card number|Bank card/);
 });
 
-test("a balance too low blocks copper but leaves the card", () => {
+test("a balance too low blocks the payment", () => {
     profile.wallet = 10;
 
-    assert.equal(checkout("copper"), null);
+    assert.equal(checkout(), null);
     assert.equal(cartLines.length, 3);
     assert.equal(profile.wallet, 10);
-    // La carte est alors proposée d'office.
-    assert.doesNotMatch(payment(), /type="password"|<button[^>]*type="submit"[^>]*disabled/);
+    assert.match(payment(), /<button type="submit"[^>]*disabled/);
     profile.wallet = 128;
 });
 
 test("a copper order debits the wallet, takes the stock and empties the cart", () => {
     applyPromo("STEAM10");
-    const order = checkout("copper");
+    const order = checkout();
 
     assert.equal(order?.id, 13);
     assert.equal(order?.totalPrice, "92.00");
@@ -67,7 +67,7 @@ test("a copper order debits the wallet, takes the stock and empties the cart", (
     assert.equal(cartLines.length, 0);
     assert.equal(promo.applied, null);
     assert.equal(orders[0], order);
-    assert.equal(checkout("copper"), null);
+    assert.equal(checkout(), null);
     assert.match(payment(), /nothing to pay/);
 });
 
@@ -75,11 +75,4 @@ test("the confirmation shows the order, an unknown one the error page", () => {
     assert.match(confirmed(13), /Order no\. 0013 accepted/);
     assert.match(confirmed(13), /href="\/orders\/13\/invoice"/);
     assert.match(confirmed(999), /Page not found/);
-});
-
-test("a card order leaves the copper untouched", () => {
-    cartLines.push({ productId: 1, quantity: 1 });
-
-    assert.equal(checkout("card")?.paymentMethod, "card");
-    assert.equal(profile.wallet, 36);
 });

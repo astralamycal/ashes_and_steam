@@ -3,9 +3,10 @@ import { Link, useNavigate, useOutletContext } from "react-router";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
+import Modal from "../components/Modal.tsx";
 import PasswordField from "../components/PasswordField.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { profile, type Order } from "../mocks/profile.ts";
+import { profile } from "../mocks/profile.ts";
 import { checkout, getCart, promo } from "../mocks/shop.ts";
 import { formatCopper, fromCents, toCents } from "../money.ts";
 
@@ -14,18 +15,32 @@ function Payment() {
     const { items, subtotal, discount, total } = getCart();
     const balance = profile.wallet.toFixed(2);
     const remaining = toCents(balance) - toCents(total);
-    const [method, setMethod] = useState<Order["paymentMethod"]>(remaining < 0 ? "card" : "copper");
+    const [simulating, setSimulating] = useState(false);
     const [error, setError] = useState<string>();
-    const blocked = method === "copper" && remaining < 0;
+    const blocked = remaining < 0;
 
     function pay(event: FormEvent<HTMLFormElement>) {
         // Avant tout : le mot de passe ne doit jamais partir dans l'adresse.
         event.preventDefault();
-        const order = checkout(method);
-        if (!order) return setError("The order could not be placed. Check your cart.");
+        setError(undefined);
+        setSimulating(true);
+    }
+
+    // Stripe ne fait que simuler l'étape de paiement : la commande est débitée en cuivre.
+    function approve() {
+        const order = checkout();
+        if (!order) {
+            setSimulating(false);
+            return setError("The order could not be placed. Check your cart.");
+        }
 
         // « replace » : revenir en arrière ne doit pas rouvrir un paiement déjà fait.
         navigate(`/orders/${order.id}/confirmed`, { replace: true });
+    }
+
+    function decline() {
+        setSimulating(false);
+        setError("Payment declined. Nothing was charged.");
     }
 
     return (
@@ -55,28 +70,12 @@ function Payment() {
                 <fieldset>
                     <legend>Payment method</legend>
                     <label>
-                        <input
-                            type="radio"
-                            name="method"
-                            checked={method === "copper"}
-                            onChange={() => setMethod("copper")}
-                        />{" "}
-                        Pay with my copper
-                    </label>
-                    <label>
-                        <input
-                            type="radio"
-                            name="method"
-                            checked={method === "card"}
-                            onChange={() => setMethod("card")}
-                        />{" "}
-                        Bank card (Stripe test mode)
+                        <input type="radio" name="method" value="copper" defaultChecked /> Pay with
+                        my copper
                     </label>
                 </fieldset>
 
-                {method === "card" ? (
-                    <p>You will enter your card on Stripe’s secure page. No real money is taken.</p>
-                ) : blocked ? (
+                {blocked ? (
                     <Message variant="error">
                         Insufficient balance: {formatCopper(fromCents(-remaining))} missing.
                     </Message>
@@ -100,6 +99,13 @@ function Payment() {
                     Pay {formatCopper(total)}
                 </Button>
             </form>
+            <Modal title="Stripe test mode" open={simulating} onClose={() => setSimulating(false)}>
+                <p>Simulate the result of the payment. No real money is taken.</p>
+                <Button onClick={approve}>Approve payment</Button>
+                <Button variant="secondary" onClick={decline}>
+                    Decline payment
+                </Button>
+            </Modal>
             <p>
                 <Link to="/cart">Back to the cart</Link>
             </p>

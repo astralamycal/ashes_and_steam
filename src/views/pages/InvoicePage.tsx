@@ -52,10 +52,7 @@ export default function InvoicePage() {
                         {profile.username} · {profile.email}
                     </dd>
                     <dt>Order</dt>
-                    <dd>
-                        #{orderNumber(order.id)} · paid{" "}
-                        {order.paymentMethod === "copper" ? "in copper" : "by card (test mode)"}
-                    </dd>
+                    <dd>#{orderNumber(order.id)} · paid in copper</dd>
                 </dl>
 
                 <table>
