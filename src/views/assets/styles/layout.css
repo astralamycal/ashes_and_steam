@@ -1,0 +1,12 @@
+.layout-row {
+    display: flex;
+}
+
+.layout-sidebar {
+    flex: 0 0 176px;
+}
+
+.layout-body {
+    flex: 1;
+    min-width: 0;
+}

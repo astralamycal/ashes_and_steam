@@ -16,7 +16,7 @@
         "pretypecheck": "npm run db:generate",
         "lint": "oxlint .",
         "format": "prettier --write .",
-        "test": "tsx --tsconfig tsconfig.app.json --test",
+        "test": "node --import ./css-loader.mjs --test",
         "typecheck": "tsc -b"
     },
     "repository": {

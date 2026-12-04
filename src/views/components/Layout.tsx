@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { ApiClientError, api } from "../api";
 import { currentReading } from "../mocks/air.ts";
+import "../assets/styles/layout.css";
 import Footer from "./Footer.tsx";
 import Header from "./Header.tsx";
 import RedAlertBanner from "./RedAlertBanner.tsx";
@@ -42,20 +43,6 @@ export default function Layout() {
 
     return (
         <div className="layout">
-            <style>{`
-                .layout-row {
-                    display: flex;
-                }
-
-                .layout-sidebar {
-                    flex: 0 0 176px;
-                }
-
-                .layout-body {
-                    flex: 1;
-                    min-width: 0;
-                }
-            `}</style>
             <a className="skip-link" href="#content">
                 Aller au contenu
             </a>

@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router";
+import "../assets/styles/sideBar.css";
 import { itemsForRole, sections, type Role } from "./sidebarItems.ts";
 
 export default function Sidebar({ role }: { role: Role }) {
@@ -6,11 +7,6 @@ export default function Sidebar({ role }: { role: Role }) {
 
     return (
         <aside className="layout-sidebar">
-            <style>{`
-                .sidebar-heading {
-                    text-transform: uppercase;
-                }
-            `}</style>
             <nav className="sidebar" aria-label="Navigation principale">
                 <Link className="sidebar-logo" to="/" aria-label="Accueil Ashes & Steam">
                     A&amp;S
