@@ -1,7 +1,9 @@
 import { Prisma } from "../../generated/prisma/client.ts";
+import { Type } from "../../generated/prisma/enums.ts";
 import type { CastVoteInput } from "../models/vote.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { logEvent } from "./LogService.ts";
 
 interface VoteDatabase {
     decree: {
@@ -65,7 +67,9 @@ export class VoteService implements VoteServiceContract {
             throw error;
         }
 
-        return this.getVotes(decreeId);
+        const summary = await this.getVotes(decreeId);
+        await logEvent(Type.INFO, "Vote cast", { userId });
+        return summary;
     }
 
     private async requireDecree(

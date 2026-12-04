@@ -1,7 +1,9 @@
 import { Prisma } from "../../generated/prisma/client.ts";
+import { Type } from "../../generated/prisma/enums.ts";
 import type { CheckoutInput } from "../models/transaction.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { logEvent } from "./LogService.ts";
 
 const transactionSelect = {
     id: true,
@@ -188,8 +190,8 @@ export class TransactionService implements TransactionServiceContract {
         return this.toPurchase(record);
     }
 
-    checkout(userId: number, input: CheckoutInput): Promise<Purchase> {
-        return this.db.$transaction(
+    async checkout(userId: number, input: CheckoutInput): Promise<Purchase> {
+        const purchase = await this.db.$transaction(
             async (transaction) => {
                 const cart = await transaction.cart.findUnique({
                     where: { user_id: userId },
@@ -306,6 +308,8 @@ export class TransactionService implements TransactionServiceContract {
             },
             { isolationLevel: "Serializable" },
         );
+        await logEvent(Type.INFO, "Purchase completed", { userId });
+        return purchase;
     }
 
     private async getValidPromoCode(

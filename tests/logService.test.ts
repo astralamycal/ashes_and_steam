@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Type } from "../generated/prisma/enums.ts";
-import { LogService, LogServiceError } from "../src/services/ws/LogService.ts";
+import { isSafePublicLogMessage, LogService, LogServiceError } from "../src/services/LogService.ts";
 
 const sampleLog = {
     id: 1,
@@ -11,7 +11,7 @@ const sampleLog = {
     created_at: new Date("2026-12-03T12:00:00.000Z"),
 };
 
-test("addLog trims messages and returns the created record", async () => {
+test("logEvent creates a row that is public by definition", async () => {
     let createdData: unknown;
     const service = new LogService({
         log: {
@@ -23,10 +23,7 @@ test("addLog trims messages and returns the created record", async () => {
         },
     });
 
-    const result = await service.addLog({
-        type: Type.INFO,
-        message: " System online ",
-    });
+    const result = await service.logEvent(Type.INFO, " System online ");
 
     assert.deepEqual(result, sampleLog);
     assert.deepEqual(createdData, {
@@ -36,7 +33,7 @@ test("addLog trims messages and returns the created record", async () => {
     });
 });
 
-test("addLog rejects invalid input before calling the database", async () => {
+test("logEvent rejects messages containing private data", async () => {
     let createCalled = false;
     const service = new LogService({
         log: {
@@ -48,13 +45,38 @@ test("addLog rejects invalid input before calling the database", async () => {
         },
     });
 
-    await assert.rejects(service.addLog({ type: Type.INFO, message: "  " }), {
+    await assert.rejects(service.logEvent(Type.INFO, "Contact person@example.test"), {
         code: "INVALID_INPUT",
     });
     assert.equal(createCalled, false);
 });
 
-test("getLogs returns logs without a visibility filter", async () => {
+test("logEvent rejects an empty message before calling the database", async () => {
+    let createCalled = false;
+    const service = new LogService({
+        log: {
+            create: async () => {
+                createCalled = true;
+                return sampleLog;
+            },
+            findMany: async () => [],
+        },
+    });
+
+    await assert.rejects(service.logEvent(Type.INFO, "  "), {
+        code: "INVALID_INPUT",
+    });
+    assert.equal(createCalled, false);
+});
+
+test("public-message validation rejects codes, passwords, and IP addresses", () => {
+    assert.equal(isSafePublicLogMessage("Verification code: 123456"), false);
+    assert.equal(isSafePublicLogMessage("Password reset requested"), false);
+    assert.equal(isSafePublicLogMessage("Connection from 192.168.1.25"), false);
+    assert.equal(isSafePublicLogMessage("The colony event begins tonight"), true);
+});
+
+test("getLogs marks every row public", async () => {
     const service = new LogService({
         log: {
             create: async () => sampleLog,
@@ -62,7 +84,15 @@ test("getLogs returns logs without a visibility filter", async () => {
         },
     });
 
-    assert.deepEqual(await service.getLogs(), [sampleLog]);
+    assert.deepEqual(await service.getLogs(), [
+        {
+            id: sampleLog.id,
+            type: sampleLog.type,
+            message: sampleLog.message,
+            userId: null,
+            createdAt: sampleLog.created_at,
+        },
+    ]);
 });
 
 test("getLogs wraps rejected database promises and preserves their cause", async () => {
@@ -80,4 +110,25 @@ test("getLogs wraps rejected database promises and preserves their cause", async
         assert.equal(error.cause, databaseError);
         return true;
     });
+});
+
+test("logEvent reports write failures without throwing", async () => {
+    const databaseError = new Error("connection failed");
+    const originalConsoleError = console.error;
+    const reportedErrors: unknown[][] = [];
+    console.error = (...args: unknown[]) => reportedErrors.push(args);
+    try {
+        const service = new LogService({
+            log: {
+                create: async () => Promise.reject(databaseError),
+                findMany: async () => [],
+            },
+        });
+
+        assert.equal(await service.logEvent(Type.INFO, "System online"), undefined);
+        assert.equal(reportedErrors.length, 1);
+        assert.equal(reportedErrors[0][1], databaseError);
+    } finally {
+        console.error = originalConsoleError;
+    }
 });

@@ -1,7 +1,9 @@
 import { Prisma } from "../../generated/prisma/client.ts";
+import { Type } from "../../generated/prisma/enums.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { logEvent } from "./LogService.ts";
 
 const productSelect = {
     id: true,
@@ -124,8 +126,9 @@ export class ProductService implements ProductServiceContract {
             }
         }
 
+        let product: ProductRecord;
         try {
-            return await this.db.$transaction(async (transaction) => {
+            product = await this.db.$transaction(async (transaction) => {
                 const product = await transaction.product.update({
                     where: { id },
                     data: input,
@@ -141,6 +144,10 @@ export class ProductService implements ProductServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
+        if (input.unit_price !== undefined) {
+            await logEvent(Type.INFO, "Product price changed");
+        }
+        return product;
     }
 
     async deleteProduct(id: number): Promise<ProductRecord> {
