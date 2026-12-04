@@ -24,63 +24,80 @@ const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
 });
 
+const categories = [
+    { name: "Field Equipment" },
+    { name: "Provisions" },
+    { name: "Maintenance Supplies" },
+    { name: "Signals and Safety" },
+];
+
 const products = [
     {
         name: "Copper Water Flask",
+        category: "Field Equipment",
         description: "A sturdy flask for long journeys.",
         unit_price: "12.50",
         stock: 40,
     },
     {
         name: "Brass Hand Lantern",
+        category: "Field Equipment",
         description: "A reliable oil lantern for the tunnels.",
         unit_price: "24.00",
         stock: 18,
     },
     {
         name: "Boiler Repair Kit",
+        category: "Maintenance Supplies",
         description: "Essential tools and seals for boiler repairs.",
         unit_price: "38.75",
         stock: 12,
     },
     {
         name: "Smoked Ration Pack",
+        category: "Provisions",
         description: "A compact, long-lasting ration pack.",
         unit_price: "8.25",
         stock: 75,
     },
     {
         name: "Wool Filter Mask",
+        category: "Signals and Safety",
         description: "A washable mask for dusty air shafts.",
         unit_price: "16.00",
         stock: 30,
     },
     {
         name: "Coal Briquette Bundle",
+        category: "Provisions",
         description: "Compressed fuel for small stoves.",
         unit_price: "19.50",
         stock: 50,
     },
     {
         name: "Insulated Work Gloves",
+        category: "Field Equipment",
         description: "Heat-resistant gloves for maintenance crews.",
         unit_price: "21.00",
         stock: 22,
     },
     {
         name: "Signal Flare Set",
+        category: "Signals and Safety",
         description: "Three bright flares for emergency signaling.",
         unit_price: "14.75",
         stock: 35,
     },
     {
         name: "Water Purification Tin",
+        category: "Provisions",
         description: "Portable tablets for treating drinking water.",
         unit_price: "6.50",
         stock: 90,
     },
     {
         name: "Steam Gauge",
+        category: "Maintenance Supplies",
         description: "A replacement pressure gauge for field equipment.",
         unit_price: "32.00",
         stock: 9,
@@ -110,11 +127,21 @@ const events = [
     },
 ];
 
-const copperValues = [
-    { value: "18.40", trend: "0.25", date: new Date("2026-12-01T12:00:00.000Z") },
-    { value: "18.65", trend: "0.25", date: new Date("2026-12-02T12:00:00.000Z") },
-    { value: "18.50", trend: "-0.15", date: new Date("2026-12-03T12:00:00.000Z") },
-];
+const copperValues = Array.from({ length: 30 }, (_, index) => {
+    const day = new Date();
+    day.setUTCHours(12, 0, 0, 0);
+    day.setUTCDate(day.getUTCDate() - (29 - index));
+
+    const value = 18.2 + index * 0.035 + Math.sin(index * 0.8) * 0.22;
+    const previousValue =
+        index === 0 ? value : 18.2 + (index - 1) * 0.035 + Math.sin((index - 1) * 0.8) * 0.22;
+
+    return {
+        value: value.toFixed(2),
+        trend: (value - previousValue).toFixed(2),
+        date: day,
+    };
+});
 
 async function seed() {
     const accounts = [
@@ -148,7 +175,38 @@ async function seed() {
         },
     });
 
+    const categoryIds = new Map<string, number>();
+    for (const category of categories) {
+        const savedCategory = await prisma.category.upsert({
+            where: { name: category.name },
+            update: {},
+            create: category,
+        });
+        categoryIds.set(category.name, savedCategory.id);
+    }
+
+    await prisma.promoCode.upsert({
+        where: { code: "OLD_STEAM5" },
+        update: {
+            discount: "5.00",
+            expiration: new Date("2020-01-01T00:00:00.000Z"),
+            active: false,
+        },
+        create: {
+            code: "OLD_STEAM5",
+            discount: "5.00",
+            expiration: new Date("2020-01-01T00:00:00.000Z"),
+            active: false,
+        },
+    });
+
     for (const product of products) {
+        const { category, ...productData } = product;
+        const categoryId = categoryIds.get(category);
+        if (categoryId === undefined) {
+            throw new Error(`Unknown seed category: ${category}`);
+        }
+
         await prisma.product.upsert({
             where: { name: product.name },
             update: {
@@ -156,12 +214,44 @@ async function seed() {
                 unit_price: product.unit_price,
                 stock: product.stock,
                 image_url: `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
+                category_id: categoryId,
             },
             create: {
-                ...product,
+                ...productData,
+                category_id: categoryId,
                 image_url: `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
             },
         });
+
+        const savedProduct = await prisma.product.findUniqueOrThrow({
+            where: { name: product.name },
+            select: { id: true },
+        });
+        const currentPrice = Number(product.unit_price);
+        for (const [historyIndex, daysAgo] of [60, 30, 0].entries()) {
+            const createdAt = new Date();
+            createdAt.setUTCHours(12, 0, 0, 0);
+            createdAt.setUTCDate(createdAt.getUTCDate() - daysAgo);
+            const historicalPrice = currentPrice * (1 + (historyIndex - 2) * 0.04);
+            const history = await prisma.productPrice.findFirst({
+                where: { product_id: savedProduct.id, created_at: createdAt },
+            });
+
+            if (history) {
+                await prisma.productPrice.update({
+                    where: { id: history.id },
+                    data: { price: historicalPrice.toFixed(2) },
+                });
+            } else {
+                await prisma.productPrice.create({
+                    data: {
+                        product_id: savedProduct.id,
+                        price: historicalPrice.toFixed(2),
+                        created_at: createdAt,
+                    },
+                });
+            }
+        }
     }
 
     const decreeFixtures = [
@@ -189,6 +279,32 @@ async function seed() {
         } else {
             await prisma.decree.create({
                 data: { ...decree, creator_id: seededUsers[2].id },
+            });
+        }
+    }
+
+    const voteFixtures = [
+        { decreeTitle: decreeFixtures[0].title, userId: seededUsers[0].id, vote: true },
+        { decreeTitle: decreeFixtures[0].title, userId: seededUsers[1].id, vote: false },
+        { decreeTitle: decreeFixtures[1].title, userId: seededUsers[0].id, vote: true },
+    ];
+    for (const vote of voteFixtures) {
+        const decree = await prisma.decree.findFirstOrThrow({
+            where: { title: vote.decreeTitle },
+            select: { id: true },
+        });
+        const existingVote = await prisma.vote.findFirst({
+            where: { decree_id: decree.id, user_id: vote.userId },
+        });
+
+        if (existingVote) {
+            await prisma.vote.update({
+                where: { id: existingVote.id },
+                data: { vote: vote.vote },
+            });
+        } else {
+            await prisma.vote.create({
+                data: { decree_id: decree.id, user_id: vote.userId, vote: vote.vote },
             });
         }
     }
@@ -224,7 +340,7 @@ async function seed() {
     });
 
     console.info(
-        "Seeded 3 accounts, 10 products, a promo code, 2 decrees, 4 events, and 3 copper values.",
+        "Seeded 3 accounts, 4 categories, 10 categorized products with price history, 2 promo codes, 2 decrees with votes, 4 events, and 30 copper values.",
     );
 }
 
