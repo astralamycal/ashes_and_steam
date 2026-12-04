@@ -30,7 +30,9 @@ export default function Layout() {
                     return;
                 }
 
-                setAuthError(error instanceof Error ? error.message : "Unknown authentication error");
+                setAuthError(
+                    error instanceof Error ? error.message : "Unknown authentication error",
+                );
             });
 
         api<{ status: string }>("/health")
