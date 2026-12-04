@@ -1,6 +1,6 @@
 export type Role = "Guest" | "User" | "Editor" | "Admin";
 
-export const sections = ["Comptoir", "Colonie", "Salle des machines"] as const;
+export const sections = ["Trading post", "Colony", "Engine room"] as const;
 
 type SidebarItem = {
     to: string;
@@ -14,28 +14,26 @@ type SidebarSection = {
     items: SidebarItem[];
 };
 
-const connected: Role[] = ["User", "Editor", "Admin"];
-
 const items: SidebarItem[] = [
-    { to: "/", label: "Tous les articles", section: "Comptoir" },
-    { to: "/votes", label: "Votes", section: "Colonie", roles: connected },
-    { to: "/survivors", label: "Journal", section: "Colonie" },
-    { to: "/air-quality", label: "Qualité de l'air", section: "Colonie" },
-    { to: "/contact", label: "Nous écrire", section: "Colonie" },
-    { to: "/rotation-calendar", label: "Calendrier", section: "Colonie", roles: connected },
+    { to: "/", label: "All items", section: "Trading post" },
+    { to: "/votes", label: "Votes", section: "Colony" },
+    { to: "/survivors", label: "Survivor log", section: "Colony" },
+    { to: "/air-quality", label: "Air quality", section: "Colony" },
+    { to: "/contact", label: "Contact us", section: "Colony" },
+    { to: "/rotation-calendar", label: "Calendar", section: "Colony" },
     {
         to: "/shadow-telegraph",
-        label: "Télégraphe",
-        section: "Salle des machines",
+        label: "Telegraph",
+        section: "Engine room",
         roles: ["Editor", "Admin"],
     },
     {
         to: "/admin",
         label: "Administration",
-        section: "Salle des machines",
+        section: "Engine room",
         roles: ["Admin"],
     },
-    { to: "/editor", label: "Éditeur", section: "Salle des machines", roles: ["Editor"] },
+    { to: "/editor", label: "Editor", section: "Engine room", roles: ["Editor"] },
 ];
 
 export const sidebarSections: SidebarSection[] = sections.map((title) => ({

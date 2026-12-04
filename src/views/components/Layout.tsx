@@ -27,7 +27,6 @@ export default function Layout() {
                     return;
                 }
 
-                // Un 401 signifie simplement « visiteur non connecté » : le rôle reste Guest.
                 const isUnauthenticated = error instanceof ApiClientError && error.status === 401;
                 if (isUnauthenticated) {
                     return;
