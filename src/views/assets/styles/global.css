@@ -2,12 +2,13 @@
 
 body {
     width: 100%;
-    min-height: 100%;
+    min-height: 100vh;
     overflow-x: hidden;
     margin: 0;
     color: var(--color-text);
     background: url("../images/cog_bg.png") repeat;
     font-family: var(--font-content);
+    text-align: center;
 }
 
 h1,
@@ -34,4 +35,21 @@ a:hover,
 a:visited {
     color: var(--color-hover);
     text-shadow: 0 0 3px var(--color-hover);
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    max-width: 80%;
+}
+
+.product-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
 }
