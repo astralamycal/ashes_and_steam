@@ -268,14 +268,12 @@ model Log {
   id        Int      @id @default(autoincrement())
   type      Type
   message   String
-  public    Boolean  @default(false)
   user_id    Int?
   created_at DateTime @default(now())
 
   user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
 
   @@index([created_at])
-  @@index([public])
   @@map("logs")
 }
 
