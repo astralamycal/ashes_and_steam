@@ -1,0 +1,233 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Prisma } from "../generated/prisma/client.ts";
+import type { CreateProductInput } from "../src/models/product.schema.ts";
+import { ProductService } from "../src/services/ProductService.ts";
+
+interface TestProduct {
+    id: number;
+    name: string;
+    description: string;
+    category_id: number;
+    unit_price: Prisma.Decimal;
+    stock: number;
+    image_url: string;
+    like: number;
+    vue: number;
+    category: { id: number; name: string };
+}
+
+const copperCategory = { id: 1, name: "Copper" };
+
+function knownError(code: string) {
+    return new Prisma.PrismaClientKnownRequestError("database error", {
+        code,
+        clientVersion: "test",
+    });
+}
+
+function product(overrides: Partial<TestProduct> = {}): TestProduct {
+    return {
+        id: 1,
+        name: "Copper cup",
+        description: "A cup",
+        category_id: copperCategory.id,
+        unit_price: new Prisma.Decimal("10.00"),
+        stock: 10,
+        image_url: "/images/copper-cup.png",
+        like: 0,
+        vue: 0,
+        category: copperCategory,
+        ...overrides,
+    };
+}
+
+function createProductInput(overrides: Partial<CreateProductInput> = {}): CreateProductInput {
+    return {
+        name: "Steam valve",
+        description: "A valve",
+        category_id: copperCategory.id,
+        unit_price: 25,
+        stock: 4,
+        image_url: "/images/steam-valve.png",
+        ...overrides,
+    } as CreateProductInput;
+}
+
+function createProductDatabase(
+    initialProducts: TestProduct[] = [],
+    options: { referencedProductIds?: number[]; failPriceInsert?: boolean } = {},
+) {
+    let products = new Map(initialProducts.map((item) => [item.id, item]));
+    let prices: { product_id: number; price: number }[] = [];
+    let nextId = Math.max(0, ...products.keys()) + 1;
+
+    const operations = {
+        product: {
+            findMany: async () => [...products.values()].sort((a, b) => a.id - b.id),
+            findUnique: async ({ where }: { where: { id: number } }) =>
+                products.get(where.id) ?? null,
+            create: async ({ data }: { data: CreateProductInput }) => {
+                const input = data as unknown as Omit<TestProduct, "unit_price"> & {
+                    unit_price: number;
+                };
+                if ([...products.values()].some((item) => item.name === input.name)) {
+                    throw knownError("P2002");
+                }
+                const created = product({
+                    ...input,
+                    id: nextId++,
+                    unit_price: new Prisma.Decimal(input.unit_price),
+                });
+                products.set(created.id, created);
+                return created;
+            },
+            update: async ({ where, data }: { where: { id: number }; data: object }) => {
+                const existing = products.get(where.id);
+                if (!existing) {
+                    throw knownError("P2025");
+                }
+                const updated = { ...existing, ...data } as TestProduct;
+                products.set(where.id, updated);
+                return updated;
+            },
+            delete: async ({ where }: { where: { id: number } }) => {
+                const existing = products.get(where.id);
+                if (!existing) {
+                    throw knownError("P2025");
+                }
+                if (options.referencedProductIds?.includes(where.id)) {
+                    throw knownError("P2003");
+                }
+                products.delete(where.id);
+                return existing;
+            },
+        },
+        productPrice: {
+            create: async ({ data }: { data: { product_id: number; price: number } }) => {
+                if (options.failPriceInsert) {
+                    throw new Error("price history unavailable");
+                }
+                prices.push(data);
+            },
+        },
+    };
+
+    return {
+        ...operations,
+        category: {
+            findUnique: async ({ where }: { where: { id: number } }) =>
+                where.id === copperCategory.id ? { id: copperCategory.id } : null,
+        },
+        // Mimics a real transaction: any failure restores the state from before the callback.
+        $transaction: async <T>(callback: (transaction: typeof operations) => Promise<T>) => {
+            const productsSnapshot = new Map(products);
+            const pricesSnapshot = [...prices];
+            try {
+                return await callback(operations);
+            } catch (error) {
+                products = productsSnapshot;
+                prices = pricesSnapshot;
+                throw error;
+            }
+        },
+        storedProducts: () => [...products.values()],
+        priceHistory: () => prices,
+    };
+}
+
+test("listProducts returns every product ordered by id", async () => {
+    const database = createProductDatabase([
+        product({ id: 3, name: "Gear" }),
+        product({ id: 1, name: "Cup" }),
+    ]);
+
+    const products = await new ProductService(database).listProducts();
+
+    assert.deepEqual(
+        products.map((item) => item.id),
+        [1, 3],
+    );
+});
+
+test("getProduct returns the product and rejects an unknown id", async () => {
+    const service = new ProductService(createProductDatabase([product({ id: 5 })]));
+
+    assert.equal((await service.getProduct(5)).id, 5);
+    await assert.rejects(service.getProduct(999), { code: "PRODUCT_NOT_FOUND" });
+});
+
+test("createProduct stores the product and records its first price in the history", async () => {
+    const database = createProductDatabase();
+
+    const created = await new ProductService(database).createProduct(createProductInput());
+
+    assert.equal(database.storedProducts().length, 1);
+    assert.deepEqual(database.priceHistory(), [{ product_id: created.id, price: 25 }]);
+});
+
+test("createProduct rejects an unknown category and stores nothing", async () => {
+    const database = createProductDatabase();
+    const service = new ProductService(database);
+
+    await assert.rejects(service.createProduct(createProductInput({ category_id: 99 })), {
+        code: "CATEGORY_NOT_FOUND",
+    });
+
+    assert.equal(database.storedProducts().length, 0);
+});
+
+test("createProduct rejects a name that already exists", async () => {
+    const database = createProductDatabase([product({ name: "Steam valve" })]);
+
+    await assert.rejects(new ProductService(database).createProduct(createProductInput()), {
+        code: "PRODUCT_NAME_TAKEN",
+    });
+});
+
+test("createProduct leaves no product behind when the price history cannot be written", async () => {
+    const database = createProductDatabase([], { failPriceInsert: true });
+
+    await assert.rejects(new ProductService(database).createProduct(createProductInput()));
+
+    assert.equal(database.storedProducts().length, 0);
+});
+
+test("updateProduct records a price history entry only when the price changes", async () => {
+    const database = createProductDatabase([product({ id: 7 })]);
+    const service = new ProductService(database);
+
+    await service.updateProduct(7, { stock: 3 });
+    assert.deepEqual(database.priceHistory(), []);
+
+    await service.updateProduct(7, { unit_price: 12.5 });
+    assert.deepEqual(database.priceHistory(), [{ product_id: 7, price: 12.5 }]);
+});
+
+test("updateProduct rejects an unknown product or category", async () => {
+    const service = new ProductService(createProductDatabase([product({ id: 7 })]));
+
+    await assert.rejects(service.updateProduct(999, { stock: 1 }), {
+        code: "PRODUCT_NOT_FOUND",
+    });
+    await assert.rejects(service.updateProduct(7, { category_id: 99 }), {
+        code: "CATEGORY_NOT_FOUND",
+    });
+});
+
+test("deleteProduct removes the product, rejects an unknown id and protects ordered products", async () => {
+    const database = createProductDatabase([product({ id: 1 }), product({ id: 2, name: "Gear" })], {
+        referencedProductIds: [2],
+    });
+    const service = new ProductService(database);
+
+    await service.deleteProduct(1);
+    assert.deepEqual(
+        database.storedProducts().map((item) => item.id),
+        [2],
+    );
+
+    await assert.rejects(service.deleteProduct(999), { code: "PRODUCT_NOT_FOUND" });
+    await assert.rejects(service.deleteProduct(2), { code: "PRODUCT_IN_USE" });
+    assert.equal(database.storedProducts().length, 1);
+});
