@@ -5,6 +5,7 @@ import { WebSocketServer } from "ws";
 import { hasAllowedOrigin, joinRoom, leaveAllRooms } from "./src/services/ws/Connection.ts";
 import { createServer } from "node:http";
 import { createPostgresStore, createSessionMiddleware } from "./src/middlewares/session.ts";
+import { UserService } from "./src/services/UserService.ts";
 
 const port = process.env.PORT || 3000;
 
@@ -12,6 +13,7 @@ const sessionStore = await createPostgresStore();
 const sessionSecret = process.env.SESSION_SECRET;
 
 const sessionParser = createSessionMiddleware({ store: sessionStore, secret: sessionSecret });
+const userService = new UserService();
 
 const app = createApp({
     sessionStore,
@@ -55,20 +57,30 @@ server.on("upgrade", (request, socket, head) => {
         }
 
         const userId = (request as Request).session.user?.id;
+        const upgrade = (role: Awaited<ReturnType<UserService["findUserRole"]>> | null) => {
+            wss.handleUpgrade(request, socket, head, (client) => {
+                joinRoom("public", client);
+                if (role === "Editor" || role === "Admin") {
+                    joinRoom("staff", client);
+                }
+                client.on("close", () => leaveAllRooms(client));
+                wss.emit("connection", client, request);
+            });
+        };
 
-        wss.handleUpgrade(request, socket, head, (client) => {
-            wss.emit("connection", client, request);
-        });
+        if (userId === undefined) {
+            upgrade(null);
+            return;
+        }
+
+        void userService
+            .findUserRole(userId)
+            .then(upgrade)
+            .catch(() => {
+                socket.write("HTTP/1.1 503 Service Unavailable\r\n\r\n");
+                socket.destroy();
+            });
     });
-});
-
-wss.on("connection", (socket, request) => {
-    const role = (request as Request).session.user?.role;
-    joinRoom("public", socket);
-    if (role === "Editor" || role === "Admin") {
-        joinRoom("staff", socket);
-    }
-    socket.on("close", () => leaveAllRooms(socket));
 });
 
 server.listen(port, () => {

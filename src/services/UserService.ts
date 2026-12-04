@@ -18,6 +18,10 @@ export type UpdateUserInput = Partial<
 interface UserClient {
     user: {
         create(args: { data: CreateUserInput }): Promise<User>;
+        findUnique(args: {
+            where: Prisma.UserWhereUniqueInput;
+            select: { role: true };
+        }): Promise<Pick<User, "role"> | null>;
         findUnique(args: { where: Prisma.UserWhereUniqueInput }): Promise<User | null>;
         findUnique<T extends Prisma.UserSelect>(args: {
             where: Prisma.UserWhereUniqueInput;
@@ -65,16 +69,12 @@ export class UserService {
         return this.client.user.delete({ where: { id } });
     }
 
-    async findUserRole(id: number): Promise<String> {
+    async findUserRole(id: number): Promise<User["role"] | null> {
         const user = await this.client.user.findUnique({
             where: { id },
             select: { role: true },
         });
 
-        if(!user) {
-            throw new Error("User does not exist");
-            
-        }
-        return user.role;
+        return user?.role ?? null;
     }
 }
