@@ -78,16 +78,16 @@
 
 ### transactions
 
-| Column              | PostgreSQL type | Constraints                         | References       | Notes                   |
-| ------------------- | --------------- | ----------------------------------- | ---------------- | ----------------------- |
-| `id`                | SERIAL          | PK                                  |                  |                         |
-| `user_id`           | INTEGER         | NOT NULL                            | `users.id`       |                         |
-| `total_price`       | NUMERIC(10,2)   | NOT NULL                            |                  |                         |
-| `discount_amount`   | NUMERIC(10,2)   | NOT NULL, default `0`               |                  | Applied discount amount |
-| `promo_code_id`     | INTEGER?        |                                     | `promo_codes.id` | Optional applied code   |
-| `status`            | Status          | NOT NULL, default `PENDING`         |                  |                         |
-| `stripe_session_id` | TEXT?           | UNIQUE                              |                  |                         |
-| `date`              | TIMESTAMP(3)    | NOT NULL, default current timestamp |                  |                         |
+| Column              | PostgreSQL type | Constraints                         | References       | Notes                                               |
+| ------------------- | --------------- | ----------------------------------- | ---------------- | --------------------------------------------------- |
+| `id`                | SERIAL          | PK                                  |                  |                                                     |
+| `user_id`           | INTEGER         | NOT NULL                            | `users.id`       |                                                     |
+| `total_price`       | NUMERIC(10,2)   | NOT NULL                            |                  |                                                     |
+| `discount_amount`   | NUMERIC(10,2)   | NOT NULL, default `0`               |                  | Fixed copper amount applied, capped at the subtotal |
+| `promo_code_id`     | INTEGER?        |                                     | `promo_codes.id` | Optional applied code                               |
+| `status`            | Status          | NOT NULL, default `PENDING`         |                  |                                                     |
+| `stripe_session_id` | TEXT?           | UNIQUE                              |                  |                                                     |
+| `date`              | TIMESTAMP(3)    | NOT NULL, default current timestamp |                  |                                                     |
 
 ### product_transactions
 
@@ -171,6 +171,10 @@
 | `discount`   | NUMERIC(10,2)   | NOT NULL                 |
 | `expiration` | TIMESTAMP(3)    | NOT NULL                 |
 | `active`     | BOOLEAN         | NOT NULL, default `true` |
+
+`discount` is a fixed amount in copper, not a percentage. At checkout, the applied
+discount is capped at the transaction subtotal, and the resulting amount is stored
+in `transactions.discount_amount`.
 
 ### messages
 

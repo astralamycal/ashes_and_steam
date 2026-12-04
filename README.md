@@ -9,7 +9,7 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
 ### Racine du projet
 
 - **`server.js`** : point d'entrée du serveur backend (initialisation de l'application Express, middlewares globaux, branchement des routes et démarrage du serveur HTTP/WebSocket).
-- **`db-schema.md`** : documentation de la base de données PostgreSQL et diagramme relationnel.
+- **`docs/db-schema.md`** : documentation de la base de données PostgreSQL et diagramme relationnel.
 - **`rules.md`** : règles de développement de l'équipe (bonnes pratiques, sécurité/RGPD, clean code, conventions de commits).
 
 ### Code source (`src/`)
