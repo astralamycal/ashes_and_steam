@@ -5,21 +5,24 @@ import ProductCard from "../components/ProductCard";
 import ToxicityIndicator from "../components/ToxicityIndicator";
 import { currentReading } from "../mocks/air.ts";
 
+const currentCopperRate = 12;
+const copperIngot = { name: "Copper ingot", priceLabel: "12 copper" };
+
 export default function StorefrontPage() {
     const [detailsOpen, setDetailsOpen] = useState(false);
 
     return (
         <>
-            <h1>Storefront</h1>
-            <CopperRateIndicator rate={12} />
+            <h1>Tous les articles</h1>
+            <CopperRateIndicator rate={currentCopperRate} />
             <ToxicityIndicator level={currentReading.sulfur} />
             <ProductCard
-                name="Copper ingot"
-                priceLabel="12 copper"
+                name={copperIngot.name}
+                priceLabel={copperIngot.priceLabel}
                 onOpen={() => setDetailsOpen(true)}
             />
-            <Modal title="Copper ingot" open={detailsOpen} onClose={() => setDetailsOpen(false)}>
-                <p>12 copper</p>
+            <Modal title={copperIngot.name} open={detailsOpen} onClose={() => setDetailsOpen(false)}>
+                <p>{copperIngot.priceLabel}</p>
             </Modal>
         </>
     );

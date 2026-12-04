@@ -10,7 +10,7 @@ import type { Role } from "./sidebarItems.ts";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
-    const [authError, setAuthError] = useState<string | null>(null);
+    const [hasAuthError, setHasAuthError] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -26,14 +26,13 @@ export default function Layout() {
                     return;
                 }
 
-                if (error instanceof ApiClientError && error.status === 401) {
-                    setRole("Guest");
+                // Un 401 signifie simplement « visiteur non connecté » : le rôle reste Guest.
+                const isUnauthenticated = error instanceof ApiClientError && error.status === 401;
+                if (isUnauthenticated) {
                     return;
                 }
 
-                setAuthError(
-                    error instanceof Error ? error.message : "Unknown authentication error",
-                );
+                setHasAuthError(true);
             });
 
         return () => {
@@ -43,6 +42,20 @@ export default function Layout() {
 
     return (
         <div className="layout">
+            <style>{`
+                .layout-row {
+                    display: flex;
+                }
+
+                .layout-sidebar {
+                    flex: 0 0 176px;
+                }
+
+                .layout-body {
+                    flex: 1;
+                    min-width: 0;
+                }
+            `}</style>
             <a className="skip-link" href="#content">
                 Aller au contenu
             </a>
@@ -52,9 +65,7 @@ export default function Layout() {
                 <div className="layout-body">
                     <Header role={role} />
                     <main className="layout-main" id="content">
-                        {authError && (
-                            <p role="alert">Échec de la vérification de session : {authError}</p>
-                        )}
+                        {hasAuthError && <p role="alert">Échec de la vérification de session.</p>}
                         <Outlet />
                     </main>
                     <Footer />
