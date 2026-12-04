@@ -10,7 +10,12 @@ body {
     font-family: var(--font-content);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: var(--font-title);
 }
 
@@ -25,7 +30,8 @@ a {
     text-shadow: 0 0 3px var(--color-link);
 }
 
-a:hover, a:visited {
+a:hover,
+a:visited {
     color: var(--color-hover);
     text-shadow: 0 0 3px var(--color-hover);
 }
