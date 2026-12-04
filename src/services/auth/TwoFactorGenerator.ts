@@ -6,7 +6,7 @@ import { getPrismaClient } from "../../utils/PrismaClient.ts";
 export class TwoFactorGenerator {
     private static readonly expirationTime = 5 * 60 * 1000;
 
-    generateCode(): string {
+    async generateCode(): Promise<string> {
         const values = new Uint32Array(1);
         crypto.getRandomValues(values);
         const code = (values[0] % 1_000_000).toString().padStart(6, "0");
