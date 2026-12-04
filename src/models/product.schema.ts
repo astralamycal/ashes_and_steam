@@ -7,6 +7,7 @@ export const createProductSchema = z
     .object({
         name: z.string().trim().min(1).max(100),
         description: z.string().trim().min(1).max(2000),
+        category_id: z.number().int().positive(),
         unit_price: priceSchema,
         stock: z.number().int().min(0),
         image_url: z.url(),
