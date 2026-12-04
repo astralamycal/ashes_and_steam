@@ -22,4 +22,25 @@
     --font-ui: Inter, system-ui, sans-serif;
     --font-content: "Kyiv Type Serif", Georgia, serif;
     --font-content-weight: 400;
+
+    --sidebar-width: 176px;
+}
+
+.layout-row {
+    display: flex;
+    min-height: 100vh;
+}
+
+.layout-sidebar {
+    flex: 0 0 var(--sidebar-width);
+    min-height: 100vh;
+}
+
+.layout-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar-heading {
+    text-transform: uppercase;
 }

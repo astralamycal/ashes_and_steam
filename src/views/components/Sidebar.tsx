@@ -5,9 +5,9 @@ export default function Sidebar({ role }: { role: Role }) {
     const items = itemsForRole(role);
 
     return (
-        <aside style={{ width: "240px", minHeight: "100vh", flexShrink: 0 }}>
-            <nav className="sidebar" aria-label="Main navigation">
-                <Link className="sidebar-logo" to="/" aria-label="A&S, Ashes & Steam home">
+        <aside className="layout-sidebar">
+            <nav className="sidebar" aria-label="Navigation principale">
+                <Link className="sidebar-logo" to="/" aria-label="Accueil Ashes & Steam">
                     A&amp;S
                 </Link>
                 {sections.map((section) => {
