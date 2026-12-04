@@ -11,13 +11,13 @@ type ProductCardProps = {
     onLike: () => void;
 };
 
-function badge({ stock, like }: Product) {
+export function badge({ stock, like }: Product) {
     if (stock === 0) return "Sold out";
     if (stock <= 5) return "Low stock";
     return like >= 100 ? "Popular" : null;
 }
 
-function Trend({ value }: { value: number }) {
+export function Trend({ value }: { value: number }) {
     const [direction, arrow, sign] =
         value > 0 ? ["up", "▲", "+"] : value < 0 ? ["down", "▼", "−"] : ["flat", "=", ""];
 
@@ -38,7 +38,7 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
 
     return (
         <Card
-            title={name}
+            title={<Link to={`/products/${product.id}`}>{name}</Link>}
             // Image décorative : le nom du produit suit dans le titre.
             image={{ src: image_url, alt: "" }}
             actions={

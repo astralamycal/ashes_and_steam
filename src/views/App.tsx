@@ -9,6 +9,7 @@ import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
 import ErrorPage from "./pages/ErrorPage";
 import LoginPage from "./pages/LoginPage";
+import ProductPage from "./pages/ProductPage";
 import ProfilePage from "./pages/ProfilePage";
 import PurchasesPage from "./pages/PurchasesPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -30,6 +31,11 @@ const router = createBrowserRouter([
                 errorElement: <ErrorPage />,
                 children: [
                     { index: true, handle: { title: "Shop" }, element: <StorefrontPage /> },
+                    {
+                        path: "products/:id",
+                        handle: { title: "Item" },
+                        element: <ProductPage />,
+                    },
                     { path: "login", handle: { title: "Log in" }, element: <LoginPage /> },
                     { path: "register", handle: { title: "Sign up" }, element: <RegisterPage /> },
                     {

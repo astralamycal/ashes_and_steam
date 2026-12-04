@@ -4,7 +4,15 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import type { Role } from "../src/views/components/sidebarItems.ts";
-import { addToCart, cartLines, products, toggleLike } from "../src/views/mocks/shop.ts";
+import {
+    addToCart,
+    cartLines,
+    priceHistory,
+    products,
+    toggleLike,
+} from "../src/views/mocks/shop.ts";
+import { lineTotal } from "../src/views/money.ts";
+import ProductPage from "../src/views/pages/ProductPage.tsx";
 import StorefrontPage from "../src/views/pages/StorefrontPage.tsx";
 
 const shop = (role: Role, url = "/") =>
@@ -25,7 +33,7 @@ const shop = (role: Role, url = "/") =>
     );
 
 const titles = (html: string) =>
-    [...html.matchAll(/class="card-title">([^<]+)</g)].map((match) => match[1]);
+    [...html.matchAll(/class="card-title"><a [^>]*>([^<]+)</g)].map((match) => match[1]);
 
 test("a guest is invited to log in instead of buying or liking", () => {
     const html = shop("Guest");
@@ -67,4 +75,53 @@ test("a like is counted once and can be removed", () => {
     assert.equal(products[0].like, before + 1);
     toggleLike(1);
     assert.equal(products[0].like, before);
+});
+
+const item = (role: Role, id: number) =>
+    renderToStaticMarkup(
+        createElement(
+            MemoryRouter,
+            { initialEntries: [`/products/${id}`] },
+            createElement(
+                Routes,
+                null,
+                createElement(
+                    Route,
+                    { element: createElement(Outlet, { context: role }) },
+                    createElement(Route, {
+                        path: "products/:id",
+                        element: createElement(ProductPage),
+                    }),
+                ),
+            ),
+        ),
+    );
+
+test("a card links to its product page", () => {
+    assert.match(shop("Guest"), /href="\/products\/1"/);
+});
+
+test("the product page offers the cart to users only", () => {
+    assert.match(item("User", 1), /type="number"/);
+    assert.match(item("Guest", 1), /Log in to add this item/);
+    assert.doesNotMatch(item("Guest", 1), /type="number"/);
+    assert.match(item("User", 8), /Sold out\./);
+    assert.doesNotMatch(item("User", 8), /type="number"/);
+});
+
+test("an unknown product shows the error page", () => {
+    assert.doesNotMatch(item("User", 999), /class="product"/);
+    assert.match(item("User", 999), /Page not found/);
+});
+
+test("the price history ends on the current price", () => {
+    const history = priceHistory(products[0]);
+
+    assert.equal(history.length, 7);
+    assert.equal(history.at(-1)?.price, products[0].unit_price);
+});
+
+test("a line total is exact to the cent", () => {
+    assert.equal(lineTotal("0.10", 3), "0.30");
+    assert.equal(lineTotal("42.00", 2), "84.00");
 });
