@@ -37,6 +37,7 @@ const products = [
         category: "Field Equipment",
         description: "A sturdy flask for long journeys.",
         unit_price: "12.50",
+        base_price: "6.25",
         stock: 40,
     },
     {
@@ -44,6 +45,7 @@ const products = [
         category: "Field Equipment",
         description: "A reliable oil lantern for the tunnels.",
         unit_price: "24.00",
+        base_price: "12.00",
         stock: 18,
     },
     {
@@ -51,6 +53,7 @@ const products = [
         category: "Maintenance Supplies",
         description: "Essential tools and seals for boiler repairs.",
         unit_price: "38.75",
+        base_price: "23.00",
         stock: 12,
     },
     {
@@ -58,6 +61,7 @@ const products = [
         category: "Provisions",
         description: "A compact, long-lasting ration pack.",
         unit_price: "8.25",
+        base_price: "4.10",
         stock: 75,
     },
     {
@@ -65,6 +69,7 @@ const products = [
         category: "Signals and Safety",
         description: "A washable mask for dusty air shafts.",
         unit_price: "16.00",
+        base_price: "8.00",
         stock: 30,
     },
     {
@@ -72,6 +77,7 @@ const products = [
         category: "Provisions",
         description: "Compressed fuel for small stoves.",
         unit_price: "19.50",
+        base_price: "9.75",
         stock: 50,
     },
     {
@@ -79,6 +85,7 @@ const products = [
         category: "Field Equipment",
         description: "Heat-resistant gloves for maintenance crews.",
         unit_price: "21.00",
+        base_price: "10.50",
         stock: 22,
     },
     {
@@ -86,6 +93,7 @@ const products = [
         category: "Signals and Safety",
         description: "Three bright flares for emergency signaling.",
         unit_price: "14.75",
+        base_price: "7.25",
         stock: 35,
     },
     {
@@ -93,6 +101,7 @@ const products = [
         category: "Provisions",
         description: "Portable tablets for treating drinking water.",
         unit_price: "6.50",
+        base_price: "3.20",
         stock: 90,
     },
     {
@@ -100,6 +109,7 @@ const products = [
         category: "Maintenance Supplies",
         description: "A replacement pressure gauge for field equipment.",
         unit_price: "32.00",
+        base_price: "17.00",
         stock: 9,
     },
 ];
@@ -212,6 +222,7 @@ async function seed() {
             update: {
                 description: product.description,
                 unit_price: product.unit_price,
+                base_price: product.base_price,
                 stock: product.stock,
                 image_url: `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
                 category_id: categoryId,
