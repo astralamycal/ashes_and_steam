@@ -3,7 +3,7 @@ import { sidebarSections } from "./sidebarItems";
 
 export default function Sidebar() {
     return (
-        <aside>
+        <aside style={{ width: "240px", minHeight: "100vh", flexShrink: 0 }}>
             <header>
                 <Link to="/">A&amp;S</Link>
             </header>
