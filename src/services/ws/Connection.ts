@@ -22,11 +22,11 @@ export function sendToRoom(room: string, data: unknown) {
 
 export function hasAllowedOrigin(origin: string | undefined): boolean {
     const allowedOrigin = process.env.APP_ORIGIN;
-    if(!origin || !allowedOrigin) return false;
+    if (!origin || !allowedOrigin) return false;
 
     try {
         return new URL(origin).origin === new URL(allowedOrigin).origin;
-    }catch {
+    } catch {
         return false;
     }
 }

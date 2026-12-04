@@ -1,42 +1,74 @@
 import "dotenv/config";
+import type { Request, Response } from "express";
 import { createApp } from "./src/app.ts";
 import { WebSocketServer } from "ws";
 import { hasAllowedOrigin, joinRoom, leaveAllRooms } from "./src/services/ws/Connection.ts";
 import { createServer } from "node:http";
-import { createPostgresStore } from "./src/middlewares/session.ts"
+import { createPostgresStore, createSessionMiddleware } from "./src/middlewares/session.ts";
 
 const port = process.env.PORT || 3000;
 
 const sessionStore = await createPostgresStore();
-const sessionSecret = process.env.SESSION_SECRET
+const sessionSecret = process.env.SESSION_SECRET;
+
+const sessionParser = createSessionMiddleware({ store: sessionStore, secret: sessionSecret });
 
 const app = createApp({
     sessionStore,
     sessionSecret,
+    sessionMiddleware: sessionParser,
 });
 
 const server = createServer(app);
-const wss = new WebSocketServer({ server, path: "/ws", noServer: true });
+const wss = new WebSocketServer({ noServer: true });
 
 server.on("upgrade", (request, socket, head) => {
-    if(!hasAllowedOrigin(request.headers.origin)) {
+    let pathname: string;
+    try {
+        pathname = new URL(
+            request.url ?? "/",
+            `http://${request.headers.host ?? "localhost"}`,
+        ).pathname;
+    } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+    }
+
+    if (pathname !== "/ws") {
+        socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+        socket.destroy();
+        return;
+    }
+
+    if (!hasAllowedOrigin(request.headers.origin)) {
         socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
         socket.destroy();
-        return
+        return;
     }
-    wss.handleUpgrade(request, socket, head, (client) => {
-        wss.emit("connection", client, request)
+
+    sessionParser(request as Request, {} as Response, (error) => {
+        if (error) {
+            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+            socket.destroy();
+            return;
+        }
+
+        wss.handleUpgrade(request, socket, head, (client) => {
+            wss.emit("connection", client, request);
+        });
     });
 });
 
-
-wss.on("connection", (socket) => {
+wss.on("connection", (socket, request) => {
+    const role = (request as Request).session.user?.role;
     joinRoom("public", socket);
+    if (role === "Editor" || role === "Admin") {
+        joinRoom("staff", socket);
+    }
     socket.on("close", () => leaveAllRooms(socket));
 });
 
 server.listen(port, () => {
     console.log(`Server running at http://localhost:${port}/`);
 });
-
-// remove app.listen because  createServer already serves express and host WS server
