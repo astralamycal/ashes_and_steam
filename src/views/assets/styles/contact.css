@@ -1,0 +1,35 @@
+.contact-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.contact-illustration {
+    margin: 0;
+}
+
+.contact-placeholder {
+    display: grid;
+    place-items: center;
+    min-height: 320px;
+}
+
+.contact-placeholder-circle {
+    width: 55%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.contact-caption {
+    margin-top: 12px;
+}
+
+.contact-fields {
+    display: grid;
+    gap: 16px;
+}
+
+.contact-field {
+    display: grid;
+    gap: 8px;
+}
