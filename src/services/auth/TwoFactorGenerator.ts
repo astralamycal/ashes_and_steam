@@ -2,9 +2,12 @@
 
 import { createHmac } from "node:crypto";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { MailService } from "../mailer/MailService.ts";
 
 export class TwoFactorGenerator {
     private static readonly expirationTime = 5 * 60 * 1000;
+
+    constructor(private readonly mailer: Pick<MailService, "sendMail"> = new MailService()) {}
 
     async generateCode(): Promise<string> {
         const values = new Uint32Array(1);
@@ -24,8 +27,12 @@ export class TwoFactorGenerator {
 
     //mock send code to email
     async sendCodeToEmail(email: string, code: string): Promise<void> {
-        console.log(`Sending code ${code} to email ${email}`);
-        // Here you would implement the actual email sending logic
+        await this.mailer.sendMail(
+            email,
+            "Your Ashes & Steam verification code",
+            `Your verification code is ${code}. It expires in 5 minutes. If you did not request this code, you can ignore this email.`,
+            `<p>Your verification code is <strong>${code}</strong>.</p><p>It expires in 5 minutes. If you did not request this code, you can ignore this email.</p>`,
+        );
     }
 
     async saveCodeToDatabase(email: string, code: string): Promise<void> {
