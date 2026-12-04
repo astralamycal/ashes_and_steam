@@ -54,10 +54,17 @@ test("message creation rejects an unknown recipient", async () => {
     );
 });
 
-test("log retrieval does not filter or return the public flag", async () => {
+test("log retrieval treats all rows as public without a stored flag", async () => {
     let query: object | undefined;
     const service = new LogService({
         log: {
+            create: async ({ data }) => ({
+                id: 1,
+                type: data.type,
+                message: data.message,
+                user_id: data.user_id ?? null,
+                created_at: new Date("2026-01-01T00:00:00Z"),
+            }),
             findMany: async (args) => {
                 query = args;
                 return [

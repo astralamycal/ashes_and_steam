@@ -1,6 +1,8 @@
 import { hashPassword } from "../../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { Prisma, type User } from "../../../generated/prisma/client.ts";
+import { Type } from "../../../generated/prisma/enums.ts";
+import { logEvent, type LogService } from "../LogService.ts";
 
 interface RegisterDatabase {
     promoCode: {
@@ -36,7 +38,10 @@ export class RegistrationConflictError extends Error {
 }
 
 export class Register {
-    constructor(private readonly db: RegisterDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: RegisterDatabase = getPrismaClient(),
+        private readonly logs: Pick<LogService, "logEvent"> = { logEvent },
+    ) {}
 
     async saveUsertoDB(user: UserInput) {
         if (
@@ -92,8 +97,9 @@ export class Register {
             }),
         };
 
+        let account: User;
         try {
-            return await this.db.user.create({ data });
+            account = await this.db.user.create({ data });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === "P2003" && user.promo_code_id !== undefined) {
@@ -120,5 +126,13 @@ export class Register {
 
             throw error;
         }
+
+        try {
+            await this.logs.logEvent(Type.INFO, "Account registered", { userId: account.id });
+        } catch (error) {
+            console.error("Failed to record account registration", error);
+        }
+
+        return account;
     }
 }
