@@ -1,5 +1,6 @@
 // Données fictives au format des réponses de l'API. À remplacer par les appels à /api.
 import { fromCents, lineTotal, toCents } from "../money.ts";
+import { orders, profile, type Order } from "./profile.ts";
 
 export type Product = {
     id: number;
@@ -153,6 +154,40 @@ export function getCart() {
 }
 
 export type CartLine = ReturnType<typeof getCart>["items"][number];
+
+// Comme POST /api/transactions : tout est vérifié avant la moindre écriture.
+export function checkout(paymentMethod: Order["paymentMethod"]): Order | null {
+    const { items, discount, total } = getCart();
+    if (items.length === 0 || items.some((item) => item.quantity > item.stock)) return null;
+
+    const balance = toCents(profile.wallet.toFixed(2));
+    const debit = paymentMethod === "copper" ? toCents(total) : 0;
+    if (debit > balance) return null;
+
+    const order: Order = {
+        id: Math.max(0, ...orders.map((item) => item.id)) + 1,
+        date: new Date().toISOString(),
+        status: "PAID",
+        paymentMethod,
+        totalPrice: total,
+        discountAmount: discount,
+        products: items.map(({ productId, name, quantity, unitPrice }) => ({
+            productId,
+            name,
+            quantity,
+            unitPrice,
+        })),
+    };
+
+    profile.wallet = Number(fromCents(balance - debit));
+    for (const { productId, quantity } of items) {
+        products.find((item) => item.id === productId)!.stock -= quantity;
+    }
+    orders.unshift(order);
+    cartLines.length = 0;
+    promo.applied = null;
+    return order;
+}
 
 export function toggleLike(productId: number) {
     const item = products.find((entry) => entry.id === productId);

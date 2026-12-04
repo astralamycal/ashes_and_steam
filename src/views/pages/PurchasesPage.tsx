@@ -3,6 +3,7 @@ import Button from "../components/Button.tsx";
 import Card from "../components/Card.tsx";
 import Message from "../components/Message.tsx";
 import { orders, type Order } from "../mocks/profile.ts";
+import { formatCopper } from "../money.ts";
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
@@ -31,7 +32,7 @@ export function PurchaseList({ purchases }: { purchases: Order[] }) {
                                 {count} {count === 1 ? "item" : "items"} ·{" "}
                                 <time dateTime={order.date}>{formatDate(order.date)}</time>
                             </p>
-                            <p className="purchase-total">{order.total_price} copper</p>
+                            <p className="purchase-total">{formatCopper(order.totalPrice)}</p>
                         </Card>
                     </li>
                 );

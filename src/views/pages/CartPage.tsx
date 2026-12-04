@@ -115,18 +115,15 @@ function Summary({ onChange }: { onChange: () => void }) {
                 <dt>Balance after purchase</dt>
                 <dd>{remaining < 0 ? "—" : formatCopper(fromCents(remaining))}</dd>
             </dl>
-            {remaining < 0 ? (
-                <>
-                    <Message variant="error">
-                        Insufficient balance: {formatCopper(fromCents(-remaining))} missing.
-                    </Message>
-                    <Button disabled>Proceed to payment</Button>
-                </>
-            ) : (
-                <Link className="button button-primary" to="/checkout">
-                    Proceed to payment
-                </Link>
+            {remaining < 0 && (
+                <Message variant="error">
+                    Insufficient balance: {formatCopper(fromCents(-remaining))} missing. You can
+                    still pay by card.
+                </Message>
             )}
+            <Link className="button button-primary" to="/checkout">
+                Proceed to payment
+            </Link>
         </section>
     );
 }
