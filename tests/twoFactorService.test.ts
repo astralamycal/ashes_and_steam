@@ -41,7 +41,10 @@ test("verification accepts and consumes a matching code", async () => {
     const updateCount = { value: 0 };
 
     try {
-        const valid = await createService(updateCount).verifyTwoFactorCode("user@example.com", codeValue);
+        const valid = await createService(updateCount).verifyTwoFactorCode(
+            "user@example.com",
+            codeValue,
+        );
         assert.equal(valid, true);
         assert.equal(updateCount.value, 1);
     } finally {
@@ -59,7 +62,10 @@ test("verification rejects an incorrect code without consuming it", async () => 
     const updateCount = { value: 0 };
 
     try {
-        const valid = await createService(updateCount).verifyTwoFactorCode("user@example.com", "654321");
+        const valid = await createService(updateCount).verifyTwoFactorCode(
+            "user@example.com",
+            "654321",
+        );
         assert.equal(valid, false);
         assert.equal(updateCount.value, 0);
     } finally {

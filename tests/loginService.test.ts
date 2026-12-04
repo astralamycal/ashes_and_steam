@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Type } from "../generated/prisma/enums.ts";
-import {
-    InvalidCredentialsError,
-    Login,
-} from "../src/services/auth/LoginService.ts";
+import { InvalidCredentialsError, Login } from "../src/services/auth/LoginService.ts";
 import { hashPassword } from "../src/utils/SecurityConfig.ts";
 
 const email = "person@example.test";
@@ -39,9 +36,7 @@ test("successful login records an INFO access log", async () => {
 
     await login.validateUser({ email, password });
 
-    assert.deepEqual(logEntries, [
-        { type: Type.INFO, message: "Successful login", user_id: 12 },
-    ]);
+    assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", user_id: 12 }]);
 });
 
 test("failed login records a WARNING access log without credentials", async () => {
@@ -52,9 +47,7 @@ test("failed login records a WARNING access log without credentials", async () =
         constructor: InvalidCredentialsError,
     });
 
-    assert.deepEqual(logEntries, [
-        { type: Type.WARNING, message: "Failed login", user_id: 12 },
-    ]);
+    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Failed login", user_id: 12 }]);
     assert.equal(JSON.stringify(logEntries).includes(email), false);
     assert.equal(JSON.stringify(logEntries).includes("wrong password"), false);
 });
