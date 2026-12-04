@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
+import { Prisma } from "../../generated/prisma/client.ts";
 import { Type } from "../../generated/prisma/enums.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -19,7 +19,45 @@ const productSelect = {
 } as const;
 
 type ProductRecord = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
-type ProductDatabase = Pick<PrismaClient, "product" | "productPrice" | "category" | "$transaction">;
+
+interface ProductOperations {
+    product: {
+        findMany(args: {
+            orderBy: { id: "asc" };
+            select: typeof productSelect;
+        }): Promise<ProductRecord[]>;
+        findUnique(args: {
+            where: { id: number };
+            select: typeof productSelect;
+        }): Promise<ProductRecord | null>;
+        create(args: {
+            data: CreateProductInput & { base_price: number };
+            select: typeof productSelect;
+        }): Promise<ProductRecord>;
+        update(args: {
+            where: { id: number };
+            data: UpdateProductInput;
+            select: typeof productSelect;
+        }): Promise<ProductRecord>;
+        delete(args: {
+            where: { id: number };
+            select: typeof productSelect;
+        }): Promise<ProductRecord>;
+    };
+    productPrice: {
+        create(args: { data: { product_id: number; price: number } }): Promise<unknown>;
+    };
+}
+
+interface ProductDatabase extends ProductOperations {
+    category: {
+        findUnique(args: {
+            where: { id: number };
+            select: { id: true };
+        }): Promise<{ id: number } | null>;
+    };
+    $transaction<T>(callback: (transaction: ProductOperations) => Promise<T>): Promise<T>;
+}
 
 export interface ProductServiceContract {
     listProducts(): Promise<ProductRecord[]>;
@@ -30,7 +68,9 @@ export interface ProductServiceContract {
 }
 
 export class ProductService implements ProductServiceContract {
-    constructor(private readonly db: ProductDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: ProductDatabase = getPrismaClient() as unknown as ProductDatabase,
+    ) {}
 
     listProducts(): Promise<ProductRecord[]> {
         return this.db.product.findMany({ orderBy: { id: "asc" }, select: productSelect });
