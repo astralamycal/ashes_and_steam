@@ -47,14 +47,16 @@ export default function Layout() {
                 Skip to content
             </a>
             <RedAlertBanner level={currentReading.sulfur} />
-            <Sidebar role={role} />
-            <div className="layout-body">
-                <Header role={role} />
-                <main className="layout-main" id="content">
-                    {authError && <p role="alert">Session check failed: {authError}</p>}
-                    <Outlet />
-                </main>
-                <Footer />
+            <div style={{ display: "flex", minHeight: "100vh" }}>
+                <Sidebar role={role} />
+                <div className="layout-body" style={{ flex: 1, minWidth: 0 }}>
+                    <Header role={role} />
+                    <main className="layout-main" id="content">
+                        {authError && <p role="alert">Session check failed: {authError}</p>}
+                        <Outlet />
+                    </main>
+                    <Footer />
+                </div>
             </div>
         </div>
     );
