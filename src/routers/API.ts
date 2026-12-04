@@ -107,7 +107,6 @@ export class API {
         const router = Router();
         const mailer = services.mailer ?? new MailService();
         const twoFactorGenerator = new TwoFactorGenerator(mailer);
-        const twoFactor = services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
         const auth = new AuthController(services);
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
@@ -138,6 +137,8 @@ export class API {
             router.post("/test/mailer", validateBody(mailTestBody), async (req, res) => {
                 const { to } = req.body as z.infer<typeof mailTestBody>;
                 await mailer.testConnection();
+                const twoFactor =
+                    services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
                 await twoFactor.sendTwoFactorCode(to);
                 res.status(200).json({ data: { message: "2FA code sent" } });
             });
