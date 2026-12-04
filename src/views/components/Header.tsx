@@ -3,33 +3,63 @@ import type { Role } from "./sidebarItems.ts";
 
 const defaultTitle = "Ashes & Steam";
 
-const staffRoleLabels: Partial<Record<Role, string>> = {
-    Admin: "Administrateur",
-    Editor: "Éditeur",
+const routeTitles: Record<string, string> = {
+    Comptoir: "Shop",
+    Shop: "Shop",
+    Item: "Item",
+    Connexion: "Log in",
+    Inscription: "Sign up",
+    Vérification: "Verification",
+    "My cart": "Cart",
+    Payment: "Payment",
+    "Order confirmed": "Order confirmed",
+    Invoice: "Invoice",
+    "Calendrier de rotation": "Rotation calendar",
+    Télégraphe: "Telegraph",
+    Journal: "Survivor log",
+    "Nous écrire": "Contact us",
+    "Mon profil": "My profile",
+    "Modifier le profil": "Edit profile",
+    "Mes achats": "My purchases",
+    Votes: "Votes",
+    "Détail du vote": "Vote details",
+    "Qualité de l'air": "Air quality",
+    Éditeur: "Editor",
+    Administration: "Administration",
 };
 
 export default function Header({ role }: { role: Role }) {
-    // Chaque route donne son titre via `handle` ; la plus profonde l'emporte.
-    const handle = useMatches().at(-1)?.handle as { title?: string } | undefined;
+    const handle = useMatches().at(-1)?.handle;
+    const routeTitle =
+        typeof handle === "object" &&
+        handle !== null &&
+        "title" in handle &&
+        typeof handle.title === "string"
+            ? handle.title
+            : undefined;
+    const pageTitle = routeTitle ? (routeTitles[routeTitle] ?? routeTitle) : defaultTitle;
     const canUseCart = role === "User" || role === "Editor";
-    const staffRoleLabel = staffRoleLabels[role];
+    const isConnected = role !== "Guest";
 
     return (
-        <header className="layout-header">
-            <p className="header-title">{handle?.title ?? defaultTitle}</p>
-            <nav className="header-shortcuts" aria-label="Raccourcis">
-                <Link to="/">Accueil</Link>
-                {canUseCart && <Link to="/cart">Panier</Link>}
-                {role === "Admin" && <Link to="/admin">Paramètres</Link>}
+        <header className="layout-header" style={{ display: "flex" }}>
+            <p className="header-title">{pageTitle}</p>
+            <nav className="header-shortcuts" aria-label="Quick links">
+                <Link to="/">Home</Link>
+                {canUseCart && (
+                    <Link to="/cart" aria-label="Cart, 0 items">
+                        Cart <span aria-hidden="true">0</span>
+                    </Link>
+                )}
             </nav>
-            <nav className="header-account" aria-label="Compte">
-                {role === "Guest" ? (
-                    <Link to="/login">Connexion</Link>
-                ) : (
+            <nav className="header-account" aria-label="Account">
+                {isConnected ? (
                     <>
-                        {staffRoleLabel && <span className="header-role">{staffRoleLabel}</span>}
-                        <Link to="/profile">Mon profil</Link>
+                        <span className="header-wallet">128 Cu</span>
+                        <Link to="/profile">My profile</Link>
                     </>
+                ) : (
+                    <Link to="/login">Log in</Link>
                 )}
             </nav>
         </header>
