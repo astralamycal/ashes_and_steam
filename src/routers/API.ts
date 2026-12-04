@@ -163,17 +163,17 @@ export class API {
         router.get("/products/:productId", products.get);
         router.post(
             "/products",
-            requireRole("Admin"),
+            requireRole("Editor", "Admin"),
             validateBody(createProductSchema),
             products.create,
         );
         router.patch(
             "/products/:productId",
-            requireRole("Admin"),
+            requireRole("Editor", "Admin"),
             validateBody(updateProductSchema),
             products.update,
         );
-        router.delete("/products/:productId", requireRole("Admin"), products.delete);
+        router.delete("/products/:productId", requireRole("Editor", "Admin"), products.delete);
         router.post("/products/:productId/likes", requireAuthenticated, productLikes.like);
         router.delete("/products/:productId/likes", requireAuthenticated, productLikes.unlike);
 
@@ -281,15 +281,15 @@ export class API {
             validateBody(castVoteSchema),
             votes.create,
         );
-        router.put(
+        router.post(
             "/decrees",
-            requireRole("Editor", "Admin"),
+            requireRole("Admin"),
             validateBody(createDecreeSchema),
             decrees.create,
         );
         router.patch(
             "/decrees/:decreeId",
-            requireRole("Editor", "Admin"),
+            requireRole("Admin"),
             validateBody(updateDecreeStatusSchema),
             decrees.updateStatus,
         );
@@ -304,18 +304,6 @@ export class API {
         router.get("/logs", logs.get);
         router.get("/copper-values", copperValues.list);
         router.get("/copper-values/latest", copperValues.latest);
-
-        router.get("/test/protected", requireAuthenticated, (_req, res) => {
-            res.status(200).json({ data: { message: "Authenticated" } });
-        });
-
-        router.post(
-            "/test/validation",
-            validateBody(z.object({ username: z.string().trim().min(1) })),
-            (req, res) => {
-                res.status(200).json({ data: req.body });
-            },
-        );
 
         this.router = router;
     }

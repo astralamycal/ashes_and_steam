@@ -4,6 +4,7 @@ import type { CreateProductInput, UpdateProductInput } from "../models/product.s
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { logEvent } from "./LogService.ts";
+import type { AuthenticatedRole } from "../middlewares/auth.ts";
 
 const productSelect = {
     id: true,
@@ -68,7 +69,11 @@ export interface ProductServiceContract {
     listProducts(): Promise<ProductRecord[]>;
     getProduct(id: number): Promise<ProductRecord>;
     createProduct(input: CreateProductInput): Promise<ProductRecord>;
-    updateProduct(id: number, input: UpdateProductInput): Promise<ProductRecord>;
+    updateProduct(
+        id: number,
+        input: UpdateProductInput,
+        role: AuthenticatedRole,
+    ): Promise<ProductRecord>;
     deleteProduct(id: number): Promise<ProductRecord>;
 }
 
@@ -115,7 +120,23 @@ export class ProductService implements ProductServiceContract {
         }
     }
 
-    async updateProduct(id: number, input: UpdateProductInput): Promise<ProductRecord> {
+    async updateProduct(
+        id: number,
+        input: UpdateProductInput,
+        role: AuthenticatedRole,
+    ): Promise<ProductRecord> {
+        if (
+            role !== "Admin" &&
+            (role !== "Editor" ||
+                Object.keys(input).some((field) => field !== "unit_price" && field !== "stock"))
+        ) {
+            throw new ApiServiceError(
+                403,
+                "PRODUCT_UPDATE_FORBIDDEN",
+                "Editors may only update product price and stock",
+            );
+        }
+
         if (input.category_id !== undefined) {
             const category = await this.db.category.findUnique({
                 where: { id: input.category_id },

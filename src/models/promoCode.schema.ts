@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const discountSchema = z.number().min(0).max(99_999_999.99).multipleOf(0.01);
+const discountSchema = z.number().nonnegative().max(99_999_999.99).multipleOf(0.01);
 
 export const createPromoCodeSchema = z
     .object({

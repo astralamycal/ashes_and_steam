@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Prices are stored as NUMERIC(10, 2) in the database.
-const priceSchema = z.number().positive().max(99_999_999.99).multipleOf(0.01);
+const priceSchema = z.number().nonnegative().max(99_999_999.99).multipleOf(0.01);
 
 export const createProductSchema = z
     .object({
@@ -9,7 +9,7 @@ export const createProductSchema = z
         description: z.string().trim().min(1).max(2000),
         category_id: z.number().int().positive(),
         unit_price: priceSchema,
-        stock: z.number().int().min(0),
+        stock: z.number().int().nonnegative(),
         image_url: z.url(),
     })
     .strict();
