@@ -1,0 +1,88 @@
+import { Prisma } from "../../generated/prisma/client.ts";
+import { getPrismaClient } from "../utils/PrismaClient.ts";
+import type { CreateMessageInput } from "../models/message.schema.ts";
+
+const messageSelect = {
+    id: true,
+    content: true,
+    sender_id: true,
+    receiver_id: true,
+    created_at: true,
+    sender: { select: { id: true, username: true } },
+    receiver: { select: { id: true, username: true } },
+} as const;
+
+type MessageRecord = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
+
+interface MessageDatabase {
+    message: {
+        findMany(args: {
+            orderBy: { created_at: "desc" };
+            select: typeof messageSelect;
+        }): Promise<MessageRecord[]>;
+        create(args: {
+            data: {
+                content: string;
+                sender_id: number;
+                receiver_id: number | null;
+            };
+            select: typeof messageSelect;
+        }): Promise<MessageRecord>;
+    };
+    user: {
+        findUnique(args: {
+            where: { id: number };
+            select: { id: true };
+        }): Promise<{ id: number } | null>;
+    };
+}
+
+export interface MessageServiceContract {
+    getMessages(): Promise<MessageRecord[]>;
+    createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord>;
+}
+
+export class MessageServiceError extends Error {
+    constructor(
+        public readonly status: 404,
+        public readonly code: string,
+        message: string,
+    ) {
+        super(message);
+        this.name = "MessageServiceError";
+    }
+}
+
+export class MessageService implements MessageServiceContract {
+    constructor(private readonly db: MessageDatabase = getPrismaClient()) {}
+
+    getMessages(): Promise<MessageRecord[]> {
+        return this.db.message.findMany({
+            orderBy: { created_at: "desc" },
+            select: messageSelect,
+        });
+    }
+
+    async createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord> {
+        const receiverId = input.receiverId ?? null;
+
+        if (receiverId !== null) {
+            const receiver = await this.db.user.findUnique({
+                where: { id: receiverId },
+                select: { id: true },
+            });
+            if (!receiver) {
+                throw new MessageServiceError(404, "USER_NOT_FOUND", "Recipient does not exist");
+            }
+        }
+
+        return this.db.message.create({
+            data: {
+                content: input.content,
+                sender_id: senderId,
+                receiver_id: receiverId,
+            },
+            select: messageSelect,
+        });
+    }
+}

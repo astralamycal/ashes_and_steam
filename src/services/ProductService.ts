@@ -1,0 +1,176 @@
+import { Prisma } from "../../generated/prisma/client.ts";
+import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
+import { ApiServiceError } from "./ApiServiceError.ts";
+import { getPrismaClient } from "../utils/PrismaClient.ts";
+
+const productSelect = {
+    id: true,
+    name: true,
+    description: true,
+    category_id: true,
+    unit_price: true,
+    stock: true,
+    image_url: true,
+    like: true,
+    vue: true,
+    category: { select: { id: true, name: true } },
+} as const;
+
+type ProductRecord = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
+
+interface ProductOperations {
+    product: {
+        findMany(args: {
+            orderBy: { id: "asc" };
+            select: typeof productSelect;
+        }): Promise<ProductRecord[]>;
+
+        findUnique(args: {
+            where: { id: number };
+            select: typeof productSelect;
+        }): Promise<ProductRecord | null>;
+
+        create(args: {
+            data: CreateProductInput;
+            select: typeof productSelect;
+        }): Promise<ProductRecord>;
+
+        update(args: {
+            where: { id: number };
+            data: UpdateProductInput;
+            select: typeof productSelect;
+        }): Promise<ProductRecord>;
+
+        delete(args: {
+            where: { id: number };
+            select: typeof productSelect;
+        }): Promise<ProductRecord>;
+    };
+
+    productPrice: {
+        create(args: { data: { product_id: number; price: number } }): Promise<unknown>;
+    };
+}
+
+interface ProductDatabase extends ProductOperations {
+    category: {
+        findUnique(args: { where: { id: number }; select: { id: true } }): Promise<{
+            id: number;
+        } | null>;
+    };
+
+    $transaction<T>(callback: (transaction: ProductOperations) => Promise<T>): Promise<T>;
+}
+
+export interface ProductServiceContract {
+    listProducts(): Promise<ProductRecord[]>;
+    getProduct(id: number): Promise<ProductRecord>;
+    createProduct(input: CreateProductInput): Promise<ProductRecord>;
+    updateProduct(id: number, input: UpdateProductInput): Promise<ProductRecord>;
+    deleteProduct(id: number): Promise<ProductRecord>;
+}
+
+export class ProductService implements ProductServiceContract {
+    constructor(private readonly db: ProductDatabase = getPrismaClient()) {}
+
+    listProducts(): Promise<ProductRecord[]> {
+        return this.db.product.findMany({ orderBy: { id: "asc" }, select: productSelect });
+    }
+
+    async getProduct(id: number): Promise<ProductRecord> {
+        const product = await this.db.product.findUnique({
+            where: { id },
+            select: productSelect,
+        });
+        if (!product) {
+            throw new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
+        }
+        return product;
+    }
+
+    async createProduct(input: CreateProductInput): Promise<ProductRecord> {
+        const category = await this.db.category.findUnique({
+            where: { id: input.category_id },
+            select: { id: true },
+        });
+        if (!category) {
+            throw new ApiServiceError(404, "CATEGORY_NOT_FOUND", "Category does not exist");
+        }
+
+        try {
+            return await this.db.$transaction(async (transaction) => {
+                const product = await transaction.product.create({
+                    data: input,
+                    select: productSelect,
+                });
+                await transaction.productPrice.create({
+                    data: { product_id: product.id, price: input.unit_price },
+                });
+                return product;
+            });
+        } catch (error) {
+            throw this.mapDatabaseError(error);
+        }
+    }
+
+    async updateProduct(id: number, input: UpdateProductInput): Promise<ProductRecord> {
+        if (input.category_id !== undefined) {
+            const category = await this.db.category.findUnique({
+                where: { id: input.category_id },
+                select: { id: true },
+            });
+            if (!category) {
+                throw new ApiServiceError(404, "CATEGORY_NOT_FOUND", "Category does not exist");
+            }
+        }
+
+        try {
+            return await this.db.$transaction(async (transaction) => {
+                const product = await transaction.product.update({
+                    where: { id },
+                    data: input,
+                    select: productSelect,
+                });
+                if (input.unit_price !== undefined) {
+                    await transaction.productPrice.create({
+                        data: { product_id: id, price: input.unit_price },
+                    });
+                }
+                return product;
+            });
+        } catch (error) {
+            throw this.mapDatabaseError(error);
+        }
+    }
+
+    async deleteProduct(id: number): Promise<ProductRecord> {
+        try {
+            return await this.db.product.delete({ where: { id }, select: productSelect });
+        } catch (error) {
+            throw this.mapDatabaseError(error);
+        }
+    }
+
+    private mapDatabaseError(error: unknown): unknown {
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            if (error.code === "P2025") {
+                return new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
+            }
+            if (error.code === "P2002") {
+                return new ApiServiceError(
+                    409,
+                    "PRODUCT_NAME_TAKEN",
+                    "Product name already exists",
+                );
+            }
+            if (error.code === "P2003") {
+                return new ApiServiceError(
+                    409,
+                    "PRODUCT_IN_USE",
+                    "Product cannot be deleted while referenced by a transaction",
+                );
+            }
+        }
+        return error;
+    }
+}
