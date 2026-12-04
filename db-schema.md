@@ -197,7 +197,6 @@
 | `id`         | SERIAL          | PK                                  |            |
 | `type`       | Type            | NOT NULL                            |            |
 | `message`    | TEXT            | NOT NULL                            |            |
-| `public`     | BOOLEAN         | NOT NULL, default `false`           |            |
 | `user_id`    | INTEGER?        |                                     | `users.id` |
 | `created_at` | TIMESTAMP(3)    | NOT NULL, default current timestamp |            |
 
@@ -259,7 +258,7 @@ Prisma-managed implicit many-to-many join table for authorized promo codes.
 - `promo_codes`: unique `code`.
 - `messages`: indexes on (`sender_id`, `created_at`), (`receiver_id`, `created_at`), and `created_at`.
 - `product_likes`: unique (`product_id`, `user_id`); index on `user_id`.
-- `logs`: indexes on `created_at` and `public`.
+- `logs`: index on `created_at`.
 - `session`: index on `expire`, named `IDX_session_expire`.
 - `cart`: unique `user_id`; index on `user_id`.
 - `cart_products`: unique (`cart_id`, `product_id`); index on `product_id`.
@@ -423,7 +422,6 @@ erDiagram
         INTEGER id PK
         Type type
         TEXT message
-        BOOLEAN public
         INTEGER user_id FK
         TIMESTAMP created_at
     }

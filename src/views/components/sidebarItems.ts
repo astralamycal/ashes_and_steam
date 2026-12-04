@@ -1,8 +1,12 @@
 export type Role = "Guest" | "User" | "Editor" | "Admin";
 
+export const sections = ["Shop", "Colony", "Engine room"] as const;
+
 type SidebarItem = {
     to: string;
     label: string;
+    section: (typeof sections)[number];
+    roles?: Role[];
 };
 
 type SidebarSection = {
@@ -10,40 +14,20 @@ type SidebarSection = {
     items: SidebarItem[];
 };
 
-export const sidebarSections: SidebarSection[] = [
+// Sans `roles`, le lien est visible par tous. Masquer un lien ne protège pas : l'API vérifie les droits.
+const items: SidebarItem[] = [
+    { to: "/", label: "All items", section: "Shop" },
+    { to: "/votes", label: "Votes", section: "Colony", roles: connected },
+    { to: "/survivors", label: "Journal", section: "Colony" },
+    { to: "/rotation-calendar", label: "Calendar", section: "Colony", roles: connected },
+    { to: "/air-quality", label: "Air quality", section: "Colony" },
+    { to: "/contact", label: "Contact", section: "Colony" },
+    { to: "/editor", label: "Editor panel", section: "Engine room", roles: ["Editor"] },
+    { to: "/admin", label: "Admin", section: "Engine room", roles: ["Admin"] },
     {
-        title: "COMPTOIR",
-        items: [
-            { to: "/", label: "Tous les articles" },
-            { to: "/?category=nourriture", label: "Nourriture" },
-            { to: "/?category=medecine", label: "Médecine" },
-            { to: "/?category=soins", label: "Soins" },
-            { to: "/?category=outils", label: "Outils" },
-        ],
-    },
-    {
-        title: "COLONIE",
-        items: [
-            { to: "/votes", label: "Votes" },
-            { to: "/shadow-telegraph", label: "Journal" },
-            { to: "/rotation-calendar", label: "Calendrier" },
-            { to: "/air-quality", label: "Qualité de l'air" },
-            { to: "/contact", label: "Nous écrire" },
-        ],
-    },
-    {
-        title: "AUTRES PAGES",
-        items: [
-            { to: "/profile", label: "Mon profil" },
-            { to: "/profile/edit", label: "Modifier le profil" },
-            { to: "/cart", label: "Panier" },
-            { to: "/profile/purchases", label: "Mes achats" },
-            { to: "/survivors", label: "Survivants" },
-            { to: "/login", label: "Connexion" },
-            { to: "/register", label: "Inscription" },
-            { to: "/verify", label: "Double authentification" },
-            { to: "/admin", label: "Administration" },
-            { to: "/editor", label: "Éditeur" },
-        ],
+        to: "/shadow-telegraph",
+        label: "Telegraph",
+        section: "Engine room",
+        roles: ["Editor", "Admin"],
     },
 ];
