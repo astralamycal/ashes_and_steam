@@ -21,11 +21,28 @@ const productSelect = {
 
 type ProductRecord = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
 
+const productPriceHistorySelect = {
+    id: true,
+    price: true,
+    created_at: true,
+} as const;
+
+type ProductPriceHistoryRecord = Prisma.ProductPriceGetPayload<{
+    select: typeof productPriceHistorySelect;
+}>;
+
+export interface ProductPriceHistoryEntry {
+    id: number;
+    price: string;
+    createdAt: Date;
+}
+
 interface ProductOperations {
     product: {
         findMany(args: {
             orderBy: { id: "asc" };
             select: typeof productSelect;
+            where?: { productLikes: { some: { user_id: number } } };
         }): Promise<ProductRecord[]>;
         findUnique(args: {
             where: { id: number };
@@ -47,6 +64,11 @@ interface ProductOperations {
     };
     productPrice: {
         create(args: { data: { product_id: number; price: number } }): Promise<unknown>;
+        findMany(args: {
+            where: { product_id: number };
+            orderBy: { created_at: "asc" };
+            select: typeof productPriceHistorySelect;
+        }): Promise<ProductPriceHistoryRecord[]>;
     };
 }
 
@@ -62,7 +84,9 @@ interface ProductDatabase extends ProductOperations {
 
 export interface ProductServiceContract {
     listProducts(): Promise<ProductRecord[]>;
+    listLikedProducts(userId: number): Promise<ProductRecord[]>;
     getProduct(id: number): Promise<ProductRecord>;
+    getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]>;
     createProduct(input: CreateProductInput): Promise<ProductRecord>;
     updateProduct(
         id: number,
@@ -81,6 +105,14 @@ export class ProductService implements ProductServiceContract {
         return this.db.product.findMany({ orderBy: { id: "asc" }, select: productSelect });
     }
 
+    listLikedProducts(userId: number): Promise<ProductRecord[]> {
+        return this.db.product.findMany({
+            where: { productLikes: { some: { user_id: userId } } },
+            orderBy: { id: "asc" },
+            select: productSelect,
+        });
+    }
+
     async getProduct(id: number): Promise<ProductRecord> {
         const product = await this.db.product.findUnique({
             where: { id },
@@ -90,6 +122,20 @@ export class ProductService implements ProductServiceContract {
             throw new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
         }
         return product;
+    }
+
+    async getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]> {
+        await this.getProduct(id);
+        const history = await this.db.productPrice.findMany({
+            where: { product_id: id },
+            orderBy: { created_at: "asc" },
+            select: productPriceHistorySelect,
+        });
+        return history.map((entry) => ({
+            id: entry.id,
+            price: entry.price.toFixed(2),
+            createdAt: entry.created_at,
+        }));
     }
 
     async createProduct(input: CreateProductInput): Promise<ProductRecord> {

@@ -82,7 +82,15 @@ const app = createApp({
         },
         products: {
             listProducts: async () => [testProduct],
+            listLikedProducts: async () => [testProduct],
             getProduct: async () => testProduct,
+            getProductPriceHistory: async () => [
+                {
+                    id: 1,
+                    price: "2.50",
+                    createdAt: new Date("2026-01-01T00:00:00Z"),
+                },
+            ],
             createProduct: async () => testProduct,
             updateProduct: async () => testProduct,
             deleteProduct: async () => testProduct,
@@ -265,6 +273,39 @@ test("user data routes require an authenticated session", async () => {
         assert.equal(response.status, 401);
         assert.equal((await response.json()).error.code, "UNAUTHENTICATED");
     }
+});
+
+test("liked products require authentication and product price history is public", async () => {
+    const guestLikedProducts = await fetch(`${baseUrl}/api/products/liked`);
+    assert.equal(guestLikedProducts.status, 401);
+
+    const priceHistoryResponse = await fetch(`${baseUrl}/api/products/1/prices`);
+    assert.equal(priceHistoryResponse.status, 200);
+    assert.deepEqual((await priceHistoryResponse.json()).data, [
+        {
+            id: 1,
+            price: "2.50",
+            createdAt: "2026-01-01T00:00:00.000Z",
+        },
+    ]);
+
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            email: account.email,
+            password: "correct-password",
+        }),
+    });
+    const cookie = sessionCookie(login);
+    const likedProductsResponse = await fetch(`${baseUrl}/api/products/liked`, {
+        headers: { cookie },
+    });
+    assert.equal(likedProductsResponse.status, 200);
+    assert.deepEqual(
+        (await likedProductsResponse.json()).data.map((product: { id: number }) => product.id),
+        [testProduct.id],
+    );
 });
 
 test("logs are readable by guests while message routes require Editor or Admin", async () => {
