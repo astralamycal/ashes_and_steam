@@ -54,8 +54,8 @@ test("the header gives an admin the settings but not the cart", () => {
 });
 
 test("the engine room only appears for editors and admins", () => {
-    assert.doesNotMatch(render(Sidebar, "Guest"), /Salle des machines/);
-    assert.doesNotMatch(render(Sidebar, "User"), /Salle des machines/);
-    assert.match(render(Sidebar, "Editor"), /Salle des machines/);
-    assert.match(render(Sidebar, "Admin"), /Salle des machines/);
+    assert.doesNotMatch(render(Sidebar, "Guest"), /Engine room/);
+    assert.doesNotMatch(render(Sidebar, "User"), /Engine room/);
+    assert.match(render(Sidebar, "Editor"), /Engine room/);
+    assert.match(render(Sidebar, "Admin"), /Engine room/);
 });
