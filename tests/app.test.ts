@@ -16,6 +16,18 @@ const account = {
     role: "User" as const,
 };
 const emptyCart = { items: [], total: "0.00" };
+const testProduct = {
+    id: 1,
+    name: "Water",
+    description: "Bottled water",
+    category_id: 1,
+    unit_price: new Prisma.Decimal("2.50"),
+    stock: 10,
+    image_url: "https://example.test/water.png",
+    like: 0,
+    vue: 0,
+    category: { id: 1, name: "Supplies" },
+};
 let registeredInput: UserInput | undefined;
 let createdMessageSenderId: number | undefined;
 const app = createApp({
@@ -67,6 +79,13 @@ const app = createApp({
             addItem: async () => emptyCart,
             updateItem: async () => emptyCart,
             removeItem: async () => emptyCart,
+        },
+        products: {
+            listProducts: async () => [testProduct],
+            getProduct: async () => testProduct,
+            createProduct: async () => testProduct,
+            updateProduct: async () => testProduct,
+            deleteProduct: async () => testProduct,
         },
         messages: {
             getMessages: async () => [],
@@ -171,8 +190,8 @@ test("GET / responds with Hello World!", async () => {
     assert.equal(await response.text(), "Hello World!");
 });
 
-test("a guest is rejected by a protected API route with JSON", async () => {
-    const response = await fetch(`${baseUrl}/api/test/protected`);
+test("a guest is rejected by the current-user API route with JSON", async () => {
+    const response = await fetch(`${baseUrl}/api/auth/me`);
     const body = await response.json();
 
     assert.equal(response.status, 401);
@@ -307,6 +326,35 @@ test("editors can read and create messages with their session identity", async (
     assert.equal(spoofedSender.status, 400);
 });
 
+test("editors can update product price but cannot create decrees", async () => {
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            email: "editor@example.test",
+            password: "correct-password",
+        }),
+    });
+    const cookie = sessionCookie(login);
+    const priceUpdate = await fetch(`${baseUrl}/api/products/1`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ unit_price: 12.5 }),
+    });
+    const decreeCreation = await fetch(`${baseUrl}/api/decrees`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+            title: "Editor decree",
+            description: "An editor must not create this poll",
+            expiration: new Date(Date.now() + 60_000).toISOString(),
+        }),
+    });
+
+    assert.equal(priceUpdate.status, 200);
+    assert.equal(decreeCreation.status, 403);
+});
+
 test("admin management routes reject regular users and keep passwords private", async () => {
     const registration = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
@@ -324,6 +372,11 @@ test("admin management routes reject regular users and keep passwords private", 
             headers: { "content-type": "application/json", cookie: userCookie },
             body: JSON.stringify({}),
         }),
+        fetch(`${baseUrl}/api/products/1`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json", cookie: userCookie },
+            body: JSON.stringify({ unit_price: 12.5 }),
+        }),
         fetch(`${baseUrl}/api/admin/categories`, {
             method: "POST",
             headers: { "content-type": "application/json", cookie: userCookie },
@@ -339,7 +392,7 @@ test("admin management routes reject regular users and keep passwords private", 
         fetch(`${baseUrl}/api/admin/transactions`, { headers: { cookie: userCookie } }),
         fetch(`${baseUrl}/api/admin/transactions/1`, { headers: { cookie: userCookie } }),
         fetch(`${baseUrl}/api/decrees`, {
-            method: "PUT",
+            method: "POST",
             headers: { "content-type": "application/json", cookie: userCookie },
             body: JSON.stringify({}),
         }),
@@ -531,10 +584,14 @@ test("invalid login credentials return a JSON 401", async () => {
 });
 
 test("invalid request data returns a field-specific JSON validation error", async () => {
-    const response = await fetch(`${baseUrl}/api/test/validation`, {
+    const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username: " " }),
+        body: JSON.stringify({
+            username: " ",
+            email: "validation@example.test",
+            password: "long-enough-password",
+        }),
     });
     const body = await response.json();
 
@@ -546,16 +603,26 @@ test("invalid request data returns a field-specific JSON validation error", asyn
     );
 });
 
-test("unknown API routes return a JSON 404", async () => {
-    const response = await fetch(`${baseUrl}/api/not-a-route`);
-    const body = await response.json();
+test("unknown and removed test API routes return a JSON 404", async () => {
+    const responses = await Promise.all([
+        fetch(`${baseUrl}/api/not-a-route`),
+        fetch(`${baseUrl}/api/test/protected`),
+        fetch(`${baseUrl}/api/test/validation`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ username: "test" }),
+        }),
+        fetch(`${baseUrl}/api/test/anything`),
+    ]);
 
-    assert.equal(response.status, 404);
-    assert.equal(body.error.code, "NOT_FOUND");
+    for (const response of responses) {
+        assert.equal(response.status, 404);
+        assert.equal((await response.json()).error.code, "NOT_FOUND");
+    }
 });
 
 test("malformed JSON returns a JSON 400", async () => {
-    const response = await fetch(`${baseUrl}/api/test/validation`, {
+    const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: "{",

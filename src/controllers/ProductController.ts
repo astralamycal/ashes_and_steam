@@ -43,6 +43,7 @@ export class ProductController {
             const product = await this.getService().updateProduct(
                 parseIdParam(req.params.productId, "Product ID"),
                 req.body as UpdateProductInput,
+                req.session.user?.role ?? "User",
             );
             res.status(200).json({ data: product });
         } catch (error) {
