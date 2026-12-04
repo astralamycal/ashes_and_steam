@@ -21,8 +21,8 @@ async function createLogin(logEntries: unknown[], userExists = true) {
         },
     };
     const accessLogs = {
-        addLog: async (entry: unknown) => {
-            logEntries.push(entry);
+        logEvent: async (type: Type, message: string, options: { userId?: number }) => {
+            logEntries.push({ type, message, ...options });
             return {};
         },
     };
@@ -36,7 +36,7 @@ test("successful login records an INFO access log", async () => {
 
     await login.validateUser({ email, password });
 
-    assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", user_id: 12 }]);
+    assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", userId: 12 }]);
 });
 
 test("failed login records a WARNING access log without credentials", async () => {
@@ -47,7 +47,7 @@ test("failed login records a WARNING access log without credentials", async () =
         constructor: InvalidCredentialsError,
     });
 
-    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Failed login", user_id: 12 }]);
+    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Failed login", userId: 12 }]);
     assert.equal(JSON.stringify(logEntries).includes(email), false);
     assert.equal(JSON.stringify(logEntries).includes("wrong password"), false);
 });
