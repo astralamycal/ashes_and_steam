@@ -1,4 +1,4 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
 import { Type } from "../../generated/prisma/enums.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -19,50 +19,7 @@ const productSelect = {
 } as const;
 
 type ProductRecord = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
-
-interface ProductOperations {
-    product: {
-        findMany(args: {
-            orderBy: { id: "asc" };
-            select: typeof productSelect;
-        }): Promise<ProductRecord[]>;
-
-        findUnique(args: {
-            where: { id: number };
-            select: typeof productSelect;
-        }): Promise<ProductRecord | null>;
-
-        create(args: {
-            data: CreateProductInput;
-            select: typeof productSelect;
-        }): Promise<ProductRecord>;
-
-        update(args: {
-            where: { id: number };
-            data: UpdateProductInput;
-            select: typeof productSelect;
-        }): Promise<ProductRecord>;
-
-        delete(args: {
-            where: { id: number };
-            select: typeof productSelect;
-        }): Promise<ProductRecord>;
-    };
-
-    productPrice: {
-        create(args: { data: { product_id: number; price: number } }): Promise<unknown>;
-    };
-}
-
-interface ProductDatabase extends ProductOperations {
-    category: {
-        findUnique(args: { where: { id: number }; select: { id: true } }): Promise<{
-            id: number;
-        } | null>;
-    };
-
-    $transaction<T>(callback: (transaction: ProductOperations) => Promise<T>): Promise<T>;
-}
+type ProductDatabase = Pick<PrismaClient, "product" | "productPrice" | "category" | "$transaction">;
 
 export interface ProductServiceContract {
     listProducts(): Promise<ProductRecord[]>;
@@ -102,7 +59,7 @@ export class ProductService implements ProductServiceContract {
         try {
             return await this.db.$transaction(async (transaction) => {
                 const product = await transaction.product.create({
-                    data: input,
+                    data: { ...input, base_price: input.unit_price },
                     select: productSelect,
                 });
                 await transaction.productPrice.create({
