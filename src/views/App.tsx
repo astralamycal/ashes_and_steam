@@ -9,6 +9,7 @@ import ContactPage from "./pages/ContactPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
 import ErrorPage from "./pages/ErrorPage";
+import InvoicePage from "./pages/InvoicePage";
 import LoginPage from "./pages/LoginPage";
 import OrderConfirmedPage from "./pages/OrderConfirmedPage";
 import ProductPage from "./pages/ProductPage";
@@ -51,6 +52,11 @@ const router = createBrowserRouter([
                         path: "orders/:id/confirmed",
                         handle: { title: "Order confirmed" },
                         element: <OrderConfirmedPage />,
+                    },
+                    {
+                        path: "orders/:id/invoice",
+                        handle: { title: "Invoice" },
+                        element: <InvoicePage />,
                     },
                     {
                         path: "rotation-calendar",

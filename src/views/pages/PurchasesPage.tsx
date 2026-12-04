@@ -1,9 +1,8 @@
 import { Link } from "react-router";
-import Button from "../components/Button.tsx";
 import Card from "../components/Card.tsx";
 import Message from "../components/Message.tsx";
 import { orders, type Order } from "../mocks/profile.ts";
-import { formatCopper } from "../money.ts";
+import { formatCopper, orderNumber } from "../money.ts";
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
@@ -17,15 +16,19 @@ export function PurchaseList({ purchases }: { purchases: Order[] }) {
         <ul className="purchase-list">
             {purchases.map((order) => {
                 const count = order.products.reduce((total, line) => total + line.quantity, 0);
-                const number = String(order.id).padStart(4, "0");
+                const number = orderNumber(order.id);
 
                 return (
                     <li key={order.id}>
                         <Card
                             title={`Order no. ${number}`}
-                            // La facture viendra du back : bouton sans effet pour l'instant.
                             actions={
-                                <Button aria-label={`Invoice, order ${number}`}>Invoice</Button>
+                                <Link
+                                    to={`/orders/${order.id}/invoice`}
+                                    aria-label={`Invoice, order ${number}`}
+                                >
+                                    Invoice
+                                </Link>
                             }
                         >
                             <p>

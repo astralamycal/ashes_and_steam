@@ -7,3 +7,5 @@ export const fromCents = (cents: number) => (cents / 100).toFixed(2);
 
 export const lineTotal = (unitPrice: string, quantity: number) =>
     fromCents(toCents(unitPrice) * quantity);
+
+export const orderNumber = (id: number) => String(id).padStart(4, "0");

@@ -2,7 +2,7 @@ import { Link, useOutletContext, useParams } from "react-router";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { orders, profile } from "../mocks/profile.ts";
-import { formatCopper, lineTotal } from "../money.ts";
+import { formatCopper, lineTotal, orderNumber } from "../money.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
 const formatDateTime = (date: string) =>
@@ -23,7 +23,7 @@ export default function OrderConfirmedPage() {
     const order = orders.find((item) => String(item.id) === id);
     if (!order) return <ErrorPage />;
 
-    const number = String(order.id).padStart(4, "0");
+    const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
     const byCopper = order.paymentMethod === "copper";
 
