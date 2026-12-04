@@ -1,4 +1,4 @@
-@import url('./variables.css');
+@import url("./variables.css");
 
 body {
     width: 100%;
@@ -6,7 +6,7 @@ body {
     overflow-x: hidden;
     margin: 0;
     color: var(--color-text);
-    background: url('../images/cog_bg.png') repeat;
+    background: url("../images/cog_bg.png") repeat;
 }
 
 a {

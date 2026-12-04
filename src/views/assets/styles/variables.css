@@ -7,15 +7,15 @@
 }
 
 :root {
-    --color-bg: #0B1A13;
-    --color-surface: #1F2A22;
-    --color-surface-screen: #2F3A2E;
-    --color-border: #6E7A5A;
-    --color-text: #9BE58A;
-    --color-button: #E9CF8A;
-    --color-link: #E9CF8A;
-    --color-hover: #C9A24A;
-    --color-focus: #C9A24A;
+    --color-bg: #0b1a13;
+    --color-surface: #1f2a22;
+    --color-surface-screen: #2f3a2e;
+    --color-border: #6e7a5a;
+    --color-text: #9be58a;
+    --color-button: #e9cf8a;
+    --color-link: #e9cf8a;
+    --color-hover: #c9a24a;
+    --color-focus: #c9a24a;
 
     --font-ui: Inter, system-ui, sans-serif;
     --font-content: "Kyiv Type Serif", Georgia, serif;
