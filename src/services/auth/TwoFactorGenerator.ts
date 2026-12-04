@@ -7,9 +7,7 @@ import { MailService } from "../mailer/MailService.ts";
 export class TwoFactorGenerator {
     private static readonly expirationTime = 5 * 60 * 1000;
 
-    constructor(
-        private readonly mailer: Pick<MailService, "sendMail"> = new MailService(),
-    ) {}
+    constructor(private readonly mailer: Pick<MailService, "sendMail"> = new MailService()) {}
 
     async generateCode(): Promise<string> {
         const values = new Uint32Array(1);

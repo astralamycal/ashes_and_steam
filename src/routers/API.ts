@@ -107,8 +107,7 @@ export class API {
         const router = Router();
         const mailer = services.mailer ?? new MailService();
         const twoFactorGenerator = new TwoFactorGenerator(mailer);
-        const twoFactor =
-            services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
+        const twoFactor = services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
         const auth = new AuthController(services);
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
