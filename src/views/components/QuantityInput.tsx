@@ -6,10 +6,11 @@ type QuantityInputProps = {
     // En texte : le champ doit pouvoir être vidé pendant la saisie.
     value: string;
     max: number;
+    error?: string;
     onChange: (value: string) => void;
 };
 
-export default function QuantityInput({ label, value, max, onChange }: QuantityInputProps) {
+export default function QuantityInput({ label, value, max, error, onChange }: QuantityInputProps) {
     const step = (delta: number) =>
         onChange(String(Math.min(max, Math.max(1, Math.trunc(Number(value)) + delta))));
 
@@ -32,6 +33,7 @@ export default function QuantityInput({ label, value, max, onChange }: QuantityI
                 step={1}
                 required
                 value={value}
+                error={error}
                 onChange={(event) => onChange(event.target.value)}
             />
             <Button

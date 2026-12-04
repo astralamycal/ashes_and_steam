@@ -2,5 +2,8 @@
 export const formatCopper = (amount: string) => `${amount.replace(/\.00$/, "")} CPR`;
 
 // En centimes : un nombre à virgule fausserait les totaux.
+export const toCents = (amount: string) => Math.round(Number(amount) * 100);
+export const fromCents = (cents: number) => (cents / 100).toFixed(2);
+
 export const lineTotal = (unitPrice: string, quantity: number) =>
-    ((Math.round(Number(unitPrice) * 100) * quantity) / 100).toFixed(2);
+    fromCents(toCents(unitPrice) * quantity);

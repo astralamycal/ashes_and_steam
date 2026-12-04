@@ -1,4 +1,6 @@
 // Données fictives au format des réponses de l'API. À remplacer par les appels à /api.
+import { fromCents, lineTotal, toCents } from "../money.ts";
+
 export type Product = {
     id: number;
     name: string;
@@ -105,6 +107,52 @@ export function addToCart(productId: number, quantity = 1): boolean {
     else cartLines.push({ productId, quantity });
     return true;
 }
+
+export function updateQuantity(productId: number, quantity: number): boolean {
+    const stock = products.find((item) => item.id === productId)?.stock ?? 0;
+    const line = cartLines.find((item) => item.productId === productId);
+    if (!line || !Number.isInteger(quantity) || quantity < 1 || quantity > stock) return false;
+
+    line.quantity = quantity;
+    return true;
+}
+
+export function removeFromCart(productId: number) {
+    const index = cartLines.findIndex((item) => item.productId === productId);
+    if (index !== -1) cartLines.splice(index, 1);
+}
+
+// La remise du back est un montant fixe.
+const promoCodes = [{ code: "STEAM10", discount: "10.00" }];
+export const promo: { applied: (typeof promoCodes)[number] | null } = { applied: null };
+
+export function applyPromo(code: string): boolean {
+    const found = promoCodes.find((item) => item.code === code.trim().toUpperCase());
+    if (found) promo.applied = found;
+    return Boolean(found);
+}
+
+// Même forme que GET /api/cart (items, total), complétée par la remise calculée au paiement.
+export function getCart() {
+    const items = cartLines.flatMap(({ productId, quantity }) => {
+        const item = products.find((entry) => entry.id === productId);
+        if (!item) return [];
+        const { name, image_url: imageUrl, unit_price: unitPrice, stock, category } = item;
+        const subtotal = lineTotal(unitPrice, quantity);
+        return [{ productId, name, imageUrl, quantity, unitPrice, subtotal, stock, category }];
+    });
+    const subtotal = items.reduce((sum, item) => sum + toCents(item.subtotal), 0);
+    const discount = Math.min(toCents(promo.applied?.discount ?? "0"), subtotal);
+
+    return {
+        items,
+        subtotal: fromCents(subtotal),
+        discount: fromCents(discount),
+        total: fromCents(subtotal - discount),
+    };
+}
+
+export type CartLine = ReturnType<typeof getCart>["items"][number];
 
 export function toggleLike(productId: number) {
     const item = products.find((entry) => entry.id === productId);
