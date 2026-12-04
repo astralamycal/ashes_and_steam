@@ -27,7 +27,7 @@ export default function Layout() {
             <div className="layout-body">
                 <Header role={role} />
                 <main className="layout-main" id="content">
-                    <Outlet />
+                    <Outlet context={role} />
                 </main>
                 <Footer />
             </div>

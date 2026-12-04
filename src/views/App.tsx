@@ -4,11 +4,15 @@ import Layout from "./components/Layout";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
 import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import ContactPage from "./pages/ContactPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
 import ErrorPage from "./pages/ErrorPage";
+import InvoicePage from "./pages/InvoicePage";
 import LoginPage from "./pages/LoginPage";
+import OrderConfirmedPage from "./pages/OrderConfirmedPage";
+import ProductPage from "./pages/ProductPage";
 import ProfilePage from "./pages/ProfilePage";
 import PurchasesPage from "./pages/PurchasesPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -30,6 +34,11 @@ const router = createBrowserRouter([
                 errorElement: <ErrorPage />,
                 children: [
                     { index: true, handle: { title: "Shop" }, element: <StorefrontPage /> },
+                    {
+                        path: "products/:id",
+                        handle: { title: "Item" },
+                        element: <ProductPage />,
+                    },
                     { path: "login", handle: { title: "Log in" }, element: <LoginPage /> },
                     { path: "register", handle: { title: "Sign up" }, element: <RegisterPage /> },
                     {
@@ -38,6 +47,17 @@ const router = createBrowserRouter([
                         element: <TwoFactorPage />,
                     },
                     { path: "cart", handle: { title: "My cart" }, element: <CartPage /> },
+                    { path: "checkout", handle: { title: "Payment" }, element: <CheckoutPage /> },
+                    {
+                        path: "orders/:id/confirmed",
+                        handle: { title: "Order confirmed" },
+                        element: <OrderConfirmedPage />,
+                    },
+                    {
+                        path: "orders/:id/invoice",
+                        handle: { title: "Invoice" },
+                        element: <InvoicePage />,
+                    },
                     {
                         path: "rotation-calendar",
                         handle: { title: "Rotation calendar" },
