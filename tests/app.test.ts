@@ -207,6 +207,47 @@ test("all cart routes reject guests with JSON 401 errors", async () => {
     }
 });
 
+test("user data routes require an authenticated session", async () => {
+    const requests = [
+        fetch(`${baseUrl}/api/entries`),
+        fetch(`${baseUrl}/api/entries`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ notes: "Shift", date: "2026-01-01", shift: "DAY" }),
+        }),
+        fetch(`${baseUrl}/api/entries/1`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ notes: "Updated" }),
+        }),
+        fetch(`${baseUrl}/api/entries/1`, { method: "DELETE" }),
+        fetch(`${baseUrl}/api/decrees/1/votes`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ vote: true }),
+        }),
+        fetch(`${baseUrl}/api/transactions`),
+        fetch(`${baseUrl}/api/transactions/1`),
+        fetch(`${baseUrl}/api/transactions`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({}),
+        }),
+        fetch(`${baseUrl}/api/promo-codes/validate`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ code: "WELCOME" }),
+        }),
+        fetch(`${baseUrl}/api/products/1/likes`, { method: "POST" }),
+        fetch(`${baseUrl}/api/products/1/likes`, { method: "DELETE" }),
+    ];
+
+    for (const response of await Promise.all(requests)) {
+        assert.equal(response.status, 401);
+        assert.equal((await response.json()).error.code, "UNAUTHENTICATED");
+    }
+});
+
 test("logs are readable by guests while message routes require Editor or Admin", async () => {
     const logs = await fetch(`${baseUrl}/api/logs`);
     const guestMessages = await fetch(`${baseUrl}/api/messages`);

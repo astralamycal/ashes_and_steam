@@ -22,5 +22,17 @@ export const updatePromoCodeSchema = createPromoCodeSchema
         message: "At least one field must be provided",
     });
 
+export const validatePromoCodeSchema = z
+    .object({
+        code: z
+            .string()
+            .trim()
+            .min(1)
+            .max(255)
+            .transform((value) => value.toUpperCase()),
+    })
+    .strict();
+
 export type CreatePromoCodeInput = z.infer<typeof createPromoCodeSchema>;
 export type UpdatePromoCodeInput = z.infer<typeof updatePromoCodeSchema>;
+export type ValidatePromoCodeInput = z.infer<typeof validatePromoCodeSchema>;
