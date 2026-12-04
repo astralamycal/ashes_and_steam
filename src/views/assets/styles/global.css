@@ -7,6 +7,17 @@ body {
     margin: 0;
     color: var(--color-text);
     background: url("../images/cog_bg.png") repeat;
+    font-family: var(--font-content);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-title);
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 a {
@@ -14,7 +25,7 @@ a {
     text-shadow: 0 0 3px var(--color-link);
 }
 
-a:hover {
+a:hover, a:visited {
     color: var(--color-hover);
     text-shadow: 0 0 3px var(--color-hover);
 }
