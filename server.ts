@@ -54,6 +54,8 @@ server.on("upgrade", (request, socket, head) => {
             return;
         }
 
+        const userId = (request as Request).session.user?.id;
+
         wss.handleUpgrade(request, socket, head, (client) => {
             wss.emit("connection", client, request);
         });

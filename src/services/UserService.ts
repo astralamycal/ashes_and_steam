@@ -1,6 +1,6 @@
-import { Prisma, type User } from "../../generated/prisma/client.ts";
 import { hashPassword } from "../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { Prisma, PrismaClient, type User } from "../../generated/prisma/client.ts";
 
 export interface CreateUserInput {
     username: string;
@@ -19,6 +19,10 @@ interface UserClient {
     user: {
         create(args: { data: CreateUserInput }): Promise<User>;
         findUnique(args: { where: Prisma.UserWhereUniqueInput }): Promise<User | null>;
+        findUnique<T extends Prisma.UserSelect>(args: {
+            where: Prisma.UserWhereUniqueInput;
+            select: T;
+        }): Promise<Prisma.UserGetPayload<{ select: T }> | null>;
         update(args: {
             where: Prisma.UserWhereUniqueInput;
             data: Prisma.UserUncheckedUpdateInput;
@@ -28,8 +32,7 @@ interface UserClient {
 }
 
 export class UserService {
-    constructor(private readonly client: UserClient = getPrismaClient()) {}
-
+    constructor(private readonly client: Pick<PrismaClient, "user"> = getPrismaClient()) {}
     async createUser(data: CreateUserInput): Promise<User> {
         const hashedPassword = await hashPassword(data.password);
         return this.client.user.create({
@@ -60,5 +63,18 @@ export class UserService {
 
     deleteUser(id: number) {
         return this.client.user.delete({ where: { id } });
+    }
+
+    async findUserRole(id: number): Promise<String> {
+        const user = await this.client.user.findUnique({
+            where: { id },
+            select: { role: true },
+        });
+
+        if(!user) {
+            throw new Error("User does not exist");
+            
+        }
+        return user.role;
     }
 }
