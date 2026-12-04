@@ -1,25 +1,20 @@
-/* Charte graphique temporaire */
-@font-face {
-    font-family: "Kyiv Type Serif";
-    src: url("../fonts/KyivTypeSerif-Regular.otf") format("opentype");
-    font-weight: 400;
-    font-display: swap;
+@import url("./variables.css");
+
+body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    color: var(--color-text);
+    background: url("../images/cog_bg.png") repeat;
 }
 
-:root {
-    --color-bg: #181a1c;
-    --color-surface: #2a3b42;
-    --color-surface-secondary: #4f4234;
-    --color-border: #4f4234;
-    --color-text: #dcd7ce;
-    --color-button: #8c4924;
-    --color-button-secondary: #5d693e;
-    --color-disabled: #262c1b;
-    --color-hover: #424d2b;
-    --color-focus: #869458;
-    --color-detail: #6e7a48;
+a {
+    color: var(--color-link);
+    text-shadow: 0 0 3px var(--color-link);
+}
 
-    --font-ui: Inter, system-ui, sans-serif;
-    --font-content: "Kyiv Type Serif", Georgia, serif;
-    --font-content-weight: 400;
+a:hover {
+    color: var(--color-hover);
+    text-shadow: 0 0 3px var(--color-hover);
 }
