@@ -16,6 +16,9 @@ import { ProductLikeController } from "../controllers/ProductLikeController.ts";
 import { PromoCodeController } from "../controllers/PromoCodeController.ts";
 import { TransactionController } from "../controllers/TransactionController.ts";
 import { VoteController } from "../controllers/VoteController.ts";
+import { TwoFactorGenerator } from "../services/auth/TwoFactorGenerator.ts";
+import { TwoFactorService } from "../services/auth/TwoFactorService.ts";
+import { MailService } from "../services/mailer/MailService.ts";
 import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
 import { createAdminUserSchema, updateAdminUserSchema } from "../models/adminUser.schema.ts";
 import { createCategorySchema, updateCategorySchema } from "../models/category.schema.ts";
@@ -49,6 +52,8 @@ import type { TransactionServiceContract } from "../services/TransactionService.
 import type { VoteServiceContract } from "../services/VoteService.ts";
 
 export interface ApiServices extends AuthControllerServices, CartControllerServices {
+    mailer?: Pick<MailService, "testConnection" | "sendMail">;
+    twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode">;
     messages?: MessageServiceContract;
     logs?: LogServiceContract;
     products?: ProductServiceContract;
@@ -89,11 +94,21 @@ const loginBody = z
     })
     .strict();
 
+const mailTestBody = z
+    .object({
+        to: z.string().trim().email(),
+    })
+    .strict();
+
 export class API {
     readonly router: ReturnType<typeof Router>;
 
     constructor(services: ApiServices = {}) {
         const router = Router();
+        const mailer = services.mailer ?? new MailService();
+        const twoFactorGenerator = new TwoFactorGenerator(mailer);
+        const twoFactor =
+            services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
         const auth = new AuthController(services);
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
@@ -119,6 +134,15 @@ export class API {
         router.post("/auth/login", validateBody(loginBody), auth.login);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
+
+        if (process.env.NODE_ENV !== "production") {
+            router.post("/test/mailer", validateBody(mailTestBody), async (req, res) => {
+                const { to } = req.body as z.infer<typeof mailTestBody>;
+                await mailer.testConnection();
+                await twoFactor.sendTwoFactorCode(to);
+                res.status(200).json({ data: { message: "2FA code sent" } });
+            });
+        }
 
         router.get("/cart", requireAuthenticated, cart.get);
         router.post(
