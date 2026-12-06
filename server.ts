@@ -27,10 +27,8 @@ const wss = new WebSocketServer({ noServer: true });
 server.on("upgrade", (request, socket, head) => {
     let pathname: string;
     try {
-        pathname = new URL(
-            request.url ?? "/",
-            `http://${request.headers.host ?? "localhost"}`,
-        ).pathname;
+        pathname = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`)
+            .pathname;
     } catch {
         socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
         socket.destroy();

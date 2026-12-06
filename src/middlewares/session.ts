@@ -2,7 +2,6 @@ import connectPgSimple from "connect-pg-simple";
 import session from "express-session";
 import type { RequestHandler } from "express";
 import type { Store } from "express-session";
-import { Roles } from "../../generated/prisma/enums.ts";
 
 const PostgresSessionStore = connectPgSimple(session);
 

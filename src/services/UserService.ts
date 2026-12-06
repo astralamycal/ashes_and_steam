@@ -1,6 +1,6 @@
 import { hashPassword } from "../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { Prisma, PrismaClient, type User } from "../../generated/prisma/client.ts";
+import { Prisma, type User } from "../../generated/prisma/client.ts";
 
 export interface CreateUserInput {
     username: string;
@@ -23,10 +23,6 @@ interface UserClient {
             select: { role: true };
         }): Promise<Pick<User, "role"> | null>;
         findUnique(args: { where: Prisma.UserWhereUniqueInput }): Promise<User | null>;
-        findUnique<T extends Prisma.UserSelect>(args: {
-            where: Prisma.UserWhereUniqueInput;
-            select: T;
-        }): Promise<Prisma.UserGetPayload<{ select: T }> | null>;
         update(args: {
             where: Prisma.UserWhereUniqueInput;
             data: Prisma.UserUncheckedUpdateInput;
@@ -36,7 +32,7 @@ interface UserClient {
 }
 
 export class UserService {
-    constructor(private readonly client: Pick<PrismaClient, "user"> = getPrismaClient()) {}
+    constructor(private readonly client: UserClient = getPrismaClient() as unknown as UserClient) {}
     async createUser(data: CreateUserInput): Promise<User> {
         const hashedPassword = await hashPassword(data.password);
         return this.client.user.create({
