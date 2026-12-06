@@ -1,4 +1,6 @@
 import WebSocket from "ws";
+import type { WebSocketMessage, WebSocketRoom } from "../../types/websocket.ts";
+
 const rooms = new Map<string, Set<WebSocket>>();
 
 export function joinRoom(room: string, ws: WebSocket) {
@@ -13,9 +15,21 @@ export function leaveAllRooms(ws: WebSocket) {
     }
 }
 
-export function sendToRoom(room: string, data: unknown) {
-    const payload = JSON.stringify(data);
+export function broadcast<TData>(room: WebSocketRoom, type: string, data: TData): void {
+    const message: WebSocketMessage<TData> = { type, data };
+    const payload = JSON.stringify(message);
     rooms.get(room)?.forEach((s) => {
         if (s.readyState === WebSocket.OPEN) s.send(payload);
     });
+}
+
+export function hasAllowedOrigin(origin: string | undefined): boolean {
+    const allowedOrigin = process.env.APP_ORIGIN;
+    if (!origin || !allowedOrigin) return false;
+
+    try {
+        return new URL(origin).origin === new URL(allowedOrigin).origin;
+    } catch {
+        return false;
+    }
 }

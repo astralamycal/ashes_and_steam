@@ -1,6 +1,6 @@
-import { Prisma, type User } from "../../generated/prisma/client.ts";
 import { hashPassword } from "../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { Prisma, type User } from "../../generated/prisma/client.ts";
 
 export interface CreateUserInput {
     username: string;
@@ -18,6 +18,10 @@ export type UpdateUserInput = Partial<
 interface UserClient {
     user: {
         create(args: { data: CreateUserInput }): Promise<User>;
+        findUnique(args: {
+            where: Prisma.UserWhereUniqueInput;
+            select: { role: true };
+        }): Promise<Pick<User, "role"> | null>;
         findUnique(args: { where: Prisma.UserWhereUniqueInput }): Promise<User | null>;
         update(args: {
             where: Prisma.UserWhereUniqueInput;
@@ -28,8 +32,7 @@ interface UserClient {
 }
 
 export class UserService {
-    constructor(private readonly client: UserClient = getPrismaClient()) {}
-
+    constructor(private readonly client: UserClient = getPrismaClient() as unknown as UserClient) {}
     async createUser(data: CreateUserInput): Promise<User> {
         const hashedPassword = await hashPassword(data.password);
         return this.client.user.create({
@@ -60,5 +63,14 @@ export class UserService {
 
     deleteUser(id: number) {
         return this.client.user.delete({ where: { id } });
+    }
+
+    async findUserRole(id: number): Promise<User["role"] | null> {
+        const user = await this.client.user.findUnique({
+            where: { id },
+            select: { role: true },
+        });
+
+        return user?.role ?? null;
     }
 }
