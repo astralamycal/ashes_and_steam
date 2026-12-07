@@ -1,4 +1,5 @@
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import "../assets/styles/invoice.css";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
