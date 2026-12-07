@@ -84,10 +84,17 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
                 where,
                 data,
             }: {
-                where: { id: number; status: "PENDING" };
+                where: { id?: number; stripeSessionId?: string; status: "PENDING" };
                 data: { status: "PAID" | "FAILED" };
             }) => {
-                if (where.id !== 42 || txStatus !== where.status) return { count: 0 };
+                if (
+                    (where.id !== undefined && where.id !== 42) ||
+                    (where.stripeSessionId !== undefined &&
+                        where.stripeSessionId !== savedSessionId) ||
+                    txStatus !== where.status
+                ) {
+                    return { count: 0 };
+                }
                 txStatus = data.status;
                 return { count: 1 };
             },
