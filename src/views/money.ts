@@ -14,3 +14,7 @@ export const formatPercent = (value: number, digits = 1) =>
     `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(digits).replace(".", ",")} %`;
 
 export const orderNumber = (id: number) => String(id).padStart(4, "0");
+
+// La remise est un montant fixe, jamais supérieur au sous-total.
+export const discountOf = (subtotal: string, promo?: { discount: string }) =>
+    fromCents(Math.min(toCents(promo?.discount ?? "0"), toCents(subtotal)));

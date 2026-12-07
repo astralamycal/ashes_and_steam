@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import { addToCart, cartLines, categories, products } from "../src/views/mocks/shop.ts";
+import { categories, products } from "./fixtures/shop.ts";
 import { ApiClientError } from "../src/views/api.ts";
-import { cartErrorMessage } from "../src/views/cartApi.ts";
+import { cartErrorMessage, purchaseErrorMessage } from "../src/views/cartApi.ts";
 import { likeErrorMessage } from "../src/views/likes.ts";
-import { formatCopper, lineTotal } from "../src/views/money.ts";
+import { discountOf, formatCopper, lineTotal } from "../src/views/money.ts";
 import { lastWeek, priceTrend, type PricePoint } from "../src/views/priceHistory.ts";
 import type { Product } from "../src/views/shopTypes.ts";
 import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
@@ -68,14 +68,6 @@ test("the trend arrow only shows when the API sends it", () => {
 
     assert.doesNotMatch(shop(false, "/", [withoutTrend]), /class="trend/);
     assert.match(shop(false, "/", [{ ...withoutTrend, trend: -1.5 }]), /trend-down[^]*−1,5 %/);
-});
-
-test("the cart never exceeds the stock", () => {
-    // Pastilles d'iode : 3 en stock, 2 déjà au panier.
-    assert.equal(addToCart(5), true);
-    assert.equal(addToCart(5), false);
-    assert.equal(addToCart(8), false);
-    assert.equal(cartLines.find((line) => line.productId === 5)?.quantity, 3);
 });
 
 const item = (connected: boolean, id: number, history?: PricePoint[], liked = false) =>
@@ -160,4 +152,20 @@ test("server errors become French messages", () => {
     assert.match(cartErrorMessage(new Error("boom")), /Impossible d'ajouter/);
     assert.match(likeErrorMessage(guest), /Connectez-vous/);
     assert.match(likeErrorMessage(stock), /Impossible de modifier/);
+});
+
+test("a promo discount is fixed and capped at the subtotal", () => {
+    assert.equal(discountOf("102.00", { discount: "10.00" }), "10.00");
+    assert.equal(discountOf("5.00", { discount: "10.00" }), "5.00");
+    assert.equal(discountOf("102.00"), "0.00");
+});
+
+test("purchase errors are explained from their code", () => {
+    const error = (status: number, code: string) => new ApiClientError(status, code, "english");
+
+    assert.match(purchaseErrorMessage(error(409, "INSUFFICIENT_FUNDS"), "x"), /Solde insuffisant/);
+    assert.match(purchaseErrorMessage(error(400, "INVALID_PROMO_CODE"), "x"), /invalide ou expiré/);
+    assert.match(purchaseErrorMessage(error(401, "UNAUTHENTICATED"), "x"), /Connectez-vous/);
+    assert.equal(purchaseErrorMessage(error(500, "INTERNAL_SERVER_ERROR"), "repli"), "repli");
+    assert.equal(purchaseErrorMessage(new Error("boom"), "repli"), "repli");
 });

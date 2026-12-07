@@ -1,53 +1,55 @@
 import { Link, useOutletContext, useParams } from "react-router";
+import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
+import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { orders, profile } from "../mocks/profile.ts";
 import { formatCopper, lineTotal, orderNumber } from "../money.ts";
+import type { Me, Purchase } from "../shopTypes.ts";
+import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
 const formatDateTime = (date: string) =>
-    new Date(date).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    new Date(date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
-export default function OrderConfirmedPage() {
-    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const { id } = useParams();
+const statuses = { PENDING: "En attente", PAID: "Payée", FAILED: "Échouée", CANCELED: "Annulée" };
 
-    if (!connected) {
-        return (
-            <p>
-                <Link to="/login">Log in to see your order</Link>
-            </p>
-        );
-    }
+type OrderConfirmedProps = {
+    order: Purchase;
+    // Absents tant que l'API ne renvoie pas le solde ni l'e-mail.
+    wallet?: string;
+    email?: string;
+};
 
-    const order = orders.find((item) => String(item.id) === id);
-    if (!order) return <ErrorPage />;
-
+export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
 
     return (
         <section className="order-confirmed">
-            <h1>Order no. {number} accepted</h1>
+            <h1>Commande n° {number} acceptée</h1>
             <CheckoutSteps current={4} />
-            <p>Thank you. A confirmation e-mail is sent to {profile.email}.</p>
+            <p>Merci.{email && ` Un e-mail de confirmation est envoyé à ${email}.`}</p>
 
-            <h2>Summary</h2>
+            <h2>Récapitulatif</h2>
             <dl>
                 <dt>Date</dt>
                 <dd>
                     <time dateTime={order.date}>{formatDateTime(order.date)}</time>
                 </dd>
-                <dt>Payment</dt>
-                <dd>Copper</dd>
-                <dt>Items</dt>
+                <dt>Paiement</dt>
+                <dd>Cuivre</dd>
+                <dt>Articles</dt>
                 <dd>{count}</dd>
                 <dt>Total</dt>
                 <dd>{formatCopper(order.totalPrice)}</dd>
-                <dt>Status</dt>
-                <dd>{order.status === "PAID" ? "Paid" : order.status}</dd>
-                <dt>Current balance</dt>
-                <dd>{formatCopper(profile.wallet.toFixed(2))}</dd>
+                <dt>Statut</dt>
+                <dd>{statuses[order.status]}</dd>
+                {wallet !== undefined && (
+                    <>
+                        <dt>Solde actuel</dt>
+                        <dd>{formatCopper(wallet)}</dd>
+                    </>
+                )}
             </dl>
             <ul className="order-lines">
                 {order.products.map((line) => (
@@ -58,18 +60,54 @@ export default function OrderConfirmedPage() {
                 ))}
             </ul>
 
-            <h2>What now?</h2>
+            <h2>Et maintenant ?</h2>
             <ul className="order-actions">
                 <li>
-                    <Link to={`/orders/${order.id}/invoice`}>View the invoice</Link>
+                    <Link to={`/orders/${order.id}/invoice`}>Voir la facture</Link>
                 </li>
                 <li>
-                    <Link to="/">Back to the shop</Link>
+                    <Link to="/">Retour à la boutique</Link>
                 </li>
                 <li>
-                    <Link to="/profile/purchases">My purchases</Link>
+                    <Link to="/profile/purchases">Mes achats</Link>
                 </li>
             </ul>
         </section>
+    );
+}
+
+export default function OrderConfirmedPage() {
+    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const { id } = useParams();
+    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
+    const me = useApi<Me>(connected ? "/auth/me" : null);
+
+    if (!connected) {
+        return (
+            <p>
+                <Link to="/login">Connectez-vous pour voir votre commande</Link>
+            </p>
+        );
+    }
+    if (order.loading) return <p role="status">Chargement de la commande…</p>;
+    // 400 : identifiant qui n'est pas un nombre.
+    if (order.error?.status === 404 || order.error?.status === 400) return <ErrorPage />;
+    if (!order.data) {
+        return (
+            <Message variant="error">
+                Impossible de charger la commande.{" "}
+                <Button variant="secondary" onClick={order.retry}>
+                    Réessayer
+                </Button>
+            </Message>
+        );
+    }
+
+    return (
+        <OrderConfirmed
+            order={order.data}
+            wallet={me.data?.user.wallet}
+            email={me.data?.user.email}
+        />
     );
 }

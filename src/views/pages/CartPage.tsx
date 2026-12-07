@@ -1,191 +1,165 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useOutletContext } from "react-router";
+import { api } from "../api.ts";
+import { purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { profile } from "../mocks/profile.ts";
-import {
-    applyPromo,
-    getCart,
-    promo,
-    removeFromCart,
-    updateQuantity,
-    type CartLine,
-} from "../mocks/shop.ts";
-import { formatCopper, fromCents, toCents } from "../money.ts";
+import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
+import type { Cart, CartLine, Me, Promo } from "../shopTypes.ts";
+import { useApi } from "../useApi.ts";
 
-type LineProps = { line: CartLine; onChange: () => void; onRemove: () => void };
+type LineProps = {
+    line: CartLine;
+    onQuantity: (line: CartLine, quantity: number) => void;
+    onRemove: () => void;
+};
 
-function Line({ line, onChange, onRemove }: LineProps) {
+function Line({ line, onQuantity, onRemove }: LineProps) {
     const { productId, name, category, unitPrice, quantity, stock, subtotal } = line;
     const [draft, setDraft] = useState(String(quantity));
+    // shortcut: GET /api/cart ne renvoie pas le stock, plafond provisoire ; le serveur refuse le surplus.
+    const max = stock ?? 99;
 
     function change(value: string) {
         setDraft(value);
+        const next = Number(value);
         // Une saisie invalide reste affichée avec son erreur ; le total garde la dernière valide.
-        if (updateQuantity(productId, Number(value))) onChange();
+        if (Number.isInteger(next) && next >= 1 && next <= max && next !== quantity) {
+            onQuantity(line, next);
+        }
     }
 
     return (
         <tr>
             <th scope="row">
                 <Link to={`/products/${productId}`}>{name}</Link>
-                <p>{category.name}</p>
+                {category && <p>{category.name}</p>}
             </th>
             <td>{formatCopper(unitPrice)}</td>
             <td>
                 <QuantityInput
                     label={`Quantité de ${name}`}
                     value={draft}
-                    max={stock}
-                    error={Number(draft) === quantity ? undefined : `Between 1 and ${stock}.`}
+                    max={max}
+                    error={Number(draft) === quantity ? undefined : `Entre 1 et ${max}.`}
                     onChange={change}
                 />
             </td>
             <td>{formatCopper(subtotal)}</td>
             <td>
-                <Button variant="secondary" aria-label={`Remove ${name}`} onClick={onRemove}>
-                    Remove
+                <Button variant="secondary" aria-label={`Retirer ${name}`} onClick={onRemove}>
+                    Retirer
                 </Button>
             </td>
         </tr>
     );
 }
 
-function PromoForm({ onChange }: { onChange: () => void }) {
-    const [error, setError] = useState<string>();
+type PromoFormProps = {
+    promo?: Promo;
+    discount: string;
+    error?: string;
+    onApply: (code: string) => void;
+    onClear: () => void;
+};
+
+function PromoForm({ promo, discount, error, onApply, onClear }: PromoFormProps) {
+    const form = useRef<HTMLFormElement>(null);
+
+    // Le focus sur le champ fait lire son erreur au lecteur d'écran.
+    useEffect(() => {
+        if (error) form.current?.querySelector("input")?.focus();
+    }, [error]);
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const form = event.currentTarget;
-        const applied = applyPromo(String(new FormData(form).get("code")));
-        setError(applied ? undefined : "Promo code is invalid or expired.");
-        // Le focus sur le champ fait lire son erreur au lecteur d'écran.
-        if (!applied) form.querySelector("input")?.focus();
-        if (applied) onChange();
+        onApply(String(new FormData(event.currentTarget).get("code")));
     }
 
     return (
         <>
-            <form className="promo-form" onSubmit={submit} noValidate>
-                <Field label="Promo code" name="code" autoComplete="off" error={error} />
+            <form ref={form} className="promo-form" onSubmit={submit} noValidate>
+                <Field label="Code promo" name="code" autoComplete="off" error={error} />
                 <Button type="submit" variant="secondary">
-                    Apply
+                    Appliquer
                 </Button>
             </form>
             {/* Toujours présent, pour que le lecteur d'écran annonce le code appliqué. */}
-            <p role="status">
-                {promo.applied &&
-                    `${promo.applied.code} applied: −${formatCopper(promo.applied.discount)}.`}
-            </p>
-            {promo.applied && (
-                <Button
-                    variant="secondary"
-                    onClick={() => {
-                        promo.applied = null;
-                        onChange();
-                    }}
-                >
-                    Remove code
+            <p role="status">{promo && `${promo.code} appliqué : −${formatCopper(discount)}.`}</p>
+            {promo && (
+                <Button variant="secondary" onClick={onClear}>
+                    Retirer le code
                 </Button>
             )}
         </>
     );
 }
 
-function Summary({ onChange }: { onChange: () => void }) {
-    const { subtotal, discount, total } = getCart();
-    const remaining = toCents(profile.wallet.toFixed(2)) - toCents(total);
+type CartViewProps = {
+    cart: Cart;
+    // Absent tant que l'API ne renvoie pas le solde.
+    wallet?: string;
+    promo?: Promo;
+    promoError?: string;
+    status: string;
+    onQuantity: (line: CartLine, quantity: number) => void;
+    onRemove: (line: CartLine) => void;
+    onApplyPromo: (code: string) => void;
+    onClearPromo: () => void;
+};
 
-    return (
-        <section className="cart-summary">
-            <h2>Summary</h2>
-            <PromoForm onChange={onChange} />
-            <dl>
-                <dt>Subtotal</dt>
-                <dd>{formatCopper(subtotal)}</dd>
-                <dt>Discount</dt>
-                <dd>−{formatCopper(discount)}</dd>
-                <dt>Total</dt>
-                <dd className="cart-total">{formatCopper(total)}</dd>
-                <dt>Current balance</dt>
-                <dd>{formatCopper(profile.wallet.toFixed(2))}</dd>
-                <dt>Balance after purchase</dt>
-                <dd>{remaining < 0 ? "—" : formatCopper(fromCents(remaining))}</dd>
-            </dl>
-            {remaining < 0 ? (
-                <>
-                    <Message variant="error">
-                        Insufficient balance: {formatCopper(fromCents(-remaining))} missing.
-                    </Message>
-                    <Button disabled>Proceed to payment</Button>
-                </>
-            ) : (
-                <Link className="button button-primary" to="/checkout">
-                    Proceed to payment
-                </Link>
-            )}
-        </section>
-    );
-}
-
-export default function CartPage() {
-    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    // Le panier vit dans la donnée fictive : ce compteur ne sert qu'à réafficher.
-    const [, setVersion] = useState(0);
-    const [status, setStatus] = useState("");
+export function CartView({
+    cart,
+    wallet,
+    promo,
+    promoError,
+    status,
+    onQuantity,
+    onRemove,
+    onApplyPromo,
+    onClearPromo,
+}: CartViewProps) {
     const title = useRef<HTMLHeadingElement>(null);
-    const refresh = () => setVersion((version) => version + 1);
+    const { items } = cart;
+    const discount = discountOf(cart.total, promo);
+    const total = fromCents(toCents(cart.total) - toCents(discount));
+    const remaining = wallet === undefined ? undefined : toCents(wallet) - toCents(total);
 
-    if (!connected) {
-        return (
-            <section className="cart">
-                <h1>My cart</h1>
-                <p>
-                    <Link to="/login">Log in to see your cart</Link>
-                </p>
-            </section>
-        );
-    }
-
-    const { items } = getCart();
-
-    function remove({ productId, name }: CartLine) {
-        removeFromCart(productId);
-        setStatus(`${name} removed from your cart.`);
+    function remove(line: CartLine) {
+        onRemove(line);
         // La ligne disparaît avec son bouton : le focus revient en haut de la page.
         title.current?.focus();
-        refresh();
     }
 
     return (
         <section className="cart">
             <h1 ref={title} tabIndex={-1}>
-                My cart
+                Mon panier
             </h1>
             <p role="status">{status}</p>
             {items.length === 0 ? (
                 <>
-                    <Message variant="empty">Your cart is gathering dust.</Message>
+                    <Message variant="empty">Votre panier prend la poussière.</Message>
                     <p>
-                        <Link to="/">Go to the shop</Link>
+                        <Link to="/">Aller à la boutique</Link>
                     </p>
                 </>
             ) : (
                 <>
                     <p>
-                        {items.length} {items.length === 1 ? "item" : "items"} · prices are fixed at
-                        payment
+                        {items.length} {items.length === 1 ? "article" : "articles"} · les prix sont
+                        figés au paiement
                     </p>
                     <table className="cart-table">
                         <thead>
                             <tr>
-                                <th scope="col">Item</th>
-                                <th scope="col">Price</th>
-                                <th scope="col">Quantity</th>
-                                <th scope="col">Subtotal</th>
+                                <th scope="col">Article</th>
+                                <th scope="col">Prix</th>
+                                <th scope="col">Quantité</th>
+                                <th scope="col">Sous-total</th>
                                 <th scope="col">Action</th>
                             </tr>
                         </thead>
@@ -194,18 +168,144 @@ export default function CartPage() {
                                 <Line
                                     key={line.productId}
                                     line={line}
-                                    onChange={refresh}
+                                    onQuantity={onQuantity}
                                     onRemove={() => remove(line)}
                                 />
                             ))}
                         </tbody>
                     </table>
                     <p>
-                        <Link to="/">Continue shopping</Link>
+                        <Link to="/">Continuer mes achats</Link>
                     </p>
-                    <Summary onChange={refresh} />
+                    <section className="cart-summary">
+                        <h2>Récapitulatif</h2>
+                        <PromoForm
+                            promo={promo}
+                            discount={discount}
+                            error={promoError}
+                            onApply={onApplyPromo}
+                            onClear={onClearPromo}
+                        />
+                        <dl>
+                            <dt>Sous-total</dt>
+                            <dd>{formatCopper(cart.total)}</dd>
+                            <dt>Remise</dt>
+                            <dd>−{formatCopper(discount)}</dd>
+                            <dt>Total</dt>
+                            <dd className="cart-total">{formatCopper(total)}</dd>
+                            {wallet !== undefined && remaining !== undefined && (
+                                <>
+                                    <dt>Solde actuel</dt>
+                                    <dd>{formatCopper(wallet)}</dd>
+                                    <dt>Solde après achat</dt>
+                                    <dd>
+                                        {remaining < 0 ? "—" : formatCopper(fromCents(remaining))}
+                                    </dd>
+                                </>
+                            )}
+                        </dl>
+                        {remaining !== undefined && remaining < 0 ? (
+                            <>
+                                <Message variant="error">
+                                    Solde insuffisant : il manque{" "}
+                                    {formatCopper(fromCents(-remaining))}.
+                                </Message>
+                                <Button disabled>Passer au paiement</Button>
+                            </>
+                        ) : (
+                            // Le code promo suit jusqu'au paiement, où le serveur le revalide.
+                            <Link
+                                className="button button-primary"
+                                to="/checkout"
+                                state={{ promo }}
+                            >
+                                Passer au paiement
+                            </Link>
+                        )}
+                    </section>
                 </>
             )}
         </section>
+    );
+}
+
+export default function CartPage() {
+    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const loaded = useApi<Cart>(connected ? "/cart" : null);
+    const me = useApi<Me>(connected ? "/auth/me" : null);
+    // Chaque modification renvoie le panier à jour : il remplace le premier chargement.
+    const [updated, setUpdated] = useState<Cart>();
+    const [promo, setPromo] = useState<Promo>();
+    const [promoError, setPromoError] = useState<string>();
+    const [status, setStatus] = useState("");
+
+    if (!connected) {
+        return (
+            <section className="cart">
+                <h1>Mon panier</h1>
+                <p>
+                    <Link to="/login">Connectez-vous pour voir votre panier</Link>
+                </p>
+            </section>
+        );
+    }
+
+    const cart = updated ?? loaded.data;
+    if (loaded.loading) return <p role="status">Chargement du panier…</p>;
+    if (!cart) {
+        return (
+            <Message variant="error">
+                Impossible de charger le panier.{" "}
+                <Button variant="secondary" onClick={loaded.retry}>
+                    Réessayer
+                </Button>
+            </Message>
+        );
+    }
+
+    function edit(request: Promise<Cart>, success: string) {
+        request
+            .then((next) => {
+                setUpdated(next);
+                setStatus(success);
+            })
+            .catch((error: unknown) =>
+                setStatus(purchaseErrorMessage(error, "Impossible de modifier le panier.")),
+            );
+    }
+
+    function applyPromo(code: string) {
+        api<Promo>("/promo-codes/validate", { method: "POST", body: { code } })
+            .then((valid) => {
+                setPromo(valid);
+                setPromoError(undefined);
+            })
+            .catch((error: unknown) =>
+                setPromoError(purchaseErrorMessage(error, "Code promo invalide.")),
+            );
+    }
+
+    return (
+        <CartView
+            cart={cart}
+            wallet={me.data?.user.wallet}
+            promo={promo}
+            promoError={promoError}
+            status={status}
+            onQuantity={({ productId, name }, quantity) =>
+                edit(
+                    api<Cart>(`/cart/items/${productId}`, { method: "PATCH", body: { quantity } }),
+                    `Quantité de ${name} mise à jour.`,
+                )
+            }
+            onRemove={({ productId, name }) =>
+                edit(
+                    api<Cart>(`/cart/items/${productId}`, { method: "DELETE" }),
+                    `${name} retiré de votre panier.`,
+                )
+            }
+            onApplyPromo={applyPromo}
+            onClearPromo={() => setPromo(undefined)}
+        />
     );
 }
