@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import Button from "./Button.tsx";
 import Field from "./Field.tsx";
 
@@ -11,14 +12,19 @@ type QuantityInputProps = {
 };
 
 export default function QuantityInput({ label, value, max, error, onChange }: QuantityInputProps) {
-    const step = (delta: number) =>
-        onChange(String(Math.min(max, Math.max(1, Math.trunc(Number(value)) + delta))));
+    const wrapper = useRef<HTMLDivElement>(null);
+    const step = (delta: number) => {
+        const next = Math.min(max, Math.max(1, Math.trunc(Number(value)) + delta));
+        onChange(String(next));
+        // Le bouton qui atteint la limite se désactive : le focus passe au champ plutôt que de se perdre.
+        if (next === 1 || next === max) wrapper.current?.querySelector("input")?.focus();
+    };
 
     return (
-        <div className="quantity">
+        <div className="quantity" ref={wrapper}>
             <Button
                 variant="secondary"
-                aria-label={`Decrease ${label.toLowerCase()}`}
+                aria-label={`Diminuer ${label.toLowerCase()}`}
                 disabled={Number(value) <= 1}
                 onClick={() => step(-1)}
             >
@@ -38,7 +44,7 @@ export default function QuantityInput({ label, value, max, error, onChange }: Qu
             />
             <Button
                 variant="secondary"
-                aria-label={`Increase ${label.toLowerCase()}`}
+                aria-label={`Augmenter ${label.toLowerCase()}`}
                 disabled={Number(value) >= max}
                 onClick={() => step(1)}
             >

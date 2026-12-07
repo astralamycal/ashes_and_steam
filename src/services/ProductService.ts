@@ -54,7 +54,7 @@ interface ProductOperations {
         }): Promise<ProductRecord>;
         update(args: {
             where: { id: number };
-            data: UpdateProductInput;
+            data: UpdateProductInput | { vue: { increment: number } };
             select: typeof productSelect;
         }): Promise<ProductRecord>;
         delete(args: {
@@ -114,6 +114,18 @@ export class ProductService implements ProductServiceContract {
     }
 
     async getProduct(id: number): Promise<ProductRecord> {
+        try {
+            return await this.db.product.update({
+                where: { id },
+                data: { vue: { increment: 1 } },
+                select: productSelect,
+            });
+        } catch (error) {
+            throw this.mapDatabaseError(error);
+        }
+    }
+
+    async getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]> {
         const product = await this.db.product.findUnique({
             where: { id },
             select: productSelect,
@@ -121,11 +133,6 @@ export class ProductService implements ProductServiceContract {
         if (!product) {
             throw new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
         }
-        return product;
-    }
-
-    async getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]> {
-        await this.getProduct(id);
         const history = await this.db.productPrice.findMany({
             where: { product_id: id },
             orderBy: { created_at: "asc" },

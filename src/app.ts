@@ -1,4 +1,4 @@
-import express, { type RequestHandler } from "express";
+import express, { type Request, type RequestHandler } from "express";
 import { apiErrorHandler, apiNotFoundHandler } from "./middlewares/errors.ts";
 import { createSessionMiddleware } from "./middlewares/session.ts";
 import { API, type ApiServices } from "./routers/API.ts";
@@ -15,7 +15,13 @@ interface AppOptions {
 export function createApp(sessionOptions: AppOptions = {}) {
     const app = express();
 
-    app.use(express.json());
+    app.use(
+        express.json({
+            verify: (req, _res, buf) => {
+                (req as Request & { rawBody?: Buffer }).rawBody = buf;
+            },
+        }),
+    );
     app.get("/", (_req, res) => {
         res.send("Hello World!");
     });

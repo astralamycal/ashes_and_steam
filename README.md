@@ -2,7 +2,66 @@
 
 Application web fullstack pour la zone franche de **Cendres et Vapeur**, développée en **Node.js**, **React** et **PostgreSQL** via **Prisma**[cite: 1, 2, 4].
 
----
+## Installation
+
+### Préréquis
+
+- Node 24
+- PostgreSQL
+
+### Installation en local:
+
+```
+git clone https://github.com/astralamycal/ashes_and_steam
+cd ashes_and_steam
+cp .env.example .env
+npm install
+```
+
+Ouvrez le fichier .env et modifier les valeurs suivantes:
+
+- PORT
+- SESSION_SECRET
+- SALT_ROUND
+- SEED_PASSWORD
+- TWO_FAACTOR_HMAC_SECRET
+- SMTP_USER
+- SMTP_PASS
+- SMTP_FROM
+- STRIPE_SECRET_KEY
+
+Ouvrez un premier terminal:
+
+```
+npm run dev start
+```
+
+Puis dans un autre terminal:
+
+```
+npm run dev
+```
+
+Addresses locales:
+
+- Base de donnée Prisma: http://localhost:5432
+- Back-end: http://localhost:3000
+- Front-end: http://localhost:5173
+- Server mail: http://localhost:587
+
+## Comptes de test du seed et Stripe
+
+Le seed crée uniquement des comptes fictifs, destinés au développement et aux tests. Les identifiants sont :
+
+| Rôle   | Email                               |
+| ------ | ----------------------------------- |
+| User   | `user@seed.ashes-and-steam.local`   |
+| Editor | `editor@seed.ashes-and-steam.local` |
+| Admin  | `admin@seed.ashes-and-steam.local`  |
+
+Les trois comptes utilisent le mot de passe défini par `SEED_PASSWORD` dans `.env` (au moins 12 caractères). La valeur est hachée avant d'être stockée en base; elle n'est pas inscrite ici.
+
+**Carte test Stripe: utiliser les valeurs du .env: STRIPE_SECRET_KEY**
 
 ## Architecture et rôle des dossiers
 
@@ -26,19 +85,18 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
     - **`src/views/components/`** _(actuellement `conponents/` à renommer)_ : composants React réutilisables (cartes produit, modales, navigation, indicateurs de toxicité et de cours du cuivre)[cite: 5].
     - **`src/views/assets/`** : fichiers statiques de l'interface (styles CSS 3, icônes SVG, polices, médias)[cite: 4, 7].
 
----
+## Rôle de l'équipe
 
-## Comptes de test du seed
-
-Le seed crée uniquement des comptes fictifs, destinés au développement et aux tests. Les identifiants sont :
-
-| Rôle   | Email                               |
-| ------ | ----------------------------------- |
-| User   | `user@seed.ashes-and-steam.local`   |
-| Editor | `editor@seed.ashes-and-steam.local` |
-| Admin  | `admin@seed.ashes-and-steam.local`  |
-
-Les trois comptes utilisent le mot de passe défini par `SEED_PASSWORD` dans `.env` (au moins 12 caractères). La valeur est hachée avant d'être stockée en base; elle n'est pas inscrite ici.
+| Membre  | Rôles                      |
+| ------- | -------------------------- |
+| Nathan  | Tech Lead Front et renfort |
+| Amy     | Tech Lead Back et renfort  |
+| Maxime  | Front et mise en prod      |
+| Emery   | Maquette, Front (CSS)      |
+| Maëva   | Maquette, Front            |
+| Esteban | BDD, Back assist           |
+| Robin   | Back Main                  |
+| Gabriel | Back assist et testeur     |
 
 ## Validation par l'équipe
 

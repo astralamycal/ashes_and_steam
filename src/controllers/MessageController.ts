@@ -1,4 +1,5 @@
 import type { Request, RequestHandler } from "express";
+import { paginationQuerySchema } from "../models/common.schema.ts";
 import type { CreateMessageInput } from "../models/message.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import {
@@ -6,6 +7,7 @@ import {
     MessageServiceError,
     type MessageServiceContract,
 } from "../services/MessageService.ts";
+import { parseQuery } from "./HelperController.ts";
 
 export class MessageController {
     private service?: MessageServiceContract;
@@ -14,9 +16,10 @@ export class MessageController {
         this.service = service;
     }
 
-    get: RequestHandler = async (_req, res, next) => {
+    get: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().getMessages() });
+            const query = parseQuery(paginationQuerySchema, req.query);
+            res.status(200).json({ data: await this.getService().getMessages(query) });
         } catch (error) {
             next(this.mapError(error));
         }

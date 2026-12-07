@@ -28,7 +28,7 @@ const routeTitles: Record<string, string> = {
     Administration: "Administration",
 };
 
-export default function Header({ role }: { role: Role }) {
+export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?: number }) {
     const handle = useMatches().at(-1)?.handle;
     const routeTitle =
         typeof handle === "object" &&
@@ -38,6 +38,7 @@ export default function Header({ role }: { role: Role }) {
             ? handle.title
             : undefined;
     const pageTitle = routeTitle ? (routeTitles[routeTitle] ?? routeTitle) : defaultTitle;
+    const canUseCart = role === "User" || role === "Editor";
     const isConnected = role !== "Guest";
 
     return (
@@ -45,12 +46,14 @@ export default function Header({ role }: { role: Role }) {
             <p className="header-title">{pageTitle}</p>
             <nav className="header-shortcuts" aria-label="Quick links">
                 <Link to="/">Home</Link>
-                {isConnected && (
-                    <Link to="/cart" aria-label="Cart, 0 items">
-                        Cart <span aria-hidden="true">0</span>
+                {canUseCart && (
+                    <Link
+                        to="/cart"
+                        aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+                    >
+                        Cart <span aria-hidden="true">{cartCount}</span>
                     </Link>
                 )}
-                {role === "Admin" && <Link to="/admin">Administration</Link>}
             </nav>
             <nav className="header-account" aria-label="Account">
                 {isConnected ? (

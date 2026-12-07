@@ -2,7 +2,7 @@ import type { Request, RequestHandler } from "express";
 import { ApiError } from "../middlewares/errors.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ProductService, type ProductServiceContract } from "../services/ProductService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class ProductController {
     private service?: ProductServiceContract;

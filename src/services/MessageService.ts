@@ -18,8 +18,11 @@ interface MessageDatabase {
     message: {
         findMany(args: {
             orderBy: { created_at: "desc" };
+            skip: number;
+            take: number;
             select: typeof messageSelect;
         }): Promise<MessageRecord[]>;
+        count(): Promise<number>;
         create(args: {
             data: {
                 content: string;
@@ -38,7 +41,10 @@ interface MessageDatabase {
 }
 
 export interface MessageServiceContract {
-    getMessages(): Promise<MessageRecord[]>;
+    getMessages(options?: {
+        offset: number;
+        limit: number;
+    }): Promise<{ messages: MessageRecord[]; total: number }>;
     createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord>;
 }
 
@@ -56,11 +62,19 @@ export class MessageServiceError extends Error {
 export class MessageService implements MessageServiceContract {
     constructor(private readonly db: MessageDatabase = getPrismaClient()) {}
 
-    getMessages(): Promise<MessageRecord[]> {
-        return this.db.message.findMany({
-            orderBy: { created_at: "desc" },
-            select: messageSelect,
-        });
+    async getMessages(
+        options: { offset: number; limit: number } = { offset: 0, limit: 50 },
+    ): Promise<{ messages: MessageRecord[]; total: number }> {
+        const [messages, total] = await Promise.all([
+            this.db.message.findMany({
+                orderBy: { created_at: "desc" },
+                skip: options.offset,
+                take: options.limit,
+                select: messageSelect,
+            }),
+            this.db.message.count(),
+        ]);
+        return { messages, total };
     }
 
     async createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord> {

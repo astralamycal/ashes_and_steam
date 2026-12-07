@@ -4,13 +4,21 @@ export class ApiClientError extends Error {
     readonly status: number;
     readonly code: string;
     readonly details?: ApiFieldError[];
+    readonly incidentId?: string;
 
-    constructor(status: number, code: string, message: string, details?: ApiFieldError[]) {
+    constructor(
+        status: number,
+        code: string,
+        message: string,
+        details?: ApiFieldError[],
+        incidentId?: string,
+    ) {
         super(message);
         this.name = "ApiClientError";
         this.status = status;
         this.code = code;
         this.details = details;
+        this.incidentId = incidentId;
     }
 }
 
@@ -29,7 +37,15 @@ export async function api<T>(path: string, { method = "GET", body }: ApiOptions 
         throw new ApiClientError(0, "NETWORK_ERROR", "Unable to reach the server");
     }
 
-    let payload: { data?: T; error?: { code: string; message: string; details?: ApiFieldError[] } };
+    let payload: {
+        data?: T;
+        error?: {
+            code: string;
+            message: string;
+            details?: ApiFieldError[];
+            incidentId?: string;
+        };
+    };
     try {
         payload = await response.json();
     } catch {
@@ -37,8 +53,13 @@ export async function api<T>(path: string, { method = "GET", body }: ApiOptions 
     }
 
     if (!response.ok || payload.error) {
-        const { code = "UNKNOWN", message = "Unknown error", details } = payload.error ?? {};
-        throw new ApiClientError(response.status, code, message, details);
+        const {
+            code = "UNKNOWN",
+            message = "Unknown error",
+            details,
+            incidentId,
+        } = payload.error ?? {};
+        throw new ApiClientError(response.status, code, message, details, incidentId);
     }
 
     return payload.data as T;

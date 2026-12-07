@@ -8,8 +8,9 @@ import CheckoutPage from "./pages/CheckoutPage";
 import ContactPage from "./pages/ContactPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
-import ErrorPage from "./pages/ErrorPage";
+import ErrorPage, { RouteErrorPage } from "./pages/ErrorPage";
 import InvoicePage from "./pages/InvoicePage";
+import LegalPage from "./pages/LegalPage";
 import LoginPage from "./pages/LoginPage";
 import OrderConfirmedPage from "./pages/OrderConfirmedPage";
 import ProductPage from "./pages/ProductPage";
@@ -27,11 +28,11 @@ import VotesPage from "./pages/VotesPage";
 const router = createBrowserRouter([
     {
         element: <Layout />,
-        errorElement: <ErrorPage />,
+        errorElement: <RouteErrorPage />,
         children: [
             {
                 // Une page qui plante est remplacée sans faire disparaître le menu.
-                errorElement: <ErrorPage />,
+                errorElement: <RouteErrorPage />,
                 children: [
                     { index: true, handle: { title: "Comptoir" }, element: <StorefrontPage /> },
                     { path: "login", handle: { title: "Connexion" }, element: <LoginPage /> },
@@ -43,7 +44,7 @@ const router = createBrowserRouter([
                     { index: true, handle: { title: "Shop" }, element: <StorefrontPage /> },
                     {
                         path: "products/:id",
-                        handle: { title: "Item" },
+                        handle: { title: "Article" },
                         element: <ProductPage />,
                     },
                     {
@@ -106,6 +107,11 @@ const router = createBrowserRouter([
                         path: "admin",
                         handle: { title: "Administration" },
                         element: <AdminDashboardPage />,
+                    },
+                    {
+                        path: "legal",
+                        handle: { title: "Mentions légales" },
+                        element: <LegalPage />,
                     },
                     { path: "*", element: <ErrorPage /> },
                 ],

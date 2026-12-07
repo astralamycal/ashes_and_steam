@@ -39,6 +39,28 @@ test("successful login records an INFO access log", async () => {
     assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", userId: 12 }]);
 });
 
+test("successful password validation can defer its success log until after 2FA", async () => {
+    const logEntries: unknown[] = [];
+    const login = await createLogin(logEntries);
+
+    await login.validateUser({ email, password }, { recordSuccess: false });
+    assert.deepEqual(logEntries, []);
+
+    await login.recordSuccessfulLogin(12);
+    assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", userId: 12 }]);
+});
+
+test("a rejected 2FA code creates a generic WARNING without user secrets", async () => {
+    const logEntries: unknown[] = [];
+    const login = await createLogin(logEntries);
+
+    await login.recordRejectedTwoFactorCode(12);
+
+    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Code 2FA refusé", userId: 12 }]);
+    assert.equal(JSON.stringify(logEntries).includes(email), false);
+    assert.equal(JSON.stringify(logEntries).includes("123456"), false);
+});
+
 test("failed login records a WARNING access log without credentials", async () => {
     const logEntries: unknown[] = [];
     const login = await createLogin(logEntries);

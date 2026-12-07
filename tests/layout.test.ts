@@ -32,6 +32,7 @@ test("the header gives a user the cart, wallet, and profile", () => {
     const user = render(Header, "User");
 
     assert.match(user, /href="\/cart"/);
+    assert.match(user, /Cart/);
     assert.match(user, /aria-label="Cart, 0 items"/);
     assert.match(user, /128 Cu/);
     assert.match(user, /href="\/profile"/);
@@ -48,15 +49,13 @@ test("the header gives an editor the cart, wallet, and profile", () => {
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
-test("the header gives an admin the cart, administration link, wallet, and profile", () => {
+test("the header gives an admin the wallet and profile but not the cart", () => {
     const admin = render(Header, "Admin");
 
     assert.match(admin, /128 Cu/);
     assert.match(admin, /My profile/);
-    assert.match(admin, /href="\/cart"/);
-    assert.match(admin, /aria-label="Cart, 0 items"/);
-    assert.match(admin, /href="\/admin"/);
-    assert.match(admin, /Administration/);
+    assert.doesNotMatch(admin, /href="\/admin"/);
+    assert.doesNotMatch(admin, /href="\/cart"/);
 });
 
 test("the engine room only appears for editors and admins", () => {
@@ -64,4 +63,14 @@ test("the engine room only appears for editors and admins", () => {
     assert.doesNotMatch(render(Sidebar, "User"), /Engine room/);
     assert.match(render(Sidebar, "Editor"), /Engine room/);
     assert.match(render(Sidebar, "Admin"), /Engine room/);
+});
+
+test("the header shows how many items the cart holds", () => {
+    const router = createMemoryRouter([
+        { path: "/", element: createElement(Header, { role: "User", cartCount: 3 }) },
+    ]);
+    const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
+
+    assert.match(html, /aria-label="Cart, 3 items"/);
+    assert.match(html, /aria-hidden="true">3</);
 });

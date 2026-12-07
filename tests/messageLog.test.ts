@@ -9,6 +9,7 @@ test("message creation uses the supplied session user as sender", async () => {
     const service = new MessageService({
         message: {
             findMany: async () => [],
+            count: async () => 0,
             create: async ({ data }) => {
                 savedMessage = data;
                 return {
@@ -38,6 +39,7 @@ test("message creation rejects an unknown recipient", async () => {
     const service = new MessageService({
         message: {
             findMany: async () => [],
+            count: async () => 0,
             create: async () => {
                 throw new Error("Message should not be created");
             },
@@ -54,7 +56,7 @@ test("message creation rejects an unknown recipient", async () => {
     );
 });
 
-test("log retrieval treats all rows as public without a stored flag", async () => {
+test("log retrieval treats all rows as public without a stored flag and paginates", async () => {
     let query: object | undefined;
     const service = new LogService({
         log: {
@@ -77,24 +79,57 @@ test("log retrieval treats all rows as public without a stored flag", async () =
                     },
                 ];
             },
+            count: async () => 7,
         },
     });
 
-    const logs = await service.getLogs();
+    const result = await service.getLogs({ offset: 2, limit: 1 });
 
-    assert.deepEqual(logs, [
-        {
-            id: 3,
-            type: "INFO",
-            message: "System started",
-            userId: null,
-            createdAt: new Date("2026-01-01T00:00:00Z"),
-        },
-    ]);
+    assert.deepEqual(result, {
+        logs: [
+            {
+                id: 3,
+                type: "INFO",
+                message: "System started",
+                userId: null,
+                createdAt: new Date("2026-01-01T00:00:00Z"),
+            },
+        ],
+        total: 7,
+    });
     assert.ok(query);
     assert.equal("where" in query, false);
+    assert.deepEqual(
+        { skip: (query as { skip: number }).skip, take: (query as { take: number }).take },
+        { skip: 2, take: 1 },
+    );
     assert.ok("select" in query);
     const selection = query.select;
     assert.ok(selection && typeof selection === "object");
     assert.equal("public" in selection, false);
+});
+
+test("message retrieval paginates results with total count", async () => {
+    let query: object | undefined;
+    const service = new MessageService({
+        message: {
+            findMany: async (args) => {
+                query = args;
+                return [];
+            },
+            count: async () => 12,
+            create: async () => {
+                throw new Error("Should not create");
+            },
+        },
+        user: { findUnique: async () => null },
+    });
+
+    const result = await service.getMessages({ offset: 5, limit: 10 });
+
+    assert.deepEqual(result, { messages: [], total: 12 });
+    assert.deepEqual(
+        { skip: (query as { skip: number }).skip, take: (query as { take: number }).take },
+        { skip: 5, take: 10 },
+    );
 });

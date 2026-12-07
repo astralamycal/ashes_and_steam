@@ -4,8 +4,8 @@ export default function CheckoutSteps({ current }: { current: 2 | 4 }) {
     return (
         <Steps
             name="checkout"
-            label="Order steps"
-            steps={["Cart", "Payment", "Confirmation"]}
+            label="Étapes de la commande"
+            steps={["Panier", "Paiement", "Confirmation"]}
             current={current}
         />
     );
