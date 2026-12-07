@@ -87,7 +87,7 @@ export default function OrderConfirmedPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
     const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const me = useApi<Me>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <p role="status">Chargement de la commande…</p>;
@@ -104,11 +104,5 @@ export default function OrderConfirmedPage() {
         );
     }
 
-    return (
-        <OrderConfirmed
-            order={order.data}
-            wallet={me.data?.user.wallet}
-            email={me.data?.user.email}
-        />
-    );
+    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} email={me.data?.email} />;
 }
