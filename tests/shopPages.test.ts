@@ -7,28 +7,22 @@ import type { Role } from "../src/views/components/sidebarItems.ts";
 import {
     addToCart,
     cartLines,
+    categories,
     priceHistory,
     products,
     toggleLike,
 } from "../src/views/mocks/shop.ts";
-import { lineTotal } from "../src/views/money.ts";
+import { formatCopper, lineTotal } from "../src/views/money.ts";
+import type { Product } from "../src/views/shopTypes.ts";
 import ProductPage from "../src/views/pages/ProductPage.tsx";
-import StorefrontPage from "../src/views/pages/StorefrontPage.tsx";
+import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
-const shop = (role: Role, url = "/") =>
+const shop = (connected: boolean, url = "/", list: Product[] = products) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
             { initialEntries: [url] },
-            createElement(
-                Routes,
-                null,
-                createElement(
-                    Route,
-                    { element: createElement(Outlet, { context: role }) },
-                    createElement(Route, { index: true, element: createElement(StorefrontPage) }),
-                ),
-            ),
+            createElement(Storefront, { products: list, categories, connected }),
         ),
     );
 
@@ -36,28 +30,37 @@ const titles = (html: string) =>
     [...html.matchAll(/class="card-title"><a [^>]*>([^<]+)</g)].map((match) => match[1]);
 
 test("a guest is invited to log in instead of buying or liking", () => {
-    const html = shop("Guest");
+    const html = shop(false);
 
     assert.match(html, /href="\/login"/);
-    assert.doesNotMatch(html, /aria-label="(Add|Like) /);
+    assert.doesNotMatch(html, /aria-label="(Ajouter|J'aime) /);
 });
 
-test("a user can add items in stock only", () => {
-    const html = shop("User");
-
-    assert.match(html, /aria-label="Add Gas mask to cart"/);
-    assert.match(html, /<button[^>]*aria-label="Add Sulfur filter to cart"[^>]*disabled/);
+test("a connected user sees the like count of each item", () => {
+    assert.match(shop(true), /♥ 128 j&#x27;aime/);
+    assert.doesNotMatch(shop(true), /href="\/login"/);
 });
 
 test("the shop sorts by likes by default and follows the address", () => {
-    assert.equal(titles(shop("Guest"))[0], "Gas mask");
-    assert.equal(titles(shop("Guest", "/?sort=price"))[0], "Canned beans");
-    assert.equal(titles(shop("Guest", "/?sort=unknown"))[0], "Gas mask");
-    assert.deepEqual(titles(shop("Guest", "/?category=Food")), [
+    assert.equal(titles(shop(false))[0], "Gas mask");
+    assert.equal(titles(shop(false, "/?sort=price"))[0], "Canned beans");
+    assert.equal(titles(shop(false, "/?sort=unknown"))[0], "Gas mask");
+    assert.deepEqual(titles(shop(false, "/?category=Food")), [
         "Canned beans",
         "Freeze-dried ration",
     ]);
-    assert.match(shop("Guest", "/?category=Nothing"), /No items in this category/);
+});
+
+test("an empty list explains why", () => {
+    assert.match(shop(false, "/?category=Nothing"), /Aucun article dans cette catégorie/);
+    assert.match(shop(false, "/", []), /Aucun article en vente pour le moment/);
+});
+
+test("the trend arrow only shows when the API sends it", () => {
+    const { trend: _trend, ...withoutTrend } = products[0];
+
+    assert.doesNotMatch(shop(false, "/", [withoutTrend]), /class="trend/);
+    assert.match(shop(false, "/", [{ ...withoutTrend, trend: -1.5 }]), /trend-down[^]*−1,5 %/);
 });
 
 test("the cart never exceeds the stock", () => {
@@ -98,7 +101,7 @@ const item = (role: Role, id: number) =>
     );
 
 test("a card links to its product page", () => {
-    assert.match(shop("Guest"), /href="\/products\/1"/);
+    assert.match(shop(false), /href="\/products\/1"/);
 });
 
 test("the product page offers the cart to users only", () => {
@@ -124,4 +127,10 @@ test("the price history ends on the current price", () => {
 test("a line total is exact to the cent", () => {
     assert.equal(lineTotal("0.10", 3), "0.30");
     assert.equal(lineTotal("42.00", 2), "84.00");
+});
+
+test("a price keeps two decimals, except round amounts", () => {
+    assert.equal(formatCopper("12.5"), "12.50 CPR");
+    assert.equal(formatCopper("24"), "24 CPR");
+    assert.equal(formatCopper("42.00"), "42 CPR");
 });
