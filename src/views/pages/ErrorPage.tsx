@@ -1,5 +1,5 @@
 import { Link, isRouteErrorResponse, useLocation, useRouteError } from "react-router";
-import { ApiClientError } from "../api";
+import { ApiClientError } from "../api.ts";
 
 // Sans erreur (route `*`, ressource introuvable) : 404. Avec une erreur de rendu ou d'API : 500.
 export default function ErrorPage({ error }: { error?: unknown }) {
