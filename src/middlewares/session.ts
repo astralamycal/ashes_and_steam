@@ -35,7 +35,7 @@ export function createSessionMiddleware(options: SessionOptions = {}): RequestHa
     });
 }
 
-function createPostgresStore(): Store {
+export function createPostgresStore(): Store {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
         throw new Error("DATABASE_URL must be set to store API sessions");

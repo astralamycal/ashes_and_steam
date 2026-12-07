@@ -1,4 +1,5 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
+import { ApiError } from "../middlewares/errors.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ProductService, type ProductServiceContract } from "../services/ProductService.ts";
 import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
@@ -18,12 +19,33 @@ export class ProductController {
         }
     };
 
+    listLiked: RequestHandler = async (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: await this.getService().listLikedProducts(this.userId(req)),
+            });
+        } catch (error) {
+            next(mapServiceError(error));
+        }
+    };
+
     get: RequestHandler = async (req, res, next) => {
         try {
             const product = await this.getService().getProduct(
                 parseIdParam(req.params.productId, "Product ID"),
             );
             res.status(200).json({ data: product });
+        } catch (error) {
+            next(mapServiceError(error));
+        }
+    };
+
+    priceHistory: RequestHandler = async (req, res, next) => {
+        try {
+            const history = await this.getService().getProductPriceHistory(
+                parseIdParam(req.params.productId, "Product ID"),
+            );
+            res.status(200).json({ data: history });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -65,5 +87,13 @@ export class ProductController {
     private getService(): ProductServiceContract {
         this.service ??= new ProductService();
         return this.service;
+    }
+
+    private userId(req: Request): number {
+        const userId = req.session.user?.id;
+        if (!userId) {
+            throw new ApiError(401, "UNAUTHENTICATED", "Authentication is required");
+        }
+        return userId;
     }
 }

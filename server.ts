@@ -1,23 +1,86 @@
 import "dotenv/config";
+import type { Request, Response } from "express";
 import { createApp } from "./src/app.ts";
 import { WebSocketServer } from "ws";
-import { joinRoom, leaveAllRooms } from "./src/services/ws/Connection.ts";
+import { hasAllowedOrigin, joinRoom, leaveAllRooms } from "./src/services/ws/Connection.ts";
 import { createServer } from "node:http";
+import { createPostgresStore, createSessionMiddleware } from "./src/middlewares/session.ts";
+import { UserService } from "./src/services/UserService.ts";
 
 const port = process.env.PORT || 3000;
 
-const app = createApp();
+const sessionStore = await createPostgresStore();
+const sessionSecret = process.env.SESSION_SECRET;
+
+const sessionParser = createSessionMiddleware({ store: sessionStore, secret: sessionSecret });
+const userService = new UserService();
+
+const app = createApp({
+    sessionStore,
+    sessionSecret,
+    sessionMiddleware: sessionParser,
+});
 
 const server = createServer(app);
-const wss = new WebSocketServer({ server, path: "/ws" });
+const wss = new WebSocketServer({ noServer: true });
 
-wss.on("connection", (socket) => {
-    joinRoom("public", socket);
-    socket.on("close", () => leaveAllRooms(socket));
+server.on("upgrade", (request, socket, head) => {
+    let pathname: string;
+    try {
+        pathname = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`)
+            .pathname;
+    } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+    }
+
+    if (pathname !== "/ws") {
+        socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+        socket.destroy();
+        return;
+    }
+
+    if (!hasAllowedOrigin(request.headers.origin)) {
+        socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+        socket.destroy();
+        return;
+    }
+
+    sessionParser(request as Request, {} as Response, (error) => {
+        if (error) {
+            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+            socket.destroy();
+            return;
+        }
+
+        const userId = (request as Request).session.user?.id;
+        const upgrade = (role: Awaited<ReturnType<UserService["findUserRole"]>> | null) => {
+            wss.handleUpgrade(request, socket, head, (client) => {
+                joinRoom("public", client);
+                if (role === "Editor" || role === "Admin") {
+                    joinRoom("staff", client);
+                }
+                client.on("close", () => leaveAllRooms(client));
+                wss.emit("connection", client, request);
+            });
+        };
+
+        if (userId === undefined) {
+            upgrade(null);
+            return;
+        }
+
+        void userService
+            .findUserRole(userId)
+            .then(upgrade)
+            .catch(() => {
+                socket.write("HTTP/1.1 503 Service Unavailable\r\n\r\n");
+                socket.destroy();
+            });
+    });
 });
 
 server.listen(port, () => {
     console.log(`Server running at http://localhost:${port}/`);
 });
-
-// remove app.listen because  createServer already serves express and host WS server

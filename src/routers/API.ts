@@ -160,6 +160,8 @@ export class API {
         router.delete("/cart/items/:productId", requireAuthenticated, cart.removeItem);
 
         router.get("/products", products.list);
+        router.get("/products/liked", requireAuthenticated, products.listLiked);
+        router.get("/products/:productId/prices", products.priceHistory);
         router.get("/products/:productId", products.get);
         router.post(
             "/products",
