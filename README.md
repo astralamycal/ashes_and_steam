@@ -4,6 +4,51 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
 
 ---
 
+## Installation
+
+### Préréquis
+
+- Node 24
+- PostgreSQL
+
+### Installation en local:
+
+```
+git clone https://github.com/astralamycal/ashes_and_steam
+cd ashes_and_steam
+cp .env.example .env
+npm install
+
+```
+
+Ouvrez le fichier .env et modifier les valeurs suivantes:
+- PORT
+- SESSION_SECRET
+- SALT_ROUND
+- SEED_PASSWORD
+- TWO_FAACTOR_HMAC_SECRET
+- SMTP_USER
+- SMTP_PASS
+- SMTP_FROM
+
+Ouvrez un premier terminal:
+
+```
+npm run dev start
+```
+
+Puis dans un autre terminal:
+
+```
+npm run dev
+```
+
+Addresses locales:
+- Base de donnée Prisma: http://localhost:5432
+- Back-end: http://localhost:3000
+- Front-end: http://localhost:5173
+- Server mail: http://localhost:587
+
 ## Architecture et rôle des dossiers
 
 ### Racine du projet
