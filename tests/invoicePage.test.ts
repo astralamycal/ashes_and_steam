@@ -72,6 +72,5 @@ test("a guest cannot read an invoice", () => {
         ),
     );
 
-    assert.match(html, /Connectez-vous pour voir votre facture/);
-    assert.doesNotMatch(html, /Filtering flask/);
+    assert.equal(html, "");
 });

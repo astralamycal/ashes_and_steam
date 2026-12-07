@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useOutletContext } from "react-router";
+import { Link, Navigate, useOutletContext } from "react-router";
 import { api } from "../api.ts";
-import { purchaseErrorMessage } from "../cartApi.ts";
+import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
@@ -23,11 +23,13 @@ function Line({ line, onQuantity, onRemove }: LineProps) {
     // shortcut: GET /api/cart ne renvoie pas le stock, plafond provisoire ; le serveur refuse le surplus.
     const max = stock ?? 99;
 
+    const inRange = (next: number) => Number.isInteger(next) && next >= 1 && next <= max;
+
     function change(value: string) {
         setDraft(value);
         const next = Number(value);
         // Une saisie invalide reste affichée avec son erreur ; le total garde la dernière valide.
-        if (Number.isInteger(next) && next >= 1 && next <= max && next !== quantity) {
+        if (inRange(next) && next !== quantity) {
             onQuantity(line, next);
         }
     }
@@ -44,7 +46,7 @@ function Line({ line, onQuantity, onRemove }: LineProps) {
                     label={`Quantité de ${name}`}
                     value={draft}
                     max={max}
-                    error={Number(draft) === quantity ? undefined : `Entre 1 et ${max}.`}
+                    error={inRange(Number(draft)) ? undefined : `Entre 1 et ${max}.`}
                     onChange={change}
                 />
             </td>
@@ -105,6 +107,7 @@ type CartViewProps = {
     promo?: Promo;
     promoError?: string;
     status: string;
+    editError?: string;
     onQuantity: (line: CartLine, quantity: number) => void;
     onRemove: (line: CartLine) => void;
     onApplyPromo: (code: string) => void;
@@ -117,6 +120,7 @@ export function CartView({
     promo,
     promoError,
     status,
+    editError,
     onQuantity,
     onRemove,
     onApplyPromo,
@@ -140,6 +144,7 @@ export function CartView({
                 Mon panier
             </h1>
             <p role="status">{status}</p>
+            {editError && <Message variant="error">{editError}</Message>}
             {items.length === 0 ? (
                 <>
                     <Message variant="empty">Votre panier prend la poussière.</Message>
@@ -238,17 +243,9 @@ export default function CartPage() {
     const [promo, setPromo] = useState<Promo>();
     const [promoError, setPromoError] = useState<string>();
     const [status, setStatus] = useState("");
+    const [editError, setEditError] = useState<string>();
 
-    if (!connected) {
-        return (
-            <section className="cart">
-                <h1>Mon panier</h1>
-                <p>
-                    <Link to="/login">Connectez-vous pour voir votre panier</Link>
-                </p>
-            </section>
-        );
-    }
+    if (!connected) return <Navigate to="/login" replace />;
 
     const cart = updated ?? loaded.data;
     if (loaded.loading) return <p role="status">Chargement du panier…</p>;
@@ -267,11 +264,14 @@ export default function CartPage() {
         request
             .then((next) => {
                 setUpdated(next);
+                notifyCartChanged();
                 setStatus(success);
+                setEditError(undefined);
             })
-            .catch((error: unknown) =>
-                setStatus(purchaseErrorMessage(error, "Impossible de modifier le panier.")),
-            );
+            .catch((error: unknown) => {
+                setStatus("");
+                setEditError(purchaseErrorMessage(error, "Impossible de modifier le panier."));
+            });
     }
 
     function applyPromo(code: string) {
@@ -292,6 +292,7 @@ export default function CartPage() {
             promo={promo}
             promoError={promoError}
             status={status}
+            editError={editError}
             onQuantity={({ productId, name }, quantity) =>
                 edit(
                     api<Cart>(`/cart/items/${productId}`, { method: "PATCH", body: { quantity } }),

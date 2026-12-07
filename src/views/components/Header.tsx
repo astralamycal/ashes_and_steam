@@ -28,7 +28,7 @@ const routeTitles: Record<string, string> = {
     Administration: "Administration",
 };
 
-export default function Header({ role }: { role: Role }) {
+export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?: number }) {
     const handle = useMatches().at(-1)?.handle;
     const routeTitle =
         typeof handle === "object" &&
@@ -47,8 +47,11 @@ export default function Header({ role }: { role: Role }) {
             <nav className="header-shortcuts" aria-label="Quick links">
                 <Link to="/">Home</Link>
                 {canUseCart && (
-                    <Link to="/cart" aria-label="Cart, 0 items">
-                        Cart <span aria-hidden="true">0</span>
+                    <Link
+                        to="/cart"
+                        aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+                    >
+                        Cart <span aria-hidden="true">{cartCount}</span>
                     </Link>
                 )}
             </nav>

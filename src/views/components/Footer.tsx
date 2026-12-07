@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { Link } from "react-router";
+import { api } from "../api.ts";
 
 export default function Footer() {
     const [apiStatus, setApiStatus] = useState("…");
@@ -14,6 +15,9 @@ export default function Footer() {
     return (
         <footer className="layout-footer">
             <small>Ashes &amp; Steam · API : {apiStatus}</small>
+            <nav aria-label="Pied de page">
+                <Link to="/legal">Mentions légales</Link>
+            </nav>
         </footer>
     );
 }
