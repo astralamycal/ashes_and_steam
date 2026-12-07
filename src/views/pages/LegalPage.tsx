@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-// Contenu statique : « [à compléter] » marque ce que l'équipe doit encore renseigner.
+// Contenu statique : « [à déterminer] » marque ce que l'équipe doit encore renseigner.
 export default function LegalPage() {
     return (
         <section>
@@ -9,11 +9,11 @@ export default function LegalPage() {
             <h2>Éditeur du site</h2>
             <p>
                 Ashes &amp; Steam est un projet pédagogique (projet CODA) édité par l'équipe du
-                projet. Responsable de la publication : [à compléter].
+                projet. Responsable de la publication : Maxime Maillary.
             </p>
 
             <h2>Hébergeur</h2>
-            <p>Nom : [à compléter]. Adresse : [à compléter].</p>
+            <p>Nom : [à déterminer]. Adresse : [à déterminer].</p>
 
             <h2>Données collectées</h2>
             <p>
