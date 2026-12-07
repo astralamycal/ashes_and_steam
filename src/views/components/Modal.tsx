@@ -27,7 +27,7 @@ export default function Modal({ title, open, onClose, children }: ModalProps) {
             <h2 id={titleId}>{title}</h2>
             {children}
             <Button variant="secondary" onClick={() => dialogRef.current?.close()}>
-                Close
+                Fermer
             </Button>
         </dialog>
     );
