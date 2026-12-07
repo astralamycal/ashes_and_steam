@@ -65,9 +65,9 @@ const page = (role: Role) =>
         ),
     );
 
-test("a guest is invited to log in", () => {
-    assert.match(page("Guest"), /Connectez-vous pour voir votre panier/);
-    assert.doesNotMatch(page("Guest"), /<table/);
+test("a guest is redirected to the login page", () => {
+    // Navigate ne rend rien : la redirection se fait dans un effet.
+    assert.equal(page("Guest"), "");
 });
 
 test("the cart lists its lines and totals", () => {
@@ -108,4 +108,11 @@ test("an emptied cart shows a message", () => {
 
     assert.match(html, /Votre panier prend la poussière/);
     assert.doesNotMatch(html, /<table/);
+});
+
+test("a cart edit error is an alert, a success stays a discreet status", () => {
+    const failed = view({ editError: "Stock insuffisant." });
+
+    assert.match(failed, /role="alert"[^>]*>Stock insuffisant\./);
+    assert.doesNotMatch(view({ status: "Gas mask retiré de votre panier." }), /role="alert"/);
 });

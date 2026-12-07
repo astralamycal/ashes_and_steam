@@ -1,4 +1,4 @@
-import { Link, useOutletContext, useParams } from "react-router";
+import { Link, Navigate, useOutletContext, useParams } from "react-router";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
@@ -95,13 +95,7 @@ export default function InvoicePage() {
     const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
     const me = useApi<Me>(connected ? "/auth/me" : null);
 
-    if (!connected) {
-        return (
-            <p>
-                <Link to="/login">Connectez-vous pour voir votre facture</Link>
-            </p>
-        );
-    }
+    if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <p role="status">Chargement de la facture…</p>;
     // 400 : identifiant qui n'est pas un nombre.
     if (order.error?.status === 404 || order.error?.status === 400) return <ErrorPage />;

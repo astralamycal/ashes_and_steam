@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate, useOutletContext } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useOutletContext } from "react-router";
 import { api } from "../api.ts";
 import { purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
@@ -142,14 +142,10 @@ export default function CheckoutPage() {
             });
     }
 
+    if (!connected) return <Navigate to="/login" replace />;
+
     let content;
-    if (!connected) {
-        content = (
-            <p>
-                <Link to="/login">Connectez-vous pour payer</Link>
-            </p>
-        );
-    } else if (cart.loading) {
+    if (cart.loading) {
         content = <p role="status">Chargement du panier…</p>;
     } else if (!cart.data) {
         content = (

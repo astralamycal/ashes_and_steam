@@ -55,11 +55,8 @@ const asGuest = (page: ComponentType, path: string, url: string) =>
     );
 
 test("a guest can neither pay nor read an order", () => {
-    assert.match(asGuest(CheckoutPage, "checkout", "/checkout"), /Connectez-vous pour payer/);
-    assert.match(
-        asGuest(OrderConfirmedPage, "orders/:id/confirmed", "/orders/13/confirmed"),
-        /Connectez-vous pour voir votre commande/,
-    );
+    assert.equal(asGuest(CheckoutPage, "checkout", "/checkout"), "");
+    assert.equal(asGuest(OrderConfirmedPage, "orders/:id/confirmed", "/orders/13/confirmed"), "");
 });
 
 test("copper is the only payment method and no card number is asked", () => {
