@@ -16,12 +16,22 @@ export default function LegalPage() {
             <p>Nom : [à compléter]. Adresse : [à compléter].</p>
 
             <h2>Données collectées</h2>
-            <p>Données collectées : [à compléter]. Durée de conservation : [à compléter].</p>
+            <p>
+                Le site conserve votre pseudo, votre adresse e-mail, votre mot de passe (haché,
+                jamais en clair), votre solde de cuivre, votre panier, vos commandes, vos votes, vos
+                likes, vos messages et vos notes de quart, ainsi que le journal des actions qui vous
+                concernent.
+            </p>
+            <p>
+                Ces données sont conservées tant que votre compte existe, puis supprimées avec lui.
+            </p>
 
             <h2>Vos droits</h2>
             <p>
-                Vous pouvez demander l'export de vos données ou la suppression de votre compte en
-                nous écrivant via la page <Link to="/contact">Nous écrire</Link>.
+                Vous pouvez télécharger vos données ou supprimer votre compte depuis{" "}
+                <Link to="/profile/edit">la page de modification de votre profil</Link> (un code de
+                confirmation vous est envoyé par e-mail). Pour toute autre demande, écrivez-nous via
+                la page <Link to="/contact">Nous écrire</Link>.
             </p>
 
             <h2>Cookies</h2>
