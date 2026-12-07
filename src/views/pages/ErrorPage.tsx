@@ -1,11 +1,10 @@
 import { Link, isRouteErrorResponse, useLocation, useRouteError } from "react-router";
 import { ApiClientError } from "../api";
 
-// Rendue pour la route `*` (404, aucune erreur) et comme errorElement (page qui plante : 500).
-export default function ErrorPage() {
-    const error = useRouteError();
+// Sans erreur (route `*`, ressource introuvable) : 404. Avec une erreur de rendu ou d'API : 500.
+export default function ErrorPage({ error }: { error?: unknown }) {
     const { pathname } = useLocation();
-    const isNotFound = error == null || (isRouteErrorResponse(error) && error.status === 404);
+    const isNotFound = error === undefined || (isRouteErrorResponse(error) && error.status === 404);
 
     if (isNotFound) {
         return (
@@ -74,4 +73,9 @@ export default function ErrorPage() {
             </p>
         </section>
     );
+}
+
+// Pour les `errorElement` : useRouteError exige un routeur à données, pas ErrorPage.
+export function RouteErrorPage() {
+    return <ErrorPage error={useRouteError() ?? undefined} />;
 }

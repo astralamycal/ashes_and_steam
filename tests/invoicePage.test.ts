@@ -56,8 +56,8 @@ test("the discount of a new order appears on its invoice", () => {
 
 test("no invoice for a guest, an unknown order or an unpaid one", () => {
     assert.doesNotMatch(invoice(12, "Guest"), /Filtering flask/);
-    assert.match(invoice(999), /Page not found/);
+    assert.match(invoice(999), /Cette galerie s’est effondrée/);
 
     orders.find((order) => order.id === 9)!.status = "FAILED";
-    assert.match(invoice(9), /Page not found/);
+    assert.match(invoice(9), /Cette galerie s’est effondrée/);
 });
