@@ -4,7 +4,7 @@ import type { StripeCheckoutInput } from "../models/stripe.schema.ts";
 import { StripeService, type StripeServiceContract } from "../services/StripeService.ts";
 import { mapServiceError } from "./HelperController.ts";
 
-type RawBodyRequest = Request & { rawBody?: Buffer };
+type RawBodyRequest = Request & { body: Buffer };
 
 export class StripeController {
     private service?: StripeServiceContract;
@@ -28,7 +28,7 @@ export class StripeController {
     webhook: RequestHandler = async (req, res, next) => {
         try {
             const result = await this.getService().handleWebhook(
-                (req as RawBodyRequest).rawBody,
+                (req as RawBodyRequest).body,
                 req.headers["stripe-signature"],
             );
             res.status(200).json({ data: result });

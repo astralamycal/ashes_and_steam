@@ -32,6 +32,7 @@ let registeredInput: UserInput | undefined;
 let registeredAccount: typeof account | undefined;
 let nextRegisteredId = 4;
 let createdMessageSenderId: number | undefined;
+let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
 const authLogEntries: {
@@ -251,7 +252,10 @@ const app = createApp({
                 sessionId: "cs_test_123",
                 url: "https://checkout.stripe.com/c/pay/cs_test_123",
             }),
-            handleWebhook: async () => ({ received: true }),
+            handleWebhook: async (rawBody) => {
+                stripeWebhookReceivedRawBody = Buffer.isBuffer(rawBody);
+                return { received: true };
+            },
         },
         adminUsers: {
             listUsers: async () => ({
@@ -1097,6 +1101,7 @@ test("stripe checkout and webhook endpoints enforce auth and validate requests",
     });
     assert.equal(webhook.status, 200);
     assert.deepEqual((await webhook.json()).data, { received: true });
+    assert.equal(stripeWebhookReceivedRawBody, true);
 });
 
 test("logs and messages reject invalid pagination query parameters", async () => {

@@ -11,7 +11,15 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
     let txStatus: "PENDING" | "PAID" | "FAILED" | "CANCELED" = "PENDING";
     let savedSessionId: string | undefined;
     let stock = 5;
+    let wallet = new Prisma.Decimal("100.00");
     let cartCleared = false;
+    let webhookEvent: {
+        type: string;
+        data: { object: { id: string; payment_status?: string } };
+    } = {
+        type: "checkout.session.completed",
+        data: { object: { id: "cs_test_42", payment_status: "paid" } },
+    };
 
     const txClient = {
         cart: {
@@ -38,11 +46,15 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
             },
         },
         user: {
-            findUnique: async () => ({
-                wallet: new Prisma.Decimal("0.00"),
-                promo_code_id: null,
-                authorized_code: [],
-            }),
+            findUnique: async () => ({ wallet, promo_code_id: null, authorized_code: [] }),
+            updateMany: async ({ where, data }: {
+                where: { wallet: { gte: string } };
+                data: { wallet: { decrement: string } };
+            }) => {
+                if (wallet.lessThan(where.wallet.gte)) return { count: 0 };
+                wallet = wallet.minus(data.wallet.decrement);
+                return { count: 1 };
+            },
         },
         promoCode: { findUnique: async () => null },
         product: {
@@ -56,6 +68,7 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
             findUnique: async () => ({
                 id: 42,
                 user_id: 7,
+                total_price: new Prisma.Decimal("30.00"),
                 status: txStatus,
                 products: [{ product_id: 1, quantity: 2, product: { name: "Gas mask" } }],
             }),
@@ -63,6 +76,14 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
                 if (data.status) txStatus = data.status;
                 if (data.stripeSessionId) savedSessionId = data.stripeSessionId;
                 return {};
+            },
+            updateMany: async ({ where, data }: {
+                where: { id: number; status: "PENDING" };
+                data: { status: "PAID" | "FAILED" };
+            }) => {
+                if (where.id !== 42 || txStatus !== where.status) return { count: 0 };
+                txStatus = data.status;
+                return { count: 1 };
             },
         },
     };
@@ -86,10 +107,7 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
                 if (signature !== "valid_sig") {
                     throw new Error("Invalid signature");
                 }
-                return {
-                    type: "checkout.session.completed",
-                    data: { object: { id: "cs_test_42" } },
-                } as never;
+                return webhookEvent as never;
             },
         },
     };
@@ -117,12 +135,32 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
         const webhookRes = await service.handleWebhook(Buffer.from("{}"), "valid_sig");
         assert.deepEqual(webhookRes, { received: true });
         assert.equal(txStatus, "PAID");
+        assert.equal(wallet.toFixed(2), "70.00");
         assert.equal(stock, 3);
         assert.equal(cartCleared, true);
 
         // Second webhook delivery is idempotent and does not decrement stock again.
         await service.handleWebhook(Buffer.from("{}"), "valid_sig");
         assert.equal(stock, 3);
+        assert.equal(wallet.toFixed(2), "70.00");
+
+        txStatus = "PENDING";
+        webhookEvent = {
+            type: "checkout.session.expired",
+            data: { object: { id: "cs_test_42" } },
+        };
+        await service.handleWebhook(Buffer.from("{}"), "valid_sig");
+        assert.equal(txStatus, "FAILED");
+        assert.equal(wallet.toFixed(2), "70.00");
+
+        txStatus = "PENDING";
+        webhookEvent = {
+            type: "checkout.session.async_payment_failed",
+            data: { object: { id: "cs_test_42" } },
+        };
+        await service.handleWebhook(Buffer.from("{}"), "valid_sig");
+        assert.equal(txStatus, "FAILED");
+        assert.equal(wallet.toFixed(2), "70.00");
     } finally {
         if (previousWebhookSecret === undefined) {
             delete process.env.STRIPE_WEBHOOK_SECRET;
