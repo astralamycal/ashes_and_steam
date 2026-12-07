@@ -1,42 +1,36 @@
 import { Link, useOutletContext, useParams } from "react-router";
 import Button from "../components/Button.tsx";
+import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { orders, profile } from "../mocks/profile.ts";
 import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../money.ts";
+import type { Me, Purchase } from "../shopTypes.ts";
+import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
 const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString("en-GB", { timeZone: "UTC" });
+    new Date(date).toLocaleDateString("fr-FR", { timeZone: "UTC" });
 
-export default function InvoicePage() {
-    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const { id } = useParams();
+type InvoiceProps = {
+    order: Purchase;
+    // Absent tant que l'API ne renvoie pas le pseudo ni l'e-mail.
+    customer?: { username?: string; email?: string };
+};
 
-    if (!connected) {
-        return (
-            <p>
-                <Link to="/login">Log in to see your invoice</Link>
-            </p>
-        );
-    }
-
-    const order = orders.find((item) => String(item.id) === id);
-    // Pas de facture sans paiement.
-    if (!order || order.status !== "PAID") return <ErrorPage />;
-
+export function Invoice({ order, customer }: InvoiceProps) {
     const invoice = `F-${new Date(order.date).getUTCFullYear()}-${orderNumber(order.id)}`;
     const subtotal = order.products.reduce(
         (sum, line) => sum + toCents(lineTotal(line.unitPrice, line.quantity)),
         0,
     );
+    const billedTo = [customer?.username, customer?.email].filter(Boolean).join(" · ");
 
     return (
         <section className="invoice-page">
-            <h1>Invoice {invoice}</h1>
+            <h1>Facture {invoice}</h1>
             <div className="invoice-actions">
-                <Link to="/profile/purchases">Back to my purchases</Link>
+                <Link to="/profile/purchases">Retour à mes achats</Link>
                 {/* La boîte d'impression du navigateur permet aussi d'enregistrer en PDF. */}
-                <Button onClick={() => window.print()}>Print or save as PDF</Button>
+                <Button onClick={() => window.print()}>Imprimer ou enregistrer en PDF</Button>
             </div>
 
             <article className="invoice">
@@ -47,20 +41,22 @@ export default function InvoicePage() {
                     </p>
                 </header>
                 <dl>
-                    <dt>Billed to</dt>
-                    <dd>
-                        {profile.username} · {profile.email}
-                    </dd>
-                    <dt>Order</dt>
-                    <dd>#{orderNumber(order.id)} · paid in copper</dd>
+                    {billedTo && (
+                        <>
+                            <dt>Facturé à</dt>
+                            <dd>{billedTo}</dd>
+                        </>
+                    )}
+                    <dt>Commande</dt>
+                    <dd>n° {orderNumber(order.id)} · payée en cuivre</dd>
                 </dl>
 
                 <table>
                     <thead>
                         <tr>
-                            <th scope="col">Item</th>
-                            <th scope="col">Qty</th>
-                            <th scope="col">Unit price</th>
+                            <th scope="col">Article</th>
+                            <th scope="col">Qté</th>
+                            <th scope="col">Prix unitaire</th>
                             <th scope="col">Total</th>
                         </tr>
                     </thead>
@@ -77,18 +73,50 @@ export default function InvoicePage() {
                 </table>
 
                 <dl className="invoice-totals">
-                    <dt>Subtotal</dt>
+                    <dt>Sous-total</dt>
                     <dd>{formatCopper(fromCents(subtotal))}</dd>
-                    <dt>Discount</dt>
+                    <dt>Remise</dt>
                     <dd>−{formatCopper(order.discountAmount)}</dd>
                     <dt>Total</dt>
                     <dd>{formatCopper(order.totalPrice)}</dd>
                 </dl>
-                <p className="invoice-stamp">Paid</p>
+                <p className="invoice-stamp">Payée</p>
                 <footer>
-                    <p>Generated automatically by the shop. Keep it for your records.</p>
+                    <p>Générée automatiquement par la boutique. Conservez-la pour vos comptes.</p>
                 </footer>
             </article>
         </section>
     );
+}
+
+export default function InvoicePage() {
+    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const { id } = useParams();
+    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
+    const me = useApi<Me>(connected ? "/auth/me" : null);
+
+    if (!connected) {
+        return (
+            <p>
+                <Link to="/login">Connectez-vous pour voir votre facture</Link>
+            </p>
+        );
+    }
+    if (order.loading) return <p role="status">Chargement de la facture…</p>;
+    // 400 : identifiant qui n'est pas un nombre.
+    if (order.error?.status === 404 || order.error?.status === 400) return <ErrorPage />;
+    if (!order.data) {
+        return (
+            <Message variant="error">
+                Impossible de charger la facture.{" "}
+                <Button variant="secondary" onClick={order.retry}>
+                    Réessayer
+                </Button>
+            </Message>
+        );
+    }
+    // Pas de facture sans paiement.
+    if (order.data.status !== "PAID") return <ErrorPage />;
+
+    return <Invoice order={order.data} customer={me.data?.user} />;
 }
