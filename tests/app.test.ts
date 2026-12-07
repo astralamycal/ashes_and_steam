@@ -32,6 +32,7 @@ let registeredInput: UserInput | undefined;
 let registeredAccount: typeof account | undefined;
 let nextRegisteredId = 4;
 let createdMessageSenderId: number | undefined;
+let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
 const authLogEntries: {
@@ -251,7 +252,10 @@ const app = createApp({
                 sessionId: "cs_test_123",
                 url: "https://checkout.stripe.com/c/pay/cs_test_123",
             }),
-            handleWebhook: async () => ({ received: true }),
+            handleWebhook: async (rawBody) => {
+                stripeWebhookReceivedRawBody = Buffer.isBuffer(rawBody);
+                return { received: true };
+            },
         },
         adminUsers: {
             listUsers: async () => ({
@@ -1062,6 +1066,16 @@ test("stripe checkout and webhook endpoints enforce auth and validate requests",
         ).status,
         401,
     );
+    assert.equal(
+        (
+            await fetch(`${baseUrl}/api/checkout/stripe`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({}),
+            })
+        ).status,
+        401,
+    );
 
     const cookie = await loginWithTwoFactor(account.email);
     const checkout = await fetch(`${baseUrl}/api/stripe/checkout`, {
@@ -1072,6 +1086,14 @@ test("stripe checkout and webhook endpoints enforce auth and validate requests",
     assert.equal(checkout.status, 201);
     assert.equal((await checkout.json()).data.sessionId, "cs_test_123");
 
+    const stripeAliasCheckout = await fetch(`${baseUrl}/api/checkout/stripe`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({}),
+    });
+    assert.equal(stripeAliasCheckout.status, 201);
+    assert.equal((await stripeAliasCheckout.json()).data.sessionId, "cs_test_123");
+
     const webhook = await fetch(`${baseUrl}/api/stripe/webhook`, {
         method: "POST",
         headers: { "content-type": "application/json", "stripe-signature": "sig_test" },
@@ -1079,6 +1101,7 @@ test("stripe checkout and webhook endpoints enforce auth and validate requests",
     });
     assert.equal(webhook.status, 200);
     assert.deepEqual((await webhook.json()).data, { received: true });
+    assert.equal(stripeWebhookReceivedRawBody, true);
 });
 
 test("logs and messages reject invalid pagination query parameters", async () => {
