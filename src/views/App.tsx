@@ -8,7 +8,7 @@ import CheckoutPage from "./pages/CheckoutPage";
 import ContactPage from "./pages/ContactPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
-import ErrorPage from "./pages/ErrorPage";
+import ErrorPage, { RouteErrorPage } from "./pages/ErrorPage";
 import InvoicePage from "./pages/InvoicePage";
 import LoginPage from "./pages/LoginPage";
 import OrderConfirmedPage from "./pages/OrderConfirmedPage";
@@ -27,11 +27,11 @@ import VotesPage from "./pages/VotesPage";
 const router = createBrowserRouter([
     {
         element: <Layout />,
-        errorElement: <ErrorPage />,
+        errorElement: <RouteErrorPage />,
         children: [
             {
                 // Une page qui plante est remplacée sans faire disparaître le menu.
-                errorElement: <ErrorPage />,
+                errorElement: <RouteErrorPage />,
                 children: [
                     { index: true, handle: { title: "Comptoir" }, element: <StorefrontPage /> },
                     { path: "login", handle: { title: "Connexion" }, element: <LoginPage /> },

@@ -74,5 +74,5 @@ test("a copper order debits the wallet, takes the stock and empties the cart", (
 test("the confirmation shows the order, an unknown one the error page", () => {
     assert.match(confirmed(13), /Order no\. 0013 accepted/);
     assert.match(confirmed(13), /href="\/orders\/13\/invoice"/);
-    assert.match(confirmed(999), /Page not found/);
+    assert.match(confirmed(999), /Cette galerie s’est effondrée/);
 });
