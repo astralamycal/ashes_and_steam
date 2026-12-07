@@ -52,10 +52,13 @@ test("the sidebar links follow each user's role", () => {
     assert.ok(editor.has("/shadow-telegraph"));
     assert.ok(editor.has("/editor"));
     assert.ok(!editor.has("/admin"));
+    assert.ok(!editor.has("/admin/users"));
 
     const admin = new Set(renderedLinks(renderSidebar("Admin")));
     assert.ok(admin.has("/shadow-telegraph"));
     assert.ok(admin.has("/admin"));
+    assert.ok(admin.has("/admin/users"));
+    assert.ok(admin.has("/admin/logs"));
     assert.ok(!admin.has("/editor"));
 });
 
