@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-// Contenu statique : « [à déterminer] » marque ce que l'équipe doit encore renseigner.
+// Contenu statique : « [à compléter] » marquerait ce que l'équipe doit encore renseigner.
 export default function LegalPage() {
     return (
         <section>
@@ -13,7 +13,7 @@ export default function LegalPage() {
             </p>
 
             <h2>Hébergeur</h2>
-            <p>Nom : [à déterminer]. Adresse : [à déterminer].</p>
+            <p>Nom : Hébergement local</p>
 
             <h2>Données collectées</h2>
             <p>
