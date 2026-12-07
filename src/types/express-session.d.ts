@@ -7,5 +7,10 @@ declare module "express-session" {
             id: number;
             role: AuthenticatedRole;
         };
+        pendingTwoFactor?: {
+            userId: number;
+            email: string;
+            attempts: number;
+        };
     }
 }

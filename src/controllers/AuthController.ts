@@ -13,6 +13,7 @@ import {
 } from "../services/auth/RegisterService.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { ApiError } from "../middlewares/errors.ts";
+import { TwoFactorService } from "../services/auth/TwoFactorService.ts";
 
 interface Account {
     id: number;
@@ -28,6 +29,7 @@ export interface AuthControllerServices {
     login?: {
         validateUser(input: LoginInput): Promise<Account>;
     };
+    twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode">;
 }
 
 export class AuthController {
@@ -49,9 +51,24 @@ export class AuthController {
         try {
             const login = this.services.login ?? new Login();
             const account = await login.validateUser(req.body as LoginInput);
-            await this.startSession(req, account);
+            const twoFactor = this.services.twoFactor ?? new TwoFactorService();
+            await twoFactor.sendTwoFactorCode(account.email);
 
-            res.status(200).json({ data: { user: this.publicAccount(account) } });
+            await new Promise<void>((resolve, reject) => {
+                req.session.regenerate((error) => (error ? reject(error) : resolve()));
+            });
+
+            req.session.pendingTwoFactor = {
+                email: account.email,
+                userId: account.id,
+                attempts: 0,
+            };
+
+            await new Promise<void>((resolve, reject) => {
+                req.session.save((error) => (error ? reject(error) : resolve()));
+            });
+
+            res.status(202).json({ data: { message: "Two-factor code sent" } });
         } catch (error) {
             next(this.mapAuthError(error));
         }
