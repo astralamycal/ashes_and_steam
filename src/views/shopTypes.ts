@@ -47,7 +47,5 @@ export type Purchase = {
     products: PurchaseLine[];
 };
 
-// GET /api/auth/me : pour l'instant seulement id et role, sans solde ni coordonnées.
-export type Me = {
-    user: { id: number; role: string; wallet?: string; username?: string; email?: string };
-};
+// GET /api/me : profil du compte connecté, le solde arrive en chaîne (Decimal Prisma).
+export type Me = { id: number; role: string; wallet: string; username: string; email: string };
