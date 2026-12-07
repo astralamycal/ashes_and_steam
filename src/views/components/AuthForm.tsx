@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { FieldErrors } from "../formErrors.ts";
-import { preventSubmit } from "../preventSubmit.ts";
 import Message from "./Message.tsx";
 
 export type FormResult = { fields?: FieldErrors; form?: string } | void;
 
 type AuthFormProps = {
     title: string;
-    // Sans `submit`, le formulaire reste statique.
-    submit?: (values: Record<string, string>) => Promise<FormResult>;
+    submit: (values: Record<string, string>) => Promise<FormResult>;
     children: ReactNode | ((state: { errors: FieldErrors; pending: boolean }) => ReactNode);
 };
 
@@ -25,7 +23,7 @@ export default function AuthForm({ title, submit, children }: AuthFormProps) {
 
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!submit || pending) return;
+        if (pending) return;
         const values = Object.fromEntries(
             [...new FormData(event.currentTarget)].map(([key, value]) => [key, String(value)]),
         );
@@ -40,12 +38,7 @@ export default function AuthForm({ title, submit, children }: AuthFormProps) {
     }
 
     return (
-        <form
-            ref={form}
-            className="auth-form"
-            onSubmit={submit ? onSubmit : preventSubmit}
-            noValidate
-        >
+        <form ref={form} className="auth-form" onSubmit={onSubmit} noValidate>
             <h2>{title}</h2>
             {formError && <Message variant="error">{formError}</Message>}
             {typeof children === "function" ? children({ errors, pending }) : children}
