@@ -10,6 +10,7 @@ import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
 import ErrorPage, { RouteErrorPage } from "./pages/ErrorPage";
 import InvoicePage from "./pages/InvoicePage";
+import LegalPage from "./pages/LegalPage";
 import LoginPage from "./pages/LoginPage";
 import OrderConfirmedPage from "./pages/OrderConfirmedPage";
 import ProductPage from "./pages/ProductPage";
@@ -106,6 +107,11 @@ const router = createBrowserRouter([
                         path: "admin",
                         handle: { title: "Administration" },
                         element: <AdminDashboardPage />,
+                    },
+                    {
+                        path: "legal",
+                        handle: { title: "Mentions légales" },
+                        element: <LegalPage />,
                     },
                     { path: "*", element: <ErrorPage /> },
                 ],
