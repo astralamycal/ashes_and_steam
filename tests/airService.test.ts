@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Type } from "../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../generated/prisma/enums.ts";
 import { AirService } from "../src/services/AirService.ts";
 
 test("air service starts normal, triggers manual red alert, broadcasts, and clears", async () => {
-    const logged: { type: Type; message: string; userId?: number }[] = [];
+    const logged: {
+        type: Type;
+        message: string;
+        category: LogCategory;
+        userId?: number;
+    }[] = [];
     const broadcasts: { room: string; type: string; alert: boolean }[] = [];
 
     const service = new AirService(
         {
-            logEvent: async (type, message, options = {}) => {
-                logged.push({ type, message, userId: options.userId });
+            logEvent: async (type, message, category, options = {}) => {
+                logged.push({ type, message, category, userId: options.userId });
                 return undefined;
             },
         },
@@ -33,8 +38,18 @@ test("air service starts normal, triggers manual red alert, broadcasts, and clea
     assert.equal(cleared.level, 38);
 
     assert.deepEqual(logged, [
-        { type: Type.WARNING, message: "Air toxicity red alert triggered", userId: 3 },
-        { type: Type.INFO, message: "Air toxicity alert cleared", userId: 3 },
+        {
+            type: Type.WARNING,
+            message: "Air toxicity red alert triggered",
+            category: LogCategory.ALERT,
+            userId: 3,
+        },
+        {
+            type: Type.INFO,
+            message: "Air toxicity alert cleared",
+            category: LogCategory.ALERT,
+            userId: 3,
+        },
     ]);
     assert.deepEqual(broadcasts, [
         { room: "public", type: "air_quality", alert: true },

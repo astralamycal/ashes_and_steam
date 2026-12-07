@@ -1,4 +1,4 @@
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { AirAlertInput } from "../models/air.schema.ts";
 import { logEvent, type LogService } from "./LogService.ts";
 import { broadcast } from "./ws/Connection.ts";
@@ -55,6 +55,7 @@ export class AirService implements AirServiceContract {
         await this.logs.logEvent(
             status.alert ? Type.WARNING : Type.INFO,
             status.alert ? "Air toxicity red alert triggered" : "Air toxicity alert cleared",
+            LogCategory.ALERT,
             actorId === undefined ? {} : { userId: actorId },
         );
 

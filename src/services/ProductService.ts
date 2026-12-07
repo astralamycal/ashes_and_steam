@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
@@ -216,7 +216,7 @@ export class ProductService implements ProductServiceContract {
             throw this.mapDatabaseError(error);
         }
         if (input.unit_price !== undefined) {
-            await logEvent(Type.INFO, "Product price changed");
+            await logEvent(Type.INFO, "Product price changed", LogCategory.MARKET);
         }
         return product;
     }

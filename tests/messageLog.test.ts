@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { LogCategory } from "../generated/prisma/enums.ts";
 import { LogService } from "../src/services/LogService.ts";
 import { MessageService, MessageServiceError } from "../src/services/MessageService.ts";
 
@@ -63,6 +64,7 @@ test("log retrieval treats all rows as public without a stored flag and paginate
             create: async ({ data }) => ({
                 id: 1,
                 type: data.type,
+                category: data.category ?? LogCategory.SURVIVOR,
                 message: data.message,
                 user_id: data.user_id ?? null,
                 created_at: new Date("2026-01-01T00:00:00Z"),
@@ -73,6 +75,7 @@ test("log retrieval treats all rows as public without a stored flag and paginate
                     {
                         id: 3,
                         type: "INFO",
+                        category: LogCategory.SURVIVOR,
                         message: "System started",
                         user_id: null,
                         created_at: new Date("2026-01-01T00:00:00Z"),
@@ -90,6 +93,7 @@ test("log retrieval treats all rows as public without a stored flag and paginate
             {
                 id: 3,
                 type: "INFO",
+                category: LogCategory.SURVIVOR,
                 message: "System started",
                 userId: null,
                 createdAt: new Date("2026-01-01T00:00:00Z"),
