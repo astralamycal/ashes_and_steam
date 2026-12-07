@@ -109,8 +109,6 @@ const mailTestBody = z
     })
     .strict();
 
-const verifyTwoFactorBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
-
 export class API {
     readonly router: ReturnType<typeof Router>;
 
