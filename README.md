@@ -3,6 +3,7 @@
 Application web fullstack pour la zone franche de **Cendres et Vapeur**, développée en **Node.js**, **React** et **PostgreSQL** via **Prisma**[cite: 1, 2, 4].
 
 ## Livrables
+
 - Ce repository avec instructions: https://github.com/astralamycal/ashes_and_steam
 - Maquette Figma: http://figma.com/design/9kFLQzKZyjeMLdTNLZqldE/Ashes-n--Steam?node-id=265-2812
 - Lien du Trello: https://trello.com/b/6UutLkVZ/ashes-and-steam
