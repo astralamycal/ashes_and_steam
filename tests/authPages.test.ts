@@ -40,7 +40,7 @@ test("the 2FA page expects 6 digits and blocks resending at first", () => {
 
     assert.match(input(html, "code"), /pattern="\[0-9\]\{6\}"/);
     assert.match(input(html, "code"), /class="field-control auth-code"/);
-    assert.match(html, /<button[^>]*disabled=""[^>]*>Resend in 0:45/);
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Renvoyer dans 0:45/);
     assert.match(html, /aria-current="step">Code par e-mail/);
 });
 
