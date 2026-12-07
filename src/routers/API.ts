@@ -116,8 +116,19 @@ export class API {
         const router = Router();
         const mailer = services.mailer ?? new MailService();
         const twoFactorGenerator = new TwoFactorGenerator(mailer);
-        const twoFactorService =
-            services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
+        let defaultTwoFactorService: TwoFactorService | undefined;
+        const getDefaultTwoFactorService = (): TwoFactorService => {
+            if (!defaultTwoFactorService) {
+                defaultTwoFactorService = new TwoFactorService(undefined, twoFactorGenerator);
+            }
+            return defaultTwoFactorService;
+        };
+        const twoFactorService = services.twoFactor ?? {
+            sendTwoFactorCode: (email: string) =>
+                getDefaultTwoFactorService().sendTwoFactorCode(email),
+            verifyTwoFactorCode: (email: string, value: string) =>
+                getDefaultTwoFactorService().verifyTwoFactorCode(email, value),
+        };
         const auth = new AuthController({ ...services, twoFactor: twoFactorService });
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
