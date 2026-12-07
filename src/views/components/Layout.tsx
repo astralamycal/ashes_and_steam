@@ -13,6 +13,7 @@ import type { Role } from "./sidebarItems.ts";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
+    // const [role, setRole] = useState<Role>("Admin");
     const [hasAuthError, setHasAuthError] = useState(false);
     const [cartCount, setCartCount] = useState(0);
     // Tant que la session est inconnue, le rôle « Guest » par défaut ferait rediriger un connecté.

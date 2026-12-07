@@ -45,6 +45,7 @@ test("the header gives an editor the cart, wallet, and profile", () => {
     assert.match(editor, /128 Cu/);
     assert.match(editor, /My profile/);
     assert.match(editor, /href="\/cart"/);
+    assert.match(editor, /aria-label="Cart, 0 items"/);
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
