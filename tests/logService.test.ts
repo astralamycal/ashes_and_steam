@@ -74,6 +74,8 @@ test("public-message validation rejects codes, passwords, and IP addresses", () 
     assert.equal(isSafePublicLogMessage("Password reset requested"), false);
     assert.equal(isSafePublicLogMessage("Connection from 192.168.1.25"), false);
     assert.equal(isSafePublicLogMessage("The colony event begins tonight"), true);
+    assert.equal(isSafePublicLogMessage("Code 2FA refusé"), true);
+    assert.equal(isSafePublicLogMessage("Code 2FA refusé: 123456"), false);
 });
 
 test("getLogs marks every row public", async () => {

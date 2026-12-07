@@ -11,11 +11,12 @@ const codeHash = createHmac("sha256", secret).update(codeValue).digest("hex");
 function createService(
     updateCount: { value: number },
     findCount: { value: number } = { value: 0 },
+    expiration = new Date(Date.now() + 60_000),
 ) {
     const code = {
         id: 7,
         codeHash,
-        expiration: new Date(Date.now() + 60_000),
+        expiration,
         usedAt: null,
     };
     const db = {
@@ -66,6 +67,29 @@ test("verification rejects an incorrect code without consuming it", async () => 
             "user@example.com",
             "654321",
         );
+        assert.equal(valid, false);
+        assert.equal(updateCount.value, 0);
+    } finally {
+        if (previousSecret === undefined) {
+            delete process.env.TWO_FACTOR_HMAC_SECRET;
+        } else {
+            process.env.TWO_FACTOR_HMAC_SECRET = previousSecret;
+        }
+    }
+});
+
+test("verification rejects an expired code without consuming it", async () => {
+    const previousSecret = process.env.TWO_FACTOR_HMAC_SECRET;
+    process.env.TWO_FACTOR_HMAC_SECRET = secret;
+    const updateCount = { value: 0 };
+
+    try {
+        const valid = await createService(
+            updateCount,
+            undefined,
+            new Date(Date.now() - 1),
+        ).verifyTwoFactorCode("expired-code@example.com", codeValue);
+
         assert.equal(valid, false);
         assert.equal(updateCount.value, 0);
     } finally {

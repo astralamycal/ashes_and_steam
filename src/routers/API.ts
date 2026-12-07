@@ -53,7 +53,7 @@ import type { VoteServiceContract } from "../services/VoteService.ts";
 
 export interface ApiServices extends AuthControllerServices, CartControllerServices {
     mailer?: Pick<MailService, "testConnection" | "sendMail">;
-    twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode">;
+    twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode" | "verifyTwoFactorCode">;
     messages?: MessageServiceContract;
     logs?: LogServiceContract;
     products?: ProductServiceContract;
@@ -100,6 +100,8 @@ const mailTestBody = z
     })
     .strict();
 
+const verifyTwoFactorBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
+
 export class API {
     readonly router: ReturnType<typeof Router>;
 
@@ -130,6 +132,7 @@ export class API {
 
         router.post("/auth/register", validateBody(registerSchema), auth.register);
         router.post("/auth/login", validateBody(loginBody), auth.login);
+        router.post("/auth/verify", validateBody(verifyTwoFactorBody), auth.verifyTwoFactor);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
 
