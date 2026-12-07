@@ -30,8 +30,10 @@ export interface AuthControllerServices {
         saveUsertoDB(input: UserInput): Promise<Account>;
     };
     login?: {
-        validateUser(input: LoginInput): Promise<Account>;
+        validateUser(input: LoginInput, options?: { recordSuccess?: boolean }): Promise<Account>;
         findUserById(id: number): Promise<Account | null>;
+        recordSuccessfulLogin(userId: number): Promise<void>;
+        recordRejectedTwoFactorCode(userId: number): Promise<void>;
     };
     twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode" | "verifyTwoFactorCode">;
 }
@@ -54,7 +56,9 @@ export class AuthController {
     login: RequestHandler = async (req, res, next) => {
         try {
             const login = this.services.login ?? new Login();
-            const account = await login.validateUser(req.body as LoginInput);
+            const account = await login.validateUser(req.body as LoginInput, {
+                recordSuccess: false,
+            });
             const twoFactor = this.services.twoFactor ?? new TwoFactorService();
             await twoFactor.sendTwoFactorCode(account.email);
 
@@ -98,6 +102,8 @@ export class AuthController {
             const valid = await twoFactor.verifyTwoFactorCode(pending.email, code);
 
             if (!valid) {
+                const login = this.services.login ?? new Login();
+                await login.recordRejectedTwoFactorCode(pending.userId);
                 pending.attempts += 1;
                 const attemptsExhausted = pending.attempts >= 5;
                 if (attemptsExhausted) {
@@ -126,6 +132,7 @@ export class AuthController {
             }
 
             await this.startSession(req, account);
+            await login.recordSuccessfulLogin(account.id);
             res.status(200).json({ data: { user: this.publicAccount(account) } });
         } catch (error) {
             next(this.mapAuthError(error));

@@ -31,6 +31,7 @@ const testProduct = {
 let registeredInput: UserInput | undefined;
 let createdMessageSenderId: number | undefined;
 let twoFactorAcceptCode = true;
+const authLogEntries: Array<{ type: string; message: string; userId: number }> = [];
 const app = createApp({
     sessionStore: new session.MemoryStore(),
     sessionSecret: "test-session-secret",
@@ -95,6 +96,12 @@ const app = createApp({
                     };
                 }
                 return null;
+            },
+            recordSuccessfulLogin: async (userId: number) => {
+                authLogEntries.push({ type: "INFO", message: "Successful login", userId });
+            },
+            recordRejectedTwoFactorCode: async (userId: number) => {
+                authLogEntries.push({ type: "WARNING", message: "Code 2FA refusé", userId });
             },
         },
         twoFactor: {
@@ -594,6 +601,7 @@ test("registration accepts promo_code_id and rejects the camelCase alias", async
 });
 
 test("login starts a session and logout invalidates it", async () => {
+    authLogEntries.length = 0;
     const login = await fetch(`${baseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -603,6 +611,7 @@ test("login starts a session and logout invalidates it", async () => {
         }),
     });
     assert.equal(login.status, 202);
+    assert.deepEqual(authLogEntries, []);
     const pendingCookie = sessionCookie(login);
 
     const pendingCurrentUser = await fetch(`${baseUrl}/api/auth/me`, {
@@ -616,7 +625,15 @@ test("login starts a session and logout invalidates it", async () => {
         body: JSON.stringify({ code: "123456" }),
     });
     assert.equal(verification.status, 200);
+    assert.deepEqual(authLogEntries, [
+        { type: "INFO", message: "Successful login", userId: account.id },
+    ]);
     const cookie = sessionCookie(verification);
+
+    const authenticatedCurrentUser = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: { cookie },
+    });
+    assert.equal(authenticatedCurrentUser.status, 200);
 
     const logout = await fetch(`${baseUrl}/api/auth/logout`, {
         method: "POST",
@@ -664,6 +681,7 @@ test("2FA verification requires a pending session", async () => {
 
 test("2FA verification clears the pending session after five failed attempts", async () => {
     twoFactorAcceptCode = false;
+    authLogEntries.length = 0;
     try {
         const pending = await fetch(`${baseUrl}/api/auth/login`, {
             method: "POST",
@@ -691,6 +709,17 @@ test("2FA verification clears the pending session after five failed attempts", a
         });
         assert.equal(retry.status, 401);
         assert.equal((await retry.json()).error.code, "TWO_FACTOR_REQUIRED");
+        assert.deepEqual(
+            authLogEntries,
+            Array.from({ length: 5 }, () => ({
+                type: "WARNING",
+                message: "Code 2FA refusé",
+                userId: account.id,
+            })),
+        );
+        const serializedLogs = JSON.stringify(authLogEntries);
+        assert.equal(serializedLogs.includes(account.email), false);
+        assert.equal(serializedLogs.includes("654321"), false);
     } finally {
         twoFactorAcceptCode = true;
     }

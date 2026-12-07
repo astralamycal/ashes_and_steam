@@ -57,6 +57,10 @@ export class LogServiceError extends Error {
 }
 
 export function isSafePublicLogMessage(message: string): boolean {
+    if (message.trim().toLowerCase() === "code 2fa refusé") {
+        return true;
+    }
+
     const sensitivePatterns = [
         /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
         /\b(?:password|passwd|passphrase|mot de passe|2fa|otp)\b/i,

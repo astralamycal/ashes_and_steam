@@ -28,7 +28,7 @@ export class Login {
         private readonly accessLogs?: Pick<LogService, "logEvent">,
     ) {}
 
-    async validateUser(input: LoginInput) {
+    async validateUser(input: LoginInput, options: { recordSuccess?: boolean } = {}) {
         if (!input || typeof input.email !== "string" || typeof input.password !== "string") {
             throw new InvalidLoginInputError();
         }
@@ -61,7 +61,9 @@ export class Login {
                 throw new InvalidCredentialsError();
             }
 
-            await this.recordLoginAttempt(true, user.id);
+            if (options.recordSuccess !== false) {
+                await this.recordLoginAttempt(true, user.id);
+            }
             return user;
         } catch (error) {
             if (error instanceof InvalidCredentialsError) {
@@ -79,16 +81,28 @@ export class Login {
         });
     }
 
+    async recordSuccessfulLogin(userId: number): Promise<void> {
+        await this.recordLoginAttempt(true, userId);
+    }
+
+    async recordRejectedTwoFactorCode(userId: number): Promise<void> {
+        await this.recordAccessLog(Type.WARNING, "Code 2FA refusé", userId);
+    }
+
     private async recordLoginAttempt(success: boolean, userId?: number): Promise<void> {
+        await this.recordAccessLog(
+            success ? Type.INFO : Type.WARNING,
+            success ? "Successful login" : "Failed login",
+            userId,
+        );
+    }
+
+    private async recordAccessLog(type: Type, message: string, userId?: number): Promise<void> {
         try {
             const accessLogs = this.accessLogs ?? new LogService(this.db);
-            await accessLogs.logEvent(
-                success ? Type.INFO : Type.WARNING,
-                success ? "Successful login" : "Failed login",
-                userId === undefined ? {} : { userId },
-            );
+            await accessLogs.logEvent(type, message, userId === undefined ? {} : { userId });
         } catch (error) {
-            console.error("Failed to record login attempt", error);
+            console.error("Failed to record authentication event", error);
         }
     }
 }
