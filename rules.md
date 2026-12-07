@@ -49,8 +49,14 @@
 5.  Refuser les tests qui passent sans rien vérifier.
 6.  Demander de petites modifications relisibles, jamais « fais tout le module ».
 
-### Commits
+### Git, branches, commits et versions
 
-1.  Suivre Conventional Commits : feat: pour une nouveauté, fix: pour une correction, en minuscules.
-2.  Une seule intention par commit, décrite précisément : fix: reject expired 2FA code, jamais fix: bugs.
-3.  Version : fix augmente le patch, feat le minor, une rupture de compatibilité le major.
+1.  Documenter et maintenir dans le `README.md` : le nommage des branches, le principe d'une branche par carte, la relecture des pull requests par un autre membre, le format des commits et le versioning `Majeur.mineur.correctif` (SemVer).
+2.  Créer une branche dédiée par carte/tâche en suivant le préfixe adapté : `feat/...`, `fix/...`, `chore/...`, `test/...` (ex. `feat/auth-2fa`, `fix/expired-2fa-check`).
+3.  Ouvrir une pull request pour fusionner et faire relire le code par un autre membre de l'équipe avant merge, afin d'éviter les conflits et d'identifier clairement l'auteur de chaque contribution pour la soutenance.
+4.  Suivre Conventional Commits en minuscules avec les types autorisés : `feat:`, `fix:`, `chore:`, `test:`, `docs:`.
+5.  Garder une seule intention par commit et écrire un message précis :
+    - Exemple `feat:` : `feat: add two-factor code verification on login`
+    - Exemple `fix:` : `fix: reject expired 2FA code` (jamais `fix: bugs`)
+6.  Appliquer le versioning `Majeur.mineur.correctif` : incrémenter `correctif` (patch) pour un `fix:`, `mineur` (minor) pour une nouvelle `feat:` rétrocompatible, et `Majeur` (major) lors d'une rupture de compatibilité.
+7.  Poser un tag Git annoté à chaque jalon validé (ex. `git tag -a v0.1.0 -m "Jalon 1 : authentification"` puis `git push --tags`).

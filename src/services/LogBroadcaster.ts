@@ -1,23 +1,16 @@
-import type { Log } from "../../generated/prisma/client.ts";
-import { LogService, type AddLogInput } from "./ws/LogService.ts";
-import { sendToRoom } from "./ws/Connection.ts";
+import { type AddLogInput, LogService } from "./LogService.ts";
+
+export type { AddLogInput } from "./LogService.ts";
 
 export class LogBroadcaster {
-    constructor(private readonly logs: LogService = new LogService()) {}
+    constructor(private readonly logs: Pick<LogService, "logEvent"> = new LogService()) {}
 
-    async logEvent(input: AddLogInput): Promise<Log> {
-        const saved = await this.logs.addLog(input);
-
-        sendToRoom("public", {
-            type: "log",
-            log: {
-                id: saved.id,
-                type: saved.type,
-                message: saved.message,
-                created_at: saved.created_at,
-            },
-        });
-
-        return saved;
+    logEvent(input: AddLogInput) {
+        return this.logs.logEvent(
+            input.type,
+            input.message,
+            input.category,
+            input.user_id === undefined ? {} : { userId: input.user_id },
+        );
     }
 }

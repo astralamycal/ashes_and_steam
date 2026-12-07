@@ -2,7 +2,7 @@ import type { Request, RequestHandler } from "express";
 import type { ShiftNoteInput, UpdateShiftNoteInput } from "../models/entry.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { EntryService, type EntryServiceContract } from "../services/EntryService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class EntryController {
     private service?: EntryServiceContract;

@@ -6,8 +6,29 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Share Tech Mono";
+    src: url("../fonts/ShareTechMono-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Silkscreen";
+    src: url("../fonts/Silkscreen-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "VT323";
+    src: url("../fonts/VT323-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
 :root {
-    --color-bg: #0b1a13;
+    --color-bg: #06100b;
     --color-surface: #1f2a22;
     --color-surface-screen: #2f3a2e;
     --color-border: #6e7a5a;
@@ -15,9 +36,10 @@
     --color-button: #e9cf8a;
     --color-link: #e9cf8a;
     --color-hover: #c9a24a;
-    --color-focus: #c9a24a;
 
-    --font-ui: Inter, system-ui, sans-serif;
-    --font-content: "Kyiv Type Serif", Georgia, serif;
+    --font-title: "VT323", system-ui, sans-serif;
+    --font-content: "Share Tech Mono", system-ui, serif;
+    --font-info: "Silkscreen", system-ui, sans-serif;
     --font-content-weight: 400;
+    --font-content-size: 13px;
 }

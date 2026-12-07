@@ -7,6 +7,13 @@ interface AttemptWindow {
     expiresAt: number;
 }
 
+export class TwoFactorCodeUnavailableError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "TwoFactorCodeUnavailableError";
+    }
+}
+
 export class TwoFactorService {
     private static readonly maxAttempts = 5;
     private static readonly attemptWindowMs = 5 * 60 * 1000;
@@ -43,7 +50,16 @@ export class TwoFactorService {
             return false;
         }
 
-        const code = await this.findUsableCode(email);
+        let code: Awaited<ReturnType<TwoFactorService["findUsableCode"]>>;
+        try {
+            code = await this.findUsableCode(email);
+        } catch (error) {
+            if (error instanceof TwoFactorCodeUnavailableError) {
+                this.recordFailedAttempt(attemptKey);
+                return false;
+            }
+            throw error;
+        }
         const expectedHash = Buffer.from(code.codeHash, "hex");
         const suppliedHash = Buffer.from(this.generator.hashCode(value), "hex");
 
@@ -61,7 +77,7 @@ export class TwoFactorService {
                 usedAt: null,
                 expiration: { gt: new Date() },
             },
-            data: { usedAt: new Date() },
+            data: { usedAt: new Date(), enabled: true },
         });
 
         if (result.count === 1) {
@@ -118,13 +134,13 @@ export class TwoFactorService {
         });
 
         if (!code) {
-            throw new Error("No 2FA code found for this user");
+            throw new TwoFactorCodeUnavailableError("No 2FA code found for this user");
         }
         if (code.expiration.getTime() < Date.now()) {
-            throw new Error("2FA code has expired");
+            throw new TwoFactorCodeUnavailableError("2FA code has expired");
         }
         if (code.usedAt) {
-            throw new Error("2FA code has already been used");
+            throw new TwoFactorCodeUnavailableError("2FA code has already been used");
         }
 
         return code;

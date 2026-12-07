@@ -4,7 +4,7 @@ import {
     ProductLikeService,
     type ProductLikeServiceContract,
 } from "../services/ProductLikeService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class ProductLikeController {
     private service?: ProductLikeServiceContract;

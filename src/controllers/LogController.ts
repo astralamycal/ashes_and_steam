@@ -1,5 +1,7 @@
 import type { RequestHandler } from "express";
+import { paginationQuerySchema } from "../models/common.schema.ts";
 import { LogService, type LogServiceContract } from "../services/LogService.ts";
+import { parseQuery } from "./HelperController.ts";
 
 export class LogController {
     private service?: LogServiceContract;
@@ -8,9 +10,10 @@ export class LogController {
         this.service = service;
     }
 
-    get: RequestHandler = async (_req, res, next) => {
+    get: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().getLogs() });
+            const query = parseQuery(paginationQuerySchema, req.query);
+            res.status(200).json({ data: await this.getService().getLogs(query) });
         } catch (error) {
             next(error);
         }

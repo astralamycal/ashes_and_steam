@@ -1,0 +1,47 @@
+/* Impression de la facture : seul le document reste, en noir sur blanc. */
+@media print {
+    .layout-header,
+    .layout-sidebar,
+    .layout-footer,
+    .alert-banner,
+    .skip-link,
+    .invoice-actions,
+    .invoice-page > h1 {
+        display: none !important;
+    }
+
+    #root {
+        background: #fff;
+        color: #000;
+    }
+
+    .layout,
+    .layout-row,
+    .layout-body,
+    .layout-main {
+        display: block;
+        background: #fff;
+        padding: 0;
+        margin: 0;
+    }
+
+    .invoice-page,
+    .invoice {
+        background: #fff;
+        color: #000;
+        border: none;
+        font-family: system-ui, sans-serif;
+    }
+
+    .invoice table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .invoice th,
+    .invoice td {
+        border-bottom: 1px solid #000;
+        text-align: left;
+        padding: 4px 8px;
+    }
+}

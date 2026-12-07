@@ -1,14 +1,27 @@
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import Layout from "./components/Layout";
+import RoleGate from "./components/RoleGate";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
 import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import ContactPage from "./pages/ContactPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import EditorPage from "./pages/EditorPage";
-import ErrorPage from "./pages/ErrorPage";
+import ErrorPage, { RouteErrorPage } from "./pages/ErrorPage";
+import InvoicePage from "./pages/InvoicePage";
+import LegalPage from "./pages/LegalPage";
+import AdminEventsPage from "./pages/admin/AdminEventsPage";
+import AdminLogsPage from "./pages/admin/AdminLogsPage";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AdminPromoCodesPage from "./pages/admin/AdminPromoCodesPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import AdminVotesPage from "./pages/admin/AdminVotesPage";
 import LoginPage from "./pages/LoginPage";
+import OrderConfirmedPage from "./pages/OrderConfirmedPage";
+import ProductPage from "./pages/ProductPage";
 import ProfilePage from "./pages/ProfilePage";
 import PurchasesPage from "./pages/PurchasesPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -23,57 +36,138 @@ import VotesPage from "./pages/VotesPage";
 const router = createBrowserRouter([
     {
         element: <Layout />,
-        errorElement: <ErrorPage />,
+        errorElement: <RouteErrorPage />,
         children: [
             {
                 // Une page qui plante est remplacée sans faire disparaître le menu.
-                errorElement: <ErrorPage />,
+                errorElement: <RouteErrorPage />,
                 children: [
+                    { index: true, handle: { title: "Comptoir" }, element: <StorefrontPage /> },
+                    { path: "login", handle: { title: "Connexion" }, element: <LoginPage /> },
+                    {
+                        path: "register",
+                        handle: { title: "Inscription" },
+                        element: <RegisterPage />,
+                    },
                     { index: true, handle: { title: "Shop" }, element: <StorefrontPage /> },
-                    { path: "login", handle: { title: "Log in" }, element: <LoginPage /> },
-                    { path: "register", handle: { title: "Sign up" }, element: <RegisterPage /> },
+                    {
+                        path: "products/:id",
+                        handle: { title: "Article" },
+                        element: <ProductPage />,
+                    },
                     {
                         path: "verify",
-                        handle: { title: "Verification" },
+                        handle: { title: "Vérification" },
                         element: <TwoFactorPage />,
                     },
                     { path: "cart", handle: { title: "My cart" }, element: <CartPage /> },
+                    { path: "checkout", handle: { title: "Payment" }, element: <CheckoutPage /> },
+                    {
+                        path: "orders/:id/confirmed",
+                        handle: { title: "Order confirmed" },
+                        element: <OrderConfirmedPage />,
+                    },
+                    {
+                        path: "orders/:id/invoice",
+                        handle: { title: "Invoice" },
+                        element: <InvoicePage />,
+                    },
                     {
                         path: "rotation-calendar",
-                        handle: { title: "Rotation calendar" },
+                        handle: { title: "Calendrier de rotation" },
                         element: <RotationCalendarPage />,
                     },
                     {
                         path: "shadow-telegraph",
-                        handle: { title: "Shadow telegraph" },
+                        handle: { title: "Télégraphe" },
                         element: <ShadowTelegraphPage />,
                     },
                     {
                         path: "survivors",
-                        handle: { title: "Survivors journal" },
+                        handle: { title: "Journal" },
                         element: <SurvivorsPage />,
                     },
-                    { path: "contact", handle: { title: "Contact" }, element: <ContactPage /> },
-                    { path: "profile", handle: { title: "My profile" }, element: <ProfilePage /> },
+                    { path: "contact", handle: { title: "Nous écrire" }, element: <ContactPage /> },
+                    { path: "profile", handle: { title: "Mon profil" }, element: <ProfilePage /> },
                     {
                         path: "profile/edit",
-                        handle: { title: "Edit profile" },
+                        handle: { title: "Modifier le profil" },
                         element: <EditProfilePage />,
                     },
                     {
                         path: "profile/purchases",
-                        handle: { title: "My purchases" },
+                        handle: { title: "Mes achats" },
                         element: <PurchasesPage />,
                     },
                     { path: "votes", handle: { title: "Votes" }, element: <VotesPage /> },
-                    { path: "votes/:id", handle: { title: "Vote" }, element: <VotePage /> },
+                    {
+                        path: "votes/:id",
+                        handle: { title: "Détail du vote" },
+                        element: <VotePage />,
+                    },
                     {
                         path: "air-quality",
-                        handle: { title: "Air quality" },
+                        handle: { title: "Qualité de l'air" },
                         element: <AirQualityPage />,
                     },
-                    { path: "editor", handle: { title: "Editor panel" }, element: <EditorPage /> },
-                    { path: "admin", handle: { title: "Admin" }, element: <AdminDashboardPage /> },
+                    {
+                        path: "editor",
+                        element: <RoleGate roles={["Editor", "Admin"]} />,
+                        children: [
+                            { index: true, handle: { title: "Éditeur" }, element: <EditorPage /> },
+                        ],
+                    },
+                    {
+                        path: "admin",
+                        element: <RoleGate roles={["Admin"]} />,
+                        children: [
+                            {
+                                index: true,
+                                handle: { title: "Administration" },
+                                element: <AdminDashboardPage />,
+                            },
+                            {
+                                path: "users",
+                                handle: { title: "Utilisateurs" },
+                                element: <AdminUsersPage />,
+                            },
+                            {
+                                path: "products",
+                                handle: { title: "Articles" },
+                                element: <AdminProductsPage />,
+                            },
+                            {
+                                path: "orders",
+                                handle: { title: "Commandes" },
+                                element: <AdminOrdersPage />,
+                            },
+                            {
+                                path: "promo-codes",
+                                handle: { title: "Codes de réduction" },
+                                element: <AdminPromoCodesPage />,
+                            },
+                            {
+                                path: "votes/new",
+                                handle: { title: "Créer un vote" },
+                                element: <AdminVotesPage />,
+                            },
+                            {
+                                path: "events",
+                                handle: { title: "Événements" },
+                                element: <AdminEventsPage />,
+                            },
+                            {
+                                path: "logs",
+                                handle: { title: "Logs" },
+                                element: <AdminLogsPage />,
+                            },
+                        ],
+                    },
+                    {
+                        path: "legal",
+                        handle: { title: "Mentions légales" },
+                        element: <LegalPage />,
+                    },
                     { path: "*", element: <ErrorPage /> },
                 ],
             },

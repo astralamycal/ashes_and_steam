@@ -1,7 +1,10 @@
-type CopperRateIndicatorProps = {
-    rate: number;
-};
+import type { CopperValue } from "../shopTypes.ts";
+import { formatCopper, formatPercent } from "../money.ts";
 
-export default function CopperRateIndicator({ rate }: CopperRateIndicatorProps) {
-    return <p>Copper rate: {rate}</p>;
+export default function CopperRateIndicator({ value, trend }: CopperValue) {
+    return (
+        <p>
+            Cours du cuivre : {formatCopper(value)} ({formatPercent(Number(trend), 2)})
+        </p>
+    );
 }

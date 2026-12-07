@@ -33,6 +33,7 @@ CREATE TABLE "products" (
     "description" TEXT NOT NULL,
     "category_id" INTEGER NOT NULL,
     "unit_price" DECIMAL(10,2) NOT NULL,
+    "base_price" DECIMAL(10,2) NOT NULL,
     "stock" INTEGER NOT NULL,
     "image_url" TEXT NOT NULL,
     "like" INTEGER NOT NULL DEFAULT 0,

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { profile } from "../mocks/profile.ts";
+import { formatCopper } from "../money.ts";
 
 export default function ProfilePage() {
     return (
@@ -16,7 +17,7 @@ export default function ProfilePage() {
                 <dt>Role</dt>
                 <dd>{profile.role}</dd>
                 <dt>Copper balance</dt>
-                <dd className="profile-balance">{profile.wallet} copper</dd>
+                <dd className="profile-balance">{formatCopper(profile.wallet.toFixed(2))}</dd>
                 <dt>Two-factor authentication</dt>
                 <dd className="profile-two-factor">
                     {profile.twoFactorEnabled ? "Enabled" : "Disabled"}

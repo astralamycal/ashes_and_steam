@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Roles } from "../../generated/prisma/enums.ts";
 import { emailSchema } from "./common.schema.ts";
 
-const walletSchema = z.number().min(0).max(99_999_999.99).multipleOf(0.01);
+const walletSchema = z.number().nonnegative().max(99_999_999.99).multipleOf(0.01);
 
 export const createAdminUserSchema = z
     .object({

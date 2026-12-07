@@ -13,7 +13,7 @@ const render = (element: ReactElement) =>
 test("the profile shows the balance and links to its two sub-pages", () => {
     const html = render(createElement(ProfilePage));
 
-    assert.match(html, /128 copper/);
+    assert.match(html, /128 CPR/);
     assert.match(html, /href="\/profile\/edit"/);
     assert.match(html, /href="\/profile\/purchases"/);
 });

@@ -1,7 +1,10 @@
 import { Prisma } from "../../generated/prisma/client.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { logEvent } from "./LogService.ts";
+import type { AuthenticatedRole } from "../middlewares/auth.ts";
 
 const productSelect = {
     id: true,
@@ -18,66 +21,111 @@ const productSelect = {
 
 type ProductRecord = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
 
+const productPriceHistorySelect = {
+    id: true,
+    price: true,
+    created_at: true,
+} as const;
+
+type ProductPriceHistoryRecord = Prisma.ProductPriceGetPayload<{
+    select: typeof productPriceHistorySelect;
+}>;
+
+export interface ProductPriceHistoryEntry {
+    id: number;
+    price: string;
+    createdAt: Date;
+}
+
 interface ProductOperations {
     product: {
         findMany(args: {
             orderBy: { id: "asc" };
             select: typeof productSelect;
+            where?: { productLikes: { some: { user_id: number } } };
         }): Promise<ProductRecord[]>;
-
         findUnique(args: {
             where: { id: number };
             select: typeof productSelect;
         }): Promise<ProductRecord | null>;
-
         create(args: {
-            data: CreateProductInput;
+            data: CreateProductInput & { base_price: number };
             select: typeof productSelect;
         }): Promise<ProductRecord>;
-
         update(args: {
             where: { id: number };
-            data: UpdateProductInput;
+            data: UpdateProductInput | { vue: { increment: number } };
             select: typeof productSelect;
         }): Promise<ProductRecord>;
-
         delete(args: {
             where: { id: number };
             select: typeof productSelect;
         }): Promise<ProductRecord>;
     };
-
     productPrice: {
         create(args: { data: { product_id: number; price: number } }): Promise<unknown>;
+        findMany(args: {
+            where: { product_id: number };
+            orderBy: { created_at: "asc" };
+            select: typeof productPriceHistorySelect;
+        }): Promise<ProductPriceHistoryRecord[]>;
     };
 }
 
 interface ProductDatabase extends ProductOperations {
     category: {
-        findUnique(args: { where: { id: number }; select: { id: true } }): Promise<{
-            id: number;
-        } | null>;
+        findUnique(args: {
+            where: { id: number };
+            select: { id: true };
+        }): Promise<{ id: number } | null>;
     };
-
     $transaction<T>(callback: (transaction: ProductOperations) => Promise<T>): Promise<T>;
 }
 
 export interface ProductServiceContract {
     listProducts(): Promise<ProductRecord[]>;
+    listLikedProducts(userId: number): Promise<ProductRecord[]>;
     getProduct(id: number): Promise<ProductRecord>;
+    getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]>;
     createProduct(input: CreateProductInput): Promise<ProductRecord>;
-    updateProduct(id: number, input: UpdateProductInput): Promise<ProductRecord>;
+    updateProduct(
+        id: number,
+        input: UpdateProductInput,
+        role: AuthenticatedRole,
+    ): Promise<ProductRecord>;
     deleteProduct(id: number): Promise<ProductRecord>;
 }
 
 export class ProductService implements ProductServiceContract {
-    constructor(private readonly db: ProductDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: ProductDatabase = getPrismaClient() as unknown as ProductDatabase,
+    ) {}
 
     listProducts(): Promise<ProductRecord[]> {
         return this.db.product.findMany({ orderBy: { id: "asc" }, select: productSelect });
     }
 
+    listLikedProducts(userId: number): Promise<ProductRecord[]> {
+        return this.db.product.findMany({
+            where: { productLikes: { some: { user_id: userId } } },
+            orderBy: { id: "asc" },
+            select: productSelect,
+        });
+    }
+
     async getProduct(id: number): Promise<ProductRecord> {
+        try {
+            return await this.db.product.update({
+                where: { id },
+                data: { vue: { increment: 1 } },
+                select: productSelect,
+            });
+        } catch (error) {
+            throw this.mapDatabaseError(error);
+        }
+    }
+
+    async getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]> {
         const product = await this.db.product.findUnique({
             where: { id },
             select: productSelect,
@@ -85,7 +133,16 @@ export class ProductService implements ProductServiceContract {
         if (!product) {
             throw new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
         }
-        return product;
+        const history = await this.db.productPrice.findMany({
+            where: { product_id: id },
+            orderBy: { created_at: "asc" },
+            select: productPriceHistorySelect,
+        });
+        return history.map((entry) => ({
+            id: entry.id,
+            price: entry.price.toFixed(2),
+            createdAt: entry.created_at,
+        }));
     }
 
     async createProduct(input: CreateProductInput): Promise<ProductRecord> {
@@ -100,7 +157,7 @@ export class ProductService implements ProductServiceContract {
         try {
             return await this.db.$transaction(async (transaction) => {
                 const product = await transaction.product.create({
-                    data: input,
+                    data: { ...input, base_price: input.unit_price },
                     select: productSelect,
                 });
                 await transaction.productPrice.create({
@@ -113,7 +170,23 @@ export class ProductService implements ProductServiceContract {
         }
     }
 
-    async updateProduct(id: number, input: UpdateProductInput): Promise<ProductRecord> {
+    async updateProduct(
+        id: number,
+        input: UpdateProductInput,
+        role: AuthenticatedRole,
+    ): Promise<ProductRecord> {
+        if (
+            role !== "Admin" &&
+            (role !== "Editor" ||
+                Object.keys(input).some((field) => field !== "unit_price" && field !== "stock"))
+        ) {
+            throw new ApiServiceError(
+                403,
+                "PRODUCT_UPDATE_FORBIDDEN",
+                "Editors may only update product price and stock",
+            );
+        }
+
         if (input.category_id !== undefined) {
             const category = await this.db.category.findUnique({
                 where: { id: input.category_id },
@@ -124,8 +197,9 @@ export class ProductService implements ProductServiceContract {
             }
         }
 
+        let product: ProductRecord;
         try {
-            return await this.db.$transaction(async (transaction) => {
+            product = await this.db.$transaction(async (transaction) => {
                 const product = await transaction.product.update({
                     where: { id },
                     data: input,
@@ -141,6 +215,10 @@ export class ProductService implements ProductServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
+        if (input.unit_price !== undefined) {
+            await logEvent(Type.INFO, "Product price changed", LogCategory.MARKET);
+        }
+        return product;
     }
 
     async deleteProduct(id: number): Promise<ProductRecord> {

@@ -40,6 +40,14 @@
 - `WARNING`
 - `ERROR`
 
+### LogCategory
+
+- `EVENT`
+- `MARKET`
+- `VOTE`
+- `ALERT`
+- `SURVIVOR`
+
 ### Status
 
 - `PENDING`
@@ -78,16 +86,16 @@
 
 ### transactions
 
-| Column              | PostgreSQL type | Constraints                         | References       | Notes                   |
-| ------------------- | --------------- | ----------------------------------- | ---------------- | ----------------------- |
-| `id`                | SERIAL          | PK                                  |                  |                         |
-| `user_id`           | INTEGER         | NOT NULL                            | `users.id`       |                         |
-| `total_price`       | NUMERIC(10,2)   | NOT NULL                            |                  |                         |
-| `discount_amount`   | NUMERIC(10,2)   | NOT NULL, default `0`               |                  | Applied discount amount |
-| `promo_code_id`     | INTEGER?        |                                     | `promo_codes.id` | Optional applied code   |
-| `status`            | Status          | NOT NULL, default `PENDING`         |                  |                         |
-| `stripe_session_id` | TEXT?           | UNIQUE                              |                  |                         |
-| `date`              | TIMESTAMP(3)    | NOT NULL, default current timestamp |                  |                         |
+| Column              | PostgreSQL type | Constraints                         | References       | Notes                                               |
+| ------------------- | --------------- | ----------------------------------- | ---------------- | --------------------------------------------------- |
+| `id`                | SERIAL          | PK                                  |                  |                                                     |
+| `user_id`           | INTEGER         | NOT NULL                            | `users.id`       |                                                     |
+| `total_price`       | NUMERIC(10,2)   | NOT NULL                            |                  |                                                     |
+| `discount_amount`   | NUMERIC(10,2)   | NOT NULL, default `0`               |                  | Fixed copper amount applied, capped at the subtotal |
+| `promo_code_id`     | INTEGER?        |                                     | `promo_codes.id` | Optional applied code                               |
+| `status`            | Status          | NOT NULL, default `PENDING`         |                  |                                                     |
+| `stripe_session_id` | TEXT?           | UNIQUE                              |                  |                                                     |
+| `date`              | TIMESTAMP(3)    | NOT NULL, default current timestamp |                  |                                                     |
 
 ### product_transactions
 
@@ -172,6 +180,10 @@
 | `expiration` | TIMESTAMP(3)    | NOT NULL                 |
 | `active`     | BOOLEAN         | NOT NULL, default `true` |
 
+`discount` is a fixed amount in copper, not a percentage. At checkout, the applied
+discount is capped at the transaction subtotal, and the resulting amount is stored
+in `transactions.discount_amount`.
+
 ### messages
 
 | Column        | PostgreSQL type | Constraints                         | References |
@@ -196,6 +208,7 @@
 | ------------ | --------------- | ----------------------------------- | ---------- |
 | `id`         | SERIAL          | PK                                  |            |
 | `type`       | Type            | NOT NULL                            |            |
+| `category`   | LogCategory     | NOT NULL, default `SURVIVOR`        |            |
 | `message`    | TEXT            | NOT NULL                            |            |
 | `user_id`    | INTEGER?        |                                     | `users.id` |
 | `created_at` | TIMESTAMP(3)    | NOT NULL, default current timestamp |            |
@@ -421,6 +434,7 @@ erDiagram
     logs {
         INTEGER id PK
         Type type
+        LogCategory category
         TEXT message
         INTEGER user_id FK
         TIMESTAMP created_at

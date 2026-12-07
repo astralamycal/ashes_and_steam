@@ -1,0 +1,45 @@
+.sidebar-heading {
+    text-transform: uppercase;
+}
+
+.layout-row {
+    display: flex;
+}
+
+.layout-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 176px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    align-items: center;
+    padding: 20px 10px;
+}
+
+.layout-sidebar nav {
+    width: 100%;
+}
+
+.sidebar-heading {
+    background-color: #2a3326;
+    padding: 4px 8px;
+    font-size: 1.2rem;
+    font-weight: normal;
+}
+
+.sidebar-link {
+    padding: 6px 3px;
+    font-family: var(--font-content);
+    color: var(--color-text);
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.sidebar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}

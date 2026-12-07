@@ -23,7 +23,7 @@ test("registration asks for an account, an optional promo code and consent", () 
     assert.ok(input(html, "promoCode"));
     assert.doesNotMatch(input(html, "promoCode"), /required/);
     assert.equal(input(html, "confirmPassword"), "");
-    assert.match(html, /Why register\?/);
+    assert.match(html, /Pourquoi s(&#x27;|')inscrire/);
 });
 
 test("login hides the password, marks the first step and links to registration", () => {
@@ -31,7 +31,7 @@ test("login hides the password, marks the first step and links to registration",
 
     assert.match(input(html, "password"), /type="password"/);
     assert.match(input(html, "remember"), /role="switch"/);
-    assert.match(html, /aria-current="step">Credentials/);
+    assert.match(html, /aria-current="step">Identifiants/);
     assert.match(html, /href="\/register"/);
 });
 
@@ -40,13 +40,13 @@ test("the 2FA page expects 6 digits and blocks resending at first", () => {
 
     assert.match(input(html, "code"), /pattern="\[0-9\]\{6\}"/);
     assert.match(input(html, "code"), /class="field-control auth-code"/);
-    assert.match(html, /<button[^>]*disabled=""[^>]*>Resend in 0:45/);
-    assert.match(html, /aria-current="step">E-mail code/);
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Renvoyer dans 0:45/);
+    assert.match(html, /aria-current="step">Code par e-mail/);
 });
 
 test("password strength grows with length and variety", () => {
-    assert.deepEqual(passwordStrength("Ab1"), { score: 0, label: "too short" });
-    assert.deepEqual(passwordStrength("abcdefgh"), { score: 1, label: "fair" });
-    assert.deepEqual(passwordStrength("Abcdefg1"), { score: 3, label: "good" });
-    assert.deepEqual(passwordStrength("Abcdefghijk1"), { score: 4, label: "strong" });
+    assert.deepEqual(passwordStrength("Ab1"), { score: 0, label: "trop court" });
+    assert.deepEqual(passwordStrength("abcdefgh"), { score: 1, label: "moyenne" });
+    assert.deepEqual(passwordStrength("Abcdefg1"), { score: 3, label: "bonne" });
+    assert.deepEqual(passwordStrength("Abcdefghijk1"), { score: 4, label: "forte" });
 });

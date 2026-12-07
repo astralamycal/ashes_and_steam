@@ -1,7 +1,9 @@
 import { Prisma } from "../../generated/prisma/client.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateEventInput, UpdateEventInput } from "../models/event.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { logEvent } from "./LogService.ts";
 
 const eventSelect = { id: true, title: true, type: true, date: true } as const;
 type EventRecord = Prisma.EventGetPayload<{ select: typeof eventSelect }>;
@@ -40,16 +42,19 @@ export class EventService implements EventServiceContract {
     }
 
     async createEvent(input: CreateEventInput): Promise<EventRecord> {
-        return this.db.event.create({
+        const event = await this.db.event.create({
             data: { ...input, date: new Date(input.date) },
             select: eventSelect,
         });
+        await logEvent(Type.INFO, "Colony event created", LogCategory.EVENT);
+        return event;
     }
 
     async updateEvent(id: number, input: UpdateEventInput): Promise<EventRecord> {
         const { date, ...data } = input;
+        let event: EventRecord;
         try {
-            return await this.db.event.update({
+            event = await this.db.event.update({
                 where: { id },
                 data: { ...data, ...(date === undefined ? {} : { date: new Date(date) }) },
                 select: eventSelect,
@@ -57,14 +62,19 @@ export class EventService implements EventServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
+        await logEvent(Type.INFO, "Colony event updated", LogCategory.EVENT);
+        return event;
     }
 
     async deleteEvent(id: number): Promise<EventRecord> {
+        let event: EventRecord;
         try {
-            return await this.db.event.delete({ where: { id }, select: eventSelect });
+            event = await this.db.event.delete({ where: { id }, select: eventSelect });
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
+        await logEvent(Type.INFO, "Colony event deleted", LogCategory.EVENT);
+        return event;
     }
 
     private mapDatabaseError(error: unknown): unknown {

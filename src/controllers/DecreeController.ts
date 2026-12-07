@@ -2,7 +2,7 @@ import type { Request, RequestHandler } from "express";
 import type { CreateDecreeInput, UpdateDecreeStatusInput } from "../models/decree.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { DecreeService, type DecreeServiceContract } from "../services/DecreeService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class DecreeController {
     private service?: DecreeServiceContract;
