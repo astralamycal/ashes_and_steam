@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import type { CreateEventInput, UpdateEventInput } from "../models/event.schema.ts";
 import { EventService, type EventServiceContract } from "../services/EventService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class EventController {
     private service?: EventServiceContract;

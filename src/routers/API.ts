@@ -2,18 +2,22 @@ import { Router } from "express";
 import { z } from "zod";
 import { AdminUserController } from "../controllers/AdminUserController.ts";
 import { AdminTransactionController } from "../controllers/AdminTransactionController.ts";
+import { AirController } from "../controllers/AirController.ts";
 import { AuthController, type AuthControllerServices } from "../controllers/AuthController.ts";
 import { CategoryController } from "../controllers/CategoryController.ts";
 import { CartController, type CartControllerServices } from "../controllers/CartController.ts";
+import { ContactController } from "../controllers/ContactController.ts";
 import { CopperValueController } from "../controllers/CopperValueController.ts";
 import { DecreeController } from "../controllers/DecreeController.ts";
 import { EntryController } from "../controllers/EntryController.ts";
 import { EventController } from "../controllers/EventController.ts";
 import { LogController } from "../controllers/LogController.ts";
+import { MeController } from "../controllers/MeController.ts";
 import { MessageController } from "../controllers/MessageController.ts";
 import { ProductController } from "../controllers/ProductController.ts";
 import { ProductLikeController } from "../controllers/ProductLikeController.ts";
 import { PromoCodeController } from "../controllers/PromoCodeController.ts";
+import { StripeController } from "../controllers/StripeController.ts";
 import { TransactionController } from "../controllers/TransactionController.ts";
 import { VoteController } from "../controllers/VoteController.ts";
 import { TwoFactorGenerator } from "../services/auth/TwoFactorGenerator.ts";
@@ -21,10 +25,14 @@ import { TwoFactorService } from "../services/auth/TwoFactorService.ts";
 import { MailService } from "../services/mailer/MailService.ts";
 import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
 import { createAdminUserSchema, updateAdminUserSchema } from "../models/adminUser.schema.ts";
+import { airAlertSchema } from "../models/air.schema.ts";
 import { createCategorySchema, updateCategorySchema } from "../models/category.schema.ts";
+import { contactSchema } from "../models/contact.schema.ts";
+import { createCopperValueSchema } from "../models/copperValue.schema.ts";
 import { createDecreeSchema, updateDecreeStatusSchema } from "../models/decree.schema.ts";
 import { shiftNoteSchema, updateShiftNoteSchema } from "../models/entry.schema.ts";
 import { createEventSchema, updateEventSchema } from "../models/event.schema.ts";
+import { deleteMeSchema, updateMeSchema } from "../models/me.schema.ts";
 import { createMessageSchema } from "../models/message.schema.ts";
 import { createProductSchema, updateProductSchema } from "../models/product.schema.ts";
 import {
@@ -32,13 +40,16 @@ import {
     updatePromoCodeSchema,
     validatePromoCodeSchema,
 } from "../models/promoCode.schema.ts";
+import { stripeCheckoutSchema } from "../models/stripe.schema.ts";
 import { checkoutSchema } from "../models/transaction.schema.ts";
 import { castVoteSchema } from "../models/vote.schema.ts";
 import { validateBody } from "../middlewares/validateBody.ts";
-import { registerSchema } from "../models/auth.schema.ts";
+import { loginSchema, registerSchema, verifyTwoFactorSchema } from "../models/auth.schema.ts";
 import type { AdminUserServiceContract } from "../services/AdminUserService.ts";
 import type { AdminTransactionServiceContract } from "../services/AdminTransactionService.ts";
+import type { AirServiceContract } from "../services/AirService.ts";
 import type { CategoryServiceContract } from "../services/CategoryService.ts";
+import { ContactService, type ContactServiceContract } from "../services/ContactService.ts";
 import type { CopperValueServiceContract } from "../services/CopperValueService.ts";
 import type { DecreeServiceContract } from "../services/DecreeService.ts";
 import type { EntryServiceContract } from "../services/EntryService.ts";
@@ -46,27 +57,36 @@ import type { EventServiceContract } from "../services/EventService.ts";
 import type { ProductServiceContract } from "../services/ProductService.ts";
 import type { ProductLikeServiceContract } from "../services/ProductLikeService.ts";
 import type { PromoCodeServiceContract } from "../services/PromoCodeService.ts";
+import type { StripeServiceContract } from "../services/StripeService.ts";
 import type { LogServiceContract } from "../services/LogService.ts";
+import type { MeServiceContract } from "../services/MeService.ts";
 import type { MessageServiceContract } from "../services/MessageService.ts";
 import type { TransactionServiceContract } from "../services/TransactionService.ts";
 import type { VoteServiceContract } from "../services/VoteService.ts";
 
 export interface ApiServices extends AuthControllerServices, CartControllerServices {
     mailer?: Pick<MailService, "testConnection" | "sendMail">;
-    twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode" | "verifyTwoFactorCode">;
+    twoFactor?: {
+        sendTwoFactorCode(email: string): Promise<void>;
+        verifyTwoFactorCode?(email: string, value: string): Promise<boolean>;
+    };
     messages?: MessageServiceContract;
     logs?: LogServiceContract;
+    me?: MeServiceContract;
     products?: ProductServiceContract;
     categories?: CategoryServiceContract;
+    contact?: ContactServiceContract;
     events?: EventServiceContract;
     promoCodes?: PromoCodeServiceContract;
     adminUsers?: AdminUserServiceContract;
     adminTransactions?: AdminTransactionServiceContract;
+    air?: AirServiceContract;
     decrees?: DecreeServiceContract;
     votes?: VoteServiceContract;
     entries?: EntryServiceContract;
     copperValues?: CopperValueServiceContract;
     productLikes?: ProductLikeServiceContract;
+    stripe?: StripeServiceContract;
     transactions?: TransactionServiceContract;
 }
 
@@ -83,24 +103,11 @@ const updateCartItemBody = z
     })
     .strict();
 
-const loginBody = z
-    .object({
-        email: z
-            .string()
-            .trim()
-            .email()
-            .transform((email) => email.toLowerCase()),
-        password: z.string().min(1),
-    })
-    .strict();
-
 const mailTestBody = z
     .object({
         to: z.string().trim().email(),
     })
     .strict();
-
-const verifyTwoFactorBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 
 export class API {
     readonly router: ReturnType<typeof Router>;
@@ -109,21 +116,38 @@ export class API {
         const router = Router();
         const mailer = services.mailer ?? new MailService();
         const twoFactorGenerator = new TwoFactorGenerator(mailer);
-        const auth = new AuthController(services);
+        let defaultTwoFactorService: TwoFactorService | undefined;
+        const getDefaultTwoFactorService = (): TwoFactorService => {
+            if (!defaultTwoFactorService) {
+                defaultTwoFactorService = new TwoFactorService(undefined, twoFactorGenerator);
+            }
+            return defaultTwoFactorService;
+        };
+        const twoFactorService = services.twoFactor ?? {
+            sendTwoFactorCode: (email: string) =>
+                getDefaultTwoFactorService().sendTwoFactorCode(email),
+            verifyTwoFactorCode: (email: string, value: string) =>
+                getDefaultTwoFactorService().verifyTwoFactorCode(email, value),
+        };
+        const auth = new AuthController({ ...services, twoFactor: twoFactorService });
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
         const logs = new LogController(services.logs);
+        const me = new MeController(services.me);
         const products = new ProductController(services.products);
         const categories = new CategoryController(services.categories);
+        const contact = new ContactController(services.contact ?? new ContactService(mailer));
         const events = new EventController(services.events);
         const promoCodes = new PromoCodeController(services.promoCodes);
         const adminUsers = new AdminUserController(services.adminUsers);
         const adminTransactions = new AdminTransactionController(services.adminTransactions);
+        const air = new AirController(services.air);
         const decrees = new DecreeController(services.decrees);
         const votes = new VoteController(services.votes);
         const entries = new EntryController(services.entries);
         const copperValues = new CopperValueController(services.copperValues);
         const productLikes = new ProductLikeController(services.productLikes);
+        const stripe = new StripeController(services.stripe);
         const transactions = new TransactionController(services.transactions);
 
         router.get("/health", (_req, res) => {
@@ -131,10 +155,16 @@ export class API {
         });
 
         router.post("/auth/register", validateBody(registerSchema), auth.register);
-        router.post("/auth/login", validateBody(loginBody), auth.login);
-        router.post("/auth/verify", validateBody(verifyTwoFactorBody), auth.verifyTwoFactor);
+        router.post("/auth/login", validateBody(loginSchema), auth.login);
+        router.post("/auth/verify", validateBody(verifyTwoFactorSchema), auth.verify);
+        router.post("/auth/resend", auth.resend);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
+        router.get("/me", requireAuthenticated, me.get);
+        router.post("/me/2fa", requireAuthenticated, me.sendCode);
+        router.patch("/me", requireAuthenticated, validateBody(updateMeSchema), me.update);
+        router.get("/me/export", requireAuthenticated, me.exportData);
+        router.delete("/me", requireAuthenticated, validateBody(deleteMeSchema), me.remove);
 
         if (process.env.NODE_ENV !== "production") {
             router.post("/test/mailer", validateBody(mailTestBody), async (req, res) => {
@@ -276,6 +306,13 @@ export class API {
             validateBody(checkoutSchema),
             transactions.checkout,
         );
+        router.post(
+            "/stripe/checkout",
+            requireAuthenticated,
+            validateBody(stripeCheckoutSchema),
+            stripe.createCheckout,
+        );
+        router.post("/stripe/webhook", stripe.webhook);
 
         router.get("/decrees", decrees.list);
         router.get("/decrees/:decreeId", decrees.get);
@@ -307,8 +344,17 @@ export class API {
             messages.create,
         );
         router.get("/logs", logs.get);
+        router.get("/air", air.get);
+        router.post("/air/alert", requireRole("Admin"), validateBody(airAlertSchema), air.setAlert);
+        router.post("/contact", validateBody(contactSchema), contact.send);
         router.get("/copper-values", copperValues.list);
         router.get("/copper-values/latest", copperValues.latest);
+        router.post(
+            "/copper-values",
+            requireRole("Admin"),
+            validateBody(createCopperValueSchema),
+            copperValues.create,
+        );
 
         this.router = router;
     }

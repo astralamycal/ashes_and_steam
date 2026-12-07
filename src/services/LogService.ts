@@ -18,8 +18,11 @@ interface LogDatabase {
         create(args: { data: Prisma.LogUncheckedCreateInput }): Promise<LogRecord>;
         findMany(args: {
             orderBy: { created_at: "desc" };
+            skip: number;
+            take: number;
             select: typeof logSelect;
         }): Promise<LogRecord[]>;
+        count(): Promise<number>;
     };
 }
 
@@ -42,7 +45,10 @@ export interface LogEntry {
 }
 
 export interface LogServiceContract {
-    getLogs(): Promise<LogEntry[]>;
+    getLogs(options?: {
+        offset: number;
+        limit: number;
+    }): Promise<{ logs: LogEntry[]; total: number }>;
 }
 
 export class LogServiceError extends Error {
@@ -115,24 +121,35 @@ export class LogService implements LogServiceContract {
         return this.logEvent(input.type, input.message, { userId: input.user_id });
     }
 
-    async getLogs(): Promise<LogEntry[]> {
+    async getLogs(
+        options: { offset: number; limit: number } = { offset: 0, limit: 50 },
+    ): Promise<{ logs: LogEntry[]; total: number }> {
         let logs: LogRecord[];
+        let total: number;
         try {
-            logs = await this.db.log.findMany({
-                orderBy: { created_at: "desc" },
-                select: logSelect,
-            });
+            [logs, total] = await Promise.all([
+                this.db.log.findMany({
+                    orderBy: { created_at: "desc" },
+                    skip: options.offset,
+                    take: options.limit,
+                    select: logSelect,
+                }),
+                this.db.log.count(),
+            ]);
         } catch (error) {
             throw new LogServiceError("DATABASE_ERROR", "Failed to fetch log entries", error);
         }
 
-        return logs.map(({ id, type, message, user_id, created_at }) => ({
-            id,
-            type,
-            message,
-            userId: user_id,
-            createdAt: created_at,
-        }));
+        return {
+            logs: logs.map(({ id, type, message, user_id, created_at }) => ({
+                id,
+                type,
+                message,
+                userId: user_id,
+                createdAt: created_at,
+            })),
+            total,
+        };
     }
 
     private validateLogEvent(type: Type, message: string, options: LogOptions): void {

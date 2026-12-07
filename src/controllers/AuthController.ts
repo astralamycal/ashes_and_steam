@@ -11,6 +11,7 @@ import {
     RegistrationConflictError,
     type UserInput,
 } from "../services/auth/RegisterService.ts";
+import type { VerifyTwoFactorInput } from "../models/auth.schema.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import {
@@ -25,6 +26,8 @@ interface Account {
     role: AuthenticatedRole;
 }
 
+const REMEMBER_ME_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 export interface AuthControllerServices {
     register?: {
         saveUsertoDB(input: UserInput): Promise<Account>;
@@ -35,7 +38,10 @@ export interface AuthControllerServices {
         recordSuccessfulLogin(userId: number): Promise<void>;
         recordRejectedTwoFactorCode(userId: number): Promise<void>;
     };
-    twoFactor?: Pick<TwoFactorService, "sendTwoFactorCode" | "verifyTwoFactorCode">;
+    twoFactor?: {
+        sendTwoFactorCode(email: string): Promise<void>;
+        verifyTwoFactorCode?(email: string, value: string): Promise<boolean>;
+    };
 }
 
 export class AuthController {
@@ -45,9 +51,9 @@ export class AuthController {
         try {
             const register = this.services.register ?? new Register();
             const account = await register.saveUsertoDB(req.body as UserInput);
-            await this.startSession(req, account);
+            const twoFactor = await this.startTwoFactorAuthentication(req, account, false);
 
-            res.status(201).json({ data: { user: this.publicAccount(account) } });
+            res.status(201).json({ data: twoFactor });
         } catch (error) {
             next(this.mapAuthError(error));
         }
@@ -55,41 +61,42 @@ export class AuthController {
 
     login: RequestHandler = async (req, res, next) => {
         try {
+            const body = req.body as LoginInput & { remember?: boolean };
             const login = this.services.login ?? new Login();
-            const account = await login.validateUser(req.body as LoginInput, {
-                recordSuccess: false,
-            });
-            const twoFactor = this.services.twoFactor ?? new TwoFactorService();
-            await twoFactor.sendTwoFactorCode(account.email);
+            const account = await login.validateUser(
+                {
+                    email: body.email,
+                    password: body.password,
+                },
+                { recordSuccess: false },
+            );
+            const twoFactor = await this.startTwoFactorAuthentication(
+                req,
+                account,
+                Boolean(body.remember),
+            );
 
-            await new Promise<void>((resolve, reject) => {
-                req.session.regenerate((error) => (error ? reject(error) : resolve()));
-            });
-
-            req.session.pendingTwoFactor = {
-                email: account.email,
-                userId: account.id,
-                attempts: 0,
-            };
-
-            await new Promise<void>((resolve, reject) => {
-                req.session.save((error) => (error ? reject(error) : resolve()));
-            });
-
-            res.status(202).json({ data: { message: "Two-factor code sent" } });
+            res.status(200).json({ data: twoFactor });
         } catch (error) {
             next(this.mapAuthError(error));
         }
     };
 
-    verifyTwoFactor: RequestHandler = async (req, res, next) => {
+    verify: RequestHandler = async (req, res, next) => {
         try {
             const pending = req.session.pendingTwoFactor;
             if (!pending) {
-                next(new ApiError(401, "TWO_FACTOR_REQUIRED", "No pending two-factor login"));
+                next(
+                    new ApiError(
+                        401,
+                        "TWO_FACTOR_REQUIRED",
+                        "No pending two-factor authentication session",
+                    ),
+                );
                 return;
             }
 
+            const { code } = req.body as VerifyTwoFactorInput;
             if (pending.attempts >= 5) {
                 delete req.session.pendingTwoFactor;
                 await this.saveSession(req);
@@ -97,10 +104,7 @@ export class AuthController {
                 return;
             }
 
-            const twoFactor = this.services.twoFactor ?? new TwoFactorService();
-            const { code } = req.body as { code: string };
-            const valid = await twoFactor.verifyTwoFactorCode(pending.email, code);
-
+            const valid = await this.verifyTwoFactorCode(pending.email, code);
             if (!valid) {
                 const login = this.services.login ?? new Login();
                 await login.recordRejectedTwoFactorCode(pending.userId);
@@ -131,9 +135,35 @@ export class AuthController {
                 return;
             }
 
-            await this.startSession(req, account);
+            await this.startSession(req, account, pending.remember);
             await login.recordSuccessfulLogin(account.id);
             res.status(200).json({ data: { user: this.publicAccount(account) } });
+        } catch (error) {
+            next(this.mapAuthError(error));
+        }
+    };
+
+    resend: RequestHandler = async (req, res, next) => {
+        try {
+            const pending = req.session.pendingTwoFactor;
+            if (!pending) {
+                next(
+                    new ApiError(
+                        401,
+                        "TWO_FACTOR_REQUIRED",
+                        "No pending two-factor authentication session",
+                    ),
+                );
+                return;
+            }
+
+            await this.getTwoFactorSender().sendTwoFactorCode(pending.email);
+            res.status(200).json({
+                data: {
+                    message: "Verification code resent",
+                    maskedEmail: this.maskEmail(pending.email),
+                },
+            });
         } catch (error) {
             next(this.mapAuthError(error));
         }
@@ -165,9 +195,33 @@ export class AuthController {
         });
     };
 
+    private async startPendingTwoFactorSession(
+        req: Parameters<RequestHandler>[0],
+        account: Account,
+        remember: boolean,
+    ): Promise<void> {
+        await new Promise<void>((resolve, reject) => {
+            req.session.regenerate((error) => (error ? reject(error) : resolve()));
+        });
+
+        req.session.pendingTwoFactor = {
+            userId: account.id,
+            email: account.email,
+            username: account.username,
+            role: account.role,
+            remember,
+            attempts: 0,
+        };
+
+        await new Promise<void>((resolve, reject) => {
+            req.session.save((error) => (error ? reject(error) : resolve()));
+        });
+    }
+
     private async startSession(
         req: Parameters<RequestHandler>[0],
         account: Account,
+        remember = false,
     ): Promise<void> {
         await new Promise<void>((resolve, reject) => {
             req.session.regenerate((error) => (error ? reject(error) : resolve()));
@@ -177,6 +231,9 @@ export class AuthController {
             id: account.id,
             role: account.role,
         };
+        if (remember && req.session.cookie) {
+            req.session.cookie.maxAge = REMEMBER_ME_MAX_AGE_MS;
+        }
 
         await this.saveSession(req);
     }
@@ -185,6 +242,48 @@ export class AuthController {
         await new Promise<void>((resolve, reject) => {
             req.session.save((error) => (error ? reject(error) : resolve()));
         });
+    }
+
+    private getTwoFactorSender() {
+        return this.services.twoFactor ?? new TwoFactorService();
+    }
+
+    private async startTwoFactorAuthentication(
+        req: Parameters<RequestHandler>[0],
+        account: Account,
+        remember: boolean,
+    ): Promise<{ requiresTwoFactor: true; maskedEmail: string }> {
+        await this.getTwoFactorSender().sendTwoFactorCode(account.email);
+        await this.startPendingTwoFactorSession(req, account, remember);
+        return { requiresTwoFactor: true, maskedEmail: this.maskEmail(account.email) };
+    }
+
+    private async verifyTwoFactorCode(email: string, code: string): Promise<boolean> {
+        try {
+            const verifier = this.services.twoFactor?.verifyTwoFactorCode;
+            if (verifier) {
+                return await verifier.call(this.services.twoFactor, email, code);
+            }
+            return await new TwoFactorService().verifyTwoFactorCode(email, code);
+        } catch (error) {
+            if (
+                error instanceof Error &&
+                (error.message === "No 2FA code found for this user" ||
+                    error.message === "2FA code has expired" ||
+                    error.message === "2FA code has already been used")
+            ) {
+                return false;
+            }
+            throw error;
+        }
+    }
+
+    private maskEmail(email: string): string {
+        const [localPart, domain] = email.split("@");
+        if (!localPart || !domain) {
+            return "***";
+        }
+        return `${localPart.charAt(0)}···@${domain}`;
     }
 
     private publicAccount(account: Account): Account {

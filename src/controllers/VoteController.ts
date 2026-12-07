@@ -2,7 +2,7 @@ import type { Request, RequestHandler } from "express";
 import type { CastVoteInput } from "../models/vote.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { VoteService, type VoteServiceContract } from "../services/VoteService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class VoteController {
     private service?: VoteServiceContract;

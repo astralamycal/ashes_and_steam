@@ -10,6 +10,9 @@ declare module "express-session" {
         pendingTwoFactor?: {
             userId: number;
             email: string;
+            username: string;
+            role: AuthenticatedRole;
+            remember: boolean;
             attempts: number;
         };
     }

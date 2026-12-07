@@ -20,6 +20,7 @@ test("logEvent creates a row that is public by definition", async () => {
                 return sampleLog;
             },
             findMany: async () => [],
+            count: async () => 0,
         },
     });
 
@@ -42,6 +43,7 @@ test("logEvent rejects messages containing private data", async () => {
                 return sampleLog;
             },
             findMany: async () => [],
+            count: async () => 0,
         },
     });
 
@@ -60,6 +62,7 @@ test("logEvent rejects an empty message before calling the database", async () =
                 return sampleLog;
             },
             findMany: async () => [],
+            count: async () => 0,
         },
     });
 
@@ -83,18 +86,22 @@ test("getLogs marks every row public", async () => {
         log: {
             create: async () => sampleLog,
             findMany: async () => [sampleLog],
+            count: async () => 1,
         },
     });
 
-    assert.deepEqual(await service.getLogs(), [
-        {
-            id: sampleLog.id,
-            type: sampleLog.type,
-            message: sampleLog.message,
-            userId: null,
-            createdAt: sampleLog.created_at,
-        },
-    ]);
+    assert.deepEqual(await service.getLogs(), {
+        logs: [
+            {
+                id: sampleLog.id,
+                type: sampleLog.type,
+                message: sampleLog.message,
+                userId: null,
+                createdAt: sampleLog.created_at,
+            },
+        ],
+        total: 1,
+    });
 });
 
 test("getLogs wraps rejected database promises and preserves their cause", async () => {
@@ -103,6 +110,7 @@ test("getLogs wraps rejected database promises and preserves their cause", async
         log: {
             create: async () => sampleLog,
             findMany: async () => Promise.reject(databaseError),
+            count: async () => 0,
         },
     });
 
@@ -124,6 +132,7 @@ test("logEvent reports write failures without throwing", async () => {
             log: {
                 create: async () => Promise.reject(databaseError),
                 findMany: async () => [],
+                count: async () => 0,
             },
         });
 
