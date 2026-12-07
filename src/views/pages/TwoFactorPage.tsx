@@ -26,6 +26,7 @@ export default function TwoFactorPage() {
     }, [wait]);
 
     async function submit(values: Record<string, string>): Promise<FormResult> {
+        setResendMessage(undefined);
         const fields = validate(verifyTwoFactorSchema, { code: values.code }, labels);
         if (Object.keys(fields).length > 0) return { fields };
 
