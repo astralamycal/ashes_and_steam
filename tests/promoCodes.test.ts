@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
+import express from "express";
 import { Prisma } from "../generated/prisma/client.ts";
-import { PromoCodeService } from "../src/services/PromoCodeService.ts";
+import { apiErrorHandler } from "../src/middlewares/errors.ts";
+import { createApiRouter } from "../src/routers/API.ts";
+import { ApiServiceError } from "../src/services/ApiServiceError.ts";
+import {
+    PromoCodeService,
+    type PromoCodeServiceContract,
+} from "../src/services/PromoCodeService.ts";
+
+type Role = "Guest" | "User" | "Editor" | "Admin";
 
 interface TestPromoCode {
     id: number;
@@ -15,6 +26,11 @@ interface TestPromoCode {
 interface TestUser {
     promo_code_id: number | null;
     authorized_code: { id: number }[];
+}
+
+interface ApiResponseBody {
+    data?: unknown;
+    error?: { code?: string; message?: string };
 }
 
 const userId = 42;
@@ -50,6 +66,82 @@ function createPromoDatabase(promoCodes: TestPromoCode[], user: TestUser | null 
             findUnique: async () => user,
         },
     };
+}
+
+function createPromoRouteSpy(failWith?: ApiServiceError) {
+    const calls: string[] = [];
+    const sampleRecord = {
+        id: 1,
+        code: "SAVE5",
+        discount: new Prisma.Decimal("5.00"),
+        expiration: new Date(Date.now() + oneHour),
+        active: true,
+    };
+
+    const service: PromoCodeServiceContract = {
+        listPromoCodes: async () => {
+            calls.push("listPromoCodes");
+            if (failWith) throw failWith;
+            return [sampleRecord];
+        },
+        createPromoCode: async () => {
+            calls.push("createPromoCode");
+            if (failWith) throw failWith;
+            return sampleRecord;
+        },
+        updatePromoCode: async () => {
+            calls.push("updatePromoCode");
+            if (failWith) throw failWith;
+            return sampleRecord;
+        },
+        validatePromoCode: async (code) => {
+            calls.push(`validatePromoCode:${code}`);
+            if (failWith) throw failWith;
+            return {
+                id: 1,
+                code,
+                discount: "5.00",
+                expiration: sampleRecord.expiration,
+            };
+        },
+    };
+
+    return { service, calls };
+}
+
+async function callPromoRoute(
+    service: PromoCodeServiceContract,
+    role: Role,
+    method: string,
+    path: string,
+    body?: unknown,
+) {
+    const app = express();
+    app.use(express.json());
+    app.use((req, _res, next) => {
+        Object.assign(req, {
+            session: role === "Guest" ? {} : { user: { id: userId, role } },
+        });
+        next();
+    });
+    app.use("/api", createApiRouter({ promoCodes: service }));
+    app.use(apiErrorHandler);
+
+    const server = app.listen(0);
+    await once(server, "listening");
+    try {
+        const { port } = server.address() as AddressInfo;
+        const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+            method,
+            headers: { "content-type": "application/json" },
+            body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const payload = (await response.json().catch(() => ({}))) as ApiResponseBody;
+        return { status: response.status, body: payload };
+    } finally {
+        server.closeAllConnections();
+        server.close();
+    }
 }
 
 test("a valid promo code is returned with its discount as a two-decimal string", async () => {
@@ -123,4 +215,61 @@ test("validating a promo code for an unknown user answers USER_NOT_FOUND", async
         status: 404,
         code: "USER_NOT_FOUND",
     });
+});
+
+test("POST /api/promo-codes/validate rejects guests with 401 and accepts authenticated users", async () => {
+    const guestSpy = createPromoRouteSpy();
+    const guestResponse = await callPromoRoute(
+        guestSpy.service,
+        "Guest",
+        "POST",
+        "/api/promo-codes/validate",
+        { code: "SAVE5" },
+    );
+    assert.equal(guestResponse.status, 401);
+    assert.equal(guestResponse.body.error?.code, "UNAUTHENTICATED");
+    assert.deepEqual(guestSpy.calls, []);
+
+    const userSpy = createPromoRouteSpy();
+    const userResponse = await callPromoRoute(
+        userSpy.service,
+        "User",
+        "POST",
+        "/api/promo-codes/validate",
+        { code: "SAVE5" },
+    );
+    assert.equal(userResponse.status, 200);
+    assert.deepEqual(userSpy.calls, ["validatePromoCode:SAVE5"]);
+});
+
+test("POST /api/promo-codes/validate forwards 400 and 403 service errors", async () => {
+    const invalidSpy = createPromoRouteSpy(
+        new ApiServiceError(400, "INVALID_PROMO_CODE", "Promo code is invalid or expired"),
+    );
+    const invalidResponse = await callPromoRoute(
+        invalidSpy.service,
+        "User",
+        "POST",
+        "/api/promo-codes/validate",
+        { code: "EXPIRED" },
+    );
+    assert.equal(invalidResponse.status, 400);
+    assert.equal(invalidResponse.body.error?.code, "INVALID_PROMO_CODE");
+
+    const forbiddenSpy = createPromoRouteSpy(
+        new ApiServiceError(
+            403,
+            "PROMO_CODE_NOT_AUTHORIZED",
+            "User is not authorized to use this promo code",
+        ),
+    );
+    const forbiddenResponse = await callPromoRoute(
+        forbiddenSpy.service,
+        "User",
+        "POST",
+        "/api/promo-codes/validate",
+        { code: "VIP" },
+    );
+    assert.equal(forbiddenResponse.status, 403);
+    assert.equal(forbiddenResponse.body.error?.code, "PROMO_CODE_NOT_AUTHORIZED");
 });

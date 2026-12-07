@@ -128,10 +128,10 @@ test("a vote on a closed or expired decree is refused and stores nothing", async
     for (const closedDecree of closedDecrees) {
         const database = createVoteDatabase([closedDecree]);
 
-        await assert.rejects(
-            new VoteService(database).castVote(decreeId, userId, { vote: true }),
-            { status: 409, code: "DECREE_CLOSED" },
-        );
+        await assert.rejects(new VoteService(database).castVote(decreeId, userId, { vote: true }), {
+            status: 409,
+            code: "DECREE_CLOSED",
+        });
 
         assert.equal(database.storedVotes().length, 0);
     }
