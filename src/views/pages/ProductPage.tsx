@@ -1,96 +1,99 @@
 import { useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
 import Button from "../components/Button.tsx";
+import Message from "../components/Message.tsx";
 import PriceChart from "../components/PriceChart.tsx";
 import { badge, Trend } from "../components/ProductCard.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { profile } from "../mocks/profile.ts";
-import {
-    addToCart,
-    cartLines,
-    priceHistory,
-    products,
-    toggleLike,
-    type Product,
-} from "../mocks/shop.ts";
+import { addCartItem, cartErrorMessage } from "../cartApi.ts";
+import { useLikes } from "../likes.ts";
 import { formatCopper, lineTotal } from "../money.ts";
+import { lastWeek, priceTrend, type PricePoint } from "../priceHistory.ts";
+import type { Product } from "../shopTypes.ts";
+import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
-function Purchase({ product, onLike }: { product: Product; onLike: () => void }) {
+function Purchase({ product }: { product: Product }) {
     const [quantity, setQuantity] = useState("1");
     const [status, setStatus] = useState("");
+    const [sending, setSending] = useState(false);
 
-    const inCart = cartLines.find((line) => line.productId === product.id)?.quantity ?? 0;
-    const available = product.stock - inCart;
-
-    function submit(event: FormEvent<HTMLFormElement>) {
+    async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const count = Number(quantity);
-        if (!addToCart(product.id, count)) return setStatus("Not enough stock.");
-
-        setStatus(`${count} × ${product.name} added to your cart.`);
-        setQuantity("1");
+        setSending(true);
+        try {
+            await addCartItem(product.id, count);
+            setStatus(`${count} × ${product.name} ajouté${count > 1 ? "s" : ""} à votre panier.`);
+            setQuantity("1");
+        } catch (error) {
+            setStatus(cartErrorMessage(error));
+        } finally {
+            setSending(false);
+        }
     }
 
     return (
         <>
-            {available > 0 ? (
+            {product.stock > 0 ? (
                 <form className="purchase-form" onSubmit={submit}>
                     <QuantityInput
-                        label="Quantity"
+                        label="Quantité"
                         value={quantity}
-                        max={available}
+                        max={product.stock}
                         onChange={setQuantity}
                     />
-                    <Button type="submit">Add to cart</Button>
+                    <Button type="submit" disabled={sending}>
+                        Ajouter au panier
+                    </Button>
                     <p>
-                        Subtotal: {formatCopper(lineTotal(product.unit_price, Number(quantity)))} ·
-                        balance {formatCopper(profile.wallet.toFixed(2))}
+                        Sous-total : {formatCopper(lineTotal(product.unit_price, Number(quantity)))}
                     </p>
                 </form>
             ) : (
-                <p>
-                    {product.stock === 0
-                        ? "Sold out."
-                        : "All the available stock is already in your cart."}
-                </p>
+                <>
+                    <Button disabled>Ajouter au panier</Button>
+                    <p>Rupture de stock.</p>
+                </>
             )}
-            <Button variant="secondary" aria-pressed={product.likedByMe} onClick={onLike}>
-                ♥ Like ({product.like})
-            </Button>
             {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
             <p role="status">{status}</p>
         </>
     );
 }
 
-export default function ProductPage() {
-    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const { id } = useParams();
-    // Le like est écrit dans la donnée fictive : ce compteur ne sert qu'à réafficher.
-    const [, setLikes] = useState(0);
-    const product = products.find((item) => String(item.id) === id);
+type ProductDetailProps = {
+    product: Product;
+    history?: PricePoint[];
+    connected: boolean;
+    // Le compte connecté a-t-il déjà aimé cet article ?
+    liked?: boolean;
+};
 
-    if (!product) return <ErrorPage />;
-
-    const { name, category, description, unit_price, stock, image_url, like, vue } = product;
+export function ProductDetail({ product, history, connected, liked = false }: ProductDetailProps) {
+    const { name, category, description, unit_price, stock, image_url, vue } = product;
+    const [likeStatus, setLikeStatus] = useState("");
+    const likes = useLikes(setLikeStatus);
+    // Le compteur et l'état du j'aime suivent la dernière réponse du serveur.
+    const like = likes.states[product.id]?.likes ?? product.like;
+    const likedNow = likes.states[product.id]?.liked ?? liked;
     const label = badge(product);
-
-    function likeProduct() {
-        toggleLike(Number(id));
-        setLikes((count) => count + 1);
-    }
+    // La tendance ne vient pas de l'API : on la déduit de l'historique des prix.
+    const trend = product.trend ?? (history && priceTrend(history, unit_price));
+    const week = history && lastWeek(history);
 
     return (
         <article className="product">
-            <nav aria-label="Breadcrumb">
+            <nav aria-label="Fil d'Ariane">
                 <ol className="breadcrumb">
                     <li>
-                        <Link to="/">Shop</Link>
+                        <Link to="/">Comptoir</Link>
                     </li>
                     <li>
-                        <Link to={`/?category=${category.name}`}>{category.name}</Link>
+                        <Link to={`/?category=${encodeURIComponent(category.name)}`}>
+                            {category.name}
+                        </Link>
                     </li>
                     <li aria-current="page">{name}</li>
                 </ol>
@@ -99,20 +102,63 @@ export default function ProductPage() {
             <img className="product-image" src={image_url} alt={name} />
             {label && <p className="product-badge">{label}</p>}
             <p className="product-price">{formatCopper(unit_price)}</p>
-            <Trend value={product.trend} />
+            {trend !== undefined && <Trend value={trend} />}
             <p>
-                {like} likes · {vue} views · {stock} in stock
+                {like} j'aime · {vue} {vue > 1 ? "vues" : "vue"} · {stock} en stock
             </p>
             <p>{description}</p>
             {connected ? (
-                // La clé remet la quantité et le message à zéro d'un article à l'autre.
-                <Purchase key={product.id} product={product} onLike={likeProduct} />
+                <>
+                    <Button
+                        variant="secondary"
+                        aria-pressed={likedNow}
+                        onClick={() => likes.toggle(product.id, likedNow)}
+                    >
+                        ♥ J'aime
+                    </Button>
+                    <p role="status">{likeStatus}</p>
+                    {/* La clé remet la quantité et le message à zéro d'un article à l'autre. */}
+                    <Purchase key={product.id} product={product} />
+                </>
             ) : (
                 <p>
-                    <Link to="/login">Log in to add this item to your cart</Link>
+                    <Link to="/login">Connectez-vous pour ajouter cet article à votre panier</Link>
                 </p>
             )}
-            <PriceChart points={priceHistory(product)} />
+            {week && week.length > 0 && <PriceChart points={week} />}
         </article>
+    );
+}
+
+export default function ProductPage() {
+    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const { id } = useParams();
+    const product = useApi<Product>(`/products/${id}`);
+    // Sans historique, la fiche s'affiche quand même, sans courbe ni tendance.
+    const history = useApi<PricePoint[]>(`/products/${id}/prices`);
+    // Réservée aux comptes connectés : un invité recevrait une erreur 401.
+    const liked = useApi<Product[]>(connected ? "/products/liked" : null);
+
+    if (product.loading) return <p role="status">Chargement de l'article…</p>;
+    // 400 : identifiant qui n'est pas un nombre.
+    if (product.error?.status === 404 || product.error?.status === 400) return <ErrorPage />;
+    if (!product.data) {
+        return (
+            <Message variant="error">
+                Impossible de charger l'article.{" "}
+                <Button variant="secondary" onClick={product.retry}>
+                    Réessayer
+                </Button>
+            </Message>
+        );
+    }
+
+    return (
+        <ProductDetail
+            product={product.data}
+            history={history.data}
+            connected={connected}
+            liked={liked.data?.some((item) => item.id === product.data?.id)}
+        />
     );
 }

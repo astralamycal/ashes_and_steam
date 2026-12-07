@@ -52,6 +52,7 @@ export default function Layout() {
                     <Header role={role} />
                     <main className="layout-main" id="content">
                         {hasAuthError && <p role="alert">Échec de la vérification de session.</p>}
+                        {/* Les pages lisent le rôle avec useOutletContext. */}
                         <Outlet context={role} />
                     </main>
                     <Footer />

@@ -43,7 +43,7 @@ const router = createBrowserRouter([
                     { index: true, handle: { title: "Shop" }, element: <StorefrontPage /> },
                     {
                         path: "products/:id",
-                        handle: { title: "Item" },
+                        handle: { title: "Article" },
                         element: <ProductPage />,
                     },
                     {

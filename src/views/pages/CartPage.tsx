@@ -37,7 +37,7 @@ function Line({ line, onChange, onRemove }: LineProps) {
             <td>{formatCopper(unitPrice)}</td>
             <td>
                 <QuantityInput
-                    label={`Quantity of ${name}`}
+                    label={`Quantité de ${name}`}
                     value={draft}
                     max={stock}
                     error={Number(draft) === quantity ? undefined : `Between 1 and ${stock}.`}

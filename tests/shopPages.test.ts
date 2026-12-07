@@ -2,33 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router";
-import type { Role } from "../src/views/components/sidebarItems.ts";
-import {
-    addToCart,
-    cartLines,
-    priceHistory,
-    products,
-    toggleLike,
-} from "../src/views/mocks/shop.ts";
-import { lineTotal } from "../src/views/money.ts";
-import ProductPage from "../src/views/pages/ProductPage.tsx";
-import StorefrontPage from "../src/views/pages/StorefrontPage.tsx";
+import { MemoryRouter } from "react-router";
+import { addToCart, cartLines, categories, products } from "../src/views/mocks/shop.ts";
+import { ApiClientError } from "../src/views/api.ts";
+import { cartErrorMessage } from "../src/views/cartApi.ts";
+import { likeErrorMessage } from "../src/views/likes.ts";
+import { formatCopper, lineTotal } from "../src/views/money.ts";
+import { lastWeek, priceTrend, type PricePoint } from "../src/views/priceHistory.ts";
+import type { Product } from "../src/views/shopTypes.ts";
+import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
+import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
-const shop = (role: Role, url = "/") =>
+const shop = (connected: boolean, url = "/", list: Product[] = products, likedIds: number[] = []) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
             { initialEntries: [url] },
-            createElement(
-                Routes,
-                null,
-                createElement(
-                    Route,
-                    { element: createElement(Outlet, { context: role }) },
-                    createElement(Route, { index: true, element: createElement(StorefrontPage) }),
-                ),
-            ),
+            createElement(Storefront, { products: list, categories, connected, likedIds }),
         ),
     );
 
@@ -36,28 +26,48 @@ const titles = (html: string) =>
     [...html.matchAll(/class="card-title"><a [^>]*>([^<]+)</g)].map((match) => match[1]);
 
 test("a guest is invited to log in instead of buying or liking", () => {
-    const html = shop("Guest");
+    const html = shop(false);
 
     assert.match(html, /href="\/login"/);
-    assert.doesNotMatch(html, /aria-label="(Add|Like) /);
+    assert.doesNotMatch(html, /aria-label="(Ajouter|J'aime) /);
 });
 
-test("a user can add items in stock only", () => {
-    const html = shop("User");
+test("a user can like and add the items in stock only", () => {
+    const html = shop(true);
 
-    assert.match(html, /aria-label="Add Gas mask to cart"/);
-    assert.match(html, /<button[^>]*aria-label="Add Sulfur filter to cart"[^>]*disabled/);
+    assert.doesNotMatch(html, /href="\/login"/);
+    assert.match(html, /aria-label="J&#x27;aime Gas mask, 128 j&#x27;aime"/);
+    assert.match(html, /aria-label="Ajouter Gas mask au panier"/);
+    assert.match(html, /<button[^>]*aria-label="Ajouter Sulfur filter au panier"[^>]*disabled/);
+});
+
+test("the like button shows which items the account already liked", () => {
+    const html = shop(true, "/", products, [1]);
+
+    assert.match(html, /aria-pressed="true"[^>]*aria-label="J&#x27;aime Gas mask/);
+    assert.match(html, /aria-pressed="false"[^>]*aria-label="J&#x27;aime Filtering flask/);
 });
 
 test("the shop sorts by likes by default and follows the address", () => {
-    assert.equal(titles(shop("Guest"))[0], "Gas mask");
-    assert.equal(titles(shop("Guest", "/?sort=price"))[0], "Canned beans");
-    assert.equal(titles(shop("Guest", "/?sort=unknown"))[0], "Gas mask");
-    assert.deepEqual(titles(shop("Guest", "/?category=Food")), [
+    assert.equal(titles(shop(false))[0], "Gas mask");
+    assert.equal(titles(shop(false, "/?sort=price"))[0], "Canned beans");
+    assert.equal(titles(shop(false, "/?sort=unknown"))[0], "Gas mask");
+    assert.deepEqual(titles(shop(false, "/?category=Food")), [
         "Canned beans",
         "Freeze-dried ration",
     ]);
-    assert.match(shop("Guest", "/?category=Nothing"), /No items in this category/);
+});
+
+test("an empty list explains why", () => {
+    assert.match(shop(false, "/?category=Nothing"), /Aucun article dans cette catégorie/);
+    assert.match(shop(false, "/", []), /Aucun article en vente pour le moment/);
+});
+
+test("the trend arrow only shows when the API sends it", () => {
+    const { trend: _trend, ...withoutTrend } = products[0];
+
+    assert.doesNotMatch(shop(false, "/", [withoutTrend]), /class="trend/);
+    assert.match(shop(false, "/", [{ ...withoutTrend, trend: -1.5 }]), /trend-down[^]*−1,5 %/);
 });
 
 test("the cart never exceeds the stock", () => {
@@ -68,60 +78,86 @@ test("the cart never exceeds the stock", () => {
     assert.equal(cartLines.find((line) => line.productId === 5)?.quantity, 3);
 });
 
-test("a like is counted once and can be removed", () => {
-    const before = products[0].like;
-
-    toggleLike(1);
-    assert.equal(products[0].like, before + 1);
-    toggleLike(1);
-    assert.equal(products[0].like, before);
-});
-
-const item = (role: Role, id: number) =>
+const item = (connected: boolean, id: number, history?: PricePoint[], liked = false) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
-            { initialEntries: [`/products/${id}`] },
-            createElement(
-                Routes,
-                null,
-                createElement(
-                    Route,
-                    { element: createElement(Outlet, { context: role }) },
-                    createElement(Route, {
-                        path: "products/:id",
-                        element: createElement(ProductPage),
-                    }),
-                ),
-            ),
+            null,
+            createElement(ProductDetail, {
+                product: products.find((product) => product.id === id)!,
+                history,
+                connected,
+                liked,
+            }),
         ),
     );
 
 test("a card links to its product page", () => {
-    assert.match(shop("Guest"), /href="\/products\/1"/);
+    assert.match(shop(false), /href="\/products\/1"/);
 });
 
 test("the product page offers the cart to users only", () => {
-    assert.match(item("User", 1), /type="number"/);
-    assert.match(item("Guest", 1), /Log in to add this item/);
-    assert.doesNotMatch(item("Guest", 1), /type="number"/);
-    assert.match(item("User", 8), /Sold out\./);
-    assert.doesNotMatch(item("User", 8), /type="number"/);
+    assert.match(item(true, 1), /type="number"/);
+    assert.match(item(false, 1), /Connectez-vous pour ajouter cet article/);
+    assert.doesNotMatch(item(false, 1), /type="number"/);
+    assert.match(item(true, 8), /<button[^>]*disabled[^>]*>Ajouter au panier/);
+    assert.match(item(true, 8), /Rupture de stock\./);
+    assert.doesNotMatch(item(true, 8), /type="number"/);
 });
 
-test("an unknown product shows the error page", () => {
-    assert.doesNotMatch(item("User", 999), /class="product"/);
-    assert.match(item("User", 999), /Page not found/);
+// Le 7 décembre à midi (UTC).
+const now = Date.parse("2026-12-07T12:00:00.000Z");
+const history: PricePoint[] = [
+    { id: 1, price: "11.50", createdAt: "2026-10-08T12:00:00.000Z" },
+    { id: 2, price: "12.00", createdAt: "2026-11-07T12:00:00.000Z" },
+    { id: 3, price: "12.50", createdAt: "2026-12-07T12:00:00.000Z" },
+];
+
+test("the chart keeps the last price older than a week", () => {
+    assert.deepEqual(
+        lastWeek(history, now).map((point) => point.id),
+        [2, 3],
+    );
+    assert.deepEqual(lastWeek([], now), []);
 });
 
-test("the price history ends on the current price", () => {
-    const history = priceHistory(products[0]);
+test("the trend compares with the last price at least 24 hours old", () => {
+    assert.equal(priceTrend(history, "12.50", now), 4.2);
+    assert.equal(priceTrend(history, "11.40", now), -5);
+    assert.equal(priceTrend([history[2]], "12.50", now), 0);
+    assert.equal(priceTrend([{ ...history[0], price: "0.00" }], "5.00", now), 0);
+});
 
-    assert.equal(history.length, 7);
-    assert.equal(history.at(-1)?.price, products[0].unit_price);
+test("the product page shows the trend and the chart once the history is loaded", () => {
+    assert.doesNotMatch(item(false, 1), /price-chart/);
+    assert.match(item(false, 1, history), /price-chart/);
+    assert.match(item(false, 1, history), /Cours sur 7 jours/);
 });
 
 test("a line total is exact to the cent", () => {
     assert.equal(lineTotal("0.10", 3), "0.30");
     assert.equal(lineTotal("42.00", 2), "84.00");
+});
+
+test("a price keeps two decimals, except round amounts", () => {
+    assert.equal(formatCopper("12.5"), "12.50 CPR");
+    assert.equal(formatCopper("24"), "24 CPR");
+    assert.equal(formatCopper("42.00"), "42 CPR");
+});
+
+test("the product page has a like button for users only", () => {
+    assert.match(item(true, 1), /aria-pressed="false"[^>]*>♥ J&#x27;aime/);
+    assert.match(item(true, 1, undefined, true), /aria-pressed="true"[^>]*>♥ J&#x27;aime/);
+    assert.doesNotMatch(item(false, 1), /♥ J&#x27;aime/);
+});
+
+test("server errors become French messages", () => {
+    const stock = new ApiClientError(409, "INSUFFICIENT_STOCK", "Not enough stock");
+    const guest = new ApiClientError(401, "UNAUTHENTICATED", "Authentication is required");
+
+    assert.match(cartErrorMessage(stock), /Stock insuffisant/);
+    assert.match(cartErrorMessage(guest), /Connectez-vous/);
+    assert.match(cartErrorMessage(new Error("boom")), /Impossible d'ajouter/);
+    assert.match(likeErrorMessage(guest), /Connectez-vous/);
+    assert.match(likeErrorMessage(stock), /Impossible de modifier/);
 });

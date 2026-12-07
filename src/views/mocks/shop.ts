@@ -24,8 +24,6 @@ const tools = { id: 4, name: "Tools" };
 
 export const categories = [food, medicine, care, tools];
 
-export const copperRate = 0.98;
-
 function product(
     id: number,
     name: string,
@@ -186,21 +184,4 @@ export function checkout(): Order | null {
     cartLines.length = 0;
     promo.applied = null;
     return order;
-}
-
-export function toggleLike(productId: number) {
-    const item = products.find((entry) => entry.id === productId);
-    if (!item) return;
-    item.likedByMe = !item.likedByMe;
-    item.like += item.likedByMe ? 1 : -1;
-}
-
-// Pas encore de route : 7 jours de prix fictifs, cohérents avec le prix et la tendance du jour.
-export function priceHistory({ unit_price, trend }: Product) {
-    const price = Number(unit_price);
-    const yesterday = price / (1 + trend / 100);
-    return [0.92, 0.94, 0.98, 0.97, 1.01, 1, price / yesterday].map((factor, day) => ({
-        price: (yesterday * factor).toFixed(2),
-        created_at: `2026-12-0${day + 1}T12:00:00.000Z`,
-    }));
 }
