@@ -32,7 +32,6 @@ test("the header gives a user the cart, wallet, and profile", () => {
     const user = render(Header, "User");
 
     assert.match(user, /href="\/cart"/);
-    assert.match(user, /Cart/);
     assert.match(user, /aria-label="Cart, 0 items"/);
     assert.match(user, /128 Cu/);
     assert.match(user, /href="\/profile"/);
@@ -45,16 +44,19 @@ test("the header gives an editor the cart, wallet, and profile", () => {
     assert.match(editor, /128 Cu/);
     assert.match(editor, /My profile/);
     assert.match(editor, /href="\/cart"/);
+    assert.match(editor, /aria-label="Cart, 0 items"/);
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
-test("the header gives an admin the wallet and profile but not the cart", () => {
+test("the header gives an admin the cart, administration link, wallet, and profile", () => {
     const admin = render(Header, "Admin");
 
     assert.match(admin, /128 Cu/);
     assert.match(admin, /My profile/);
-    assert.doesNotMatch(admin, /href="\/admin"/);
-    assert.doesNotMatch(admin, /href="\/cart"/);
+    assert.match(admin, /href="\/cart"/);
+    assert.match(admin, /aria-label="Cart, 0 items"/);
+    assert.match(admin, /href="\/admin"/);
+    assert.match(admin, /Administration/);
 });
 
 test("the engine room only appears for editors and admins", () => {

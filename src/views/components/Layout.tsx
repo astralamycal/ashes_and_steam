@@ -11,6 +11,7 @@ import type { Role } from "./sidebarItems.ts";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
+    // const [role, setRole] = useState<Role>("Admin");
     const [hasAuthError, setHasAuthError] = useState(false);
 
     useEffect(() => {
