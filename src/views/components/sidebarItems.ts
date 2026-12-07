@@ -27,13 +27,20 @@ const items: SidebarItem[] = [
         section: "Engine room",
         roles: ["Editor", "Admin"],
     },
+    { to: "/admin", label: "Tableau de bord", section: "Engine room", roles: ["Admin"] },
+    { to: "/admin/users", label: "Utilisateurs", section: "Engine room", roles: ["Admin"] },
+    { to: "/admin/products", label: "Articles", section: "Engine room", roles: ["Admin"] },
+    { to: "/admin/orders", label: "Commandes", section: "Engine room", roles: ["Admin"] },
     {
-        to: "/admin",
-        label: "Administration",
+        to: "/admin/promo-codes",
+        label: "Codes de réduction",
         section: "Engine room",
         roles: ["Admin"],
     },
-    { to: "/editor", label: "Editor", section: "Engine room", roles: ["Editor"] },
+    { to: "/admin/votes/new", label: "Créer un vote", section: "Engine room", roles: ["Admin"] },
+    { to: "/admin/events", label: "Événements", section: "Engine room", roles: ["Admin"] },
+    { to: "/admin/logs", label: "Logs", section: "Engine room", roles: ["Admin"] },
+    { to: "/editor", label: "Atelier de l'éditeur", section: "Engine room", roles: ["Editor"] },
 ];
 
 export const sidebarSections: SidebarSection[] = sections.map((title) => ({
