@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
@@ -23,10 +24,16 @@ type OrderConfirmedProps = {
 export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
+    const title = useRef<HTMLHeadingElement>(null);
+
+    // Après le paiement, le focus arrive sur le titre plutôt que de rester sur le corps de la page.
+    useEffect(() => title.current?.focus(), []);
 
     return (
         <section className="order-confirmed">
-            <h1>Commande n° {number} acceptée</h1>
+            <h1 ref={title} tabIndex={-1}>
+                Commande n° {number} acceptée
+            </h1>
             <CheckoutSteps current={4} />
             <p>Merci.{email && ` Un e-mail de confirmation est envoyé à ${email}.`}</p>
 

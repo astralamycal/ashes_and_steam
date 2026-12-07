@@ -1,7 +1,14 @@
 import { ApiClientError, api } from "./api.ts";
 
+// Le compteur du panier dans l'en-tête se met à jour quand une page modifie le panier.
+export const CART_CHANGED = "cart-changed";
+export const notifyCartChanged = () => window.dispatchEvent(new Event(CART_CHANGED));
+
 export const addCartItem = (productId: number, quantity: number) =>
-    api("/cart/items", { method: "POST", body: { productId, quantity } });
+    api("/cart/items", { method: "POST", body: { productId, quantity } }).then((cart) => {
+        notifyCartChanged();
+        return cart;
+    });
 
 // Le serveur répond en anglais : le message affiché dépend du code d'erreur.
 export function cartErrorMessage(error: unknown) {

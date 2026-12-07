@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useOutletContext } from "react-router";
 import { api } from "../api.ts";
-import { purchaseErrorMessage } from "../cartApi.ts";
+import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
@@ -30,6 +30,12 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
     const [simulating, setSimulating] = useState(false);
     const [declined, setDeclined] = useState(false);
     const blocked = missing > 0;
+    const payButton = useRef<HTMLButtonElement>(null);
+
+    // Le dialogue se ferme et le bouton se réactive : le focus y revient pour lire l'erreur.
+    useEffect(() => {
+        if (error) payButton.current?.focus();
+    }, [error]);
 
     function pay(event: FormEvent<HTMLFormElement>) {
         // Avant tout : le formulaire ne doit jamais partir dans l'adresse.
@@ -99,7 +105,7 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
                     <Message variant="error">Paiement refusé. Rien n'a été débité.</Message>
                 )}
                 {error && <Message variant="error">{error}</Message>}
-                <Button type="submit" disabled={blocked || paying}>
+                <Button ref={payButton} type="submit" disabled={blocked || paying}>
                     Payer {formatCopper(total)}
                 </Button>
             </form>
@@ -126,6 +132,10 @@ export default function CheckoutPage() {
     const me = useApi<Me>(connected ? "/auth/me" : null);
     const [error, setError] = useState<string>();
     const [paying, setPaying] = useState(false);
+    const title = useRef<HTMLHeadingElement>(null);
+
+    // Après une navigation, le focus arrive sur le titre plutôt que de rester sur le corps de la page.
+    useEffect(() => title.current?.focus(), []);
 
     function approve() {
         setError(undefined);
@@ -135,7 +145,10 @@ export default function CheckoutPage() {
             body: promo ? { promoCode: promo.code } : {},
         })
             // « replace » : revenir en arrière ne doit pas rouvrir un paiement déjà fait.
-            .then((order) => navigate(`/orders/${order.id}/confirmed`, { replace: true }))
+            .then((order) => {
+                notifyCartChanged();
+                navigate(`/orders/${order.id}/confirmed`, { replace: true });
+            })
             .catch((failure: unknown) => {
                 setPaying(false);
                 setError(purchaseErrorMessage(failure, "La commande n'a pas pu être passée."));
@@ -183,7 +196,9 @@ export default function CheckoutPage() {
 
     return (
         <section className="checkout">
-            <h1>Paiement</h1>
+            <h1 ref={title} tabIndex={-1}>
+                Paiement
+            </h1>
             {content}
         </section>
     );

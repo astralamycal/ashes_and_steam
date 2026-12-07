@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useOutletContext } from "react-router";
 import { api } from "../api.ts";
-import { purchaseErrorMessage } from "../cartApi.ts";
+import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
@@ -264,6 +264,7 @@ export default function CartPage() {
         request
             .then((next) => {
                 setUpdated(next);
+                notifyCartChanged();
                 setStatus(success);
                 setEditError(undefined);
             })

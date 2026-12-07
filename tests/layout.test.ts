@@ -63,3 +63,13 @@ test("the engine room only appears for editors and admins", () => {
     assert.match(render(Sidebar, "Editor"), /Engine room/);
     assert.match(render(Sidebar, "Admin"), /Engine room/);
 });
+
+test("the header shows how many items the cart holds", () => {
+    const router = createMemoryRouter([
+        { path: "/", element: createElement(Header, { role: "User", cartCount: 3 }) },
+    ]);
+    const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
+
+    assert.match(html, /aria-label="Cart, 3 items"/);
+    assert.match(html, /aria-hidden="true">3</);
+});
