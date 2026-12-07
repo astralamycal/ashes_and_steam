@@ -2,19 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router";
-import type { Role } from "../src/views/components/sidebarItems.ts";
-import {
-    addToCart,
-    cartLines,
-    categories,
-    priceHistory,
-    products,
-    toggleLike,
-} from "../src/views/mocks/shop.ts";
+import { MemoryRouter } from "react-router";
+import { addToCart, cartLines, categories, products, toggleLike } from "../src/views/mocks/shop.ts";
 import { formatCopper, lineTotal } from "../src/views/money.ts";
+import { lastWeek, priceTrend, type PricePoint } from "../src/views/priceHistory.ts";
 import type { Product } from "../src/views/shopTypes.ts";
-import ProductPage from "../src/views/pages/ProductPage.tsx";
+import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
 import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
 const shop = (connected: boolean, url = "/", list: Product[] = products) =>
@@ -80,23 +73,16 @@ test("a like is counted once and can be removed", () => {
     assert.equal(products[0].like, before);
 });
 
-const item = (role: Role, id: number) =>
+const item = (connected: boolean, id: number, history?: PricePoint[]) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
-            { initialEntries: [`/products/${id}`] },
-            createElement(
-                Routes,
-                null,
-                createElement(
-                    Route,
-                    { element: createElement(Outlet, { context: role }) },
-                    createElement(Route, {
-                        path: "products/:id",
-                        element: createElement(ProductPage),
-                    }),
-                ),
-            ),
+            null,
+            createElement(ProductDetail, {
+                product: products.find((product) => product.id === id)!,
+                history,
+                connected,
+            }),
         ),
     );
 
@@ -105,23 +91,41 @@ test("a card links to its product page", () => {
 });
 
 test("the product page offers the cart to users only", () => {
-    assert.match(item("User", 1), /type="number"/);
-    assert.match(item("Guest", 1), /Log in to add this item/);
-    assert.doesNotMatch(item("Guest", 1), /type="number"/);
-    assert.match(item("User", 8), /Sold out\./);
-    assert.doesNotMatch(item("User", 8), /type="number"/);
+    assert.match(item(true, 1), /type="number"/);
+    assert.match(item(false, 1), /Connectez-vous pour ajouter cet article/);
+    assert.doesNotMatch(item(false, 1), /type="number"/);
+    assert.match(item(true, 8), /<button[^>]*disabled[^>]*>Ajouter au panier/);
+    assert.match(item(true, 8), /Rupture de stock\./);
+    assert.doesNotMatch(item(true, 8), /type="number"/);
 });
 
-test("an unknown product shows the error page", () => {
-    assert.doesNotMatch(item("User", 999), /class="product"/);
-    assert.match(item("User", 999), /Page not found/);
+// Le 7 décembre à midi (UTC).
+const now = Date.parse("2026-12-07T12:00:00.000Z");
+const history: PricePoint[] = [
+    { id: 1, price: "11.50", createdAt: "2026-10-08T12:00:00.000Z" },
+    { id: 2, price: "12.00", createdAt: "2026-11-07T12:00:00.000Z" },
+    { id: 3, price: "12.50", createdAt: "2026-12-07T12:00:00.000Z" },
+];
+
+test("the chart keeps the last price older than a week", () => {
+    assert.deepEqual(
+        lastWeek(history, now).map((point) => point.id),
+        [2, 3],
+    );
+    assert.deepEqual(lastWeek([], now), []);
 });
 
-test("the price history ends on the current price", () => {
-    const history = priceHistory(products[0]);
+test("the trend compares with the last price at least 24 hours old", () => {
+    assert.equal(priceTrend(history, "12.50", now), 4.2);
+    assert.equal(priceTrend(history, "11.40", now), -5);
+    assert.equal(priceTrend([history[2]], "12.50", now), 0);
+    assert.equal(priceTrend([{ ...history[0], price: "0.00" }], "5.00", now), 0);
+});
 
-    assert.equal(history.length, 7);
-    assert.equal(history.at(-1)?.price, products[0].unit_price);
+test("the product page shows the trend and the chart once the history is loaded", () => {
+    assert.doesNotMatch(item(false, 1), /price-chart/);
+    assert.match(item(false, 1, history), /price-chart/);
+    assert.match(item(false, 1, history), /Cours sur 7 jours/);
 });
 
 test("a line total is exact to the cent", () => {

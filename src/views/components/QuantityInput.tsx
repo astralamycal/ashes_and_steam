@@ -18,7 +18,7 @@ export default function QuantityInput({ label, value, max, error, onChange }: Qu
         <div className="quantity">
             <Button
                 variant="secondary"
-                aria-label={`Decrease ${label.toLowerCase()}`}
+                aria-label={`Diminuer ${label.toLowerCase()}`}
                 disabled={Number(value) <= 1}
                 onClick={() => step(-1)}
             >
@@ -38,7 +38,7 @@ export default function QuantityInput({ label, value, max, error, onChange }: Qu
             />
             <Button
                 variant="secondary"
-                aria-label={`Increase ${label.toLowerCase()}`}
+                aria-label={`Augmenter ${label.toLowerCase()}`}
                 disabled={Number(value) >= max}
                 onClick={() => step(1)}
             >
