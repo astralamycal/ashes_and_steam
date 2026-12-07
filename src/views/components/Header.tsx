@@ -1,4 +1,6 @@
 import { Link, useMatches } from "react-router";
+import { api } from "../api.ts";
+import Button from "./Button.tsx";
 import type { Role } from "./sidebarItems.ts";
 
 const defaultTitle = "Ashes & Steam";
@@ -60,6 +62,17 @@ export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?
                     <>
                         <span className="header-wallet">128 Cu</span>
                         <Link to="/profile">My profile</Link>
+                        <Button
+                            variant="secondary"
+                            // Rechargement complet : la session et le panier repartent de zéro.
+                            onClick={() =>
+                                api("/auth/logout", { method: "POST" })
+                                    .catch(() => {})
+                                    .finally(() => window.location.assign("/login"))
+                            }
+                        >
+                            Log out
+                        </Button>
                     </>
                 ) : (
                     <Link to="/login">Log in</Link>
