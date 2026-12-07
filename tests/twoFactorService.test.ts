@@ -11,12 +11,12 @@ const codeHash = createHmac("sha256", secret).update(codeValue).digest("hex");
 function createService(
     updateCount: { value: number },
     findCount: { value: number } = { value: 0 },
-    expiration = new Date(Date.now() + 60_000),
+    options: { enabledUpdates?: boolean[]; expiration?: Date } = {},
 ) {
     const code = {
         id: 7,
         codeHash,
-        expiration,
+        expiration: options.expiration ?? new Date(Date.now() + 60_000),
         usedAt: null,
     };
     const db = {
@@ -25,8 +25,9 @@ function createService(
                 findCount.value += 1;
                 return code;
             },
-            updateMany: async () => {
+            updateMany: async (args: { data: { enabled: boolean } }) => {
                 updateCount.value += 1;
+                options.enabledUpdates?.push(args.data.enabled);
                 return { count: 1 };
             },
         },
@@ -40,14 +41,15 @@ test("verification accepts and consumes a matching code", async () => {
     const previousSecret = process.env.TWO_FACTOR_HMAC_SECRET;
     process.env.TWO_FACTOR_HMAC_SECRET = secret;
     const updateCount = { value: 0 };
+    const enabledUpdates: boolean[] = [];
 
     try {
-        const valid = await createService(updateCount).verifyTwoFactorCode(
-            "user@example.com",
-            codeValue,
-        );
+        const valid = await createService(updateCount, undefined, {
+            enabledUpdates,
+        }).verifyTwoFactorCode("user@example.com", codeValue);
         assert.equal(valid, true);
         assert.equal(updateCount.value, 1);
+        assert.deepEqual(enabledUpdates, [true]);
     } finally {
         if (previousSecret === undefined) {
             delete process.env.TWO_FACTOR_HMAC_SECRET;
@@ -84,11 +86,9 @@ test("verification rejects an expired code without consuming it", async () => {
     const updateCount = { value: 0 };
 
     try {
-        const valid = await createService(
-            updateCount,
-            undefined,
-            new Date(Date.now() - 1),
-        ).verifyTwoFactorCode("expired-code@example.com", codeValue);
+        const valid = await createService(updateCount, undefined, {
+            expiration: new Date(Date.now() - 1),
+        }).verifyTwoFactorCode("expired-code@example.com", codeValue);
 
         assert.equal(valid, false);
         assert.equal(updateCount.value, 0);

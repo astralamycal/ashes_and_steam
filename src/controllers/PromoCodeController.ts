@@ -6,7 +6,7 @@ import type {
     ValidatePromoCodeInput,
 } from "../models/promoCode.schema.ts";
 import { PromoCodeService, type PromoCodeServiceContract } from "../services/PromoCodeService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class PromoCodeController {
     private service?: PromoCodeServiceContract;

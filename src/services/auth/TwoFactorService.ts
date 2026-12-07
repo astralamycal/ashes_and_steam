@@ -77,7 +77,7 @@ export class TwoFactorService {
                 usedAt: null,
                 expiration: { gt: new Date() },
             },
-            data: { usedAt: new Date() },
+            data: { usedAt: new Date(), enabled: true },
         });
 
         if (result.count === 1) {

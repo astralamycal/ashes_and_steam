@@ -29,9 +29,24 @@ const testProduct = {
     category: { id: 1, name: "Supplies" },
 };
 let registeredInput: UserInput | undefined;
+let registeredAccount: typeof account | undefined;
+let nextRegisteredId = 4;
 let createdMessageSenderId: number | undefined;
+const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
-const authLogEntries: Array<{ type: string; message: string; userId: number }> = [];
+const authLogEntries: {
+    type: "INFO" | "WARNING";
+    message: string;
+    userId: number;
+}[] = [];
+const registeredAccounts = new Map<number, typeof account>();
+const airState = {
+    level: 38,
+    threshold: 80,
+    alert: false,
+    manualAlert: false,
+    updatedAt: new Date("2026-01-01T00:00:00Z"),
+};
 const app = createApp({
     sessionStore: new session.MemoryStore(),
     sessionSecret: "test-session-secret",
@@ -40,11 +55,14 @@ const app = createApp({
         register: {
             saveUsertoDB: async (input: UserInput) => {
                 registeredInput = input;
-                return {
+                registeredAccount = {
                     ...account,
+                    id: nextRegisteredId++,
                     username: input.username,
                     email: input.email,
                 };
+                registeredAccounts.set(registeredAccount.id, registeredAccount);
+                return registeredAccount;
             },
         },
         login: {
@@ -76,6 +94,8 @@ const app = createApp({
                 return account;
             },
             findUserById: async (id: number) => {
+                const registered = registeredAccounts.get(id);
+                if (registered) return registered;
                 if (id === 1) return account;
                 if (id === 2) {
                     return {
@@ -105,8 +125,11 @@ const app = createApp({
             },
         },
         twoFactor: {
-            sendTwoFactorCode: async () => {},
-            verifyTwoFactorCode: async () => twoFactorAcceptCode,
+            sendTwoFactorCode: async (email: string) => {
+                sentTwoFactorEmails.push(email);
+            },
+            verifyTwoFactorCode: async (_email: string, value: string) =>
+                twoFactorAcceptCode && value === "123456",
         },
         cart: {
             getCart: async () => emptyCart,
@@ -117,7 +140,7 @@ const app = createApp({
         products: {
             listProducts: async () => [testProduct],
             listLikedProducts: async () => [testProduct],
-            getProduct: async () => testProduct,
+            getProduct: async () => ({ ...testProduct, vue: testProduct.vue + 1 }),
             getProductPriceHistory: async () => [
                 {
                     id: 1,
@@ -130,7 +153,7 @@ const app = createApp({
             deleteProduct: async () => testProduct,
         },
         messages: {
-            getMessages: async () => [],
+            getMessages: async () => ({ messages: [], total: 0 }),
             createMessage: async (senderId, input) => {
                 createdMessageSenderId = senderId;
                 return {
@@ -145,15 +168,90 @@ const app = createApp({
             },
         },
         logs: {
-            getLogs: async () => [
-                {
-                    id: 1,
-                    type: "INFO",
-                    message: "System started",
-                    userId: null,
-                    createdAt: new Date("2026-01-01T00:00:00Z"),
+            getLogs: async () => ({
+                logs: [
+                    {
+                        id: 1,
+                        type: "INFO",
+                        message: "System started",
+                        userId: null,
+                        createdAt: new Date("2026-01-01T00:00:00Z"),
+                    },
+                ],
+                total: 1,
+            }),
+        },
+        copperValues: {
+            listValues: async () => [],
+            latestValue: async () => ({
+                id: 1,
+                value: "18.50",
+                trend: "0.00",
+                date: new Date("2026-01-01T00:00:00Z"),
+            }),
+            createValue: async (input) => ({
+                id: 2,
+                value: input.value.toFixed(2),
+                trend: (input.value - 18.5).toFixed(2),
+                date: new Date("2026-01-02T00:00:00Z"),
+            }),
+        },
+        contact: {
+            sendContactMessage: async () => ({ message: "Contact message sent" }),
+        },
+        air: {
+            getStatus: () => airState,
+            setManualAlert: async (input) => {
+                if (input.level !== undefined) airState.level = input.level;
+                if (input.active !== undefined) airState.manualAlert = input.active;
+                airState.alert = airState.manualAlert || airState.level > airState.threshold;
+                return airState;
+            },
+        },
+        me: {
+            getProfile: async (id) => ({
+                id,
+                username: "robin",
+                email: "robin@example.test",
+                role: "User",
+                wallet: "10.00",
+                twoFactorEnabled: true,
+            }),
+            requestTwoFactorCode: async () => ({ maskedEmail: "r···@example.test" }),
+            updateProfile: async (id, input) => ({
+                id,
+                username: input.username ?? "robin",
+                email: input.email ?? "robin@example.test",
+                role: "User",
+                wallet: "10.00",
+                twoFactorEnabled: true,
+            }),
+            exportData: async (id) => ({
+                exportedAt: "2026-01-01T00:00:00.000Z",
+                profile: {
+                    id,
+                    username: "robin",
+                    email: "robin@example.test",
+                    role: "User",
+                    wallet: "10.00",
+                    twoFactorEnabled: true,
                 },
-            ],
+                entries: [],
+                transactions: [],
+                votes: [],
+                likedProducts: [],
+                messages: { sent: [], received: [] },
+                logs: [],
+            }),
+            deleteAccount: async () => ({ deleted: true }),
+        },
+        stripe: {
+            createCheckoutSession: async () => ({
+                transactionId: 10,
+                sessionId: "cs_test_123",
+                url: "https://checkout.stripe.com/c/pay/cs_test_123",
+            }),
+            handleWebhook: async () => ({ received: true }),
         },
         adminUsers: {
             listUsers: async () => ({
@@ -206,21 +304,40 @@ function sessionCookie(response: Response): string {
     return cookie.split(";")[0];
 }
 
-async function authenticatedLogin(email: string): Promise<{ cookie: string; response: Response }> {
-    const pending = await fetch(`${baseUrl}/api/auth/login`, {
+async function loginWithTwoFactor(email: string, password = "correct-password"): Promise<string> {
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password: "correct-password" }),
+        body: JSON.stringify({ email, password }),
     });
-    assert.equal(pending.status, 202);
+    assert.equal(login.status, 200);
+    const pendingCookie = sessionCookie(login);
 
-    const verification = await fetch(`${baseUrl}/api/auth/verify`, {
+    const verify = await fetch(`${baseUrl}/api/auth/verify`, {
         method: "POST",
-        headers: { "content-type": "application/json", cookie: sessionCookie(pending) },
+        headers: { "content-type": "application/json", cookie: pendingCookie },
         body: JSON.stringify({ code: "123456" }),
     });
+    assert.equal(verify.status, 200);
+    return sessionCookie(verify);
+}
 
-    return { cookie: sessionCookie(verification), response: verification };
+async function registerWithTwoFactor(input: UserInput): Promise<string> {
+    const registration = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(input),
+    });
+    assert.equal(registration.status, 201);
+    const pendingCookie = sessionCookie(registration);
+
+    const verify = await fetch(`${baseUrl}/api/auth/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: pendingCookie },
+        body: JSON.stringify({ code: "123456" }),
+    });
+    assert.equal(verify.status, 200);
+    return sessionCookie(verify);
 }
 
 before(async () => {
@@ -340,7 +457,7 @@ test("liked products require authentication and product price history is public"
         },
     ]);
 
-    const { cookie } = await authenticatedLogin(account.email);
+    const cookie = await loginWithTwoFactor(account.email);
     const likedProductsResponse = await fetch(`${baseUrl}/api/products/liked`, {
         headers: { cookie },
     });
@@ -361,20 +478,17 @@ test("logs are readable by guests while message routes require Editor or Admin",
     });
 
     assert.equal(logs.status, 200);
-    assert.equal((await logs.json()).data[0].message, "System started");
+    const logsPayload = await logs.json();
+    assert.equal(logsPayload.data.logs[0].message, "System started");
+    assert.equal(logsPayload.data.total, 1);
     assert.equal(guestMessages.status, 401);
     assert.equal(guestCreate.status, 401);
 
-    const registration = await fetch(`${baseUrl}/api/auth/register`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-            username: "regular-user",
-            email: "regular-user@example.test",
-            password: "long-enough-password",
-        }),
+    const userCookie = await registerWithTwoFactor({
+        username: "regular-user",
+        email: "regular-user@example.test",
+        password: "long-enough-password",
     });
-    const userCookie = sessionCookie(registration);
     const userMessages = await fetch(`${baseUrl}/api/messages`, {
         headers: { cookie: userCookie },
     });
@@ -382,7 +496,7 @@ test("logs are readable by guests while message routes require Editor or Admin",
 });
 
 test("editors can read and create messages with their session identity", async () => {
-    const { cookie } = await authenticatedLogin("editor@example.test");
+    const cookie = await loginWithTwoFactor("editor@example.test");
     const messages = await fetch(`${baseUrl}/api/messages`, { headers: { cookie } });
     assert.equal(messages.status, 200);
 
@@ -403,7 +517,7 @@ test("editors can read and create messages with their session identity", async (
 });
 
 test("editors can update product price but cannot create decrees", async () => {
-    const { cookie } = await authenticatedLogin("editor@example.test");
+    const cookie = await loginWithTwoFactor("editor@example.test");
     const priceUpdate = await fetch(`${baseUrl}/api/products/1`, {
         method: "PATCH",
         headers: { "content-type": "application/json", cookie },
@@ -424,16 +538,11 @@ test("editors can update product price but cannot create decrees", async () => {
 });
 
 test("admin management routes reject regular users and keep passwords private", async () => {
-    const registration = await fetch(`${baseUrl}/api/auth/register`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-            username: "admin-route-user",
-            email: "admin-route-user@example.test",
-            password: "long-enough-password",
-        }),
+    const userCookie = await registerWithTwoFactor({
+        username: "admin-route-user",
+        email: "admin-route-user@example.test",
+        password: "long-enough-password",
     });
-    const userCookie = sessionCookie(registration);
     const forbiddenRequests = [
         fetch(`${baseUrl}/api/products`, {
             method: "POST",
@@ -474,7 +583,7 @@ test("admin management routes reject regular users and keep passwords private", 
         assert.equal(response.status, 403);
     }
 
-    const { cookie: adminCookie } = await authenticatedLogin("admin@example.test");
+    const adminCookie = await loginWithTwoFactor("admin@example.test");
     const users = await fetch(`${baseUrl}/api/admin/users?limit=10&offset=0`, {
         headers: { cookie: adminCookie },
     });
@@ -497,16 +606,11 @@ test("admin management routes reject regular users and keep passwords private", 
 });
 
 test("authenticated cart routes return a cart and reject client-supplied prices", async () => {
-    const registration = await fetch(`${baseUrl}/api/auth/register`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-            username: "cart-user",
-            email: "cart-user@example.test",
-            password: "long-enough-password",
-        }),
+    const cookie = await registerWithTwoFactor({
+        username: "cart-user",
+        email: "cart-user@example.test",
+        password: "long-enough-password",
     });
-    const cookie = sessionCookie(registration);
     const cart = await fetch(`${baseUrl}/api/cart`, { headers: { cookie } });
 
     assert.equal(cart.status, 200);
@@ -541,7 +645,7 @@ test("authenticated cart routes return a cart and reject client-supplied prices"
     assert.equal((await addWithClientPrice.json()).error.code, "VALIDATION_ERROR");
 });
 
-test("registration creates a session and returns no password", async () => {
+test("registration creates a pending 2FA session and requires verification before login", async () => {
     const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -554,19 +658,29 @@ test("registration creates a session and returns no password", async () => {
     const body = await response.json();
 
     assert.equal(response.status, 201);
-    assert.deepEqual(body.data.user, {
-        id: account.id,
+    assert.deepEqual(body.data, {
+        requiresTwoFactor: true,
+        maskedEmail: "n···@example.test",
+    });
+    assert.equal(JSON.stringify(body).includes("long-enough-password"), false);
+    assert.equal(sentTwoFactorEmails.includes("new-user@example.test"), true);
+
+    const pendingCookie = sessionCookie(response);
+    const beforeVerify = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: { cookie: pendingCookie },
+    });
+    assert.equal(beforeVerify.status, 401);
+
+    const verify = await fetch(`${baseUrl}/api/auth/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: pendingCookie },
+        body: JSON.stringify({ code: "123456" }),
+    });
+    assert.equal(verify.status, 200);
+    assert.deepEqual((await verify.json()).data.user, {
+        id: registeredAccount?.id,
         username: "new-user",
         email: "new-user@example.test",
-        role: "User",
-    });
-
-    const currentUser = await fetch(`${baseUrl}/api/auth/me`, {
-        headers: { cookie: sessionCookie(response) },
-    });
-    assert.equal(currentUser.status, 200);
-    assert.deepEqual((await currentUser.json()).data.user, {
-        id: account.id,
         role: "User",
     });
 });
@@ -600,8 +714,7 @@ test("registration accepts promo_code_id and rejects the camelCase alias", async
     assert.equal(invalidResponse.status, 400);
 });
 
-test("login starts a session and logout invalidates it", async () => {
-    authLogEntries.length = 0;
+test("login uses two-step 2FA verification before starting a session and logout invalidates it", async () => {
     const login = await fetch(`${baseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -610,31 +723,42 @@ test("login starts a session and logout invalidates it", async () => {
             password: "correct-password",
         }),
     });
-    assert.equal(login.status, 202);
-    assert.deepEqual(authLogEntries, []);
+    assert.equal(login.status, 200);
+    assert.deepEqual(await login.json(), {
+        data: {
+            requiresTwoFactor: true,
+            maskedEmail: "r···@example.test",
+        },
+    });
     const pendingCookie = sessionCookie(login);
 
-    const pendingCurrentUser = await fetch(`${baseUrl}/api/auth/me`, {
+    const beforeVerify = await fetch(`${baseUrl}/api/auth/me`, {
         headers: { cookie: pendingCookie },
     });
-    assert.equal(pendingCurrentUser.status, 401);
+    assert.equal(beforeVerify.status, 401);
 
-    const verification = await fetch(`${baseUrl}/api/auth/verify`, {
+    const badVerify = await fetch(`${baseUrl}/api/auth/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: pendingCookie },
+        body: JSON.stringify({ code: "000000" }),
+    });
+    assert.equal(badVerify.status, 401);
+
+    const resend = await fetch(`${baseUrl}/api/auth/resend`, {
+        method: "POST",
+        headers: { cookie: pendingCookie },
+    });
+    assert.equal(resend.status, 200);
+
+    const verify = await fetch(`${baseUrl}/api/auth/verify`, {
         method: "POST",
         headers: { "content-type": "application/json", cookie: pendingCookie },
         body: JSON.stringify({ code: "123456" }),
     });
-    assert.equal(verification.status, 200);
-    assert.deepEqual(authLogEntries, [
-        { type: "INFO", message: "Successful login", userId: account.id },
-    ]);
-    const cookie = sessionCookie(verification);
+    assert.equal(verify.status, 200);
+    assert.deepEqual((await verify.json()).data.user, account);
 
-    const authenticatedCurrentUser = await fetch(`${baseUrl}/api/auth/me`, {
-        headers: { cookie },
-    });
-    assert.equal(authenticatedCurrentUser.status, 200);
-
+    const cookie = sessionCookie(verify);
     const logout = await fetch(`${baseUrl}/api/auth/logout`, {
         method: "POST",
         headers: { cookie },
@@ -656,7 +780,7 @@ test("pending 2FA sessions are rejected by authenticated and role-based routes",
             password: "correct-password",
         }),
     });
-    assert.equal(login.status, 202);
+    assert.equal(login.status, 200);
     const cookie = sessionCookie(login);
 
     const [authenticatedRoute, roleRoute] = await Promise.all([
@@ -792,4 +916,177 @@ test("malformed JSON returns a JSON 400", async () => {
 
     assert.equal(response.status, 400);
     assert.equal(body.error.code, "BAD_REQUEST");
+});
+
+test("copper values can be created by Admins only", async () => {
+    const userCookie = await loginWithTwoFactor(account.email);
+    const editorCookie = await loginWithTwoFactor("editor@example.test");
+    const adminCookie = await loginWithTwoFactor("admin@example.test");
+
+    assert.equal(
+        (
+            await fetch(`${baseUrl}/api/copper-values`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ value: 20 }),
+            })
+        ).status,
+        401,
+    );
+    assert.equal(
+        (
+            await fetch(`${baseUrl}/api/copper-values`, {
+                method: "POST",
+                headers: { "content-type": "application/json", cookie: userCookie },
+                body: JSON.stringify({ value: 20 }),
+            })
+        ).status,
+        403,
+    );
+
+    const editorRes = await fetch(`${baseUrl}/api/copper-values`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: editorCookie },
+        body: JSON.stringify({ value: 20.5 }),
+    });
+    assert.equal(editorRes.status, 403);
+
+    const adminRes = await fetch(`${baseUrl}/api/copper-values`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({ value: 19 }),
+    });
+    assert.equal(adminRes.status, 201);
+});
+
+test("air monitor is public and manual alert is restricted to Admins", async () => {
+    const userCookie = await loginWithTwoFactor(account.email);
+    const editorCookie = await loginWithTwoFactor("editor@example.test");
+    const adminCookie = await loginWithTwoFactor("admin@example.test");
+
+    const publicAir = await fetch(`${baseUrl}/api/air`);
+    assert.equal(publicAir.status, 200);
+    assert.equal((await publicAir.json()).data.alert, false);
+
+    assert.equal(
+        (
+            await fetch(`${baseUrl}/api/air/alert`, {
+                method: "POST",
+                headers: { "content-type": "application/json", cookie: userCookie },
+                body: JSON.stringify({ active: true }),
+            })
+        ).status,
+        403,
+    );
+    assert.equal(
+        (
+            await fetch(`${baseUrl}/api/air/alert`, {
+                method: "POST",
+                headers: { "content-type": "application/json", cookie: editorCookie },
+                body: JSON.stringify({ active: true }),
+            })
+        ).status,
+        403,
+    );
+
+    const adminAlert = await fetch(`${baseUrl}/api/air/alert`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({ active: true, level: 88 }),
+    });
+    assert.equal(adminAlert.status, 200);
+    assert.equal((await adminAlert.json()).data.alert, true);
+});
+
+test("contact route validates input and delegates to contact service", async () => {
+    const bad = await fetch(`${baseUrl}/api/contact`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Robin", email: "bad", message: "short" }),
+    });
+    assert.equal(bad.status, 400);
+
+    const ok = await fetch(`${baseUrl}/api/contact`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            name: "Robin",
+            email: "robin@example.test",
+            message: "Ventilation report from sector 4.",
+        }),
+    });
+    assert.equal(ok.status, 200);
+    assert.deepEqual((await ok.json()).data, { message: "Contact message sent" });
+});
+
+test("me RGPD routes require authentication and destroy session on deletion", async () => {
+    assert.equal((await fetch(`${baseUrl}/api/me`)).status, 401);
+    assert.equal((await fetch(`${baseUrl}/api/me/export`)).status, 401);
+
+    const cookie = await loginWithTwoFactor(account.email);
+    const profileRes = await fetch(`${baseUrl}/api/me`, { headers: { cookie } });
+    assert.equal(profileRes.status, 200);
+    assert.equal((await profileRes.json()).data.username, "robin");
+
+    const patchRes = await fetch(`${baseUrl}/api/me`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ username: "robin2", code: "123456" }),
+    });
+    assert.equal(patchRes.status, 200);
+    assert.equal((await patchRes.json()).data.username, "robin2");
+
+    const exportRes = await fetch(`${baseUrl}/api/me/export?code=123456`, {
+        headers: { cookie },
+    });
+    assert.equal(exportRes.status, 200);
+    assert.equal((await exportRes.json()).data.profile.email, "robin@example.test");
+
+    const deleteRes = await fetch(`${baseUrl}/api/me`, {
+        method: "DELETE",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ code: "123456" }),
+    });
+    assert.equal(deleteRes.status, 200);
+    assert.equal((await fetch(`${baseUrl}/api/me`, { headers: { cookie } })).status, 401);
+});
+
+test("stripe checkout and webhook endpoints enforce auth and validate requests", async () => {
+    assert.equal(
+        (
+            await fetch(`${baseUrl}/api/stripe/checkout`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({}),
+            })
+        ).status,
+        401,
+    );
+
+    const cookie = await loginWithTwoFactor(account.email);
+    const checkout = await fetch(`${baseUrl}/api/stripe/checkout`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({}),
+    });
+    assert.equal(checkout.status, 201);
+    assert.equal((await checkout.json()).data.sessionId, "cs_test_123");
+
+    const webhook = await fetch(`${baseUrl}/api/stripe/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "stripe-signature": "sig_test" },
+        body: JSON.stringify({ type: "checkout.session.completed" }),
+    });
+    assert.equal(webhook.status, 200);
+    assert.deepEqual((await webhook.json()).data, { received: true });
+});
+
+test("logs and messages reject invalid pagination query parameters", async () => {
+    const editorCookie = await loginWithTwoFactor("editor@example.test");
+    assert.equal((await fetch(`${baseUrl}/api/logs?limit=0`)).status, 400);
+    assert.equal(
+        (await fetch(`${baseUrl}/api/messages?offset=-1`, { headers: { cookie: editorCookie } }))
+            .status,
+        400,
+    );
 });

@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import type { CreateCategoryInput, UpdateCategoryInput } from "../models/category.schema.ts";
 import { CategoryService, type CategoryServiceContract } from "../services/CategoryService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 export class CategoryController {
     private service?: CategoryServiceContract;

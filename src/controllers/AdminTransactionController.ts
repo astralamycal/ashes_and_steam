@@ -5,7 +5,7 @@ import {
     AdminTransactionService,
     type AdminTransactionServiceContract,
 } from "../services/AdminTransactionService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 const listQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).default(50),

@@ -7,7 +7,7 @@ import {
     type UpdateAdminUserInput,
 } from "../models/adminUser.schema.ts";
 import { AdminUserService, type AdminUserServiceContract } from "../services/AdminUserService.ts";
-import { mapServiceError, parseIdParam } from "./controllerHelpers.ts";
+import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
 const listUsersQuerySchema = z
     .object({

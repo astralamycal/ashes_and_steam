@@ -104,3 +104,42 @@ test("product price history is returned chronologically with fixed-precision pri
         select: { id: true, price: true, created_at: true },
     });
 });
+
+test("getProduct atomically increments product view count", async () => {
+    let updateArgs: unknown;
+    const updatedProduct = {
+        id: 1,
+        name: "Water",
+        description: "Bottled water",
+        category_id: 1,
+        unit_price: new Prisma.Decimal("2.50"),
+        stock: 10,
+        image_url: "https://example.test/water.png",
+        like: 0,
+        vue: 1,
+        category: { id: 1, name: "Supplies" },
+    };
+    const rejectIfCalled = async () => {
+        throw new Error("Unexpected database operation");
+    };
+    const service = new ProductService({
+        category: { findUnique: rejectIfCalled },
+        product: {
+            findMany: rejectIfCalled,
+            findUnique: rejectIfCalled,
+            create: rejectIfCalled,
+            update: async (args) => {
+                updateArgs = args;
+                return updatedProduct;
+            },
+            delete: rejectIfCalled,
+        },
+        productPrice: { create: rejectIfCalled, findMany: rejectIfCalled },
+        $transaction: rejectIfCalled,
+    });
+
+    const result = await service.getProduct(1);
+
+    assert.equal(result.vue, 1);
+    assert.deepEqual((updateArgs as { data: unknown }).data, { vue: { increment: 1 } });
+});
