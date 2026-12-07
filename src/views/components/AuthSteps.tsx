@@ -4,8 +4,8 @@ export default function AuthSteps({ current }: { current: 1 | 2 }) {
     return (
         <Steps
             name="auth"
-            label="Login steps"
-            steps={["Credentials", "E-mail code"]}
+            label="Étapes de connexion"
+            steps={["Identifiants", "Code par e-mail"]}
             current={current}
         />
     );

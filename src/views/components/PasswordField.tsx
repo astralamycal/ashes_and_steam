@@ -18,7 +18,7 @@ export default function PasswordField(props: PasswordFieldProps) {
                 className="password-toggle"
                 onClick={() => setVisible(!visible)}
             >
-                {visible ? "Hide password" : "Show password"}
+                {visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
             </Button>
         </div>
     );

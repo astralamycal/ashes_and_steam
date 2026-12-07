@@ -1,14 +1,23 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import AuthForm from "../components/AuthForm.tsx";
+import { Link, useLocation } from "react-router";
+import { verifyTwoFactorSchema } from "../../models/auth.schema.ts";
+import { ApiClientError, api } from "../api.ts";
+import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
 import AuthSteps from "../components/AuthSteps.tsx";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
+import Message from "../components/Message.tsx";
+import { authFailure, fieldErrors, validate } from "../formErrors.ts";
 
 const RESEND_DELAY = 45;
+const labels = { code: "Saisissez les 6 chiffres du code." };
 
 export default function TwoFactorPage() {
     const [wait, setWait] = useState(RESEND_DELAY);
+    const [resendMessage, setResendMessage] = useState<{ ok: boolean; text: string }>();
+    // L'adresse masquée vient de la réponse de /auth/login ou /auth/register.
+    const maskedEmail = (useLocation().state as { maskedEmail?: string } | null)?.maskedEmail;
+    const [shownEmail, setShownEmail] = useState(maskedEmail);
 
     useEffect(() => {
         if (wait === 0) return;
@@ -16,34 +25,85 @@ export default function TwoFactorPage() {
         return () => clearTimeout(timer);
     }, [wait]);
 
+    async function submit(values: Record<string, string>): Promise<FormResult> {
+        setResendMessage(undefined);
+        const fields = validate(verifyTwoFactorSchema, { code: values.code }, labels);
+        if (Object.keys(fields).length > 0) return { fields };
+
+        try {
+            await api("/auth/verify", { method: "POST", body: { code: values.code } });
+            // Rechargement complet : le rôle de la session est relu pour afficher les bons liens.
+            window.location.assign("/");
+        } catch (error) {
+            if (error instanceof ApiClientError && error.details) {
+                return { fields: fieldErrors(error.details, labels) };
+            }
+            return authFailure(error);
+        }
+    }
+
+    async function resend() {
+        setResendMessage(undefined);
+        try {
+            const { maskedEmail: masked } = await api<{ maskedEmail: string }>("/auth/resend", {
+                method: "POST",
+            });
+            setShownEmail(masked);
+            setWait(RESEND_DELAY);
+            setResendMessage({ ok: true, text: "Un nouveau code a été envoyé." });
+        } catch (error) {
+            setResendMessage({ ok: false, text: authFailure(error).form ?? "" });
+        }
+    }
+
     return (
         <section className="auth-page auth-verify">
-            <h1>Verification</h1>
-            <p className="auth-subtitle">Step 2 of 2 · enter the code received by e-mail</p>
+            <h1>Vérification</h1>
+            <p className="auth-subtitle">Étape 2 sur 2 · saisissez le code reçu par e-mail</p>
 
-            <AuthForm title="Verification code">
-                {/* Adresse fictive : le back fournira l'adresse masquée. */}
-                <p>A 6-digit code was sent to r···@example.test</p>
-                <Field
-                    className="auth-code"
-                    label="6-digit code"
-                    name="code"
-                    inputMode="numeric"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    autoComplete="one-time-code"
-                    required
-                />
-                <Button type="submit">Confirm the code</Button>
-                <p>Code not received?</p>
-                {/* L'envoi réel sera branché par le back. */}
-                <Button variant="secondary" className="auth-resend" disabled={wait > 0}>
-                    {wait > 0 ? `Resend in 0:${String(wait).padStart(2, "0")}` : "Resend the code"}
-                </Button>
-                <p>
-                    <Link to="/login">Change account</Link>
-                </p>
-                <p>Also check your spam folder.</p>
+            <AuthForm title="Code de vérification" submit={submit}>
+                {({ errors, pending }) => (
+                    <>
+                        <p>
+                            Un code à 6 chiffres a été envoyé à{" "}
+                            {shownEmail ?? "votre adresse e-mail"}
+                        </p>
+                        <Field
+                            className="auth-code"
+                            label="Code à 6 chiffres"
+                            name="code"
+                            inputMode="numeric"
+                            pattern="[0-9]{6}"
+                            maxLength={6}
+                            autoComplete="one-time-code"
+                            required
+                            error={errors.code}
+                        />
+                        <Button type="submit" disabled={pending}>
+                            Valider le code
+                        </Button>
+                        <p>Code non reçu ?</p>
+                        <Button
+                            variant="secondary"
+                            className="auth-resend"
+                            disabled={wait > 0}
+                            onClick={resend}
+                        >
+                            {wait > 0
+                                ? `Renvoyer dans 0:${String(wait).padStart(2, "0")}`
+                                : "Renvoyer le code"}
+                        </Button>
+                        {resendMessage && (
+                            <Message variant={resendMessage.ok ? "success" : "error"}>
+                                {resendMessage.text}
+                            </Message>
+                        )}
+                        <p>
+                            <Link to="/login">Changer de compte</Link>
+                        </p>
+                        <p>Vérifiez aussi le dossier « indésirables ».</p>
+                    </>
+                )}
             </AuthForm>
 
             <AuthSteps current={2} />
