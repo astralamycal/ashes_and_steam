@@ -15,41 +15,45 @@ function render(component: ComponentType<{ role: Role }>, role: Role) {
     return renderToStaticMarkup(createElement(RouterProvider, { router }));
 }
 
-test("the header shows the title given by the route", () => {
-    assert.match(render(Header, "Guest"), /Comptoir/);
+test("the header translates the current route title to English", () => {
+    assert.match(render(Header, "Guest"), /Shop/);
 });
 
 test("the header only offers the login link to a guest", () => {
     const guest = render(Header, "Guest");
 
-    assert.match(guest, /Connexion/);
+    assert.match(guest, /Log in/);
     assert.match(guest, /href="\/login"/);
     assert.doesNotMatch(guest, /href="\/(cart|profile|admin)"/);
+    assert.doesNotMatch(guest, /128 Cu/);
 });
 
-test("the header gives a user the cart and the profile, without a role label", () => {
+test("the header gives a user the cart, wallet, and profile", () => {
     const user = render(Header, "User");
 
     assert.match(user, /href="\/cart"/);
+    assert.match(user, /Cart/);
+    assert.match(user, /aria-label="Cart, 0 items"/);
+    assert.match(user, /128 Cu/);
     assert.match(user, /href="\/profile"/);
     assert.doesNotMatch(user, /href="\/admin"/);
-    assert.doesNotMatch(user, /Administrateur|Éditeur/);
 });
 
-test("the header gives an editor the cart and an editor label", () => {
+test("the header gives an editor the cart, wallet, and profile", () => {
     const editor = render(Header, "Editor");
 
-    assert.match(editor, /Éditeur/);
+    assert.match(editor, /128 Cu/);
+    assert.match(editor, /My profile/);
     assert.match(editor, /href="\/cart"/);
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
-test("the header gives an admin the settings but not the cart", () => {
+test("the header gives an admin the wallet and profile but not the cart", () => {
     const admin = render(Header, "Admin");
 
-    assert.match(admin, /Administrateur/);
-    assert.match(admin, /Paramètres/);
-    assert.match(admin, /href="\/admin"/);
+    assert.match(admin, /128 Cu/);
+    assert.match(admin, /My profile/);
+    assert.doesNotMatch(admin, /href="\/admin"/);
     assert.doesNotMatch(admin, /href="\/cart"/);
 });
 
