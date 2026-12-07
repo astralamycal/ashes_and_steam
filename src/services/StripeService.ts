@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { StripeCheckoutInput } from "../models/stripe.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -335,7 +335,9 @@ export class StripeService implements StripeServiceContract {
             if (!completed) {
                 return;
             }
-            await logEvent(Type.INFO, "Stripe purchase completed", { userId: existing.user_id });
+            await logEvent(Type.INFO, "Stripe purchase completed", LogCategory.MARKET, {
+                userId: existing.user_id,
+            });
         } catch (error) {
             if (
                 error instanceof ApiServiceError &&
@@ -345,9 +347,12 @@ export class StripeService implements StripeServiceContract {
                     where: { id: existing.id, status: "PENDING" },
                     data: { status: "FAILED" },
                 });
-                await logEvent(Type.ERROR, "Stripe purchase could not be completed", {
-                    userId: existing.user_id,
-                });
+                await logEvent(
+                    Type.ERROR,
+                    "Stripe purchase could not be completed",
+                    LogCategory.MARKET,
+                    { userId: existing.user_id },
+                );
                 return;
             }
             throw error;

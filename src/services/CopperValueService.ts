@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateCopperValueInput } from "../models/copperValue.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -91,7 +91,7 @@ export class CopperValueService implements CopperValueServiceContract {
         });
 
         const view = this.toView(created);
-        await logEvent(Type.INFO, "Copper value updated");
+        await logEvent(Type.INFO, "Copper value updated", LogCategory.MARKET);
         try {
             broadcast("public", "copper_value", view);
         } catch (error) {
