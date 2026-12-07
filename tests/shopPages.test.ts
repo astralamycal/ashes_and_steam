@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import { categories, products } from "../src/views/mocks/shop.ts";
+import { categories, products } from "./fixtures/shop.ts";
 import { ApiClientError } from "../src/views/api.ts";
 import { cartErrorMessage, purchaseErrorMessage } from "../src/views/cartApi.ts";
 import { likeErrorMessage } from "../src/views/likes.ts";

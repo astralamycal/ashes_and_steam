@@ -1,4 +1,4 @@
-// Données fictives au format des réponses de l'API. À remplacer par les appels à /api.
+// Articles fictifs au format des réponses de GET /api/products, pour les tests.
 
 export type Product = {
     id: number;
