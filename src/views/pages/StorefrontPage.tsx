@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
+import { addCartItem, cartErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import CopperRateIndicator from "../components/CopperRateIndicator.tsx";
 import Message from "../components/Message.tsx";
 import ProductCard from "../components/ProductCard.tsx";
 import type { Role } from "../components/sidebarItems.ts";
+import { useLikes } from "../likes.ts";
 import type { Category, CopperValue, Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 
@@ -22,15 +25,32 @@ type StorefrontProps = {
     categories: Category[];
     copper?: CopperValue;
     connected: boolean;
+    // Identifiants des articles aimés par le compte connecté.
+    likedIds?: number[];
 };
 
-export function Storefront({ products, categories, copper, connected }: StorefrontProps) {
+export function Storefront({
+    products,
+    categories,
+    copper,
+    connected,
+    likedIds = [],
+}: StorefrontProps) {
     // Filtre et tri dans l'adresse : ils survivent au retour arrière et se partagent.
     const [params, setParams] = useSearchParams();
     const category = params.get("category");
     const sort = Object.hasOwn(sorts, params.get("sort") ?? "") ? params.get("sort")! : "likes";
+    const [status, setStatus] = useState("");
+    const likes = useLikes(setStatus);
 
-    const shown = products
+    // Le compteur et l'état du j'aime suivent la dernière réponse du serveur.
+    const current = products.map((product) => ({
+        ...product,
+        like: likes.states[product.id]?.likes ?? product.like,
+        likedByMe: likes.states[product.id]?.liked ?? likedIds.includes(product.id),
+    }));
+
+    const shown = current
         .filter((product) => !category || product.category.name === category)
         .sort(sorts[sort].compare);
 
@@ -43,6 +63,15 @@ export function Storefront({ products, categories, copper, connected }: Storefro
             },
             { replace: true },
         );
+    }
+
+    async function add({ id, name }: Product) {
+        try {
+            await addCartItem(id, 1);
+            setStatus(`${name} ajouté à votre panier.`);
+        } catch (error) {
+            setStatus(cartErrorMessage(error));
+        }
     }
 
     return (
@@ -77,6 +106,9 @@ export function Storefront({ products, categories, copper, connected }: Storefro
                 </select>
             </label>
 
+            {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
+            <p role="status">{status}</p>
+
             {shown.length === 0 ? (
                 <Message variant="empty">
                     {category
@@ -87,7 +119,12 @@ export function Storefront({ products, categories, copper, connected }: Storefro
                 <ul className="product-list">
                     {shown.map((product) => (
                         <li key={product.id}>
-                            <ProductCard product={product} connected={connected} />
+                            <ProductCard
+                                product={product}
+                                connected={connected}
+                                onAdd={() => add(product)}
+                                onLike={() => likes.toggle(product.id, product.likedByMe)}
+                            />
                         </li>
                     ))}
                 </ul>
@@ -102,6 +139,8 @@ export default function StorefrontPage() {
     // Sans catégories ni cours, la boutique reste utilisable.
     const categories = useApi<Category[]>("/categories");
     const copper = useApi<CopperValue>("/copper-values/latest");
+    // Réservée aux comptes connectés : un invité recevrait une erreur 401.
+    const liked = useApi<Product[]>(connected ? "/products/liked" : null);
 
     return (
         <section className="storefront">
@@ -114,6 +153,7 @@ export default function StorefrontPage() {
                     categories={categories.data ?? []}
                     copper={copper.data}
                     connected={connected}
+                    likedIds={liked.data?.map((product) => product.id)}
                 />
             ) : (
                 <Message variant="error">

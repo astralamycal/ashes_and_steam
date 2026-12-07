@@ -24,8 +24,6 @@ const tools = { id: 4, name: "Tools" };
 
 export const categories = [food, medicine, care, tools];
 
-export const copperRate = 0.98;
-
 function product(
     id: number,
     name: string,
@@ -186,11 +184,4 @@ export function checkout(): Order | null {
     cartLines.length = 0;
     promo.applied = null;
     return order;
-}
-
-export function toggleLike(productId: number) {
-    const item = products.find((entry) => entry.id === productId);
-    if (!item) return;
-    item.likedByMe = !item.likedByMe;
-    item.like += item.likedByMe ? 1 : -1;
 }

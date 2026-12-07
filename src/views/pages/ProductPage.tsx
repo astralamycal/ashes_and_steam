@@ -7,6 +7,7 @@ import { badge, Trend } from "../components/ProductCard.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { addCartItem, cartErrorMessage } from "../cartApi.ts";
+import { useLikes } from "../likes.ts";
 import { formatCopper, lineTotal } from "../money.ts";
 import { lastWeek, priceTrend, type PricePoint } from "../priceHistory.ts";
 import type { Product } from "../shopTypes.ts";
@@ -62,10 +63,21 @@ function Purchase({ product }: { product: Product }) {
     );
 }
 
-type ProductDetailProps = { product: Product; history?: PricePoint[]; connected: boolean };
+type ProductDetailProps = {
+    product: Product;
+    history?: PricePoint[];
+    connected: boolean;
+    // Le compte connecté a-t-il déjà aimé cet article ?
+    liked?: boolean;
+};
 
-export function ProductDetail({ product, history, connected }: ProductDetailProps) {
-    const { name, category, description, unit_price, stock, image_url, like, vue } = product;
+export function ProductDetail({ product, history, connected, liked = false }: ProductDetailProps) {
+    const { name, category, description, unit_price, stock, image_url, vue } = product;
+    const [likeStatus, setLikeStatus] = useState("");
+    const likes = useLikes(setLikeStatus);
+    // Le compteur et l'état du j'aime suivent la dernière réponse du serveur.
+    const like = likes.states[product.id]?.likes ?? product.like;
+    const likedNow = likes.states[product.id]?.liked ?? liked;
     const label = badge(product);
     // La tendance ne vient pas de l'API : on la déduit de l'historique des prix.
     const trend = product.trend ?? (history && priceTrend(history, unit_price));
@@ -96,8 +108,18 @@ export function ProductDetail({ product, history, connected }: ProductDetailProp
             </p>
             <p>{description}</p>
             {connected ? (
-                // La clé remet la quantité et le message à zéro d'un article à l'autre.
-                <Purchase key={product.id} product={product} />
+                <>
+                    <Button
+                        variant="secondary"
+                        aria-pressed={likedNow}
+                        onClick={() => likes.toggle(product.id, likedNow)}
+                    >
+                        ♥ J'aime
+                    </Button>
+                    <p role="status">{likeStatus}</p>
+                    {/* La clé remet la quantité et le message à zéro d'un article à l'autre. */}
+                    <Purchase key={product.id} product={product} />
+                </>
             ) : (
                 <p>
                     <Link to="/login">Connectez-vous pour ajouter cet article à votre panier</Link>
@@ -114,6 +136,8 @@ export default function ProductPage() {
     const product = useApi<Product>(`/products/${id}`);
     // Sans historique, la fiche s'affiche quand même, sans courbe ni tendance.
     const history = useApi<PricePoint[]>(`/products/${id}/prices`);
+    // Réservée aux comptes connectés : un invité recevrait une erreur 401.
+    const liked = useApi<Product[]>(connected ? "/products/liked" : null);
 
     if (product.loading) return <p role="status">Chargement de l'article…</p>;
     // 400 : identifiant qui n'est pas un nombre.
@@ -129,5 +153,12 @@ export default function ProductPage() {
         );
     }
 
-    return <ProductDetail product={product.data} history={history.data} connected={connected} />;
+    return (
+        <ProductDetail
+            product={product.data}
+            history={history.data}
+            connected={connected}
+            liked={liked.data?.some((item) => item.id === product.data?.id)}
+        />
+    );
 }

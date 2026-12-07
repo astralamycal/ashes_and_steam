@@ -3,19 +3,22 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import { addToCart, cartLines, categories, products, toggleLike } from "../src/views/mocks/shop.ts";
+import { addToCart, cartLines, categories, products } from "../src/views/mocks/shop.ts";
+import { ApiClientError } from "../src/views/api.ts";
+import { cartErrorMessage } from "../src/views/cartApi.ts";
+import { likeErrorMessage } from "../src/views/likes.ts";
 import { formatCopper, lineTotal } from "../src/views/money.ts";
 import { lastWeek, priceTrend, type PricePoint } from "../src/views/priceHistory.ts";
 import type { Product } from "../src/views/shopTypes.ts";
 import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
 import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
-const shop = (connected: boolean, url = "/", list: Product[] = products) =>
+const shop = (connected: boolean, url = "/", list: Product[] = products, likedIds: number[] = []) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
             { initialEntries: [url] },
-            createElement(Storefront, { products: list, categories, connected }),
+            createElement(Storefront, { products: list, categories, connected, likedIds }),
         ),
     );
 
@@ -29,9 +32,20 @@ test("a guest is invited to log in instead of buying or liking", () => {
     assert.doesNotMatch(html, /aria-label="(Ajouter|J'aime) /);
 });
 
-test("a connected user sees the like count of each item", () => {
-    assert.match(shop(true), /♥ 128 j&#x27;aime/);
-    assert.doesNotMatch(shop(true), /href="\/login"/);
+test("a user can like and add the items in stock only", () => {
+    const html = shop(true);
+
+    assert.doesNotMatch(html, /href="\/login"/);
+    assert.match(html, /aria-label="J&#x27;aime Gas mask, 128 j&#x27;aime"/);
+    assert.match(html, /aria-label="Ajouter Gas mask au panier"/);
+    assert.match(html, /<button[^>]*aria-label="Ajouter Sulfur filter au panier"[^>]*disabled/);
+});
+
+test("the like button shows which items the account already liked", () => {
+    const html = shop(true, "/", products, [1]);
+
+    assert.match(html, /aria-pressed="true"[^>]*aria-label="J&#x27;aime Gas mask/);
+    assert.match(html, /aria-pressed="false"[^>]*aria-label="J&#x27;aime Filtering flask/);
 });
 
 test("the shop sorts by likes by default and follows the address", () => {
@@ -64,16 +78,7 @@ test("the cart never exceeds the stock", () => {
     assert.equal(cartLines.find((line) => line.productId === 5)?.quantity, 3);
 });
 
-test("a like is counted once and can be removed", () => {
-    const before = products[0].like;
-
-    toggleLike(1);
-    assert.equal(products[0].like, before + 1);
-    toggleLike(1);
-    assert.equal(products[0].like, before);
-});
-
-const item = (connected: boolean, id: number, history?: PricePoint[]) =>
+const item = (connected: boolean, id: number, history?: PricePoint[], liked = false) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
@@ -82,6 +87,7 @@ const item = (connected: boolean, id: number, history?: PricePoint[]) =>
                 product: products.find((product) => product.id === id)!,
                 history,
                 connected,
+                liked,
             }),
         ),
     );
@@ -137,4 +143,21 @@ test("a price keeps two decimals, except round amounts", () => {
     assert.equal(formatCopper("12.5"), "12.50 CPR");
     assert.equal(formatCopper("24"), "24 CPR");
     assert.equal(formatCopper("42.00"), "42 CPR");
+});
+
+test("the product page has a like button for users only", () => {
+    assert.match(item(true, 1), /aria-pressed="false"[^>]*>♥ J&#x27;aime/);
+    assert.match(item(true, 1, undefined, true), /aria-pressed="true"[^>]*>♥ J&#x27;aime/);
+    assert.doesNotMatch(item(false, 1), /♥ J&#x27;aime/);
+});
+
+test("server errors become French messages", () => {
+    const stock = new ApiClientError(409, "INSUFFICIENT_STOCK", "Not enough stock");
+    const guest = new ApiClientError(401, "UNAUTHENTICATED", "Authentication is required");
+
+    assert.match(cartErrorMessage(stock), /Stock insuffisant/);
+    assert.match(cartErrorMessage(guest), /Connectez-vous/);
+    assert.match(cartErrorMessage(new Error("boom")), /Impossible d'ajouter/);
+    assert.match(likeErrorMessage(guest), /Connectez-vous/);
+    assert.match(likeErrorMessage(stock), /Impossible de modifier/);
 });
