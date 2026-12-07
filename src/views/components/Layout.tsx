@@ -12,6 +12,8 @@ import type { Role } from "./sidebarItems.ts";
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
     const [hasAuthError, setHasAuthError] = useState(false);
+    // Tant que la session est inconnue, le rôle « Guest » par défaut ferait rediriger un connecté.
+    const [checked, setChecked] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -33,6 +35,9 @@ export default function Layout() {
                 }
 
                 setHasAuthError(true);
+            })
+            .finally(() => {
+                if (isMounted) setChecked(true);
             });
 
         return () => {
@@ -53,7 +58,7 @@ export default function Layout() {
                     <main className="layout-main" id="content">
                         {hasAuthError && <p role="alert">Échec de la vérification de session.</p>}
                         {/* Les pages lisent le rôle avec useOutletContext. */}
-                        <Outlet context={role} />
+                        {checked && <Outlet context={role} />}
                     </main>
                     <Footer />
                 </div>
