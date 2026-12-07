@@ -47,7 +47,10 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
         },
         user: {
             findUnique: async () => ({ wallet, promo_code_id: null, authorized_code: [] }),
-            updateMany: async ({ where, data }: {
+            updateMany: async ({
+                where,
+                data,
+            }: {
                 where: { wallet: { gte: string } };
                 data: { wallet: { decrement: string } };
             }) => {
@@ -77,7 +80,10 @@ test("StripeService creates a PENDING transaction and completes it idempotently 
                 if (data.stripeSessionId) savedSessionId = data.stripeSessionId;
                 return {};
             },
-            updateMany: async ({ where, data }: {
+            updateMany: async ({
+                where,
+                data,
+            }: {
                 where: { id: number; status: "PENDING" };
                 data: { status: "PAID" | "FAILED" };
             }) => {
