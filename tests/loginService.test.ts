@@ -56,9 +56,7 @@ test("a rejected 2FA code creates a generic WARNING without user secrets", async
 
     await login.recordRejectedTwoFactorCode(12);
 
-    assert.deepEqual(logEntries, [
-        { type: Type.WARNING, message: "Code 2FA refusé", userId: 12 },
-    ]);
+    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Code 2FA refusé", userId: 12 }]);
     assert.equal(JSON.stringify(logEntries).includes(email), false);
     assert.equal(JSON.stringify(logEntries).includes("123456"), false);
 });

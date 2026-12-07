@@ -210,7 +210,11 @@ export class AuthController {
             return new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
         }
         if (error instanceof TwoFactorCodeUnavailableError) {
-            return new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
+            return new ApiError(
+                401,
+                "INVALID_TWO_FACTOR_CODE",
+                "The verification code is invalid or expired",
+            );
         }
         return error;
     }

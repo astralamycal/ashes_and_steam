@@ -132,11 +132,7 @@ export class API {
 
         router.post("/auth/register", validateBody(registerSchema), auth.register);
         router.post("/auth/login", validateBody(loginBody), auth.login);
-        router.post(
-            "/auth/verify",
-            validateBody(verifyTwoFactorBody),
-            auth.verifyTwoFactor,
-        );
+        router.post("/auth/verify", validateBody(verifyTwoFactorBody), auth.verifyTwoFactor);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
 
