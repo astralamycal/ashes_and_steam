@@ -9,8 +9,10 @@ type CardProps = {
 
 export default function Card({ title, image, actions, children }: CardProps) {
     return (
-        <article className="card">
-            {image && <img className="card-image" src={image.src} alt={image.alt} />}
+        <article className="store-card">
+            <div className="card-image-container">
+                {image && <img className="card-image" src={image.src} alt={image.alt} />}
+            </div>
             <h2 className="card-title">{title}</h2>
             {children}
             {actions && <div className="card-actions">{actions}</div>}
