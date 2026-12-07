@@ -277,6 +277,7 @@ model ProductLike {
 model Log {
   id        Int      @id @default(autoincrement())
   type      Type
+  category  LogCategory @default(SURVIVOR)
   message   String
   user_id    Int?
   created_at DateTime @default(now())

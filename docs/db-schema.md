@@ -40,6 +40,14 @@
 - `WARNING`
 - `ERROR`
 
+### LogCategory
+
+- `EVENT`
+- `MARKET`
+- `VOTE`
+- `ALERT`
+- `SURVIVOR`
+
 ### Status
 
 - `PENDING`
@@ -200,6 +208,7 @@ in `transactions.discount_amount`.
 | ------------ | --------------- | ----------------------------------- | ---------- |
 | `id`         | SERIAL          | PK                                  |            |
 | `type`       | Type            | NOT NULL                            |            |
+| `category`   | LogCategory     | NOT NULL, default `SURVIVOR`        |            |
 | `message`    | TEXT            | NOT NULL                            |            |
 | `user_id`    | INTEGER?        |                                     | `users.id` |
 | `created_at` | TIMESTAMP(3)    | NOT NULL, default current timestamp |            |
@@ -425,6 +434,7 @@ erDiagram
     logs {
         INTEGER id PK
         Type type
+        LogCategory category
         TEXT message
         INTEGER user_id FK
         TIMESTAMP created_at
