@@ -23,7 +23,7 @@ test("registration asks for an account, an optional promo code and consent", () 
     assert.ok(input(html, "promoCode"));
     assert.doesNotMatch(input(html, "promoCode"), /required/);
     assert.equal(input(html, "confirmPassword"), "");
-    assert.match(html, /Why register\?/);
+    assert.match(html, /Pourquoi s(&#x27;|')inscrire/);
 });
 
 test("login hides the password, marks the first step and links to registration", () => {
@@ -45,8 +45,8 @@ test("the 2FA page expects 6 digits and blocks resending at first", () => {
 });
 
 test("password strength grows with length and variety", () => {
-    assert.deepEqual(passwordStrength("Ab1"), { score: 0, label: "too short" });
-    assert.deepEqual(passwordStrength("abcdefgh"), { score: 1, label: "fair" });
-    assert.deepEqual(passwordStrength("Abcdefg1"), { score: 3, label: "good" });
-    assert.deepEqual(passwordStrength("Abcdefghijk1"), { score: 4, label: "strong" });
+    assert.deepEqual(passwordStrength("Ab1"), { score: 0, label: "trop court" });
+    assert.deepEqual(passwordStrength("abcdefgh"), { score: 1, label: "moyenne" });
+    assert.deepEqual(passwordStrength("Abcdefg1"), { score: 3, label: "bonne" });
+    assert.deepEqual(passwordStrength("Abcdefghijk1"), { score: 4, label: "forte" });
 });
