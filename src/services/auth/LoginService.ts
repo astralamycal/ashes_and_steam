@@ -72,6 +72,13 @@ export class Login {
         }
     }
 
+    findUserById(id: number) {
+        return this.db.user.findUnique({
+            where: { id },
+            select: { id: true, username: true, email: true, role: true },
+        });
+    }
+
     private async recordLoginAttempt(success: boolean, userId?: number): Promise<void> {
         try {
             const accessLogs = this.accessLogs ?? new LogService(this.db);

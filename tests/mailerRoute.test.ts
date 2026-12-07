@@ -26,6 +26,7 @@ const app = createApp({
             sendTwoFactorCode: async (email: string) => {
                 twoFactorCalls.push(email);
             },
+            verifyTwoFactorCode: async () => false,
         },
     },
 });
