@@ -70,12 +70,12 @@ export default function Layout() {
 
     return (
         <div className="layout">
+            <Sidebar role={role} />
             <a className="skip-link" href="#content">
                 Aller au contenu
             </a>
             <RedAlertBanner level={currentReading.sulfur} />
             <div className="layout-row">
-                <Sidebar role={role} />
                 <div className="layout-body">
                     <Header role={role} cartCount={cartCount} />
                     <main className="layout-main" id="content">

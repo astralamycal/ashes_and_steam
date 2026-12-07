@@ -6,7 +6,7 @@ export default function Sidebar({ role }: { role: Role }) {
     const items = itemsForRole(role);
 
     return (
-        <aside className="layout-sidebar">
+        <aside className="layout-sidebar bar">
             <nav className="sidebar" aria-label="Primary navigation">
                 <Link className="sidebar-logo" to="/" aria-label="Ashes & Steam home">
                     A&amp;S

@@ -28,7 +28,7 @@
 }
 
 :root {
-    --color-bg: #0b1a13;
+    --color-bg: #06100b;
     --color-surface: #1f2a22;
     --color-surface-screen: #2f3a2e;
     --color-border: #6e7a5a;
@@ -41,4 +41,5 @@
     --font-content: "Share Tech Mono", system-ui, serif;
     --font-info: "Silkscreen", system-ui, sans-serif;
     --font-content-weight: 400;
+    --font-content-size: 13px;
 }
