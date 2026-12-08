@@ -7,8 +7,8 @@ import { profile } from "../mocks/profile.ts";
 import { preventSubmit } from "../preventSubmit.ts";
 
 const confirmations = {
-    export: { title: "Download my data", button: "Confirm download" },
-    delete: { title: "Delete my account", button: "Delete permanently" },
+    export: { title: "Télécharger mes données", button: "Confirmer le téléchargement" },
+    delete: { title: "Supprimer mon compte", button: "Supprimer définitivement" },
 };
 
 export default function EditProfilePage() {
@@ -17,10 +17,10 @@ export default function EditProfilePage() {
 
     return (
         <section className="profile-edit">
-            <h1>Edit my profile</h1>
+            <h1>Modifier mon profil</h1>
             <form className="profile-form" onSubmit={preventSubmit}>
                 <Field
-                    label="Username"
+                    label="Nom d'utilisateur"
                     name="username"
                     autoComplete="username"
                     defaultValue={profile.username}
@@ -28,7 +28,7 @@ export default function EditProfilePage() {
                     required
                 />
                 <Field
-                    label="E-mail address"
+                    label="Adresse e-mail"
                     name="email"
                     type="email"
                     autoComplete="email"
@@ -36,33 +36,35 @@ export default function EditProfilePage() {
                     required
                 />
                 <fieldset className="profile-password">
-                    <legend>Password</legend>
+                    <legend>Mot de passe</legend>
                     <Field
-                        label="Current password"
+                        label="Mot de passe actuel"
                         name="currentPassword"
                         type="password"
                         autoComplete="current-password"
                     />
                     <Field
-                        label="New password"
+                        label="Nouveau mot de passe"
                         name="newPassword"
                         type="password"
                         autoComplete="new-password"
                         minLength={8}
                     />
                 </fieldset>
-                <p>A 2FA code is required to confirm.</p>
-                <Button type="submit">Save</Button>
+                <p>Un code de double authentification est requis pour confirmer.</p>
+                <Button type="submit">Enregistrer</Button>
             </form>
 
             <section className="profile-data">
-                <h2>My data (GDPR)</h2>
-                <p>Download a copy of my data or permanently delete my account.</p>
+                <h2>Mes données (RGPD)</h2>
+                <p>
+                    Téléchargez une copie de vos données ou supprimez définitivement votre compte.
+                </p>
                 <Button variant="secondary" onClick={() => setAction("export")}>
-                    Download
+                    Télécharger
                 </Button>
                 <Button className="button-danger" onClick={() => setAction("delete")}>
-                    Delete my account
+                    Supprimer mon compte
                 </Button>
             </section>
 
@@ -71,16 +73,21 @@ export default function EditProfilePage() {
                 open={action !== null}
                 onClose={() => setAction(null)}
             >
-                {action === "delete" && <p>This cannot be undone.</p>}
+                {action === "delete" && <p>Cette action est irréversible.</p>}
                 {/* La clé vide le code saisi quand on change d'action. */}
                 <form key={action} onSubmit={preventSubmit}>
-                    <Field label="2FA code" name="code" autoComplete="one-time-code" required />
+                    <Field
+                        label="Code de double authentification"
+                        name="code"
+                        autoComplete="one-time-code"
+                        required
+                    />
                     <Button type="submit">{confirmation.button}</Button>
                 </form>
             </Modal>
 
             <p>
-                <Link to="/profile">Back to my profile</Link>
+                <Link to="/profile">Retour à mon profil</Link>
             </p>
         </section>
     );
