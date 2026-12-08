@@ -6,6 +6,7 @@ import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { logEvent } from "./LogService.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const productSelect = {
     id: true,
@@ -149,7 +150,7 @@ export class ProductService implements ProductServiceContract {
             });
             return this.withEffectivePrice(product);
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, productPrismaErrors);
         }
     }
 
@@ -205,7 +206,7 @@ export class ProductService implements ProductServiceContract {
                 return product;
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, productPrismaErrors);
         }
     }
 
@@ -261,7 +262,7 @@ export class ProductService implements ProductServiceContract {
                 return product;
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, productPrismaErrors);
         }
 
         if (unitPrice !== undefined) {
@@ -278,31 +279,8 @@ export class ProductService implements ProductServiceContract {
             this.alertPrices.forgetProduct(id);
             return product;
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, productPrismaErrors);
         }
-    }
-
-    private mapDatabaseError(error: unknown): unknown {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === "P2025") {
-                return new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
-            }
-            if (error.code === "P2002") {
-                return new ApiServiceError(
-                    409,
-                    "PRODUCT_NAME_TAKEN",
-                    "Product name already exists",
-                );
-            }
-            if (error.code === "P2003") {
-                return new ApiServiceError(
-                    409,
-                    "PRODUCT_IN_USE",
-                    "Product cannot be deleted while referenced by a transaction",
-                );
-            }
-        }
-        return error;
     }
 
     private withEffectivePrice(product: ProductRecord): ProductRecord {
@@ -311,3 +289,9 @@ export class ProductService implements ProductServiceContract {
         return { ...product, unit_price: new Prisma.Decimal(price) };
     }
 }
+
+const productPrismaErrors: PrismaErrorMappings = {
+    P2025: { status: 404, code: "PRODUCT_NOT_FOUND", message: "Product does not exist" },
+    P2002: { status: 409, code: "PRODUCT_NAME_TAKEN", message: "Product name already exists" },
+    P2003: { status: 409, code: "PRODUCT_IN_USE", message: "Product cannot be deleted while referenced by a transaction" },
+};

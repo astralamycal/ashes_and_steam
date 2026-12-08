@@ -5,6 +5,7 @@ import type {
 } from "../shared/schemas/category.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const categorySelect = { id: true, name: true } as const;
 type CategoryRecord = Prisma.CategoryGetPayload<{ select: typeof categorySelect }>;
@@ -49,7 +50,7 @@ export class CategoryService implements CategoryServiceContract {
         try {
             return await this.db.category.create({ data: input, select: categorySelect });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, categoryPrismaErrors);
         }
     }
 
@@ -61,7 +62,7 @@ export class CategoryService implements CategoryServiceContract {
                 select: categorySelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, categoryPrismaErrors);
         }
     }
 
@@ -69,30 +70,13 @@ export class CategoryService implements CategoryServiceContract {
         try {
             return await this.db.category.delete({ where: { id }, select: categorySelect });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, categoryPrismaErrors);
         }
-    }
-
-    private mapDatabaseError(error: unknown): unknown {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === "P2025") {
-                return new ApiServiceError(404, "CATEGORY_NOT_FOUND", "Category does not exist");
-            }
-            if (error.code === "P2002") {
-                return new ApiServiceError(
-                    409,
-                    "CATEGORY_NAME_TAKEN",
-                    "Category name already exists",
-                );
-            }
-            if (error.code === "P2003") {
-                return new ApiServiceError(
-                    409,
-                    "CATEGORY_IN_USE",
-                    "Category cannot be deleted while products use it",
-                );
-            }
-        }
-        return error;
     }
 }
+
+const categoryPrismaErrors: PrismaErrorMappings = {
+    P2025: { status: 404, code: "CATEGORY_NOT_FOUND", message: "Category does not exist" },
+    P2002: { status: 409, code: "CATEGORY_NAME_TAKEN", message: "Category name already exists" },
+    P2003: { status: 409, code: "CATEGORY_IN_USE", message: "Category cannot be deleted while products use it" },
+};

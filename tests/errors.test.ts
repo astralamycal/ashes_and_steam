@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import express from "express";
 import type { Server } from "node:http";
 import { after, before, test } from "node:test";
-import { apiErrorHandler } from "../src/middlewares/errors.ts";
+import { ApiError, apiErrorHandler } from "../src/middlewares/errors.ts";
+import { Prisma } from "../generated/prisma/client.ts";
+import {
+    getPrismaErrorFields,
+    isPrismaErrorCode,
+    mapPrismaError,
+} from "../src/utils/PrismaErrors.ts";
 
 let server: Server;
 let baseUrl: string;
@@ -44,4 +50,27 @@ test("unexpected API errors return a generic JSON 500", async () => {
             message: "An unexpected error occurred",
         },
     });
+});
+
+test("Prisma utilities detect unique conflicts and map API responses", () => {
+    const error = new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "test",
+        meta: { target: ["email", "username"] },
+    });
+
+    assert.equal(isPrismaErrorCode(error, "P2002"), true);
+    assert.deepEqual(getPrismaErrorFields(error), ["email", "username"]);
+
+    const mapped = mapPrismaError(error, {
+        P2002: {
+            status: 409,
+            code: "USER_ALREADY_EXISTS",
+            message: "Username or email is already in use",
+        },
+    });
+
+    assert.ok(mapped instanceof ApiError);
+    assert.equal(mapped.status, 409);
+    assert.equal(mapped.code, "USER_ALREADY_EXISTS");
 });

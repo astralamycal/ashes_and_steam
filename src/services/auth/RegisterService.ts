@@ -5,6 +5,7 @@ import type { RegisterInput } from "../../shared/schemas/auth.schema.ts";
 import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
 import { logEvent, type LogService } from "../LogService.ts";
 import { ApiError } from "../../middlewares/errors.ts";
+import { getPrismaErrorFields, isPrismaErrorCode, isPrismaKnownRequestError } from "../../utils/PrismaErrors.ts";
 
 interface RegisterDatabase {
     promoCode: {
@@ -87,17 +88,16 @@ export class RegisterService {
         try {
             account = await this.db.user.create({ data });
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                if (error.code === "P2003" && user.promoCodeId !== undefined) {
+            if (isPrismaKnownRequestError(error)) {
+                if (isPrismaErrorCode(error, "P2003") && user.promoCodeId !== undefined) {
                     throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "INVALID_PROMO_CODE_ID");
                 }
 
-                if (error.code !== "P2002") {
+                if (!isPrismaErrorCode(error, "P2002")) {
                     throw error;
                 }
 
-                const target = error.meta?.target;
-                const fields = Array.isArray(target) ? target : [String(target)];
+                const fields = getPrismaErrorFields(error);
 
                 if (fields.some((field) => field.includes("email"))) {
                     throw new ApiError(409, "EMAIL_TAKEN", "The email address is already in use.");

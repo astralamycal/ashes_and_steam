@@ -17,6 +17,7 @@ import { hashPassword, verifyPassword } from "../utils/SecurityConfig.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
 import { TwoFactorCodeUnavailableError, TwoFactorService } from "./auth/TwoFactorService.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
 
 export interface MeProfile {
     id: number;
@@ -156,7 +157,7 @@ export class MeService implements MeServiceContract {
                 twoFactorEnabled: updated.two_factor_auth[0]?.enabled ?? false,
             };
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            if (isPrismaErrorCode(error, "P2002")) {
                 throw new ApiServiceError(
                     409,
                     "USER_ALREADY_EXISTS",

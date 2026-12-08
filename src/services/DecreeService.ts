@@ -5,6 +5,7 @@ import type {
 } from "../shared/schemas/decree.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
 
 const decreeSelect = {
     id: true,
@@ -82,7 +83,7 @@ export class DecreeService implements DecreeServiceContract {
                 select: decreeSelect,
             });
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+            if (isPrismaErrorCode(error, "P2003")) {
                 throw new ApiServiceError(404, "USER_NOT_FOUND", "Decree creator does not exist");
             }
             throw error;
@@ -97,7 +98,7 @@ export class DecreeService implements DecreeServiceContract {
                 select: decreeSelect,
             });
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            if (isPrismaErrorCode(error, "P2025")) {
                 throw new ApiServiceError(404, "DECREE_NOT_FOUND", "Decree does not exist");
             }
             throw error;

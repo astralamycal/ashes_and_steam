@@ -1,6 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
 
 interface ProductLikeOperations {
     product: {
@@ -72,10 +73,7 @@ export class ProductLikeService implements ProductLikeServiceContract {
                 { isolationLevel: "Serializable" },
             )
             .catch((error: unknown) => {
-                if (
-                    error instanceof Prisma.PrismaClientKnownRequestError &&
-                    error.code === "P2002"
-                ) {
+                if (isPrismaErrorCode(error, "P2002")) {
                     throw new ApiServiceError(409, "ALREADY_LIKED", "Product is already liked");
                 }
                 throw error;

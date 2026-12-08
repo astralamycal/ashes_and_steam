@@ -4,6 +4,7 @@ import type { CastVoteInput } from "../shared/schemas/vote.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
 
 interface VoteDatabase {
     decree: {
@@ -61,7 +62,7 @@ export class VoteService implements VoteServiceContract {
         try {
             await this.db.vote.create({ data: { ...key, vote: input.vote } });
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            if (isPrismaErrorCode(error, "P2002")) {
                 throw new ApiServiceError(409, "ALREADY_VOTED", "This user has already voted");
             }
             throw error;
