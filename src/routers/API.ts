@@ -357,7 +357,7 @@ export class API {
         router.get("/copper-values/latest", copperValues.latest);
         router.post(
             "/copper-values",
-            requireRole("Admin"),
+            requireRole("Editor", "Admin"),
             validateBody(createCopperValueSchema),
             copperValues.create,
         );
