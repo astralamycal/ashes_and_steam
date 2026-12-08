@@ -1,12 +1,15 @@
 import type { RequestHandler } from "express";
-import type { CreateCopperValueInput } from "../shared/schemas/copperValue.schema.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import {
+    copperValueQuerySchema,
+    type CreateCopperValueInput,
+} from "../shared/schemas/copperValue.schema.ts";
 import {
     CopperValueService,
     type CopperValueServiceContract,
 } from "../services/CopperValueService.ts";
 import { toCopperValueDto } from "../mappers/toDto.ts";
-import { mapServiceError } from "./HelperController.ts";
+import { mapServiceError, parseQuery } from "./HelperController.ts";
+import { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 
 export class CopperValueController {
     private service?: CopperValueServiceContract;
@@ -15,10 +18,14 @@ export class CopperValueController {
         this.service = service;
     }
 
-    list: RequestHandler = async (_req, res, next) => {
+    list: RequestHandler = async (req, res, next) => {
         try {
-            const values = await this.getService().listValues();
-            res.status(200).json({ data: values.map(toCopperValueDto) });
+            const query = parseQuery(copperValueQuerySchema, req.query);
+            const page = await this.getService().listValues(query);
+            res.status(200).json({
+                data: page.values,
+                pagination: { total: page.total, limit: page.limit, offset: page.offset },
+            });
         } catch (error) {
             next(mapServiceError(error));
         }

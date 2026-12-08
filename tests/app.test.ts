@@ -32,6 +32,7 @@ let registeredInput: UserInput | undefined;
 let registeredAccount: typeof account | undefined;
 let nextRegisteredId = 4;
 let createdMessageSenderId: number | undefined;
+let requestedCopperList: { days?: number; limit: number; offset: number } | undefined;
 let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
@@ -184,7 +185,19 @@ const app = createApp({
             }),
         },
         copperValues: {
-            listValues: async () => [],
+            listValues: async (options) => {
+                requestedCopperList = {
+                    days: options?.days,
+                    limit: options?.limit ?? 50,
+                    offset: options?.offset ?? 0,
+                };
+                return {
+                    values: [],
+                    total: 3,
+                    limit: requestedCopperList.limit,
+                    offset: requestedCopperList.offset,
+                };
+            },
             latestValue: async () => ({
                 id: 1,
                 value: "18.50",
@@ -972,7 +985,7 @@ test("malformed JSON returns a JSON 400", async () => {
     assert.equal(body.error.code, "BAD_REQUEST");
 });
 
-test("copper values can be created by Admins only", async () => {
+test("copper values can be created by Editors and Admins", async () => {
     const userCookie = await loginWithTwoFactor(account.email);
     const editorCookie = await loginWithTwoFactor("editor@example.test");
     const adminCookie = await loginWithTwoFactor("admin@example.test");
@@ -1003,7 +1016,7 @@ test("copper values can be created by Admins only", async () => {
         headers: { "content-type": "application/json", cookie: editorCookie },
         body: JSON.stringify({ value: "20.50" }),
     });
-    assert.equal(editorRes.status, 403);
+    assert.equal(editorRes.status, 201);
 
     const numericCopperRes = await fetch(`${baseUrl}/api/copper-values`, {
         method: "POST",
@@ -1024,6 +1037,16 @@ test("copper values can be created by Admins only", async () => {
         trend: "0.50",
         date: "2026-01-02T00:00:00.000Z",
     });
+});
+
+test("copper value history supports days and pagination", async () => {
+    const response = await fetch(`${baseUrl}/api/copper-values?days=30&limit=10&offset=20`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+        data: [],
+        pagination: { total: 3, limit: 10, offset: 20 },
+    });
+    assert.deepEqual(requestedCopperList, { days: 30, limit: 10, offset: 20 });
 });
 
 test("air monitor is public and manual alert is restricted to Admins", async () => {
