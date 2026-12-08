@@ -191,7 +191,12 @@ const app = createApp({
                     limit: options?.limit ?? 50,
                     offset: options?.offset ?? 0,
                 };
-                return { values: [], total: 3, limit: requestedCopperList.limit, offset: requestedCopperList.offset };
+                return {
+                    values: [],
+                    total: 3,
+                    limit: requestedCopperList.limit,
+                    offset: requestedCopperList.offset,
+                };
             },
             latestValue: async () => ({
                 id: 1,
@@ -973,9 +978,7 @@ test("copper values can be created by Editors and Admins", async () => {
 });
 
 test("copper value history supports days and pagination", async () => {
-    const response = await fetch(
-        `${baseUrl}/api/copper-values?days=30&limit=10&offset=20`,
-    );
+    const response = await fetch(`${baseUrl}/api/copper-values?days=30&limit=10&offset=20`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
         data: [],

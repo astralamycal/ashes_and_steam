@@ -146,7 +146,10 @@ export class CopperValueService implements CopperValueServiceContract {
         if (!latest) return null;
 
         const currentCents = Math.round(Number(latest.value.toFixed(2)) * 100);
-        const maxChangeCents = Math.max(1, Math.floor((currentCents * MAX_RANDOM_CHANGE_PERCENT) / 100));
+        const maxChangeCents = Math.max(
+            1,
+            Math.floor((currentCents * MAX_RANDOM_CHANGE_PERCENT) / 100),
+        );
         const changeCents = Math.floor(random() * maxChangeCents) + 1;
         const direction = random() < 0.5 ? -1 : 1;
         const nextCents = Math.min(
