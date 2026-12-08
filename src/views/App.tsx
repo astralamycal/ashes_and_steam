@@ -89,8 +89,14 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "shadow-telegraph",
-                        handle: { title: "Télégraphe" },
-                        element: <ShadowTelegraphPage />,
+                        element: <RoleGate roles={["Editor", "Admin"]} />,
+                        children: [
+                            {
+                                index: true,
+                                handle: { title: "Télégraphe" },
+                                element: <ShadowTelegraphPage />,
+                            },
+                        ],
                     },
                     {
                         path: "survivors",
