@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import type { CreateProductInput, UpdateProductInput } from "../src/models/product.schema.ts";
 import { ProductService } from "../src/services/ProductService.ts";
+import { CreateProductInput, UpdateProductInput } from "../src/shared/schemas/product.schema.ts";
 
 interface TestProduct {
     id: number;
@@ -82,10 +82,10 @@ function createProductDatabase(
                 const created = product({
                     name: data.name,
                     description: data.description,
-                    category_id: data.category_id,
-                    unit_price: new Prisma.Decimal(data.unit_price),
+                    category_id: data.categoryId,
+                    unit_price: new Prisma.Decimal(data.unitPrice),
                     stock: data.stock,
-                    image_url: data.image_url,
+                    image_url: data.imageUrl,
                     id: nextId++,
                 });
                 products.set(created.id, created);
@@ -112,11 +112,11 @@ function createProductDatabase(
                     ...existing,
                     ...(patch.name !== undefined ? { name: patch.name } : {}),
                     ...(patch.description !== undefined ? { description: patch.description } : {}),
-                    ...(patch.category_id !== undefined ? { category_id: patch.category_id } : {}),
+                    ...(patch.categoryId !== undefined ? { category_id: patch.categoryId } : {}),
                     ...(patch.stock !== undefined ? { stock: patch.stock } : {}),
-                    ...(patch.image_url !== undefined ? { image_url: patch.image_url } : {}),
-                    ...(patch.unit_price !== undefined
-                        ? { unit_price: new Prisma.Decimal(patch.unit_price) }
+                    ...(patch.imageUrl !== undefined ? { image_url: patch.imageUrl } : {}),
+                    ...(patch.unitPrice !== undefined
+                        ? { unit_price: new Prisma.Decimal(patch.unitPrice) }
                         : {}),
                 };
                 products.set(where.id, updated);

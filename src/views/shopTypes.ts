@@ -5,7 +5,6 @@ import type {
     OrderDto,
     OrderItemDto,
     ProductDto,
-    PublicUser,
     ValidatedPromoCodeDto,
 } from "../shared/dto/index.ts";
 

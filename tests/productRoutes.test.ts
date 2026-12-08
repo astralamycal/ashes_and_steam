@@ -4,10 +4,10 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import express from "express";
 import { apiErrorHandler } from "../src/middlewares/errors.ts";
-import { createProductSchema, updateProductSchema } from "../src/models/product.schema.ts";
 import { createApiRouter } from "../src/routers/API.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
 import type { ProductServiceContract } from "../src/services/ProductService.ts";
+import { createProductSchema, updateProductSchema } from "../src/shared/schemas/product.schema.ts";
 
 type Role = "Guest" | "User" | "Editor" | "Admin";
 type ProductRecord = Awaited<ReturnType<ProductServiceContract["getProduct"]>>;

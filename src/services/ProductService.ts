@@ -252,7 +252,10 @@ export class ProductService implements ProductServiceContract {
                 });
                 if (unitPrice !== undefined) {
                     await transaction.productPrice.create({
-                        data: { product_id: id, price: this.alertPrices.getEffectivePrice(id, unitPrice) }
+                        data: {
+                            product_id: id,
+                            price: this.alertPrices.getEffectivePrice(id, unitPrice),
+                        },
                     });
                 }
                 return product;
@@ -260,12 +263,12 @@ export class ProductService implements ProductServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
-        
+
         if (unitPrice !== undefined) {
             this.alertPrices.updateProductPrice(id, product.name, unitPrice);
             await logEvent(Type.INFO, "Product price changed", LogCategory.MARKET);
         }
-        
+
         return this.withEffectivePrice(product);
     }
 

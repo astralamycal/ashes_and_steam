@@ -97,7 +97,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                                 type="number"
                                                 min="0"
                                                 step="0.01"
-                                                defaultValue={product.unit_price}
+                                                defaultValue={product.unitPrice}
                                                 required
                                             />
                                             <Field
@@ -123,7 +123,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                 <tr key={product.id}>
                                     <th scope="row">{product.name}</th>
                                     <td>{product.category.name}</td>
-                                    <td>{formatCopper(product.unit_price)}</td>
+                                    <td>{formatCopper(product.unitPrice)}</td>
                                     <td>
                                         {product.stock}
                                         {product.stock < LOW_STOCK && <strong> (stock bas)</strong>}
