@@ -1,22 +1,5 @@
 import { useState } from "react";
 import { ApiClientError } from "./api.ts";
-import type {
-    AdminOrderDto,
-    AdminUserDto,
-    AirStatusDto,
-    DecreeDto,
-    EventDto,
-    PromoCodeDto,
-    VoteSummaryDto,
-} from "../shared/dto/index.ts";
-
-export type AdminUser = AdminUserDto;
-export type AdminOrder = AdminOrderDto;
-export type PromoCode = PromoCodeDto;
-export type Decree = DecreeDto;
-export type CalendarEvent = EventDto;
-export type AirStatus = AirStatusDto;
-export type VoteSummary = VoteSummaryDto;
 
 // Réponses des routes d'administration. Les montants arrivent en chaînes (Decimal Prisma).
 export const roleLabels = { User: "Utilisateur", Editor: "Éditeur", Admin: "Admin" } as const;

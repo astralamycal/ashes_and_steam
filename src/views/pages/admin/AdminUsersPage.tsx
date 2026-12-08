@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { type AdminUser, roleLabels, useAdminAction } from "../../adminApi.ts";
+import type { AdminUserDto } from "../../../shared/dto/index.ts";
+import { roleLabels, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import ConfirmDelete from "../../components/ConfirmDelete.tsx";
@@ -14,13 +15,13 @@ const LIMIT = 20;
 export default function AdminUsersPage() {
     const [offset, setOffset] = useState(0);
     const [role, setRole] = useState("");
-    const [toDelete, setToDelete] = useState<AdminUser | null>(null);
-    const users = useApi<{ users: AdminUser[]; total: number }>(
+    const [toDelete, setToDelete] = useState<AdminUserDto | null>(null);
+    const users = useApi<{ users: AdminUserDto[]; total: number }>(
         `/admin/users?limit=${LIMIT}&offset=${offset}${role && `&role=${role}`}`,
     );
     const action = useAdminAction(users.retry);
 
-    const changeRole = (user: AdminUser, next: string) =>
+    const changeRole = (user: AdminUserDto, next: string) =>
         action.run(
             () => api(`/admin/users/${user.id}`, { method: "PATCH", body: { role: next } }),
             "Impossible de changer le rôle (un admin ne peut pas modifier le sien).",

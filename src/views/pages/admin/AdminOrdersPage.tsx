@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { type AdminOrder, formatDate, orderStatusLabels } from "../../adminApi.ts";
+import type { AdminOrderDto } from "../../../shared/dto/index.ts";
+import { formatDate, orderStatusLabels } from "../../adminApi.ts";
 import Loaded from "../../components/Loaded.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper, orderNumber } from "../../money.ts";
@@ -9,7 +10,7 @@ const LIMIT = 20;
 
 export default function AdminOrdersPage() {
     const [offset, setOffset] = useState(0);
-    const orders = useApi<{ transactions: AdminOrder[]; total: number }>(
+    const orders = useApi<{ transactions: AdminOrderDto[]; total: number }>(
         `/admin/transactions?limit=${LIMIT}&offset=${offset}`,
     );
 
