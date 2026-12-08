@@ -10,8 +10,8 @@ body {
 
 #root {
     min-height: 100%;
-    width: 100%;
-    margin: 0;
+    width: auto;
+    margin: 0 0 0 196px;
     color: var(--color-text);
     background: url("../images/cog_bg.png") repeat;
     font-family: var(--font-content);
@@ -19,7 +19,7 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
 }
 
 .bar {
@@ -56,15 +56,14 @@ a:visited {
     display: flex;
     flex-direction: column;
     min-height: 100%;
-    background-color: var(--color-bg);
-    width: 50%;
+    width: 100%;
 }
 
 .product-list {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: safe center;
     gap: 1rem;
     padding: 1rem;
 }

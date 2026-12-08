@@ -3,6 +3,7 @@ import { formatCopper, formatPercent } from "../money.ts";
 import type { Product } from "../shopTypes.ts";
 import Button from "./Button.tsx";
 import Card from "./Card.tsx";
+import "../assets/styles/store.css";
 
 type ProductCardProps = {
     product: Product;
