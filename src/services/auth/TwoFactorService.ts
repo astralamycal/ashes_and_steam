@@ -8,7 +8,12 @@ interface AttemptWindow {
     expiresAt: number;
 }
 
-export const TwoFactorCodeUnavailableError = ApiError;
+export class TwoFactorCodeUnavailableError extends ApiError {
+    constructor(message: string) {
+        super(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
+        this.name = "TwoFactorCodeUnavailableError";
+    }
+}
 
 export class TwoFactorService {
     private static readonly maxAttempts = 5;
@@ -130,13 +135,13 @@ export class TwoFactorService {
         });
 
         if (!code) {
-            throw new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
+            throw new TwoFactorCodeUnavailableError("No 2FA code found for this user");
         }
         if (code.expiration.getTime() < Date.now()) {
-            throw new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
+            throw new TwoFactorCodeUnavailableError("2FA code has expired");
         }
         if (code.usedAt) {
-            throw new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
+            throw new TwoFactorCodeUnavailableError("2FA code has already been used");
         }
 
         return code;

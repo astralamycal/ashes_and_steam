@@ -265,23 +265,11 @@ export class AuthController {
     }
 
     private async verifyTwoFactorCode(email: string, code: string): Promise<boolean> {
-        try {
-            const verifier = this.services.twoFactor?.verifyTwoFactorCode;
-            if (verifier) {
-                return await verifier.call(this.services.twoFactor, email, code);
-            }
-            return await new TwoFactorService().verifyTwoFactorCode(email, code);
-        } catch (error) {
-            if (
-                error instanceof Error &&
-                (error.message === "No 2FA code found for this user" ||
-                    error.message === "2FA code has expired" ||
-                    error.message === "2FA code has already been used")
-            ) {
-                return false;
-            }
-            throw error;
+        const verifier = this.services.twoFactor?.verifyTwoFactorCode;
+        if (verifier) {
+            return await verifier.call(this.services.twoFactor, email, code);
         }
+        return await new TwoFactorService().verifyTwoFactorCode(email, code);
     }
 
     private maskEmail(email: string): string {

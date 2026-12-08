@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
 import { TwoFactorGenerator } from "../src/services/auth/TwoFactorGenerator.ts";
-import { TwoFactorService } from "../src/services/auth/TwoFactorService.ts";
+import { TwoFactorService, TwoFactorCodeUnavailableError } from "../src/services/auth/TwoFactorService.ts";
 
 const secret = "two-factor-service-test-secret";
 const codeValue = "123456";
@@ -125,4 +125,16 @@ test("verification stops querying the database after five failed attempts", asyn
             process.env.TWO_FACTOR_HMAC_SECRET = previousSecret;
         }
     }
+});
+
+test("expired code lookup throws the typed unavailable error", async () => {
+    const updateCount = { value: 0 };
+    const service = createService(updateCount, undefined, {
+        expiration: new Date(Date.now() - 1),
+    });
+
+    await assert.rejects(
+        service.getTwoFactorCodeForUser("expired-code@example.com"),
+        TwoFactorCodeUnavailableError,
+    );
 });

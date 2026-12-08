@@ -16,7 +16,7 @@ import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { hashPassword, verifyPassword } from "../utils/SecurityConfig.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
-import { TwoFactorService } from "./auth/TwoFactorService.ts";
+import { TwoFactorCodeUnavailableError, TwoFactorService } from "./auth/TwoFactorService.ts";
 
 export interface MeProfile {
     id: number;
@@ -320,12 +320,7 @@ export class MeService implements MeServiceContract {
         try {
             valid = await this.twoFactor.verifyTwoFactorCode(email, code);
         } catch (error) {
-            if (
-                error instanceof Error &&
-                (error.message === "No 2FA code found for this user" ||
-                    error.message === "2FA code has expired" ||
-                    error.message === "2FA code has already been used")
-            ) {
+            if (error instanceof TwoFactorCodeUnavailableError) {
                 valid = false;
             } else {
                 throw error;
