@@ -12,7 +12,7 @@ import { passwordStrength } from "../passwordStrength.ts";
 const benefits = [
     "Acheter au comptoir avec votre cuivre",
     "Voter pour les projets de la colonie",
-    "Écrire dans le journal des survivants",
+    "Suivre le journal des survivants",
     "Recevoir les alertes de qualité de l'air",
 ];
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import ConfirmDelete from "../src/views/components/ConfirmDelete.tsx";
 import Field from "../src/views/components/Field.tsx";
 import Message from "../src/views/components/Message.tsx";
 
@@ -29,4 +30,17 @@ test("only error messages interrupt screen readers", () => {
 
     assert.match(render("error"), /role="alert"/);
     assert.match(render("empty"), /role="status"/);
+});
+
+test("a delete confirmation uses the default sentence or a custom message", () => {
+    const render = (props: object) =>
+        renderToStaticMarkup(
+            createElement(ConfirmDelete, { target: "amy", onConfirm() {}, onClose() {}, ...props }),
+        );
+
+    assert.match(render({}), /Supprimer « amy » \? Cette action est irréversible\./);
+    assert.match(
+        render({ message: "Supprimer le compte de amy ? Cette action est définitive." }),
+        /Supprimer le compte de amy \? Cette action est définitive\./,
+    );
 });

@@ -75,10 +75,6 @@ export default function LoginPage() {
                         <Button type="submit" disabled={pending}>
                             Continuer
                         </Button>
-                        {/* Aucune route de réinitialisation pour l'instant. */}
-                        <Button variant="secondary" className="auth-forgot">
-                            Mot de passe oublié ?
-                        </Button>
                         <p>
                             Pas encore de compte ? <Link to="/register">S'inscrire</Link>
                         </p>

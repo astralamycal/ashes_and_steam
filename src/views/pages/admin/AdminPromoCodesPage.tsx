@@ -38,7 +38,7 @@ export default function AdminPromoCodesPage() {
             <form onSubmit={create}>
                 <Field label="Code" name="code" required maxLength={255} />
                 <Field
-                    label="Réduction (CPR)"
+                    label="Montant (Cu)"
                     name="discount"
                     type="number"
                     min="0"

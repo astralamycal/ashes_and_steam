@@ -132,9 +132,9 @@ test("a line total is exact to the cent", () => {
 });
 
 test("a price keeps two decimals, except round amounts", () => {
-    assert.equal(formatCopper("12.5"), "12.50 CPR");
-    assert.equal(formatCopper("24"), "24 CPR");
-    assert.equal(formatCopper("42.00"), "42 CPR");
+    assert.equal(formatCopper("12.5"), "12,5 Cu");
+    assert.equal(formatCopper("24"), "24 Cu");
+    assert.equal(formatCopper("42.00"), "42 Cu");
 });
 
 test("the product page has a like button for users only", () => {

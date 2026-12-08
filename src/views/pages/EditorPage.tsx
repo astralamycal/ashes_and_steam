@@ -66,7 +66,7 @@ export default function EditorPage() {
             </Loaded>
             <form onSubmit={submit}>
                 <Field
-                    label="Nouveau cours (CPR)"
+                    label="Nouveau cours (Cu)"
                     name="value"
                     type="number"
                     min="0.01"

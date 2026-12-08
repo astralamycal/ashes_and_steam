@@ -76,7 +76,7 @@ export default function AdminProductsPage() {
                         )}
                     </Loaded>
                     <Field
-                        label="Prix (CPR)"
+                        label="Prix (Cu)"
                         name="unit_price"
                         type="number"
                         min="0"

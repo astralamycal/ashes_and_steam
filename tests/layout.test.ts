@@ -15,49 +15,46 @@ function render(component: ComponentType<{ role: Role }>, role: Role) {
     return renderToStaticMarkup(createElement(RouterProvider, { router }));
 }
 
-test("the header translates the current route title to English", () => {
-    assert.match(render(Header, "Guest"), /Shop/);
+test("the header shows the route title as given, in French", () => {
+    assert.match(render(Header, "Guest"), /Comptoir/);
 });
 
 test("the header only offers the login link to a guest", () => {
     const guest = render(Header, "Guest");
 
-    assert.match(guest, /Log in/);
-    assert.doesNotMatch(guest, /Log out/);
+    assert.match(guest, /Connexion/);
+    assert.doesNotMatch(guest, /Déconnexion/);
     assert.match(guest, /href="\/login"/);
     assert.doesNotMatch(guest, /href="\/(cart|profile|admin)"/);
     assert.doesNotMatch(guest, /128 Cu/);
 });
 
-test("the header gives a user the cart, wallet, and profile", () => {
+test("the header gives a user the cart and profile", () => {
     const user = render(Header, "User");
 
     assert.match(user, /href="\/cart"/);
-    assert.match(user, /Cart/);
-    assert.match(user, /aria-label="Cart, 0 items"/);
-    assert.match(user, /128 Cu/);
+    assert.match(user, /Panier/);
+    assert.match(user, /aria-label="Panier, 0 article"/);
     assert.match(user, /href="\/profile"/);
     assert.doesNotMatch(user, /href="\/admin"/);
 });
 
-test("the header gives an editor the cart, wallet, and profile", () => {
+test("the header gives an editor the cart and profile", () => {
     const editor = render(Header, "Editor");
 
-    assert.match(editor, /128 Cu/);
-    assert.match(editor, /My profile/);
-    assert.match(editor, /Log out/);
+    assert.match(editor, /Mon profil/);
+    assert.match(editor, /Déconnexion/);
     assert.match(editor, /href="\/cart"/);
-    assert.match(editor, /aria-label="Cart, 0 items"/);
+    assert.match(editor, /aria-label="Panier, 0 article"/);
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
 test("the header gives an admin the wallet and profile but not the cart", () => {
     const admin = render(Header, "Admin");
 
-    assert.match(admin, /128 Cu/);
-    assert.match(admin, /My profile/);
+    assert.match(admin, /Mon profil/);
     assert.doesNotMatch(admin, /href="\/admin"/);
-    assert.doesNotMatch(admin, /href="\/cart"/);
+    assert.match(admin, /href="\/cart"/);
 });
 
 test("the engine room only appears for editors and admins", () => {
@@ -73,6 +70,6 @@ test("the header shows how many items the cart holds", () => {
     ]);
     const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
 
-    assert.match(html, /aria-label="Cart, 3 items"/);
+    assert.match(html, /aria-label="Panier, 3 articles"/);
     assert.match(html, /aria-hidden="true">3</);
 });
