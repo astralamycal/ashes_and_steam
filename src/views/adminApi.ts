@@ -94,3 +94,5 @@ export function useAdminAction(onDone: () => void) {
 
     return { error, run };
 }
+
+export type VoteSummary = { decreeId: number; yes: number; no: number; total: number };

@@ -1,43 +1,99 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createElement, type ReactElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter, Route, Routes } from "react-router";
-import VotePage from "../src/views/pages/VotePage.tsx";
-import VotesPage, { DecreeList } from "../src/views/pages/VotesPage.tsx";
+import { MemoryRouter } from "react-router";
+import { ApiClientError } from "../src/views/api.ts";
+import type { Decree } from "../src/views/adminApi.ts";
+import { DecreeList } from "../src/views/pages/VotesPage.tsx";
+import { VoteView, voteErrorMessage } from "../src/views/pages/VotePage.tsx";
 
-const render = (element: ReactElement, url = "/") =>
-    renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] }, element));
+const future = new Date(Date.now() + 86_400_000).toISOString();
+const past = new Date(Date.now() - 86_400_000).toISOString();
 
-const detail = (id: number) =>
+const decree = (props: Partial<Decree> = {}): Decree => ({
+    id: 1,
+    title: "Planter 20 arbres",
+    description: "De l'ombre.",
+    expiration: future,
+    open: true,
+    creator: { id: 1, username: "admin" },
+    ...props,
+});
+
+const render = (element: ReturnType<typeof createElement>) =>
+    renderToStaticMarkup(createElement(MemoryRouter, null, element));
+
+const view = (props: Partial<ComponentProps<typeof VoteView>> = {}) =>
     render(
-        createElement(
-            Routes,
-            null,
-            createElement(Route, { path: "votes/:id", element: createElement(VotePage) }),
-        ),
-        `/votes/${id}`,
+        createElement(VoteView, {
+            decree: decree(),
+            summary: { decreeId: 1, yes: 3, no: 1, total: 4 },
+            connected: true,
+            myVote: null,
+            onVote: () => {},
+            ...props,
+        }),
     );
 
-test("the list links to every decree", () => {
-    const html = render(createElement(VotesPage));
+test("the list links to each decree and labels it", () => {
+    const html = render(
+        createElement(DecreeList, {
+            title: "Ouverts",
+            items: [decree(), decree({ id: 2 }), decree({ id: 3, open: false })],
+            votedIds: [2],
+        }),
+    );
 
-    for (const id of [1, 2, 3, 4]) assert.match(html, new RegExp(`href="/votes/${id}"`));
+    assert.match(html, /href="\/votes\/1"[^>]*>Voter</);
+    assert.match(html, /href="\/votes\/2"[^>]*>Déjà voté</);
+    assert.match(html, /href="\/votes\/3"[^>]*>Résultats</);
 });
 
 test("an empty group gets a message", () => {
-    const html = render(createElement(DecreeList, { title: "Open", items: [] }));
-
-    assert.match(html, /No votes here/);
+    assert.match(render(createElement(DecreeList, { title: "Clos", items: [] })), /Aucun vote ici/);
 });
 
-test("only an open decree without a vote shows the ballot", () => {
-    assert.match(detail(1), /type="radio"/);
-    assert.match(detail(2), /You voted for\./);
-    for (const id of [2, 3, 4]) assert.doesNotMatch(detail(id), /type="radio"/);
+test("a user who has not voted gets an enabled ballot", () => {
+    const html = view();
+
+    assert.match(html, /type="radio"/);
+    assert.doesNotMatch(html, /disabled/);
 });
 
-test("a closed decree shows its results", () => {
-    assert.match(detail(3), /74%[\s\S]*26%[\s\S]*Proposal adopted/);
-    assert.match(detail(4), /40%[\s\S]*60%[\s\S]*Proposal rejected/);
+test("a user who has voted sees a disabled ballot and a status", () => {
+    const html = view({ myVote: true });
+
+    assert.match(html, /Vous avez voté pour\./);
+    assert.match(html, /<fieldset disabled/);
+    assert.match(html, /<button[^>]*disabled/);
+});
+
+test("a guest reads the results and is invited to log in", () => {
+    const html = view({ connected: false });
+
+    assert.doesNotMatch(html, /type="radio"/);
+    assert.match(html, /href="\/login"[^>]*>Se connecter pour voter/);
+    assert.match(html, /Pour · 3 voix · 75 %/);
+});
+
+test("a closed or expired decree shows its results without a ballot", () => {
+    for (const closed of [decree({ open: false }), decree({ expiration: past })]) {
+        const html = view({ decree: closed });
+
+        assert.doesNotMatch(html, /type="radio"/);
+        assert.match(html, /Vote clos/);
+        assert.match(html, /Contre · 1 voix · 25 %[\s\S]*Proposition adoptée/);
+    }
+});
+
+test("server errors get a French message", () => {
+    const error = (code: string) => new ApiClientError(409, code, "x");
+
+    assert.match(voteErrorMessage(error("ALREADY_VOTED")), /déjà voté/);
+    assert.match(voteErrorMessage(error("DECREE_CLOSED")), /clos/);
+    assert.match(
+        voteErrorMessage(new ApiClientError(401, "UNAUTHENTICATED", "x")),
+        /Connectez-vous/,
+    );
 });
