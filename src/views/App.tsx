@@ -13,7 +13,6 @@ import ErrorPage, { RouteErrorPage } from "./pages/ErrorPage";
 import InvoicePage from "./pages/InvoicePage";
 import LegalPage from "./pages/LegalPage";
 import AdminEventsPage from "./pages/admin/AdminEventsPage";
-import AdminLogsPage from "./pages/admin/AdminLogsPage";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminPromoCodesPage from "./pages/admin/AdminPromoCodesPage";
@@ -155,11 +154,6 @@ const router = createBrowserRouter([
                                 path: "events",
                                 handle: { title: "Événements" },
                                 element: <AdminEventsPage />,
-                            },
-                            {
-                                path: "logs",
-                                handle: { title: "Logs" },
-                                element: <AdminLogsPage />,
                             },
                         ],
                     },

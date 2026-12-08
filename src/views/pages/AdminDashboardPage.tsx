@@ -13,7 +13,7 @@ const sections = [
     ["/admin/promo-codes", "Codes de réduction"],
     ["/admin/votes/new", "Créer un vote"],
     ["/admin/events", "Événements"],
-    ["/admin/logs", "Logs"],
+    ["/survivors", "Voir le journal"],
 ] as const;
 
 export default function AdminDashboardPage() {

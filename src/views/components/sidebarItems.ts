@@ -39,7 +39,6 @@ const items: SidebarItem[] = [
     },
     { to: "/admin/votes/new", label: "Créer un vote", section: "Engine room", roles: ["Admin"] },
     { to: "/admin/events", label: "Événements", section: "Engine room", roles: ["Admin"] },
-    { to: "/admin/logs", label: "Logs", section: "Engine room", roles: ["Admin"] },
     { to: "/editor", label: "Atelier de l'éditeur", section: "Engine room", roles: ["Editor"] },
 ];
 
