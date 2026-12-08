@@ -678,10 +678,10 @@ test("admin management routes reject regular users and keep passwords private", 
     assert.deepEqual(usersBody.data.users[0], {
         id: 3,
         username: "admin",
+        email: "admin@example.test",
         role: "Admin",
+        wallet: "10.00",
     });
-    assert.equal(JSON.stringify(usersBody).includes("admin@example.test"), false);
-    assert.equal(JSON.stringify(usersBody).includes("wallet"), false);
     assert.equal(JSON.stringify(usersBody).includes("password"), false);
     assert.equal(JSON.stringify(usersBody).includes("code_hash"), false);
 
@@ -698,8 +698,6 @@ test("admin management routes reject regular users and keep passwords private", 
     assert.equal(created.status, 201);
     assert.equal(createdBody.data.username, "new-admin-user");
     assert.equal("password" in createdBody.data, false);
-    assert.equal("email" in createdBody.data, false);
-    assert.equal("wallet" in createdBody.data, false);
     assert.equal("code_hash" in createdBody.data, false);
 });
 

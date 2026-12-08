@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
 import { MeService } from "../src/services/MeService.ts";
-import { hashPassword, verifyPassword } from "../src/utils/SecurityConfig.ts";
+import { hashPassword, verifyPassword } from "../src/utils/password.ts";
 
 test("MeService updates profile only with valid 2FA and current password", async () => {
     const hashed = await hashPassword("old-password");

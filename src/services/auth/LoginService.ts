@@ -1,5 +1,5 @@
 import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
-import { verifyPassword } from "../../utils/SecurityConfig.ts";
+import { verifyPassword } from "../../utils/password.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { LogService } from "../LogService.ts";
 import { ApiError } from "../../middlewares/errors.ts";

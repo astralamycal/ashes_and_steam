@@ -13,7 +13,7 @@ import {
 } from "../mappers/toDto.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { hashPassword, verifyPassword } from "../utils/SecurityConfig.ts";
+import { hashPassword, verifyPassword } from "../utils/password.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
 import { TwoFactorCodeUnavailableError, TwoFactorService } from "./auth/TwoFactorService.ts";

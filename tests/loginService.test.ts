@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { LogCategory, Type } from "../generated/prisma/enums.ts";
 import { InvalidCredentialsError, LoginService } from "../src/services/auth/LoginService.ts";
 import { ApiError } from "../src/middlewares/errors.ts";
-import { hashPassword } from "../src/utils/SecurityConfig.ts";
+import { hashPassword } from "../src/utils/password.ts";
 
 const email = "person@example.test";
 const password = "correct horse battery staple";

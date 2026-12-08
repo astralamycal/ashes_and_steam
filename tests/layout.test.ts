@@ -49,7 +49,7 @@ test("the header gives an editor the cart and profile", () => {
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
-test("the header gives an admin the wallet and profile but not the cart", () => {
+test("the header gives an admin the cart, wallet and profile", () => {
     const admin = render(Header, "Admin");
 
     assert.match(admin, /Mon profil/);

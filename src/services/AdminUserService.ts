@@ -3,7 +3,7 @@ import type {
     CreateAdminUserInput,
     UpdateAdminUserInput,
 } from "../shared/schemas/adminUser.schema.ts";
-import { hashPassword } from "../utils/SecurityConfig.ts";
+import { hashPassword } from "../utils/password.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";

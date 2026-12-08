@@ -13,9 +13,9 @@ import type { Role } from "./sidebarItems.ts";
 
 export default function Layout() {
     const [role, setRole] = useState<Role>("Guest");
-    // const [role, setRole] = useState<Role>("Admin");
     const [hasAuthError, setHasAuthError] = useState(false);
     const [cartCount, setCartCount] = useState(0);
+    const [hasCartError, setHasCartError] = useState(false);
     const air = useAirStatus();
     // Tant que la session est inconnue, le rôle « Guest » par défaut ferait rediriger un connecté.
     const [checked, setChecked] = useState(false);
@@ -51,16 +51,23 @@ export default function Layout() {
     }, []);
 
     useEffect(() => {
-        if (role !== "User" && role !== "Editor") return;
+        if (role !== "User" && role !== "Editor" && role !== "Admin") return;
         let isMounted = true;
         // Sans panier lisible, le compteur garde sa dernière valeur : il n'est qu'indicatif.
         const load = () =>
             api<CartDto>("/cart")
                 .then(({ items }) => {
-                    if (isMounted)
+                    if (isMounted) {
                         setCartCount(items.reduce((sum, line) => sum + line.quantity, 0));
+                        setHasCartError(false);
+                    }
                 })
-                .catch(() => {});
+                .catch((error: unknown) => {
+                    if (isMounted) {
+                        console.error("Failed to load cart", error);
+                        setHasCartError(true);
+                    }
+                });
         load();
         window.addEventListener(CART_CHANGED, load);
         return () => {
@@ -81,6 +88,7 @@ export default function Layout() {
                     <Header role={role} cartCount={cartCount} />
                     <main className="layout-main" id="content">
                         {hasAuthError && <p role="alert">Échec de la vérification de session.</p>}
+                        {hasCartError && <p role="alert">Échec du chargement du panier.</p>}
                         {/* Les pages lisent le rôle avec useOutletContext. */}
                         {checked && <Outlet context={role} />}
                     </main>
