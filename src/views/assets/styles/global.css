@@ -11,7 +11,7 @@ body {
 #root {
     min-height: 100%;
     width: auto;
-    margin: 0 0 0 196px;    
+    margin: 0 0 0 196px;
     color: var(--color-text);
     background: url("../images/cog_bg.png") repeat;
     font-family: var(--font-content);

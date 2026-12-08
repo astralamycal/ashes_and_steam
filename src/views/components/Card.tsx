@@ -15,7 +15,7 @@ export default function Card({ title, image, actions, children }: CardProps) {
             </div>
             <div className="card-content">
                 <h2 className="card-title">{title}</h2>
-            
+
                 {children}
                 {actions && <div className="card-actions">{actions}</div>}
             </div>
