@@ -1,18 +1,22 @@
-import { SULFUR_THRESHOLD } from "../mocks/air.ts";
-
-export default function ToxicityIndicator({ level }: { level: number }) {
+export default function ToxicityIndicator({
+    level,
+    threshold,
+}: {
+    level: number;
+    threshold: number;
+}) {
     return (
         <div className="toxicity">
-            <p>Sulfur level: {level}%</p>
+            <p>Taux de soufre : {level} %</p>
             <meter
-                aria-label="Sulfur level"
+                aria-label="Taux de soufre"
                 min={0}
                 max={100}
-                high={SULFUR_THRESHOLD}
+                high={threshold}
                 optimum={0}
                 value={level}
             />
-            <p>Alert threshold: {SULFUR_THRESHOLD}%</p>
+            <p>Seuil d'alerte : {threshold} %</p>
         </div>
     );
 }

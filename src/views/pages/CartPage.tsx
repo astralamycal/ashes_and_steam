@@ -237,7 +237,7 @@ export function CartView({
 export default function CartPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const loaded = useApi<Cart>(connected ? "/cart" : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const me = useApi<Me>(connected ? "/me" : null);
     // Chaque modification renvoie le panier à jour : il remplace le premier chargement.
     const [updated, setUpdated] = useState<Cart>();
     const [promo, setPromo] = useState<Promo>();
@@ -288,7 +288,7 @@ export default function CartPage() {
     return (
         <CartView
             cart={cart}
-            wallet={me.data?.user.wallet}
+            wallet={me.data?.wallet}
             promo={promo}
             promoError={promoError}
             status={status}

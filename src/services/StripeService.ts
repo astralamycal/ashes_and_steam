@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { StripeCheckoutInput } from "../models/stripe.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -226,17 +226,24 @@ export class StripeService implements StripeServiceContract {
         switch (event.type) {
             case "checkout.session.completed": {
                 const session = event.data.object as Stripe.Checkout.Session;
-                await this.fulfillCheckoutSession(session.id);
+                if (session.payment_status === "paid") {
+                    await this.fulfillCheckoutSession(session.id);
+                }
                 break;
             }
             case "checkout.session.expired": {
                 const session = event.data.object as Stripe.Checkout.Session;
-                await this.updatePendingBySession(session.id, "CANCELED");
+                await this.updatePendingBySession(session.id);
                 break;
             }
             case "checkout.session.async_payment_failed": {
                 const session = event.data.object as Stripe.Checkout.Session;
-                await this.updatePendingBySession(session.id, "FAILED");
+                await this.updatePendingBySession(session.id);
+                break;
+            }
+            case "checkout.session.async_payment_succeeded": {
+                const session = event.data.object as Stripe.Checkout.Session;
+                await this.fulfillCheckoutSession(session.id);
                 break;
             }
             case "payment_intent.payment_failed": {
@@ -263,6 +270,7 @@ export class StripeService implements StripeServiceContract {
             select: {
                 id: true,
                 user_id: true,
+                total_price: true,
                 status: true,
                 products: {
                     select: {
@@ -278,14 +286,27 @@ export class StripeService implements StripeServiceContract {
         }
 
         try {
-            await this.db.$transaction(
+            const completed = await this.db.$transaction(
                 async (transaction) => {
-                    const current = await transaction.transaction.findUnique({
-                        where: { id: existing.id },
-                        select: { status: true },
+                    const claimed = await transaction.transaction.updateMany({
+                        where: { id: existing.id, status: "PENDING" },
+                        data: { status: "PAID" },
                     });
-                    if (!current || current.status !== "PENDING") {
-                        return;
+                    if (claimed.count !== 1) {
+                        return false;
+                    }
+
+                    const amount = existing.total_price.toFixed(2);
+                    const walletUpdate = await transaction.user.updateMany({
+                        where: { id: existing.user_id, wallet: { gte: amount } },
+                        data: { wallet: { decrement: amount } },
+                    });
+                    if (walletUpdate.count !== 1) {
+                        throw new ApiServiceError(
+                            409,
+                            "INSUFFICIENT_FUNDS",
+                            "Wallet balance is insufficient",
+                        );
                     }
 
                     await reserveProductStock(
@@ -297,11 +318,6 @@ export class StripeService implements StripeServiceContract {
                         })),
                     );
 
-                    await transaction.transaction.update({
-                        where: { id: existing.id },
-                        data: { status: "PAID" },
-                    });
-
                     const cart = await transaction.cart.findUnique({
                         where: { user_id: existing.user_id },
                         select: { id: true },
@@ -311,33 +327,42 @@ export class StripeService implements StripeServiceContract {
                             where: { cart_id: cart.id },
                         });
                     }
+                    return true;
                 },
                 { isolationLevel: "Serializable" },
             );
 
-            await logEvent(Type.INFO, "Stripe purchase completed", { userId: existing.user_id });
+            if (!completed) {
+                return;
+            }
+            await logEvent(Type.INFO, "Stripe purchase completed", LogCategory.MARKET, {
+                userId: existing.user_id,
+            });
         } catch (error) {
-            if (error instanceof ApiServiceError && error.code === "INSUFFICIENT_STOCK") {
+            if (
+                error instanceof ApiServiceError &&
+                (error.code === "INSUFFICIENT_STOCK" || error.code === "INSUFFICIENT_FUNDS")
+            ) {
                 await this.db.transaction.updateMany({
                     where: { id: existing.id, status: "PENDING" },
                     data: { status: "FAILED" },
                 });
-                await logEvent(Type.ERROR, "Stripe purchase failed due to insufficient stock", {
-                    userId: existing.user_id,
-                });
+                await logEvent(
+                    Type.ERROR,
+                    "Stripe purchase could not be completed",
+                    LogCategory.MARKET,
+                    { userId: existing.user_id },
+                );
                 return;
             }
             throw error;
         }
     }
 
-    private async updatePendingBySession(
-        sessionId: string,
-        status: "CANCELED" | "FAILED",
-    ): Promise<void> {
+    private async updatePendingBySession(sessionId: string): Promise<void> {
         await this.db.transaction.updateMany({
             where: { stripeSessionId: sessionId, status: "PENDING" },
-            data: { status },
+            data: { status: "FAILED" },
         });
     }
 

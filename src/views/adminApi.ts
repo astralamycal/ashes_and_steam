@@ -45,13 +45,6 @@ export type CalendarEvent = {
     date: string;
 };
 
-export type LogEntry = {
-    id: number;
-    type: "INFO" | "WARNING" | "ERROR";
-    message: string;
-    createdAt: string;
-};
-
 export type AirStatus = { level: number; threshold: number; alert: boolean; manualAlert: boolean };
 
 export const roleLabels = { User: "Utilisateur", Editor: "Éditeur", Admin: "Admin" } as const;
@@ -101,3 +94,5 @@ export function useAdminAction(onDone: () => void) {
 
     return { error, run };
 }
+
+export type VoteSummary = { decreeId: number; yes: number; no: number; total: number };

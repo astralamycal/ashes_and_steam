@@ -6,12 +6,21 @@ type ConfirmDeleteProps = {
     target: string | null;
     onConfirm: () => void;
     onClose: () => void;
+    // Verbe du bouton et du message (« Supprimer » par défaut, « Bannir » pour un compte).
+    verb?: string;
 };
 
-export default function ConfirmDelete({ target, onConfirm, onClose }: ConfirmDeleteProps) {
+export default function ConfirmDelete({
+    target,
+    onConfirm,
+    onClose,
+    verb = "Supprimer",
+}: ConfirmDeleteProps) {
     return (
-        <Modal title="Confirmer la suppression" open={target !== null} onClose={onClose}>
-            <p>Supprimer « {target} » ? Cette action est irréversible.</p>
+        <Modal title={`Confirmer : ${verb.toLowerCase()}`} open={target !== null} onClose={onClose}>
+            <p>
+                {verb} « {target} » ? Cette action est irréversible.
+            </p>
             <Button
                 className="button-danger"
                 onClick={() => {
@@ -19,7 +28,7 @@ export default function ConfirmDelete({ target, onConfirm, onClose }: ConfirmDel
                     onClose();
                 }}
             >
-                Supprimer
+                {verb}
             </Button>
         </Modal>
     );

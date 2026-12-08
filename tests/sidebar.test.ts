@@ -40,6 +40,16 @@ test("a guest sees only public sidebar links including the survivor log", () => 
     );
     assert.match(markup, /Survivor log/);
     assert.doesNotMatch(markup, /Telegraph|Administration|Engine room/);
+    assert.ok(items.some((item) => item.to === "/survivors" && !item.roles));
+});
+
+test("the survivor log link is visible to every role", () => {
+    for (const role of ["Guest", "User", "Editor", "Admin"] as const) {
+        assert.ok(
+            renderedLinks(renderSidebar(role)).includes("/survivors"),
+            `${role} should see the public survivor log`,
+        );
+    }
 });
 
 test("the sidebar links follow each user's role", () => {
@@ -58,7 +68,7 @@ test("the sidebar links follow each user's role", () => {
     assert.ok(admin.has("/shadow-telegraph"));
     assert.ok(admin.has("/admin"));
     assert.ok(admin.has("/admin/users"));
-    assert.ok(admin.has("/admin/logs"));
+    assert.ok(!admin.has("/admin/logs"));
     assert.ok(!admin.has("/editor"));
 });
 

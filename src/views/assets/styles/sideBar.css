@@ -38,6 +38,10 @@
     text-shadow: none;
 }
 
+.sidebar-link:hover {
+    text-decoration: underline;
+}
+
 .sidebar-list {
     display: flex;
     flex-direction: column;

@@ -19,7 +19,7 @@ export default function Steps({ name, label, steps, current }: StepsProps) {
                         className={`${name}-step ${name}-step-${state}`}
                         aria-current={state === "current" ? "step" : undefined}
                     >
-                        {step} ({{ done: "done", current: "in progress", next: "to come" }[state]})
+                        {step} ({{ done: "terminé", current: "en cours", next: "à venir" }[state]})
                     </li>
                 );
             })}

@@ -1,5 +1,6 @@
 import { Link, isRouteErrorResponse, useLocation, useRouteError } from "react-router";
 import { ApiClientError } from "../api.ts";
+import "../assets/styles/error.css";
 
 // Sans erreur (route `*`, ressource introuvable) : 404. Avec une erreur de rendu ou d'API : 500.
 export default function ErrorPage({ error }: { error?: unknown }) {
@@ -8,11 +9,11 @@ export default function ErrorPage({ error }: { error?: unknown }) {
 
     if (isNotFound) {
         return (
-            <section aria-labelledby="error-title">
-                <p>404</p>
+            <section className="error-page" aria-labelledby="error-title">
+                <p className="error-code">404</p>
                 <h1 id="error-title">Cette galerie s’est effondrée.</h1>
                 <p>La page demandée n’existe pas, ou elle a été ensevelie sous les cendres.</p>
-                <p>
+                <p className="error-terminal">
                     &gt; recherche de {pathname} ...
                     <br />
                     &gt; galerie introuvable · code 404
@@ -48,14 +49,14 @@ export default function ErrorPage({ error }: { error?: unknown }) {
     const incidentId = error instanceof ApiClientError ? error.incidentId : undefined;
 
     return (
-        <section aria-labelledby="error-title">
-            <p>500</p>
+        <section className="error-page" aria-labelledby="error-title">
+            <p className="error-code">500</p>
             <h1 id="error-title">La chaudière est en surchauffe.</h1>
             <p>
                 Le serveur a rencontré une erreur. Les mécaniciens de l’abri ont été prévenus ;
                 réessayez dans quelques instants.
             </p>
-            <p>Pression : ZONE ROUGE</p>
+            <p className="error-terminal">Pression : ZONE ROUGE</p>
             {incidentId && (
                 <>
                     <p>

@@ -129,7 +129,7 @@ export default function CheckoutPage() {
     // Le code promo validé au panier : le serveur le revalide au paiement.
     const promo = (useLocation().state as { promo?: Promo } | null)?.promo;
     const cart = useApi<Cart>(connected ? "/cart" : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const me = useApi<Me>(connected ? "/me" : null);
     const [error, setError] = useState<string>();
     const [paying, setPaying] = useState(false);
     const title = useRef<HTMLHeadingElement>(null);
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
                 <Payment
                     cart={cart.data}
                     promo={promo}
-                    wallet={me.data?.user.wallet}
+                    wallet={me.data?.wallet}
                     error={error}
                     paying={paying}
                     onApprove={approve}

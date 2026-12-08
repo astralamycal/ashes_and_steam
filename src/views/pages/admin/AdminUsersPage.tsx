@@ -29,7 +29,10 @@ export default function AdminUsersPage() {
     return (
         <section>
             <h1>Utilisateurs et rôles</h1>
-            <p>Attribuer les rôles Utilisateur, Éditeur et Admin, ou supprimer un compte.</p>
+            <p>
+                Attribuer les rôles Utilisateur, Éditeur et Admin, ou bannir un compte (le compte
+                est supprimé).
+            </p>
             <label>
                 Filtrer par rôle{" "}
                 <select
@@ -88,10 +91,10 @@ export default function AdminUsersPage() {
                                         <td>
                                             <Button
                                                 className="button-danger"
-                                                aria-label={`Supprimer ${user.username}`}
+                                                aria-label={`Bannir ${user.username}`}
                                                 onClick={() => setToDelete(user)}
                                             >
-                                                Supprimer
+                                                Bannir
                                             </Button>
                                         </td>
                                     </tr>
@@ -107,15 +110,16 @@ export default function AdminUsersPage() {
                     </>
                 )}
             </Loaded>
-            <p>Chaque changement de rôle et chaque suppression est inscrit dans les logs.</p>
+            <p>Chaque changement de rôle et chaque bannissement est inscrit dans les logs.</p>
             <ConfirmDelete
+                verb="Bannir"
                 target={toDelete?.username ?? null}
                 onClose={() => setToDelete(null)}
                 onConfirm={() =>
                     toDelete &&
                     action.run(
                         () => api(`/admin/users/${toDelete.id}`, { method: "DELETE" }),
-                        "Impossible de supprimer ce compte.",
+                        "Impossible de bannir ce compte.",
                     )
                 }
             />

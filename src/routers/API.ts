@@ -312,6 +312,12 @@ export class API {
             validateBody(stripeCheckoutSchema),
             stripe.createCheckout,
         );
+        router.post(
+            "/checkout/stripe",
+            requireAuthenticated,
+            validateBody(stripeCheckoutSchema),
+            stripe.createCheckout,
+        );
         router.post("/stripe/webhook", stripe.webhook);
 
         router.get("/decrees", decrees.list);

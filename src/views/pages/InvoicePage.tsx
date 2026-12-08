@@ -1,4 +1,5 @@
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import "../assets/styles/invoice.css";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
@@ -93,7 +94,7 @@ export default function InvoicePage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
     const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const me = useApi<Me>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <p role="status">Chargement de la facture…</p>;
@@ -112,5 +113,5 @@ export default function InvoicePage() {
     // Pas de facture sans paiement.
     if (order.data.status !== "PAID") return <ErrorPage />;
 
-    return <Invoice order={order.data} customer={me.data?.user} />;
+    return <Invoice order={order.data} customer={me.data} />;
 }

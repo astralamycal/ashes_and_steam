@@ -16,7 +16,7 @@ test("the legal page has one h1 then h2 sections", () => {
     assert.match(html, /<h1>Mentions légales<\/h1>/);
     assert.match(html, /<h2>Hébergeur<\/h2>/);
     assert.match(html, /href="\/contact"/);
-    assert.match(html, /\[à compléter\]/);
+    assert.match(html, /Hébergement local/);
 });
 
 test("the footer links to the legal page", () => {

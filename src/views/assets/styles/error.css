@@ -1,0 +1,30 @@
+/* Pages 404 et 500 : écran de terminal de la charte « Écran de l'abri ». */
+.error-page {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: var(--color-surface-screen);
+    border: 2px solid var(--color-border);
+}
+
+.error-code {
+    margin: 0;
+    font-family: var(--font-info);
+    color: var(--color-button);
+}
+
+.error-page h1 {
+    font-family: var(--font-title);
+}
+
+.error-terminal {
+    padding: 0.75rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-content);
+    color: var(--color-text);
+}
+
+.error-page a {
+    color: var(--color-link);
+}
