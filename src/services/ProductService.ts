@@ -102,10 +102,7 @@ export class ProductService implements ProductServiceContract {
         private readonly db: ProductDatabase = getPrismaClient() as unknown as ProductDatabase,
         private readonly alertPrices: Pick<
             AlertPriceService,
-            | "getEffectivePrice"
-            | "getMemoryPriceHistory"
-            | "updateProductPrice"
-            | "forgetProduct"
+            "getEffectivePrice" | "getMemoryPriceHistory" | "updateProductPrice" | "forgetProduct"
         > = alertPriceService,
     ) {}
 

@@ -10,7 +10,7 @@ export const MIN_SULFUR_LEVEL = 0;
 export const MAX_SULFUR_LEVEL = 100;
 export const SULFUR_LEVEL_STEP = 1;
 export const AIR_UPDATE_INTERVAL_MS = 10_000;
-const DIRECTION_CHANGE_CHANCE = 0.50;
+const DIRECTION_CHANGE_CHANCE = 0.5;
 
 export interface AirStatus {
     level: number;

@@ -106,10 +106,7 @@ export class AlertPriceService {
             },
         });
 
-        const sales = new Map<
-            number,
-            { quantity: number; name: string; basePrice: string }
-        >();
+        const sales = new Map<number, { quantity: number; name: string; basePrice: string }>();
         for (const line of soldLines) {
             const existing = sales.get(line.product_id);
             sales.set(line.product_id, {
