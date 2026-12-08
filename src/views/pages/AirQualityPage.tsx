@@ -1,23 +1,27 @@
 import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
-import { currentReading, isRedAlert } from "../mocks/air.ts";
+import { type AirStatus, useAirStatus } from "../useAirStatus.ts";
 
-export default function AirQualityPage({ level = currentReading.sulfur }: { level?: number }) {
-    const alert = isRedAlert(level);
+export function AirQualityView({ status }: { status?: AirStatus }) {
+    if (!status) return <p>Chargement de la qualité de l'air…</p>;
 
     return (
         <section className="air-quality">
-            <h1>Air quality</h1>
-            <p>Status: {alert ? "Red Alert" : "Normal"}</p>
-            <ToxicityIndicator level={level} />
-            {alert && (
+            <h1>Qualité de l'air</h1>
+            <p>État : {status.alert ? "Alerte Rouge" : "Normal"}</p>
+            <ToxicityIndicator level={status.level} threshold={status.threshold} />
+            {status.alert && (
                 <section>
-                    <h2>Instructions</h2>
+                    <h2>Consignes</h2>
                     <p>
-                        Close the valves, wear a mask and follow the survivors journal. The alert
-                        clears by itself when the level drops below the threshold.
+                        Fermez les vannes, portez un masque et suivez le journal des survivants.
+                        L'alerte se lève d'elle-même quand le taux repasse sous le seuil.
                     </p>
                 </section>
             )}
         </section>
     );
+}
+
+export default function AirQualityPage() {
+    return <AirQualityView status={useAirStatus()} />;
 }

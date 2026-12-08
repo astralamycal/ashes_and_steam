@@ -3,7 +3,7 @@ import { Outlet } from "react-router";
 import { ApiClientError, api } from "../api";
 import { CART_CHANGED } from "../cartApi.ts";
 import type { Cart } from "../shopTypes.ts";
-import { currentReading } from "../mocks/air.ts";
+import { useAirStatus } from "../useAirStatus.ts";
 import "../assets/styles/layout.css";
 import Footer from "./Footer.tsx";
 import Header from "./Header.tsx";
@@ -16,6 +16,7 @@ export default function Layout() {
     // const [role, setRole] = useState<Role>("Admin");
     const [hasAuthError, setHasAuthError] = useState(false);
     const [cartCount, setCartCount] = useState(0);
+    const air = useAirStatus();
     // Tant que la session est inconnue, le rôle « Guest » par défaut ferait rediriger un connecté.
     const [checked, setChecked] = useState(false);
 
@@ -74,7 +75,7 @@ export default function Layout() {
             <a className="skip-link" href="#content">
                 Aller au contenu
             </a>
-            <RedAlertBanner level={currentReading.sulfur} />
+            {air && <RedAlertBanner alert={air.alert} level={air.level} />}
             <div className="layout-row">
                 <div className="layout-body">
                     <Header role={role} cartCount={cartCount} />
