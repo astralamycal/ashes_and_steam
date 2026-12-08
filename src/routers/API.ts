@@ -138,9 +138,9 @@ export class API {
         };
         let defaultRegisterService: RegisterService | undefined;
         const registerService = services.register ?? {
-            saveUsertoDB: (input: Parameters<RegisterService["saveUsertoDB"]>[0]) => {
+            saveUserToDb: (input: Parameters<RegisterService["saveUserToDb"]>[0]) => {
                 defaultRegisterService ??= new RegisterService();
-                return defaultRegisterService.saveUsertoDB(input);
+                return defaultRegisterService.saveUserToDb(input);
             },
         };
         let defaultLoginService: LoginService | undefined;

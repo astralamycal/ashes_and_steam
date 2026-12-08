@@ -23,7 +23,7 @@ const REMEMBER_ME_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface AuthControllerServices {
     register?: {
-        saveUsertoDB(input: UserInput): Promise<Account>;
+        saveUserToDb(input: UserInput): Promise<Account>;
     };
     login?: {
         validateUser(input: LoginInput, options?: { recordSuccess?: boolean }): Promise<Account>;
@@ -45,7 +45,7 @@ export class AuthController {
         try {
             const register = this.services.register;
             if (!register) throw new ApiError(500, "INTERNAL_SERVER_ERROR", "Registration service is unavailable");
-            const account = await register.saveUsertoDB(req.body);
+            const account = await register.saveUserToDb(req.body);
             const twoFactor = await this.startTwoFactorAuthentication(req, account, false);
 
             res.status(201).json({ data: twoFactor });

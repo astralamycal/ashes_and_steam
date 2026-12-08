@@ -29,7 +29,7 @@ export class RegisterService {
         private readonly logs: Pick<LogService, "logEvent"> = { logEvent },
     ) {}
 
-    async saveUsertoDB(user: UserInput) {
+    async saveUserToDb(user: UserInput) {
         if (
             !user ||
             typeof user.username !== "string" ||

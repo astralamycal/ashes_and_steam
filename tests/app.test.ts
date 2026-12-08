@@ -64,7 +64,7 @@ const app = createApp({
     secureCookie: false,
     apiServices: {
         register: {
-            saveUsertoDB: async (input: UserInput) => {
+            saveUserToDb: async (input: UserInput) => {
                 registeredInput = input;
                 registeredAccount = {
                     ...account,

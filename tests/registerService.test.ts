@@ -40,7 +40,7 @@ test("registration passes promo_code_id to Prisma user.create", async () => {
         },
     });
 
-    await register.saveUsertoDB({
+    await register.saveUserToDb({
         username: "robin",
         email: "robin@example.test",
         password: "correct-horse-battery",
@@ -81,7 +81,7 @@ test("registration succeeds even when the log sink fails", async () => {
 
     try {
         assert.deepEqual(
-            await register.saveUsertoDB({
+            await register.saveUserToDb({
                 username: "robin",
                 email: "robin@example.test",
                 password: "correct-horse-battery",
@@ -111,7 +111,7 @@ test("registration rejects an unknown promo code before creating the user", asyn
     );
 
     await assert.rejects(
-        register.saveUsertoDB({
+        register.saveUserToDb({
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
@@ -146,7 +146,7 @@ test("registration reports an unknown promo code as invalid input", async () => 
     );
 
     await assert.rejects(
-        register.saveUsertoDB({
+        register.saveUserToDb({
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
@@ -178,7 +178,7 @@ test("registration keeps unique-constraint errors as conflicts", async () => {
     );
 
     await assert.rejects(
-        register.saveUsertoDB({
+        register.saveUserToDb({
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
