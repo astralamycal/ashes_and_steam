@@ -1,16 +1,8 @@
-import type { CalendarEvent } from "./adminApi.ts";
+import type { EntryDto, EventDto, ShiftDto } from "../shared/dto/index.ts";
 
-export type Shift = "MATIN" | "SOIR";
-
-export type ShiftNote = {
-    id: number;
-    eventId: number | null;
-    userId: number;
-    notes: string;
-    date: string;
-    shift: Shift;
-    event: { id: number; title: string } | null;
-};
+export type CalendarEvent = EventDto;
+export type Shift = ShiftDto;
+export type ShiftNote = EntryDto;
 
 export const shifts = { MATIN: "Quart du matin", SOIR: "Quart du soir" } as const;
 

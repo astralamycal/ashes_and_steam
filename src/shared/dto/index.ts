@@ -18,6 +18,7 @@ export type { PromoCodeDto, ValidatedPromoCodeDto } from "./promo-code.dto.ts";
 export type { ProductDto, ProductLikeDto, ProductPriceHistoryDto } from "./product.dto.ts";
 export type { UserVoteDto, VoteSummaryDto } from "./vote.dto.ts";
 export type {
+    AdminUserDto,
     AdminUserListDto,
     AuthenticatedUserDto,
     MeProfileDto,

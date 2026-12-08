@@ -18,6 +18,7 @@ const decree = (props: Partial<Decree> = {}): Decree => ({
     expiration: future,
     open: true,
     creator: { id: 1, username: "admin" },
+    creatorId: 1,
     ...props,
 });
 

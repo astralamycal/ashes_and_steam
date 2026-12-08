@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
+import type { LogDto } from "../../shared/dto/index.ts";
 
 const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
@@ -12,12 +13,7 @@ const categoryLabels: Record<LogCategory, string> = {
     Votes: "Votes",
 };
 
-export type SurvivorLog = {
-    id: number;
-    type: (typeof logTypes)[number];
-    message: string;
-    createdAt: string;
-};
+export type SurvivorLog = Omit<LogDto, "userId">;
 
 export type LogCategory = (typeof categories)[number];
 

@@ -6,6 +6,8 @@ import type {
     OrderItemDto,
     ProductDto,
     ValidatedPromoCodeDto,
+    MeProfileDto,
+    CartDto,
 } from "../shared/dto/index.ts";
 
 // Réponses de l'API boutique. Les champs facultatifs ne sont pas encore tous renvoyés.
@@ -25,7 +27,7 @@ export type CartLine = CartItemDto & {
     category?: Category;
 };
 
-export type Cart = { items: CartLine[]; total: string };
+export type Cart = Omit<CartDto, "items"> & { items: CartLine[] };
 
 // POST /api/promo-codes/validate : remise en montant fixe de cuivre.
 export type Promo = ValidatedPromoCodeDto;
@@ -36,4 +38,4 @@ export type PurchaseLine = OrderItemDto;
 export type Purchase = OrderDto;
 
 // GET /api/me : profil du compte connecté, le solde arrive en chaîne (Decimal Prisma).
-export type Me = { id: number; role: string; wallet: string; username: string; email: string };
+export type Me = MeProfileDto;

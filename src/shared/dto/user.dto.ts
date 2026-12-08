@@ -20,7 +20,15 @@ export interface MeProfileDto {
     twoFactorEnabled: boolean;
 }
 
+export interface AdminUserDto {
+    id: number;
+    username: string;
+    email: string;
+    role: UserRole;
+    wallet: string | null;
+}
+
 export interface AdminUserListDto {
-    users: PublicUser[];
+    users: AdminUserDto[];
     total: number;
 }
