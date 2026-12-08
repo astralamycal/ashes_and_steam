@@ -23,7 +23,7 @@ test("a red alert shows the level, the instructions and the banner", () => {
 });
 
 test("the threshold shown comes from the server", () => {
-    assert.match(page(10, false), /Seuil d'alerte : 80 %/);
+    assert.match(page(10, false), /Seuil d.alerte : 80 %/);
 });
 
 test("the page waits for the first value", () => {
