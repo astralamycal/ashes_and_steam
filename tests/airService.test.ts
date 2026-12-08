@@ -22,6 +22,8 @@ test("air service starts normal, triggers manual red alert, broadcasts, and clea
         ((room: string, type: string, data: { alert: boolean }) => {
             broadcasts.push({ room, type, alert: data.alert });
         }) as never,
+        () => 0.99,
+        { setActive: async () => undefined },
     );
 
     assert.equal(service.getStatus().alert, false);
