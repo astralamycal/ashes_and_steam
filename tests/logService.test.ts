@@ -47,6 +47,7 @@ test("logEvent creates a row that is public by definition and broadcasts camelCa
             data: {
                 id: 1,
                 type: Type.INFO,
+                category: LogCategory.SURVIVOR,
                 message: "System online",
                 createdAt: "2026-12-03T12:00:00.000Z",
             },

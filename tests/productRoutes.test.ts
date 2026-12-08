@@ -3,6 +3,7 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import express from "express";
+import { Prisma } from "../generated/prisma/client.ts";
 import { apiErrorHandler } from "../src/middlewares/errors.ts";
 import { createApiRouter } from "../src/routers/API.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
@@ -19,14 +20,25 @@ interface ErrorBody {
 const validProduct = {
     name: "Steam valve",
     description: "A brass valve",
-    category_id: 1,
-    unit_price: 25.5,
+    categoryId: 1,
+    unitPrice: "25.50",
     stock: 4,
-    image_url: "https://example.com/steam-valve.png",
+    imageUrl: "https://example.com/steam-valve.png",
 };
 
 function createProductServiceSpy(failWith?: ApiServiceError) {
-    const record = { id: 1, name: validProduct.name } as ProductRecord;
+    const record = {
+        id: 1,
+        name: validProduct.name,
+        description: validProduct.description,
+        category_id: validProduct.categoryId,
+        category: { id: validProduct.categoryId, name: "Tools" },
+        unit_price: new Prisma.Decimal(validProduct.unitPrice),
+        stock: validProduct.stock,
+        image_url: validProduct.imageUrl,
+        like: 0,
+        vue: 0,
+    } as ProductRecord;
     const calls: string[] = [];
 
     const track = (name: string) => async () => {
@@ -192,10 +204,10 @@ test("createProductSchema accepts a valid product", () => {
 
 test("createProductSchema rejects invalid prices, stock, urls and unknown keys", () => {
     const invalidInputs = [
-        { unit_price: 10.005 },
-        { unit_price: -5 },
+        { unitPrice: "10.005" },
+        { unitPrice: "-5.00" },
         { stock: -1 },
-        { image_url: "not-a-url" },
+        { imageUrl: "not-a-url" },
         { name: "   " },
         { like: 9999 },
     ];

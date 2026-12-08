@@ -22,7 +22,7 @@ export default function AdminPromoCodesPage() {
                     method: "POST",
                     body: {
                         code: data.get("code"),
-                        discount: Number(data.get("discount")),
+                        discount: Number(data.get("discount")).toFixed(2),
                         expiration: new Date(String(data.get("expiration"))).toISOString(),
                     },
                 }),

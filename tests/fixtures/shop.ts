@@ -4,12 +4,13 @@ export type Product = {
     id: number;
     name: string;
     description: string;
+    categoryId: number;
     category: { id: number; name: string };
-    unit_price: string;
+    unitPrice: string;
     stock: number;
-    image_url: string;
-    like: number;
-    vue: number;
+    imageUrl: string;
+    likeCount: number;
+    viewCount: number;
     // Pas encore renvoyés par l'API : variation sur 24 h (en %) et like du compte connecté.
     trend: number;
     likedByMe: boolean;
@@ -26,24 +27,25 @@ function product(
     id: number,
     name: string,
     category: Product["category"],
-    unit_price: string,
+    unitPrice: string,
     stock: number,
-    like: number,
+    likeCount: number,
     trend: number,
     description: string,
 ): Product {
-    const image_url = `https://placehold.co/640x480?text=${encodeURIComponent(name)}`;
-    const vue = like * 3;
+    const imageUrl = `https://placehold.co/640x480?text=${encodeURIComponent(name)}`;
+    const viewCount = likeCount * 3;
     return {
         id,
         name,
         description,
+        categoryId: category.id,
         category,
-        unit_price,
+        unitPrice,
         stock,
-        image_url,
-        like,
-        vue,
+        imageUrl,
+        likeCount,
+        viewCount,
         trend,
         likedByMe: false,
     };

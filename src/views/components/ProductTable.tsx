@@ -36,7 +36,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                 api(`/products/${product.id}`, {
                     method: "PATCH",
                     body: {
-                        unit_price: Number(form.get("unit_price")),
+                        unit_price: Number(form.get("unit_price")).toFixed(2),
                         stock: Number(form.get("stock")),
                     },
                 }),
