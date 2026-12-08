@@ -6,6 +6,10 @@ import { hasAllowedOrigin, joinRoom, leaveAllRooms } from "./src/services/ws/Con
 import { createServer } from "node:http";
 import { createPostgresStore, createSessionMiddleware } from "./src/middlewares/session.ts";
 import { UserService } from "./src/services/UserService.ts";
+import {
+    COPPER_UPDATE_INTERVAL_MS,
+    CopperValueService,
+} from "./src/services/CopperValueService.ts";
 
 const port = process.env.PORT || 3000;
 
@@ -14,12 +18,21 @@ const sessionSecret = process.env.SESSION_SECRET;
 
 const sessionParser = createSessionMiddleware({ store: sessionStore, secret: sessionSecret });
 const userService = new UserService();
+const copperValues = new CopperValueService();
 
 const app = createApp({
     sessionStore,
     sessionSecret,
     sessionMiddleware: sessionParser,
+    apiServices: { copperValues },
 });
+
+const copperUpdateTimer = setInterval(() => {
+    void copperValues.fluctuateRandomly().catch((error: unknown) => {
+        console.error("Failed to update copper value automatically", error);
+    });
+}, COPPER_UPDATE_INTERVAL_MS);
+copperUpdateTimer.unref();
 
 const server = createServer(app);
 const wss = new WebSocketServer({ noServer: true });
