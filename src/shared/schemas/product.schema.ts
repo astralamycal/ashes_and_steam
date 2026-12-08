@@ -1,16 +1,16 @@
 import { z } from "zod";
+import { decimalAmountSchema } from "./common.schema.ts";
 
-// Prices are stored as NUMERIC(10, 2) in the database.
-const priceSchema = z.number().nonnegative().max(99_999_999.99).multipleOf(0.01);
+const priceSchema = decimalAmountSchema;
 
 export const createProductSchema = z
     .object({
         name: z.string().trim().min(1).max(100),
         description: z.string().trim().min(1).max(2000),
-        category_id: z.number().int().positive(),
-        unit_price: priceSchema,
+        categoryId: z.number().int().positive(),
+        unitPrice: priceSchema,
         stock: z.number().int().nonnegative(),
-        image_url: z.url(),
+        imageUrl: z.url(),
     })
     .strict();
 

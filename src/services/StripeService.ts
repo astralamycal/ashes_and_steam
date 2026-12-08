@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { StripeCheckoutInput } from "../models/stripe.schema.ts";
+import type { StripeCheckoutInput } from "../shared/schemas/stripe.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { fromCents, prepareCartCheckout, reserveProductStock, toCents } from "./checkoutHelpers.ts";

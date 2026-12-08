@@ -6,7 +6,7 @@ export const registerSchema = z
         username: z.string().trim().min(1).max(255),
         email,
         password: z.string().min(8),
-        promo_code_id: z.number().int().positive().optional(),
+        promoCodeId: z.number().int().positive().optional(),
     })
     .strict();
 

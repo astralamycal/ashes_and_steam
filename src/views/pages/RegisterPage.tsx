@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { registerSchema } from "../../models/auth.schema.ts";
 import { ApiClientError, api } from "../api.ts";
 import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
 import Button from "../components/Button.tsx";
@@ -8,6 +7,7 @@ import Field from "../components/Field.tsx";
 import PasswordField from "../components/PasswordField.tsx";
 import { authFailure, fieldErrors, validate } from "../formErrors.ts";
 import { passwordStrength } from "../passwordStrength.ts";
+import { registerSchema } from "../../shared/schemas/auth.schema.ts";
 
 const benefits = [
     "Acheter au comptoir avec votre cuivre",

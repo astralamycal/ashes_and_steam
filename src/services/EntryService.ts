@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { ShiftNoteInput, UpdateShiftNoteInput } from "../models/entry.schema.ts";
+import type { ShiftNoteInput, UpdateShiftNoteInput } from "../shared/schemas/entry.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 
@@ -75,8 +75,8 @@ export class EntryService implements EntryServiceContract {
     }
 
     async createEntry(userId: number, input: ShiftNoteInput): Promise<EntryRecord> {
-        if (input.event_id !== undefined) {
-            await this.requireEvent(input.event_id);
+        if (input.eventId !== undefined) {
+            await this.requireEvent(input.eventId);
         }
         try {
             return await this.db.entry.create({
@@ -85,7 +85,7 @@ export class EntryService implements EntryServiceContract {
                     notes: input.notes,
                     date: this.toDate(input.date),
                     shift: input.shift,
-                    ...(input.event_id === undefined ? {} : { eventId: input.event_id }),
+                    ...(input.eventId === undefined ? {} : { eventId: input.eventId }),
                 },
                 select: entrySelect,
             });
@@ -100,16 +100,16 @@ export class EntryService implements EntryServiceContract {
         input: UpdateShiftNoteInput,
     ): Promise<EntryRecord> {
         await this.requireOwnedEntry(id, userId);
-        if (input.event_id !== undefined && input.event_id !== null) {
-            await this.requireEvent(input.event_id);
+        if (input.eventId !== undefined && input.eventId !== null) {
+            await this.requireEvent(input.eventId);
         }
-        const { event_id, date, ...data } = input;
+        const { eventId, date, ...data } = input;
         try {
             return await this.db.entry.update({
                 where: { id },
                 data: {
                     ...data,
-                    ...(event_id === undefined ? {} : { eventId: event_id }),
+                    ...(eventId === undefined ? {} : { eventId }),
                     ...(date === undefined ? {} : { date: this.toDate(date) }),
                 },
                 select: entrySelect,

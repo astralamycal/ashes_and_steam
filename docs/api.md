@@ -1,7 +1,41 @@
 # Contrat de l'API
 
-Toutes les routes sont préfixées par `/api`. Les réponses réussies utilisent
-`{ "data": ... }`. Les erreurs utilisent toujours la même enveloppe :
+## Conventions
+
+### Adresses et format
+
+- Toutes les routes sont préfixées par `/api`.
+- Une réponse réussie a la forme `{ "data": ... }`.
+- Les noms de propriétés sont en `camelCase`.
+- Les dates sont au format ISO 8601, par exemple `"2026-12-01T10:00:00.000Z"`.
+  La date d'une note de quart est une date calendaire : `"2026-12-03"`.
+
+### Valeurs
+
+- Un montant `Decimal` est une chaîne à deux décimales, par exemple `"12.50"`.
+  En entrée, le maximum est `"99999999.99"` et les montants négatifs sont refusés.
+- Les adresses e-mail sont débarrassées des espaces autour et mises en minuscules.
+- Les rôles enregistrés sont `User`, `Editor` et `Admin`. L'invité n'a pas de compte.
+- Le créneau d'une note de quart (`shift`) vaut `MATIN` ou `SOIR`.
+
+### Droits de l'éditeur
+
+En plus des droits d'un utilisateur, l'éditeur peut seulement :
+
+- ajouter, supprimer et modifier des produits (en modification : `unitPrice` et
+  `stock` uniquement) ;
+- consulter et envoyer les messages, comme l'admin.
+
+### Validation et pagination
+
+- Les corps de requête sont validés côté serveur avec Zod. Les routes
+  d'inscription, de connexion et de vérification refusent les propriétés inconnues.
+- Les listes paginées utilisent `limit` (entier de 1 à 100, défaut 50) et
+  `offset` (entier positif ou nul, défaut 0).
+
+### Erreurs
+
+Les erreurs utilisent toujours la même enveloppe :
 
 ```json
 {
@@ -52,9 +86,9 @@ inconnue), 409 (conflit de compte, ressource utilisée ou stock insuffisant),
 | PATCH   | `/api/admin/categories/:categoryId`      | Admin                               | Renomme une catégorie; corps `{ "name": "..." }` (`200`)                                                                                                                                                                                                                         |
 | DELETE  | `/api/admin/categories/:categoryId`      | Admin                               | Supprime une catégorie (`200`), ou `409` si des produits l'utilisent                                                                                                                                                                                                             |
 | GET     | `/api/events`                            | Invité, utilisateur, éditeur, admin | Liste les événements par date (`200`)                                                                                                                                                                                                                                            |
-| POST    | `/api/events`                            | Admin                               | Crée un événement; corps `{ "title", "type", "date" }` (`201`)                                                                                                                                                                                                                   |
-| PATCH   | `/api/events/:eventId`                   | Admin                               | Modifie les champs fournis (`200`)                                                                                                                                                                                                                                               |
-| DELETE  | `/api/events/:eventId`                   | Admin                               | Supprime un événement (`200`), ou `409` si des notes de quart le référencent                                                                                                                                                                                                     |
+| POST    | `/api/admin/events`                      | Admin                               | Crée un événement; corps `{ "title", "type", "date" }` (`201`)                                                                                                                                                                                                                   |
+| PATCH   | `/api/admin/events/:eventId`             | Admin                               | Modifie les champs fournis (`200`)                                                                                                                                                                                                                                               |
+| DELETE  | `/api/admin/events/:eventId`             | Admin                               | Supprime un événement (`200`), ou `409` si des notes de quart le référencent                                                                                                                                                                                                     |
 | GET     | `/api/entries`                           | Utilisateur, éditeur, admin         | Liste uniquement les notes de quart de l'utilisateur connecté (`200`)                                                                                                                                                                                                            |
 | POST    | `/api/entries`                           | Utilisateur, éditeur, admin         | Crée une note; corps `{ "notes", "date", "shift", "event_id?" }`; l'utilisateur vient de la session (`201`), doublon de date/shift : `409`                                                                                                                                       |
 | PATCH   | `/api/entries/:entryId`                  | Utilisateur, éditeur, admin         | Modifie une note appartenant à l'utilisateur; corps avec au moins un champ parmi `notes`, `date`, `shift`, `event_id` (`200`)                                                                                                                                                    |

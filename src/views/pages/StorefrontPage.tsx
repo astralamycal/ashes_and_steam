@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
+import type { CategoryDto, CopperValueDto, ProductDto } from "../../shared/dto/index.ts";
 import { addCartItem, cartErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import CopperRateIndicator from "../components/CopperRateIndicator.tsx";
@@ -11,10 +12,10 @@ import type { Category, CopperValue, Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 
 const sorts: Record<string, { label: string; compare: (a: Product, b: Product) => number }> = {
-    likes: { label: "Les plus aimés", compare: (a, b) => b.like - a.like },
+    likes: { label: "Les plus aimés", compare: (a, b) => b.likeCount - a.likeCount },
     price: {
         label: "Prix croissant",
-        compare: (a, b) => Number(a.unit_price) - Number(b.unit_price),
+        compare: (a, b) => Number(a.unitPrice) - Number(b.unitPrice),
     },
     // L'API ne renvoie pas de date de création : l'identifiant le plus grand est le plus récent.
     newest: { label: "Les plus récents", compare: (a, b) => b.id - a.id },
@@ -46,7 +47,7 @@ export function Storefront({
     // Le compteur et l'état du j'aime suivent la dernière réponse du serveur.
     const current = products.map((product) => ({
         ...product,
-        like: likes.states[product.id]?.likes ?? product.like,
+        likeCount: likes.states[product.id]?.likes ?? product.likeCount,
         likedByMe: likes.states[product.id]?.liked ?? likedIds.includes(product.id),
     }));
 
@@ -135,12 +136,12 @@ export function Storefront({
 
 export default function StorefrontPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const products = useApi<Product[]>("/products");
+    const products = useApi<ProductDto[]>("/products");
     // Sans catégories ni cours, la boutique reste utilisable.
-    const categories = useApi<Category[]>("/categories");
-    const copper = useApi<CopperValue>("/copper-values/latest");
+    const categories = useApi<CategoryDto[]>("/categories");
+    const copper = useApi<CopperValueDto>("/copper-values/latest");
     // Réservée aux comptes connectés : un invité recevrait une erreur 401.
-    const liked = useApi<Product[]>(connected ? "/products/liked" : null);
+    const liked = useApi<ProductDto[]>(connected ? "/products/liked" : null);
 
     return (
         <section className="storefront">

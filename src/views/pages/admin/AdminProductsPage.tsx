@@ -25,10 +25,10 @@ export default function AdminProductsPage() {
                     body: {
                         name: data.get("name"),
                         description: data.get("description"),
-                        category_id: Number(data.get("category_id")),
-                        unit_price: Number(data.get("unit_price")),
+                        categoryId: Number(data.get("category_id")),
+                        unitPrice: Number(data.get("unit_price")).toFixed(2),
                         stock: Number(data.get("stock")),
-                        image_url: data.get("image_url"),
+                        imageUrl: data.get("image_url"),
                     },
                 }),
             "Impossible de créer l'article : vérifiez le prix, le stock et l'URL de l'image.",

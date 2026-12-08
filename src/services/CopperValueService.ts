@@ -1,9 +1,11 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { CreateCopperValueInput } from "../models/copperValue.schema.ts";
+import type { CreateCopperValueInput } from "../shared/schemas/copperValue.schema.ts";
+import { toCopperValueDto } from "../mappers/toDto.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
-import { logEvent } from "./LogService.ts";
+import { toCents } from "./checkoutHelpers.ts";
+import { logEvent, type LogService } from "./LogService.ts";
 import { broadcast } from "./ws/Connection.ts";
 
 const copperValueSelect = {
@@ -67,7 +69,11 @@ export interface CopperValuePage {
 }
 
 export class CopperValueService implements CopperValueServiceContract {
-    constructor(private readonly db: CopperValueDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: CopperValueDatabase = getPrismaClient(),
+        private readonly logs: Pick<LogService, "logEvent"> = { logEvent },
+        private readonly notify: typeof broadcast = broadcast,
+    ) {}
 
     async listValues(options: CopperValueListOptions = {}): Promise<CopperValuePage> {
         const limit = options.limit ?? 50;
@@ -114,10 +120,8 @@ export class CopperValueService implements CopperValueServiceContract {
             orderBy: { date: "desc" },
             select: copperValueSelect,
         });
-        const nextCents = Math.round(input.value * 100);
-        const previousCents = latest
-            ? Math.round(Number(latest.value.toFixed(2)) * 100)
-            : nextCents;
+        const nextCents = toCents(input.value);
+        const previousCents = latest ? toCents(latest.value.toFixed(2)) : nextCents;
         const trendCents = nextCents - previousCents;
 
         const created = await this.db.copperValue.create({
@@ -129,9 +133,9 @@ export class CopperValueService implements CopperValueServiceContract {
         });
 
         const view = this.toView(created);
-        await logEvent(Type.INFO, "Copper value updated", LogCategory.MARKET);
+        await this.logs.logEvent(Type.INFO, "Copper value updated", LogCategory.MARKET);
         try {
-            broadcast("public", "copper_value", view);
+            this.notify("public", "copper_value", toCopperValueDto(view));
         } catch (error) {
             console.error("Failed to broadcast copper value update", error);
         }
@@ -157,12 +161,12 @@ export class CopperValueService implements CopperValueServiceContract {
             Math.max(1, currentCents + direction * changeCents),
         );
 
-        return this.createValue({ value: nextCents / 100 });
+        return this.createValue({ value: String(nextCents / 100) });
     }
 
-    private formatCents(cents: number): string {
+    private formatCents(cents: bigint): string {
         const sign = cents < 0 ? "-" : "";
-        const abs = Math.abs(cents);
+        const abs = Math.abs(Number(cents));
         return `${sign}${Math.floor(abs / 100)}.${(abs % 100).toString().padStart(2, "0")}`;
     }
 

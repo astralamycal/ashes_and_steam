@@ -24,6 +24,21 @@ import { TwoFactorGenerator } from "../services/auth/TwoFactorGenerator.ts";
 import { TwoFactorService } from "../services/auth/TwoFactorService.ts";
 import { MailService } from "../services/mailer/MailService.ts";
 import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
+import { addCartItemSchema, updateCartItemSchema } from "../shared/schemas/cart.schema.ts";
+import {
+    createAdminUserSchema,
+    updateAdminUserSchema,
+} from "../shared/schemas/adminUser.schema.ts";
+import { airAlertSchema } from "../shared/schemas/air.schema.ts";
+import { createCategorySchema, updateCategorySchema } from "../shared/schemas/category.schema.ts";
+import { contactSchema } from "../shared/schemas/contact.schema.ts";
+import { createCopperValueSchema } from "../shared/schemas/copperValue.schema.ts";
+import { createDecreeSchema, updateDecreeStatusSchema } from "../shared/schemas/decree.schema.ts";
+import { shiftNoteSchema, updateShiftNoteSchema } from "../shared/schemas/entry.schema.ts";
+import { createEventSchema, updateEventSchema } from "../shared/schemas/event.schema.ts";
+import { deleteMeSchema, updateMeSchema } from "../shared/schemas/me.schema.ts";
+import { createMessageSchema } from "../shared/schemas/message.schema.ts";
+import { createProductSchema, updateProductSchema } from "../shared/schemas/product.schema.ts";
 import {
     contactRateLimit,
     loginRateLimit,
@@ -31,27 +46,21 @@ import {
     resendRateLimit,
     verifyRateLimit,
 } from "../middlewares/rateLimit.ts";
-import { createAdminUserSchema, updateAdminUserSchema } from "../models/adminUser.schema.ts";
-import { airAlertSchema } from "../models/air.schema.ts";
-import { createCategorySchema, updateCategorySchema } from "../models/category.schema.ts";
-import { contactSchema } from "../models/contact.schema.ts";
-import { createCopperValueSchema } from "../models/copperValue.schema.ts";
-import { createDecreeSchema, updateDecreeStatusSchema } from "../models/decree.schema.ts";
-import { shiftNoteSchema, updateShiftNoteSchema } from "../models/entry.schema.ts";
-import { createEventSchema, updateEventSchema } from "../models/event.schema.ts";
-import { deleteMeSchema, updateMeSchema } from "../models/me.schema.ts";
-import { createMessageSchema } from "../models/message.schema.ts";
-import { createProductSchema, updateProductSchema } from "../models/product.schema.ts";
+
 import {
     createPromoCodeSchema,
     updatePromoCodeSchema,
     validatePromoCodeSchema,
-} from "../models/promoCode.schema.ts";
-import { stripeCheckoutSchema } from "../models/stripe.schema.ts";
-import { checkoutSchema } from "../models/transaction.schema.ts";
-import { castVoteSchema } from "../models/vote.schema.ts";
-import { validateBody } from "../middlewares/validateBody.ts";
-import { loginSchema, registerSchema, verifyTwoFactorSchema } from "../models/auth.schema.ts";
+} from "../shared/schemas/promoCode.schema.ts";
+import { stripeCheckoutSchema } from "../shared/schemas/stripe.schema.ts";
+import { checkoutSchema } from "../shared/schemas/transaction.schema.ts";
+import { castVoteSchema } from "../shared/schemas/vote.schema.ts";
+import { validateBody, type ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import {
+    loginSchema,
+    registerSchema,
+    verifyTwoFactorSchema,
+} from "../shared/schemas/auth.schema.ts";
 import type { AdminUserServiceContract } from "../services/AdminUserService.ts";
 import type { AdminTransactionServiceContract } from "../services/AdminTransactionService.ts";
 import type { AirServiceContract } from "../services/AirService.ts";
@@ -96,19 +105,6 @@ export interface ApiServices extends AuthControllerServices, CartControllerServi
     stripe?: StripeServiceContract;
     transactions?: TransactionServiceContract;
 }
-
-const addCartItemBody = z
-    .object({
-        productId: z.number().int().positive().max(2_147_483_647),
-        quantity: z.number().int().positive().max(2_147_483_647),
-    })
-    .strict();
-
-const updateCartItemBody = z
-    .object({
-        quantity: z.number().int().positive().max(2_147_483_647),
-    })
-    .strict();
 
 const mailTestBody = z
     .object({
@@ -184,27 +180,31 @@ export class API {
         router.delete("/me", requireAuthenticated, validateBody(deleteMeSchema), me.remove);
 
         if (process.env.NODE_ENV !== "production") {
-            router.post("/test/mailer", validateBody(mailTestBody), async (req, res) => {
-                const { to } = req.body as z.infer<typeof mailTestBody>;
+            const testMailer: ValidatedBodyHandler<z.infer<typeof mailTestBody>> = async (
+                req,
+                res,
+            ) => {
+                const { to } = req.body;
                 await mailer.testConnection();
                 const twoFactor =
                     services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
                 await twoFactor.sendTwoFactorCode(to);
                 res.status(200).json({ data: { message: "2FA code sent" } });
-            });
+            };
+            router.post("/test/mailer", validateBody(mailTestBody), testMailer);
         }
 
         router.get("/cart", requireAuthenticated, cart.get);
         router.post(
             "/cart/items",
             requireAuthenticated,
-            validateBody(addCartItemBody),
+            validateBody(addCartItemSchema),
             cart.addItem,
         );
         router.patch(
             "/cart/items/:productId",
             requireAuthenticated,
-            validateBody(updateCartItemBody),
+            validateBody(updateCartItemSchema),
             cart.updateItem,
         );
         router.delete("/cart/items/:productId", requireAuthenticated, cart.removeItem);
@@ -246,18 +246,18 @@ export class API {
 
         router.get("/events", events.list);
         router.post(
-            "/events",
+            "/admin/events",
             requireRole("Admin"),
             validateBody(createEventSchema),
             events.create,
         );
         router.patch(
-            "/events/:eventId",
+            "/admin/events/:eventId",
             requireRole("Admin"),
             validateBody(updateEventSchema),
             events.update,
         );
-        router.delete("/events/:eventId", requireRole("Admin"), events.delete);
+        router.delete("/admin/events/:eventId", requireRole("Admin"), events.delete);
         router.get("/entries", requireAuthenticated, entries.list);
         router.post(
             "/entries",

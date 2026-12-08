@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import type { CreateProductInput, UpdateProductInput } from "../src/models/product.schema.ts";
 import { ProductService } from "../src/services/ProductService.ts";
+import type { CreateProductInput } from "../src/shared/schemas/product.schema.ts";
 
 interface TestProduct {
     id: number;
@@ -53,10 +53,10 @@ function createProductInput(overrides: Partial<CreateProductInput> = {}): Create
     return {
         name: "Steam valve",
         description: "A valve",
-        category_id: copperCategory.id,
-        unit_price: 25,
+        categoryId: copperCategory.id,
+        unitPrice: 25,
         stock: 4,
-        image_url: "/images/steam-valve.png",
+        imageUrl: "/images/steam-valve.png",
         ...overrides,
     } as CreateProductInput;
 }
@@ -72,10 +72,24 @@ function createProductDatabase(
 
     const operations = {
         product: {
-            findMany: async () => [...products.values()].sort((a, b) => a.id - b.id),
-            findUnique: async ({ where }: { where: { id: number } }) =>
+            findMany: async (_args?: { orderBy?: { id: "asc" }; select?: unknown }) =>
+                [...products.values()].sort((a, b) => a.id - b.id),
+            findUnique: async ({ where }: { where: { id: number }; select?: unknown }) =>
                 products.get(where.id) ?? null,
-            create: async ({ data }: { data: CreateProductInput & { base_price: number } }) => {
+            create: async ({
+                data,
+            }: {
+                data: {
+                    name: string;
+                    description: string;
+                    category_id: number;
+                    unit_price: string;
+                    stock: number;
+                    image_url: string;
+                    base_price: string;
+                };
+                select?: unknown;
+            }) => {
                 if ([...products.values()].some((item) => item.name === data.name)) {
                     throw knownError("P2002");
                 }
@@ -96,7 +110,17 @@ function createProductDatabase(
                 data,
             }: {
                 where: { id: number };
-                data: UpdateProductInput | { vue: { increment: number } };
+                data:
+                    | {
+                          name?: string;
+                          description?: string;
+                          category_id?: number;
+                          unit_price?: string;
+                          stock?: number;
+                          image_url?: string;
+                      }
+                    | { vue: { increment: number } };
+                select?: unknown;
             }) => {
                 const existing = products.get(where.id);
                 if (!existing) {
@@ -107,7 +131,14 @@ function createProductDatabase(
                     products.set(where.id, updated);
                     return updated;
                 }
-                const patch = data as UpdateProductInput;
+                const patch = data as {
+                    name?: string;
+                    description?: string;
+                    category_id?: number;
+                    unit_price?: string;
+                    stock?: number;
+                    image_url?: string;
+                };
                 const updated: TestProduct = {
                     ...existing,
                     ...(patch.name !== undefined ? { name: patch.name } : {}),
@@ -122,7 +153,7 @@ function createProductDatabase(
                 products.set(where.id, updated);
                 return updated;
             },
-            delete: async ({ where }: { where: { id: number } }) => {
+            delete: async ({ where }: { where: { id: number }; select?: unknown }) => {
                 const existing = products.get(where.id);
                 if (!existing) {
                     throw knownError("P2025");
@@ -135,7 +166,7 @@ function createProductDatabase(
             },
         },
         productPrice: {
-            create: async ({ data }: { data: { product_id: number; price: number } }) => {
+            create: async ({ data }: { data: { product_id: number; price: string | number } }) => {
                 if (options.failPriceInsert) {
                     throw new Error("price history unavailable");
                 }
@@ -146,15 +177,18 @@ function createProductDatabase(
                     created_at: new Date(),
                 });
             },
-            findMany: async ({ where }: { where: { product_id: number } }) =>
-                prices.filter((entry) => entry.product_id === where.product_id),
+            findMany: async (_args: {
+                where: { product_id: number };
+                orderBy?: { created_at: "asc" };
+                select?: unknown;
+            }) => prices.filter((entry) => entry.product_id === _args.where.product_id),
         },
     };
 
     return {
         ...operations,
         category: {
-            findUnique: async ({ where }: { where: { id: number } }) =>
+            findUnique: async ({ where }: { where: { id: number }; select?: unknown }) =>
                 where.id === copperCategory.id ? { id: copperCategory.id } : null,
         },
         $transaction: async <T>(callback: (transaction: typeof operations) => Promise<T>) => {
@@ -213,7 +247,7 @@ test("createProduct rejects an unknown category and stores nothing", async () =>
     const database = createProductDatabase();
     const service = new ProductService(database);
 
-    await assert.rejects(service.createProduct(createProductInput({ category_id: 99 })), {
+    await assert.rejects(service.createProduct(createProductInput({ categoryId: 99 })), {
         code: "CATEGORY_NOT_FOUND",
     });
 
@@ -243,7 +277,7 @@ test("updateProduct records a price history entry only when the price changes", 
     await service.updateProduct(7, { stock: 3 }, "Admin");
     assert.deepEqual(database.priceHistory(), []);
 
-    await service.updateProduct(7, { unit_price: 12.5 }, "Admin");
+    await service.updateProduct(7, { unitPrice: "12.50" }, "Admin");
     assert.deepEqual(database.priceHistory(), [{ product_id: 7, price: 12.5 }]);
 });
 
@@ -253,7 +287,7 @@ test("updateProduct rejects an unknown product or category", async () => {
     await assert.rejects(service.updateProduct(999, { stock: 1 }, "Admin"), {
         code: "PRODUCT_NOT_FOUND",
     });
-    await assert.rejects(service.updateProduct(7, { category_id: 99 }, "Admin"), {
+    await assert.rejects(service.updateProduct(7, { categoryId: 99 }, "Admin"), {
         code: "CATEGORY_NOT_FOUND",
     });
 });

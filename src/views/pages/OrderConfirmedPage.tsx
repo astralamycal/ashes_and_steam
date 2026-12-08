@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { formatCopper, lineTotal, orderNumber } from "../money.ts";
-import type { Me, Purchase } from "../shopTypes.ts";
+import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
@@ -85,8 +86,8 @@ export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
 export default function OrderConfirmedPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
-    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/me" : null);
+    const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <p role="status">Chargement de la commande…</p>;

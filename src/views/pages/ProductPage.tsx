@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
+import type { ProductDto, ProductPriceHistoryDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import PriceChart from "../components/PriceChart.tsx";
@@ -48,7 +49,7 @@ function Purchase({ product }: { product: Product }) {
                         Ajouter au panier
                     </Button>
                     <p>
-                        Sous-total : {formatCopper(lineTotal(product.unit_price, Number(quantity)))}
+                        Sous-total : {formatCopper(lineTotal(product.unitPrice, Number(quantity)))}
                     </p>
                 </form>
             ) : (
@@ -72,15 +73,15 @@ type ProductDetailProps = {
 };
 
 export function ProductDetail({ product, history, connected, liked = false }: ProductDetailProps) {
-    const { name, category, description, unit_price, stock, image_url, vue } = product;
+    const { name, category, description, unitPrice, stock, imageUrl, viewCount } = product;
     const [likeStatus, setLikeStatus] = useState("");
     const likes = useLikes(setLikeStatus);
     // Le compteur et l'état du j'aime suivent la dernière réponse du serveur.
-    const like = likes.states[product.id]?.likes ?? product.like;
+    const like = likes.states[product.id]?.likes ?? product.likeCount;
     const likedNow = likes.states[product.id]?.liked ?? liked;
     const label = badge(product);
     // La tendance ne vient pas de l'API : on la déduit de l'historique des prix.
-    const trend = product.trend ?? (history && priceTrend(history, unit_price));
+    const trend = product.trend ?? (history && priceTrend(history, unitPrice));
     const week = history && lastWeek(history);
 
     return (
@@ -99,12 +100,12 @@ export function ProductDetail({ product, history, connected, liked = false }: Pr
                 </ol>
             </nav>
             <h1>{name}</h1>
-            <img className="product-image" src={image_url} alt={name} />
+            <img className="product-image" src={imageUrl} alt={name} />
             {label && <p className="product-badge">{label}</p>}
-            <p className="product-price">{formatCopper(unit_price)}</p>
+            <p className="product-price">{formatCopper(unitPrice)}</p>
             {trend !== undefined && <Trend value={trend} />}
             <p>
-                {like} j'aime · {vue} {vue > 1 ? "vues" : "vue"} · {stock} en stock
+                {like} j'aime · {viewCount} {viewCount > 1 ? "vues" : "vue"} · {stock} en stock
             </p>
             <p>{description}</p>
             {connected ? (
@@ -133,11 +134,11 @@ export function ProductDetail({ product, history, connected, liked = false }: Pr
 export default function ProductPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
-    const product = useApi<Product>(`/products/${id}`);
+    const product = useApi<ProductDto>(`/products/${id}`);
     // Sans historique, la fiche s'affiche quand même, sans courbe ni tendance.
-    const history = useApi<PricePoint[]>(`/products/${id}/prices`);
+    const history = useApi<ProductPriceHistoryDto[]>(`/products/${id}/prices`);
     // Réservée aux comptes connectés : un invité recevrait une erreur 401.
-    const liked = useApi<Product[]>(connected ? "/products/liked" : null);
+    const liked = useApi<ProductDto[]>(connected ? "/products/liked" : null);
 
     if (product.loading) return <p role="status">Chargement de l'article…</p>;
     // 400 : identifiant qui n'est pas un nombre.

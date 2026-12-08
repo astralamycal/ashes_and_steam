@@ -1,5 +1,8 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { CreateCategoryInput, UpdateCategoryInput } from "../models/category.schema.ts";
+import type {
+    CreateCategoryInput,
+    UpdateCategoryInput,
+} from "../shared/schemas/category.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 

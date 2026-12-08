@@ -80,7 +80,7 @@ function createAdminSpies() {
                 discountAmount: "0.00",
                 status: "PAID",
                 date: new Date("2026-01-01T00:00:00Z"),
-                user: { id: 1, username: "user", email: "user@example.test" },
+                user: { id: 1, username: "user", email: "user@example.test", role: "User" },
                 products: [],
             };
         },
@@ -200,7 +200,7 @@ const adminEndpoints: readonly [string, string, unknown?][] = [
         "/api/admin/promo-codes",
         {
             code: "STEAM10",
-            discount: 10,
+            discount: "10.00",
             expiration: "2027-12-31T00:00:00.000Z",
             active: true,
         },
@@ -232,7 +232,7 @@ test("Admin can reach /api/admin/* list and creation endpoints", async () => {
             201,
             {
                 code: "STEAM10",
-                discount: 10,
+                discount: "10.00",
                 expiration: "2027-12-31T00:00:00.000Z",
                 active: true,
             },

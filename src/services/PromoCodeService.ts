@@ -1,5 +1,8 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { CreatePromoCodeInput, UpdatePromoCodeInput } from "../models/promoCode.schema.ts";
+import type {
+    CreatePromoCodeInput,
+    UpdatePromoCodeInput,
+} from "../shared/schemas/promoCode.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 
@@ -22,7 +25,7 @@ interface PromoCodeDatabase {
         create(args: {
             data: {
                 code: string;
-                discount: number;
+                discount: string;
                 expiration: Date;
                 active?: boolean;
             };
@@ -32,7 +35,7 @@ interface PromoCodeDatabase {
             where: { id: number };
             data: {
                 code?: string;
-                discount?: number;
+                discount?: string;
                 expiration?: Date;
                 active?: boolean;
             };

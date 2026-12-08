@@ -1,6 +1,16 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { UpdateMeInput } from "../models/me.schema.ts";
+import type { MeExportDto } from "../shared/dto/me-export.dto.ts";
+import type { UpdateMeInput } from "../shared/schemas/me.schema.ts";
+import {
+    toExportEntryDto,
+    toExportLogDto,
+    toExportMessageDto,
+    toExportOrderDto,
+    toLikedProductDto,
+    toReceivedMessageDto,
+    toUserVoteDto,
+} from "../mappers/toDto.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { hashPassword, verifyPassword } from "../utils/SecurityConfig.ts";
@@ -17,19 +27,7 @@ export interface MeProfile {
     twoFactorEnabled: boolean;
 }
 
-export interface MeExportData {
-    exportedAt: string;
-    profile: MeProfile;
-    entries: unknown[];
-    transactions: unknown[];
-    votes: unknown[];
-    likedProducts: unknown[];
-    messages: {
-        sent: unknown[];
-        received: unknown[];
-    };
-    logs: unknown[];
-}
+export type MeExportData = MeExportDto;
 
 export interface MeTwoFactorVerifier {
     sendTwoFactorCode(email: string): Promise<void>;
@@ -238,27 +236,20 @@ export class MeService implements MeServiceContract {
         return {
             exportedAt: new Date().toISOString(),
             profile,
-            entries,
-            transactions: transactions.map((transaction) => ({
-                id: transaction.id,
-                totalPrice: transaction.total_price.toFixed(2),
-                discountAmount: transaction.discountAmount.toFixed(2),
-                status: transaction.status,
-                date: transaction.date,
-                products: transaction.products.map((item) => ({
+            entries: entries.map(toExportEntryDto),
+            transactions: transactions.map(toExportOrderDto),
+            votes: votes.map(toUserVoteDto),
+            likedProducts: likedProducts.map((item) =>
+                toLikedProductDto({
                     productId: item.product_id,
                     name: item.product.name,
-                    quantity: item.quantity,
-                    unitPrice: item.unitPrice.toFixed(2),
-                })),
-            })),
-            votes,
-            likedProducts: likedProducts.map((item) => ({
-                productId: item.product_id,
-                name: item.product.name,
-            })),
-            messages: { sent: sentMessages, received: receivedMessages },
-            logs,
+                }),
+            ),
+            messages: {
+                sent: sentMessages.map(toExportMessageDto),
+                received: receivedMessages.map(toReceivedMessageDto),
+            },
+            logs: logs.map(toExportLogDto),
         };
     }
 

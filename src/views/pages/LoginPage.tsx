@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "react-router";
-import { loginSchema } from "../../models/auth.schema.ts";
 import { ApiClientError, api } from "../api.ts";
 import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
 import AuthSteps from "../components/AuthSteps.tsx";
@@ -7,6 +6,7 @@ import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import PasswordField from "../components/PasswordField.tsx";
 import { authFailure, fieldErrors, validate } from "../formErrors.ts";
+import { loginSchema } from "../../shared/schemas/auth.schema.ts";
 
 const terminalLines = [
     "ABRI N°13 · TERMINAL D'ACCÈS",

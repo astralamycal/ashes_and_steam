@@ -1,5 +1,8 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
+import { toCartDto } from "../mappers/toDto.ts";
+import type { AddCartItemInput, UpdateCartItemInput } from "../shared/schemas/cart.schema.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import {
     CartService,
     CartServiceError,
@@ -22,31 +25,32 @@ export class CartController {
 
     get: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().getCart(this.userId(req)) });
+            const cart = await this.getService().getCart(this.userId(req));
+            res.status(200).json({ data: toCartDto(cart) });
         } catch (error) {
             next(this.mapError(error));
         }
     };
 
-    addItem: RequestHandler = async (req, res, next) => {
+    addItem: ValidatedBodyHandler<AddCartItemInput> = async (req, res, next) => {
         try {
-            const { productId, quantity } = req.body as { productId: number; quantity: number };
+            const { productId, quantity } = req.body;
             const cart = await this.getService().addItem(this.userId(req), productId, quantity);
-            res.status(200).json({ data: cart });
+            res.status(200).json({ data: toCartDto(cart) });
         } catch (error) {
             next(this.mapError(error));
         }
     };
 
-    updateItem: RequestHandler = async (req, res, next) => {
+    updateItem: ValidatedBodyHandler<UpdateCartItemInput> = async (req, res, next) => {
         try {
-            const { quantity } = req.body as { quantity: number };
+            const { quantity } = req.body;
             const cart = await this.getService().updateItem(
                 this.userId(req),
                 this.productId(req),
                 quantity,
             );
-            res.status(200).json({ data: cart });
+            res.status(200).json({ data: toCartDto(cart) });
         } catch (error) {
             next(this.mapError(error));
         }
@@ -55,7 +59,7 @@ export class CartController {
     removeItem: RequestHandler = async (req, res, next) => {
         try {
             const cart = await this.getService().removeItem(this.userId(req), this.productId(req));
-            res.status(200).json({ data: cart });
+            res.status(200).json({ data: toCartDto(cart) });
         } catch (error) {
             next(this.mapError(error));
         }

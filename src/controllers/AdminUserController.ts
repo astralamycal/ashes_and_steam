@@ -2,10 +2,12 @@ import type { Request, RequestHandler } from "express";
 import { z } from "zod";
 import { Roles } from "../../generated/prisma/enums.ts";
 import { ApiError } from "../middlewares/errors.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import {
     type CreateAdminUserInput,
     type UpdateAdminUserInput,
-} from "../models/adminUser.schema.ts";
+} from "../shared/schemas/adminUser.schema.ts";
+import { toAdminUserDto } from "../mappers/toDto.ts";
 import { AdminUserService, type AdminUserServiceContract } from "../services/AdminUserService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
@@ -41,7 +43,10 @@ export class AdminUserController {
                 );
                 return;
             }
-            res.status(200).json({ data: await this.getService().listUsers(query.data) });
+            const result = await this.getService().listUsers(query.data);
+            res.status(200).json({
+                data: { users: result.users.map(toAdminUserDto), total: result.total },
+            });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -52,29 +57,29 @@ export class AdminUserController {
             const user = await this.getService().getUser(
                 parseIdParam(req.params.userId, "User ID"),
             );
-            res.status(200).json({ data: user });
+            res.status(200).json({ data: toAdminUserDto(user) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateAdminUserInput> = async (req, res, next) => {
         try {
-            const user = await this.getService().createUser(req.body as CreateAdminUserInput);
-            res.status(201).json({ data: user });
+            const user = await this.getService().createUser(req.body);
+            res.status(201).json({ data: toAdminUserDto(user) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdateAdminUserInput> = async (req, res, next) => {
         try {
             const user = await this.getService().updateUser(
                 this.userId(req),
                 parseIdParam(req.params.userId, "User ID"),
-                req.body as UpdateAdminUserInput,
+                req.body,
             );
-            res.status(200).json({ data: user });
+            res.status(200).json({ data: toAdminUserDto(user) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -86,7 +91,7 @@ export class AdminUserController {
                 this.userId(req),
                 parseIdParam(req.params.userId, "User ID"),
             );
-            res.status(200).json({ data: user });
+            res.status(200).json({ data: toAdminUserDto(user) });
         } catch (error) {
             next(mapServiceError(error));
         }

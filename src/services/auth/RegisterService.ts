@@ -1,6 +1,7 @@
 import { hashPassword } from "../../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { Prisma, type User } from "../../../generated/prisma/client.ts";
+import type { RegisterInput } from "../../shared/schemas/auth.schema.ts";
 import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
 import { logEvent, type LogService } from "../LogService.ts";
 
@@ -16,12 +17,7 @@ interface RegisterDatabase {
     };
 }
 
-export interface UserInput {
-    username: string;
-    email: string;
-    password: string;
-    promo_code_id?: number;
-}
+export type UserInput = RegisterInput;
 
 export class InvalidRegistrationInputError extends Error {
     constructor(message = "INVALID_REGISTRATION_INPUT") {
@@ -70,15 +66,15 @@ export class Register {
         }
 
         if (
-            user.promo_code_id !== undefined &&
-            (!Number.isInteger(user.promo_code_id) || user.promo_code_id <= 0)
+            user.promoCodeId !== undefined &&
+            (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)
         ) {
             throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
         }
 
-        if (user.promo_code_id !== undefined) {
+        if (user.promoCodeId !== undefined) {
             const promoCode = await this.db.promoCode.findUnique({
-                where: { id: user.promo_code_id },
+                where: { id: user.promoCodeId },
                 select: { id: true },
             });
             if (!promoCode) {
@@ -92,8 +88,8 @@ export class Register {
             email,
             password: hashedPassword,
             role: "User",
-            ...(user.promo_code_id !== undefined && {
-                promo_code_id: user.promo_code_id,
+            ...(user.promoCodeId !== undefined && {
+                promo_code_id: user.promoCodeId,
             }),
         };
 
@@ -102,7 +98,7 @@ export class Register {
             account = await this.db.user.create({ data });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                if (error.code === "P2003" && user.promo_code_id !== undefined) {
+                if (error.code === "P2003" && user.promoCodeId !== undefined) {
                     throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
                 }
 

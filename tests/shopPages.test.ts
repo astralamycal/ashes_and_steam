@@ -13,12 +13,22 @@ import type { Product } from "../src/views/shopTypes.ts";
 import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
 import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
-const shop = (connected: boolean, url = "/", list: Product[] = products, likedIds: number[] = []) =>
+const shop = (
+    connected: boolean,
+    url = "/",
+    list: typeof products = products,
+    likedIds: number[] = [],
+) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
             { initialEntries: [url] },
-            createElement(Storefront, { products: list, categories, connected, likedIds }),
+            createElement(Storefront, {
+                products: list as unknown as Product[],
+                categories,
+                connected,
+                likedIds,
+            }),
         ),
     );
 
@@ -66,8 +76,14 @@ test("an empty list explains why", () => {
 test("the trend arrow only shows when the API sends it", () => {
     const { trend: _trend, ...withoutTrend } = products[0];
 
-    assert.doesNotMatch(shop(false, "/", [withoutTrend]), /class="trend/);
-    assert.match(shop(false, "/", [{ ...withoutTrend, trend: -1.5 }]), /trend-down[^]*−1,5 %/);
+    assert.doesNotMatch(
+        shop(false, "/", [withoutTrend] as unknown as typeof products),
+        /class="trend/,
+    );
+    assert.match(
+        shop(false, "/", [{ ...withoutTrend, trend: -1.5 }] as unknown as typeof products),
+        /trend-down[^]*−1,5 %/,
+    );
 });
 
 const item = (connected: boolean, id: number, history?: PricePoint[], liked = false) =>
@@ -76,7 +92,7 @@ const item = (connected: boolean, id: number, history?: PricePoint[], liked = fa
             MemoryRouter,
             null,
             createElement(ProductDetail, {
-                product: products.find((product) => product.id === id)!,
+                product: products.find((product) => product.id === id)! as unknown as Product,
                 history,
                 connected,
                 liked,

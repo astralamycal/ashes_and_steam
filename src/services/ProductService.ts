@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
+import type { CreateProductInput, UpdateProductInput } from "../shared/schemas/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { logEvent } from "./LogService.ts";
@@ -50,12 +50,29 @@ interface ProductOperations {
             select: typeof productSelect;
         }): Promise<ProductRecord | null>;
         create(args: {
-            data: CreateProductInput & { base_price: number };
+            data: {
+                name: string;
+                description: string;
+                category_id: number;
+                unit_price: string;
+                stock: number;
+                image_url: string;
+                base_price: string;
+            };
             select: typeof productSelect;
         }): Promise<ProductRecord>;
         update(args: {
             where: { id: number };
-            data: UpdateProductInput | { vue: { increment: number } };
+            data:
+                | {
+                      name?: string;
+                      description?: string;
+                      category_id?: number;
+                      unit_price?: string;
+                      stock?: number;
+                      image_url?: string;
+                  }
+                | { vue: { increment: number } };
             select: typeof productSelect;
         }): Promise<ProductRecord>;
         delete(args: {
@@ -64,7 +81,7 @@ interface ProductOperations {
         }): Promise<ProductRecord>;
     };
     productPrice: {
-        create(args: { data: { product_id: number; price: number } }): Promise<unknown>;
+        create(args: { data: { product_id: number; price: string } }): Promise<unknown>;
         findMany(args: {
             where: { product_id: number };
             orderBy: { created_at: "asc" };
@@ -161,7 +178,7 @@ export class ProductService implements ProductServiceContract {
 
     async createProduct(input: CreateProductInput): Promise<ProductRecord> {
         const category = await this.db.category.findUnique({
-            where: { id: input.category_id },
+            where: { id: input.categoryId },
             select: { id: true },
         });
         if (!category) {
@@ -171,11 +188,19 @@ export class ProductService implements ProductServiceContract {
         try {
             return await this.db.$transaction(async (transaction) => {
                 const product = await transaction.product.create({
-                    data: { ...input, base_price: input.unit_price },
+                    data: {
+                        name: input.name,
+                        description: input.description,
+                        category_id: input.categoryId,
+                        unit_price: input.unitPrice,
+                        stock: input.stock,
+                        image_url: input.imageUrl,
+                        base_price: input.unitPrice,
+                    },
                     select: productSelect,
                 });
                 await transaction.productPrice.create({
-                    data: { product_id: product.id, price: input.unit_price },
+                    data: { product_id: product.id, price: input.unitPrice },
                 });
                 return product;
             });
@@ -192,7 +217,7 @@ export class ProductService implements ProductServiceContract {
         if (
             role !== "Admin" &&
             (role !== "Editor" ||
-                Object.keys(input).some((field) => field !== "unit_price" && field !== "stock"))
+                Object.keys(input).some((field) => field !== "unitPrice" && field !== "stock"))
         ) {
             throw new ApiServiceError(
                 403,
@@ -201,9 +226,9 @@ export class ProductService implements ProductServiceContract {
             );
         }
 
-        if (input.category_id !== undefined) {
+        if (input.categoryId !== undefined) {
             const category = await this.db.category.findUnique({
-                where: { id: input.category_id },
+                where: { id: input.categoryId },
                 select: { id: true },
             });
             if (!category) {
@@ -212,18 +237,24 @@ export class ProductService implements ProductServiceContract {
         }
 
         let product: ProductRecord;
+        const { categoryId, unitPrice, imageUrl, ...data } = input;
         try {
             product = await this.db.$transaction(async (transaction) => {
                 const product = await transaction.product.update({
                     where: { id },
-                    data: input,
+                    data: {
+                        ...data,
+                        ...(categoryId === undefined ? {} : { category_id: categoryId }),
+                        ...(unitPrice === undefined ? {} : { unit_price: unitPrice }),
+                        ...(imageUrl === undefined ? {} : { image_url: imageUrl }),
+                    },
                     select: productSelect,
                 });
-                if (input.unit_price !== undefined) {
+                if (unitPrice !== undefined) {
                     await transaction.productPrice.create({
                         data: {
                             product_id: id,
-                            price: Number(this.alertPrices.getEffectivePrice(id, input.unit_price)),
+                            price: this.alertPrices.getEffectivePrice(id, unitPrice),
                         },
                     });
                 }
@@ -232,10 +263,12 @@ export class ProductService implements ProductServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
-        if (input.unit_price !== undefined) {
-            this.alertPrices.updateProductPrice(id, product.name, input.unit_price);
+
+        if (unitPrice !== undefined) {
+            this.alertPrices.updateProductPrice(id, product.name, unitPrice);
             await logEvent(Type.INFO, "Product price changed", LogCategory.MARKET);
         }
+
         return this.withEffectivePrice(product);
     }
 
