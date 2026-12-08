@@ -5,6 +5,11 @@ import { broadcast } from "./ws/Connection.ts";
 
 export const DEFAULT_SULFUR_LEVEL = 38;
 export const SULFUR_THRESHOLD = 80;
+export const MIN_SULFUR_LEVEL = 0;
+export const MAX_SULFUR_LEVEL = 100;
+export const SULFUR_LEVEL_STEP = 1;
+export const AIR_UPDATE_INTERVAL_MS = 10_000;
+const DIRECTION_CHANGE_CHANCE = 0.50;
 
 export interface AirStatus {
     level: number;
@@ -23,11 +28,19 @@ export class AirService implements AirServiceContract {
     private level = DEFAULT_SULFUR_LEVEL;
     private manualAlert = false;
     private updatedAt = new Date();
+    private direction: -1 | 1;
 
     constructor(
         private readonly logs: Pick<LogService, "logEvent"> = { logEvent },
         private readonly notify: typeof broadcast = broadcast,
-    ) {}
+        private readonly random: () => number = Math.random,
+    ) {
+        this.direction = this.random() < 0.5 ? -1 : 1;
+        const updateTimer = setInterval(() => {
+            void this.advanceReading();
+        }, AIR_UPDATE_INTERVAL_MS);
+        updateTimer.unref();
+    }
 
     getStatus(): AirStatus {
         return {
@@ -59,12 +72,44 @@ export class AirService implements AirServiceContract {
             actorId === undefined ? {} : { userId: actorId },
         );
 
+        this.broadcastStatus(status);
+
+        return status;
+    }
+
+    async advanceReading(): Promise<AirStatus> {
+        const previousAlert = this.getStatus().alert;
+        const atBoundary =
+            (this.level === MIN_SULFUR_LEVEL && this.direction < 0) ||
+            (this.level === MAX_SULFUR_LEVEL && this.direction > 0);
+
+        if (atBoundary || this.random() < DIRECTION_CHANGE_CHANCE) {
+            this.direction = this.direction === 1 ? -1 : 1;
+        }
+
+        this.level = Math.min(
+            MAX_SULFUR_LEVEL,
+            Math.max(MIN_SULFUR_LEVEL, this.level + this.direction * SULFUR_LEVEL_STEP),
+        );
+        this.updatedAt = new Date();
+
+        const status = this.getStatus();
+        if (status.alert !== previousAlert) {
+            await this.logs.logEvent(
+                status.alert ? Type.WARNING : Type.INFO,
+                status.alert ? "Air toxicity red alert triggered" : "Air toxicity alert cleared",
+                LogCategory.ALERT,
+            );
+        }
+        this.broadcastStatus(status);
+        return status;
+    }
+
+    private broadcastStatus(status: AirStatus): void {
         try {
             this.notify("public", "air_quality", status);
         } catch (error) {
             console.error("Failed to broadcast air quality status", error);
         }
-
-        return status;
     }
 }
