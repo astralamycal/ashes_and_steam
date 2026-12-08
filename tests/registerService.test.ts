@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-    InvalidRegistrationInputError,
-    Register,
+    RegisterService,
     RegistrationConflictError,
+    InvalidRegistrationInputError,
 } from "../src/services/auth/RegisterService.ts";
 import { ApiError } from "../src/middlewares/errors.ts";
 import { Prisma, type User } from "../generated/prisma/client.ts";
@@ -33,7 +33,7 @@ test("registration passes promo_code_id to Prisma user.create", async () => {
             },
         },
     };
-    const register = new Register(database, {
+    const register = new RegisterService(database, {
         logEvent: async (type, message, category, options) => {
             logEntries.push({ type, message, category, options });
             return undefined;
@@ -69,7 +69,7 @@ test("registration succeeds even when the log sink fails", async () => {
         wallet: null,
         promo_code_id: null,
     };
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: { findUnique: async () => null },
             user: { create: async () => account },
@@ -95,7 +95,7 @@ test("registration succeeds even when the log sink fails", async () => {
 
 test("registration rejects an unknown promo code before creating the user", async () => {
     let userCreated = false;
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: {
                 findUnique: async () => null,
@@ -125,7 +125,7 @@ test("registration rejects an unknown promo code before creating the user", asyn
 });
 
 test("registration reports an unknown promo code as invalid input", async () => {
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: {
                 findUnique: async ({ where }: { where: { id: number } }) => ({ id: where.id }),
@@ -159,7 +159,7 @@ test("registration reports an unknown promo code as invalid input", async () => 
 });
 
 test("registration keeps unique-constraint errors as conflicts", async () => {
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: {
                 findUnique: async () => null,

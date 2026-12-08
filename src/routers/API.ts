@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
+import { LoginService } from "../services/auth/LoginService.ts";
+import { RegisterService } from "../services/auth/RegisterService.ts";
 import { AdminUserController } from "../controllers/AdminUserController.ts";
 import { AdminTransactionController } from "../controllers/AdminTransactionController.ts";
 import { AirController } from "../controllers/AirController.ts";
@@ -85,6 +87,7 @@ export interface ApiServices extends AuthControllerServices, CartControllerServi
     twoFactor?: {
         sendTwoFactorCode(email: string): Promise<void>;
         verifyTwoFactorCode?(email: string, value: string): Promise<boolean>;
+        isVerificationLocked?(email: string): boolean;
     };
     messages?: MessageServiceContract;
     logs?: LogServiceContract;
@@ -118,11 +121,10 @@ export class API {
     constructor(services: ApiServices = {}) {
         const router = Router();
         const mailer = services.mailer ?? new MailService();
-        const twoFactorGenerator = new TwoFactorGenerator(mailer);
         let defaultTwoFactorService: TwoFactorService | undefined;
         const getDefaultTwoFactorService = (): TwoFactorService => {
             if (!defaultTwoFactorService) {
-                defaultTwoFactorService = new TwoFactorService(undefined, twoFactorGenerator);
+                defaultTwoFactorService = new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
             }
             return defaultTwoFactorService;
         };
@@ -131,8 +133,44 @@ export class API {
                 getDefaultTwoFactorService().sendTwoFactorCode(email),
             verifyTwoFactorCode: (email: string, value: string) =>
                 getDefaultTwoFactorService().verifyTwoFactorCode(email, value),
+            isVerificationLocked: (email: string) =>
+                getDefaultTwoFactorService().isVerificationLocked(email),
         };
-        const auth = new AuthController({ ...services, twoFactor: twoFactorService });
+        let defaultRegisterService: RegisterService | undefined;
+        const registerService = services.register ?? {
+            saveUsertoDB: (input: Parameters<RegisterService["saveUsertoDB"]>[0]) => {
+                defaultRegisterService ??= new RegisterService();
+                return defaultRegisterService.saveUsertoDB(input);
+            },
+        };
+        let defaultLoginService: LoginService | undefined;
+        const loginService = services.login ?? {
+            validateUser: (
+                input: Parameters<LoginService["validateUser"]>[0],
+                options?: Parameters<LoginService["validateUser"]>[1],
+            ) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.validateUser(input, options);
+            },
+            findUserById: (id: number) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.findUserById(id);
+            },
+            recordSuccessfulLogin: (userId: number) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.recordSuccessfulLogin(userId);
+            },
+            recordRejectedTwoFactorCode: (userId: number) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.recordRejectedTwoFactorCode(userId);
+            },
+        };
+        const auth = new AuthController({
+            ...services,
+            register: registerService,
+            login: loginService,
+            twoFactor: twoFactorService,
+        });
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
         const logs = new LogController(services.logs);
@@ -187,7 +225,7 @@ export class API {
                 const { to } = req.body;
                 await mailer.testConnection();
                 const twoFactor =
-                    services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
+                    services.twoFactor ?? new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
                 await twoFactor.sendTwoFactorCode(to);
                 res.status(200).json({ data: { message: "2FA code sent" } });
             };

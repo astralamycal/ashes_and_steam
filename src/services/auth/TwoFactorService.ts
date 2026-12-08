@@ -146,4 +146,19 @@ export class TwoFactorService {
 
         return code;
     }
+
+    isVerificationLocked(email: string): boolean {
+        const attemptKey = email.trim().toLowerCase();
+        const window = TwoFactorService.attemptsByEmail.get(attemptKey);
+        if (!window) {
+            return false;
+        }
+
+        if (window.expiresAt <= Date.now()) {
+            TwoFactorService.attemptsByEmail.delete(attemptKey);
+            return false;
+        }
+
+        return window.attempts >= TwoFactorService.maxAttempts;
+    }
 }

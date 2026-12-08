@@ -44,6 +44,7 @@ let requestedCopperList: { days?: number; limit: number; offset: number } | unde
 let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
+let twoFactorFailedAttempts = 0;
 const authLogEntries: {
     type: "INFO" | "WARNING";
     message: string;
@@ -137,9 +138,16 @@ const app = createApp({
         twoFactor: {
             sendTwoFactorCode: async (email: string) => {
                 sentTwoFactorEmails.push(email);
+                twoFactorFailedAttempts = 0;
             },
-            verifyTwoFactorCode: async (_email: string, value: string) =>
-                twoFactorAcceptCode && value === "123456",
+            verifyTwoFactorCode: async (_email: string, value: string) => {
+                if (!twoFactorAcceptCode || value !== "123456") {
+                    twoFactorFailedAttempts += 1;
+                    return false;
+                }
+                return true;
+            },
+            isVerificationLocked: () => twoFactorFailedAttempts >= 5,
         },
         cart: {
             getCart: async () => emptyCart,
@@ -155,7 +163,7 @@ const app = createApp({
                 {
                     id: 1,
                     price: "2.50",
-                    createdAt: new Date("2026-01-01T00:00:00Z"),
+                    createdAt: new Date("2026-01-01T00:00:00.000Z"),
                 },
             ],
             createProduct: async () => testProduct,
@@ -336,6 +344,7 @@ beforeEach(() => {
         limiter.resetKey("127.0.0.1");
         limiter.resetKey("::/56");
     }
+    twoFactorFailedAttempts = 0;
 });
 
 function sessionCookie(response: Response): string {

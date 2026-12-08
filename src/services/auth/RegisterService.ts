@@ -23,7 +23,7 @@ export type UserInput = RegisterInput;
 export const InvalidRegistrationInputError = ApiError;
 export const RegistrationConflictError = ApiError;
 
-export class Register {
+export class RegisterService {
     constructor(
         private readonly db: RegisterDatabase = getPrismaClient(),
         private readonly logs: Pick<LogService, "logEvent"> = { logEvent },

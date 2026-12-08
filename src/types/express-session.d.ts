@@ -13,7 +13,6 @@ declare module "express-session" {
             username: string;
             role: AuthenticatedRole;
             remember: boolean;
-            attempts: number;
         };
     }
 }

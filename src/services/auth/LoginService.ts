@@ -12,7 +12,7 @@ export interface LoginInput {
 export const InvalidCredentialsError = ApiError;
 export const InvalidLoginInputError = ApiError;
 
-export class Login {
+export class LoginService {
     constructor(
         private readonly db = getPrismaClient(),
         private readonly accessLogs?: Pick<LogService, "logEvent">,

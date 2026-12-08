@@ -118,6 +118,7 @@ test("verification stops querying the database after five failed attempts", asyn
         assert.equal(await service.verifyTwoFactorCode(email, codeValue), false);
         assert.equal(findCount.value, 5);
         assert.equal(updateCount.value, 0);
+        assert.equal(service.isVerificationLocked(email), true);
     } finally {
         if (previousSecret === undefined) {
             delete process.env.TWO_FACTOR_HMAC_SECRET;
