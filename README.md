@@ -36,6 +36,15 @@ Ouvrez le fichier .env et modifier les valeurs suivantes:
 - SMTP_FROM
 - STRIPE_SECRET_KEY
 
+Initialisez ensuite le schéma et les données de développement depuis la racine du projet :
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma db seed --config prisma7.config.ts
+```
+
+Le seed utilise `DATABASE_URL` et `SEED_PASSWORD` depuis `.env`. Le mot de passe seed doit contenir au moins 12 caractères.
+
 Ouvrez un premier terminal:
 
 ```
