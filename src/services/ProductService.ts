@@ -102,7 +102,10 @@ export class ProductService implements ProductServiceContract {
         private readonly db: ProductDatabase = getPrismaClient() as unknown as ProductDatabase,
         private readonly alertPrices: Pick<
             AlertPriceService,
-            "getEffectivePrice" | "updateProductPrice" | "forgetProduct"
+            | "getEffectivePrice"
+            | "getMemoryPriceHistory"
+            | "updateProductPrice"
+            | "forgetProduct"
         > = alertPriceService,
     ) {}
 
@@ -149,11 +152,14 @@ export class ProductService implements ProductServiceContract {
             orderBy: { created_at: "asc" },
             select: productPriceHistorySelect,
         });
-        return history.map((entry) => ({
+        const persistedHistory = history.map((entry) => ({
             id: entry.id,
             price: entry.price.toFixed(2),
             createdAt: entry.created_at,
         }));
+        return [...persistedHistory, ...this.alertPrices.getMemoryPriceHistory(id)].sort(
+            (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
+        );
     }
 
     async createProduct(input: CreateProductInput): Promise<ProductRecord> {
@@ -218,7 +224,10 @@ export class ProductService implements ProductServiceContract {
                 });
                 if (input.unit_price !== undefined) {
                     await transaction.productPrice.create({
-                        data: { product_id: id, price: input.unit_price },
+                        data: {
+                            product_id: id,
+                            price: Number(this.alertPrices.getEffectivePrice(id, input.unit_price)),
+                        },
                     });
                 }
                 return product;
