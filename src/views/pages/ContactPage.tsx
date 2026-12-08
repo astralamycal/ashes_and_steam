@@ -1,8 +1,62 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { contactSchema } from "../../models/contact.schema.ts";
+import { ApiClientError, api } from "../api.ts";
+import Button from "../components/Button.tsx";
+import Field from "../components/Field.tsx";
+import Message from "../components/Message.tsx";
+import { fieldErrors, validate, type FieldErrors } from "../formErrors.ts";
+
+const labels = {
+    name: "Indiquez votre nom (100 caractères maximum).",
+    email: "Adresse e-mail invalide.",
+    message: "Écrivez un message de 10 caractères minimum.",
+};
+
+function failureMessage(error: unknown) {
+    if (error instanceof ApiClientError) {
+        if (error.code === "NETWORK_ERROR")
+            return "Serveur injoignable. Réessayez dans un instant.";
+        if (error.status === 429) return "Trop de demandes : patientez un instant.";
+    }
+    return "Impossible d'envoyer le message. Réessayez dans un instant.";
+}
 
 export default function ContactPage() {
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const [errors, setErrors] = useState<FieldErrors>({});
+    const [failure, setFailure] = useState<string>();
+    const [sent, setSent] = useState(false);
+    const [pending, setPending] = useState(false);
+
+    async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        const values = {
+            name: String(data.get("name")),
+            email: String(data.get("email")),
+            message: String(data.get("message")),
+        };
+
+        const invalid = validate(contactSchema, values, labels);
+        setErrors(invalid);
+        setFailure(undefined);
+        setSent(false);
+        if (Object.keys(invalid).length > 0) return;
+
+        setPending(true);
+        try {
+            await api("/contact", { method: "POST", body: values });
+            form.reset();
+            setSent(true);
+        } catch (error) {
+            if (error instanceof ApiClientError && error.details) {
+                setErrors(fieldErrors(error.details, labels));
+            } else {
+                setFailure(failureMessage(error));
+            }
+        } finally {
+            setPending(false);
+        }
     }
 
     return (
@@ -12,62 +66,43 @@ export default function ContactPage() {
                 <p>Le message est envoyé par e-mail à l'équipe de la colonie.</p>
             </header>
 
-            <div
-                style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: "24px",
-                }}
-            >
-                <figure style={{ margin: 0 }}>
-                    <div
-                        aria-hidden="true"
-                        style={{
-                            display: "grid",
-                            placeItems: "center",
-                            minHeight: "320px",
-                            backgroundColor: "#d9d9d9",
-                        }}
-                    >
-                        <div
-                            style={{
-                                width: "55%",
-                                aspectRatio: "1",
-                                borderRadius: "50%",
-                                backgroundColor: "#b8b8b8",
-                            }}
-                        />
-                    </div>
-                    <figcaption style={{ marginTop: "12px" }}>
-                        Vos données servent uniquement à vous répondre.
-                    </figcaption>
-                </figure>
+            <form onSubmit={submit} noValidate>
+                <Field
+                    label="Nom"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Votre nom"
+                    maxLength={100}
+                    required
+                    error={errors.name}
+                />
+                <Field
+                    label="E-mail"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="vous@exemple.fr"
+                    required
+                    error={errors.email}
+                />
+                <Field
+                    label="Message"
+                    name="message"
+                    multiline
+                    rows={5}
+                    placeholder="Votre message..."
+                    maxLength={5000}
+                    required
+                    error={errors.message}
+                />
+                {sent && <Message variant="success">Message envoyé, merci !</Message>}
+                {failure && <Message variant="error">{failure}</Message>}
+                <Button type="submit" disabled={pending}>
+                    {pending ? "Envoi…" : "Envoyer"}
+                </Button>
+            </form>
 
-                <form onSubmit={handleSubmit}>
-                    <div style={{ display: "grid", gap: "16px" }}>
-                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-name">
-                            Nom
-                            <input id="contact-name" type="text" placeholder="Votre nom" />
-                        </label>
-
-                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-email">
-                            E-mail
-                            <input id="contact-email" type="email" placeholder="vous@exemple.fr" />
-                        </label>
-
-                        <label style={{ display: "grid", gap: "8px" }} htmlFor="contact-message">
-                            Message
-                            <textarea
-                                id="contact-message"
-                                placeholder="Votre message..."
-                                rows={5}
-                            />
-                        </label>
-
-                        <button type="submit">Envoyer</button>
-                    </div>
-                </form>
-            </div>
+            <p>Vos données servent uniquement à vous répondre.</p>
         </section>
     );
 }

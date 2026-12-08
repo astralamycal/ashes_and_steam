@@ -40,6 +40,14 @@ import { deleteMeSchema, updateMeSchema } from "../shared/schemas/me.schema.ts";
 import { createMessageSchema } from "../shared/schemas/message.schema.ts";
 import { createProductSchema, updateProductSchema } from "../shared/schemas/product.schema.ts";
 import {
+    contactRateLimit,
+    loginRateLimit,
+    registerRateLimit,
+    resendRateLimit,
+    verifyRateLimit,
+} from "../middlewares/rateLimit.ts";
+
+import {
     createPromoCodeSchema,
     updatePromoCodeSchema,
     validatePromoCodeSchema,
@@ -149,10 +157,20 @@ export class API {
             res.status(200).json({ data: { status: "ok" } });
         });
 
-        router.post("/auth/register", validateBody(registerSchema), auth.register);
-        router.post("/auth/login", validateBody(loginSchema), auth.login);
-        router.post("/auth/verify", validateBody(verifyTwoFactorSchema), auth.verify);
-        router.post("/auth/resend", auth.resend);
+        router.post(
+            "/auth/register",
+            registerRateLimit,
+            validateBody(registerSchema),
+            auth.register,
+        );
+        router.post("/auth/login", loginRateLimit, validateBody(loginSchema), auth.login);
+        router.post(
+            "/auth/verify",
+            verifyRateLimit,
+            validateBody(verifyTwoFactorSchema),
+            auth.verify,
+        );
+        router.post("/auth/resend", resendRateLimit, auth.resend);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
         router.get("/me", requireAuthenticated, me.get);
@@ -351,7 +369,7 @@ export class API {
         router.get("/logs", logs.get);
         router.get("/air", air.get);
         router.post("/air/alert", requireRole("Admin"), validateBody(airAlertSchema), air.setAlert);
-        router.post("/contact", validateBody(contactSchema), contact.send);
+        router.post("/contact", contactRateLimit, validateBody(contactSchema), contact.send);
         router.get("/copper-values", copperValues.list);
         router.get("/copper-values/latest", copperValues.latest);
         router.post(

@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
-import { after, before, test } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
 import session from "express-session";
 import { Prisma } from "../generated/prisma/client.ts";
 import { createApp } from "../src/app.ts";
+import {
+    contactRateLimit,
+    loginRateLimit,
+    registerRateLimit,
+    resendRateLimit,
+    verifyRateLimit,
+} from "../src/middlewares/rateLimit.ts";
 import { InvalidCredentialsError, type LoginInput } from "../src/services/auth/LoginService.ts";
 import type { UserInput } from "../src/services/auth/RegisterService.ts";
 
@@ -314,6 +321,20 @@ const app = createApp({
             }),
         },
     },
+});
+
+beforeEach(() => {
+    const rateLimiters = [
+        contactRateLimit,
+        loginRateLimit,
+        registerRateLimit,
+        resendRateLimit,
+        verifyRateLimit,
+    ];
+    for (const limiter of rateLimiters) {
+        limiter.resetKey("127.0.0.1");
+        limiter.resetKey("::/56");
+    }
 });
 
 function sessionCookie(response: Response): string {
@@ -933,6 +954,25 @@ test("invalid login credentials return a JSON 401", async () => {
             message: "Email or password is incorrect",
         },
     });
+});
+
+test("login rate limit returns a JSON 429 after ten requests from one IP", async () => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+        const response = await fetch(`${baseUrl}/api/auth/login`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({}),
+        });
+        assert.equal(response.status, 400);
+    }
+
+    const limited = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({}),
+    });
+    assert.equal(limited.status, 429);
+    assert.equal((await limited.json()).error.code, "RATE_LIMITED");
 });
 
 test("invalid request data returns a field-specific JSON validation error", async () => {

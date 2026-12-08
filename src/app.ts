@@ -1,5 +1,7 @@
 import express, { type RequestHandler } from "express";
+import helmet from "helmet";
 import { apiErrorHandler, apiNotFoundHandler } from "./middlewares/errors.ts";
+import { corsMiddleware } from "./middlewares/cors.ts";
 import { createSessionMiddleware } from "./middlewares/session.ts";
 import { API, type ApiServices } from "./routers/API.ts";
 import type { Store } from "express-session";
@@ -15,6 +17,8 @@ interface AppOptions {
 export function createApp(sessionOptions: AppOptions = {}) {
     const app = express();
 
+    app.use(helmet());
+    app.use(corsMiddleware);
     app.use("/api/stripe/webhook", express.raw({ type: "application/json" }));
     app.use(express.json());
     app.get("/", (_req, res) => {
