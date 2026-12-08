@@ -13,6 +13,9 @@ CREATE TYPE "Shift" AS ENUM ('MATIN', 'SOIR');
 -- CreateEnum
 CREATE TYPE "EventType" AS ENUM ('RAVITAILLEMENT', 'MAINTENANCE', 'COUVRE_FEU', 'AUTRE');
 
+-- CreateEnum
+CREATE TYPE "LogCategory" AS ENUM ('EVENT', 'MARKET', 'VOTE', 'ALERT', 'SURVIVOR');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" SERIAL NOT NULL,
@@ -177,6 +180,7 @@ CREATE TABLE "product_likes" (
 CREATE TABLE "logs" (
     "id" SERIAL NOT NULL,
     "type" "Type" NOT NULL,
+    "category" "LogCategory" NOT NULL DEFAULT 'SURVIVOR',
     "message" TEXT NOT NULL,
     "user_id" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
