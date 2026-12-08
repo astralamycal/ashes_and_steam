@@ -12,6 +12,7 @@ import {
     verifyRateLimit,
 } from "../src/middlewares/rateLimit.ts";
 import { InvalidCredentialsError, type LoginInput } from "../src/services/auth/LoginService.ts";
+import { ApiError } from "../src/middlewares/errors.ts";
 import type { UserInput } from "../src/services/auth/RegisterService.ts";
 
 let server: Server;
@@ -98,7 +99,7 @@ const app = createApp({
                     };
                 }
                 if (input.email !== account.email || input.password !== "correct-password") {
-                    throw new InvalidCredentialsError();
+                    throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
                 }
                 return account;
             },

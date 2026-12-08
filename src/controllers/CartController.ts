@@ -1,11 +1,9 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-import { toCartDto } from "../mappers/toDto.ts";
 import type { AddCartItemInput, UpdateCartItemInput } from "../shared/schemas/cart.schema.ts";
 import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import {
     CartService,
-    CartServiceError,
     type CartServiceContract,
 } from "../services/CartService.ts";
 import { ApiError } from "../middlewares/errors.ts";
@@ -26,9 +24,9 @@ export class CartController {
     get: RequestHandler = async (req, res, next) => {
         try {
             const cart = await this.getService().getCart(this.userId(req));
-            res.status(200).json({ data: toCartDto(cart) });
+            res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
@@ -36,9 +34,9 @@ export class CartController {
         try {
             const { productId, quantity } = req.body;
             const cart = await this.getService().addItem(this.userId(req), productId, quantity);
-            res.status(200).json({ data: toCartDto(cart) });
+            res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
@@ -50,18 +48,18 @@ export class CartController {
                 this.productId(req),
                 quantity,
             );
-            res.status(200).json({ data: toCartDto(cart) });
+            res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
     removeItem: RequestHandler = async (req, res, next) => {
         try {
             const cart = await this.getService().removeItem(this.userId(req), this.productId(req));
-            res.status(200).json({ data: toCartDto(cart) });
+            res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
@@ -84,12 +82,5 @@ export class CartController {
             throw new ApiError(400, "VALIDATION_ERROR", "Product ID must be a positive integer");
         }
         return result.data;
-    }
-
-    private mapError(error: unknown): unknown {
-        if (error instanceof CartServiceError) {
-            return new ApiError(error.status, error.code, error.message);
-        }
-        return error;
     }
 }

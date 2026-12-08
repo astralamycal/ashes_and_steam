@@ -1,6 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { alertPriceService } from "./AlertPriceService.ts";
+import { ApiError } from "../middlewares/errors.ts";
 
 const productSelect = {
     id: true,
@@ -97,17 +98,6 @@ export interface CartServiceContract {
     removeItem(userId: number, productId: number): Promise<CartSummary>;
 }
 
-export class CartServiceError extends Error {
-    constructor(
-        public readonly status: 400 | 404 | 409,
-        public readonly code: string,
-        message: string,
-    ) {
-        super(message);
-        this.name = "CartServiceError";
-    }
-}
-
 export class CartService implements CartServiceContract {
     constructor(private readonly db: CartDatabase = getPrismaClient()) {}
 
@@ -164,7 +154,7 @@ export class CartService implements CartServiceContract {
                 });
 
                 if (!existing) {
-                    throw new CartServiceError(
+                    throw new ApiError(
                         404,
                         "CART_ITEM_NOT_FOUND",
                         "Item is not in the cart",
@@ -193,7 +183,7 @@ export class CartService implements CartServiceContract {
                 });
 
                 if (!existing) {
-                    throw new CartServiceError(
+                    throw new ApiError(
                         404,
                         "CART_ITEM_NOT_FOUND",
                         "Item is not in the cart",
@@ -221,7 +211,7 @@ export class CartService implements CartServiceContract {
             select: cartSelect,
         });
         if (!cart) {
-            throw new CartServiceError(404, "CART_NOT_FOUND", "Cart does not exist");
+            throw new ApiError(404, "CART_NOT_FOUND", "Cart does not exist");
         }
         return cart;
     }
@@ -236,21 +226,21 @@ export class CartService implements CartServiceContract {
         });
 
         if (!product) {
-            throw new CartServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
+            throw new ApiError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
         }
         return product;
     }
 
     private ensureAvailableQuantity(product: ProductRecord, quantity: number): void {
         if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-            throw new CartServiceError(
+            throw new ApiError(
                 400,
                 "INVALID_QUANTITY",
                 "Quantity must be a positive integer",
             );
         }
         if (quantity > product.stock) {
-            throw new CartServiceError(
+            throw new ApiError(
                 409,
                 "INSUFFICIENT_STOCK",
                 "Requested quantity exceeds available stock",

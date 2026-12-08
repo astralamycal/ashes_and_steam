@@ -13,8 +13,9 @@ export class ApiError extends Error {
         public readonly code: string,
         message: string,
         public readonly details?: ApiFieldError[],
+        public readonly cause?: unknown,
     ) {
-        super(message);
+        super(message, { cause });
         this.name = "ApiError";
     }
 }

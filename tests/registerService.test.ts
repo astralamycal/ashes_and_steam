@@ -5,6 +5,7 @@ import {
     Register,
     RegistrationConflictError,
 } from "../src/services/auth/RegisterService.ts";
+import { ApiError } from "../src/middlewares/errors.ts";
 import { Prisma, type User } from "../generated/prisma/client.ts";
 import { LogCategory, Type } from "../generated/prisma/enums.ts";
 
@@ -117,8 +118,8 @@ test("registration rejects an unknown promo code before creating the user", asyn
             promoCodeId: 999,
         }),
         (error: unknown) =>
-            error instanceof InvalidRegistrationInputError &&
-            error.message === "INVALID_PROMO_CODE_ID",
+            error instanceof ApiError &&
+            error.code === "INVALID_REGISTRATION_INPUT",
     );
     assert.equal(userCreated, false);
 });
@@ -183,6 +184,6 @@ test("registration keeps unique-constraint errors as conflicts", async () => {
             password: "correct-horse-battery",
         }),
         (error: unknown) =>
-            error instanceof RegistrationConflictError && error.message === "EMAIL_TAKEN",
+            error instanceof ApiError && error.code === "EMAIL_TAKEN",
     );
 });

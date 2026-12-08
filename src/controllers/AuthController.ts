@@ -61,7 +61,7 @@ export class AuthController {
 
             res.status(201).json({ data: twoFactor });
         } catch (error) {
-            next(this.mapAuthError(error));
+            next(error);
         }
     };
 
@@ -84,7 +84,7 @@ export class AuthController {
 
             res.status(200).json({ data: twoFactor });
         } catch (error) {
-            next(this.mapAuthError(error));
+            next(error);
         }
     };
 
@@ -145,7 +145,7 @@ export class AuthController {
             await login.recordSuccessfulLogin(account.id);
             res.status(200).json({ data: { user: toAuthenticatedUserDto(account) } });
         } catch (error) {
-            next(this.mapAuthError(error));
+            next(error);
         }
     };
 
@@ -171,7 +171,7 @@ export class AuthController {
                 },
             });
         } catch (error) {
-            next(this.mapAuthError(error));
+            next(error);
         }
     };
 
@@ -290,28 +290,5 @@ export class AuthController {
             return "***";
         }
         return `${localPart.charAt(0)}···@${domain}`;
-    }
-
-    private mapAuthError(error: unknown): unknown {
-        if (error instanceof InvalidRegistrationInputError) {
-            return new ApiError(400, error.message, "Registration data is invalid");
-        }
-        if (error instanceof RegistrationConflictError) {
-            return new ApiError(409, error.message, "An account already uses these details");
-        }
-        if (error instanceof InvalidLoginInputError) {
-            return new ApiError(400, error.message, "Login data is invalid");
-        }
-        if (error instanceof InvalidCredentialsError) {
-            return new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
-        }
-        if (error instanceof TwoFactorCodeUnavailableError) {
-            return new ApiError(
-                401,
-                "INVALID_TWO_FACTOR_CODE",
-                "The verification code is invalid or expired",
-            );
-        }
-        return error;
     }
 }

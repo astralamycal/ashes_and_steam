@@ -1,18 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { TwoFactorGenerator } from "./TwoFactorGenerator.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 
 interface AttemptWindow {
     attempts: number;
     expiresAt: number;
 }
 
-export class TwoFactorCodeUnavailableError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "TwoFactorCodeUnavailableError";
-    }
-}
+export const TwoFactorCodeUnavailableError = ApiError;
 
 export class TwoFactorService {
     private static readonly maxAttempts = 5;
@@ -134,13 +130,13 @@ export class TwoFactorService {
         });
 
         if (!code) {
-            throw new TwoFactorCodeUnavailableError("No 2FA code found for this user");
+            throw new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
         }
         if (code.expiration.getTime() < Date.now()) {
-            throw new TwoFactorCodeUnavailableError("2FA code has expired");
+            throw new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
         }
         if (code.usedAt) {
-            throw new TwoFactorCodeUnavailableError("2FA code has already been used");
+            throw new ApiError(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
         }
 
         return code;

@@ -4,6 +4,7 @@ import { Prisma, type User } from "../../../generated/prisma/client.ts";
 import type { RegisterInput } from "../../shared/schemas/auth.schema.ts";
 import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
 import { logEvent, type LogService } from "../LogService.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 
 interface RegisterDatabase {
     promoCode: {
@@ -19,19 +20,8 @@ interface RegisterDatabase {
 
 export type UserInput = RegisterInput;
 
-export class InvalidRegistrationInputError extends Error {
-    constructor(message = "INVALID_REGISTRATION_INPUT") {
-        super(message);
-        this.name = "InvalidRegistrationInputError";
-    }
-}
-
-export class RegistrationConflictError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "RegistrationConflictError";
-    }
-}
+export const InvalidRegistrationInputError = ApiError;
+export const RegistrationConflictError = ApiError;
 
 export class Register {
     constructor(
@@ -46,7 +36,7 @@ export class Register {
             typeof user.email !== "string" ||
             typeof user.password !== "string"
         ) {
-            throw new InvalidRegistrationInputError();
+            throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "Registration data is invalid");
         }
 
         const username = user.username.trim();
@@ -54,22 +44,22 @@ export class Register {
         const password = user.password;
 
         if (!username || !email || !password) {
-            throw new InvalidRegistrationInputError();
+            throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "Registration data is invalid");
         }
 
         if (password.length < 8) {
-            throw new InvalidRegistrationInputError("PASSWORD_TOO_SHORT");
+            throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "PASSWORD_TOO_SHORT");
         }
 
         if (!email.includes("@")) {
-            throw new InvalidRegistrationInputError("INVALID_EMAIL");
+            throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "INVALID_EMAIL");
         }
 
         if (
             user.promoCodeId !== undefined &&
             (!Number.isInteger(user.promoCodeId) || user.promoCodeId <= 0)
         ) {
-            throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+            throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "INVALID_PROMO_CODE_ID");
         }
 
         if (user.promoCodeId !== undefined) {
@@ -78,7 +68,7 @@ export class Register {
                 select: { id: true },
             });
             if (!promoCode) {
-                throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+                throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "INVALID_PROMO_CODE_ID");
             }
         }
 
@@ -99,7 +89,7 @@ export class Register {
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 if (error.code === "P2003" && user.promoCodeId !== undefined) {
-                    throw new InvalidRegistrationInputError("INVALID_PROMO_CODE_ID");
+                    throw new ApiError(400, "INVALID_REGISTRATION_INPUT", "INVALID_PROMO_CODE_ID");
                 }
 
                 if (error.code !== "P2002") {
@@ -110,14 +100,14 @@ export class Register {
                 const fields = Array.isArray(target) ? target : [String(target)];
 
                 if (fields.some((field) => field.includes("email"))) {
-                    throw new RegistrationConflictError("EMAIL_TAKEN");
+                    throw new ApiError(409, "EMAIL_TAKEN", "The email address is already in use.");
                 }
 
                 if (fields.some((field) => field.includes("username"))) {
-                    throw new RegistrationConflictError("USERNAME_TAKEN");
+                    throw new ApiError(409, "USERNAME_TAKEN", "The username is already taken.");
                 }
 
-                throw new RegistrationConflictError("USER_ALREADY_EXISTS");
+                throw new ApiError(409, "USER_ALREADY_EXISTS", "User with the given credentials already exists.");
             }
 
             throw error;
