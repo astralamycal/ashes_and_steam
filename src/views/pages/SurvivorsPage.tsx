@@ -5,6 +5,13 @@ const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
 const categories = ["All", "Events", "Market", "Votes"] as const;
 
+const categoryLabels: Record<LogCategory, string> = {
+    All: "Tout",
+    Events: "Événements",
+    Market: "Marché",
+    Votes: "Votes",
+};
+
 export type SurvivorLog = {
     id: number;
     type: (typeof logTypes)[number];
@@ -99,7 +106,7 @@ export async function loadLogs(offset: number): Promise<LogResponse> {
         !Number.isSafeInteger(response.total) ||
         response.total < 0
     ) {
-        throw new Error("The log response is invalid.");
+        throw new Error("La réponse du journal est invalide.");
     }
 
     return {
@@ -116,7 +123,7 @@ function getWebSocketUrl(): string {
 }
 
 export function LiveStatus({ announcement }: { announcement: string }) {
-    return <p aria-live="polite">Live - updated automatically. {announcement}</p>;
+    return <p aria-live="polite">En direct - mise à jour automatique. {announcement}</p>;
 }
 
 export function SurvivorLogList({
@@ -136,14 +143,14 @@ export function SurvivorLogList({
         <>
             <LiveStatus announcement={announcement} />
             {logs.length === 0 ? (
-                <p>No log entries found.</p>
+                <p>Aucune entrée de journal trouvée.</p>
             ) : (
                 <ul>
                     {logs.map((log) => (
                         <li key={log.id}>
                             <article>
                                 <time dateTime={log.createdAt}>
-                                    {new Date(log.createdAt).toLocaleString()}
+                                    {new Date(log.createdAt).toLocaleString("fr-FR")}
                                 </time>
                                 <p>
                                     <strong>{log.type}</strong>
@@ -157,7 +164,7 @@ export function SurvivorLogList({
             )}
             {hasMore && (
                 <button type="button" onClick={onLoadMore} disabled={isLoadingMore}>
-                    {isLoadingMore ? "Loading..." : "Load more"}
+                    {isLoadingMore ? "Chargement..." : "Charger plus"}
                 </button>
             )}
         </>
@@ -226,7 +233,7 @@ export default function SurvivorsPage() {
 
             knownLogIds.current.add(log.id);
             setTotal((currentTotal) => currentTotal + 1);
-            setAnnouncement(`New ${log.type} log: ${log.message}`);
+            setAnnouncement(`Nouveau journal ${log.type} : ${log.message}`);
             setLogs((current) => mergeLogs(current, [log]));
         });
 
@@ -236,9 +243,9 @@ export default function SurvivorsPage() {
     if (isLoading) {
         return (
             <section>
-                <h1>Survivor log</h1>
+                <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
-                <p role="status">Loading...</p>
+                <p role="status">Chargement...</p>
             </section>
         );
     }
@@ -246,9 +253,9 @@ export default function SurvivorsPage() {
     if (error && logs.length === 0) {
         return (
             <section>
-                <h1>Survivor log</h1>
+                <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
-                <p role="alert">Failed to load logs.</p>
+                <p role="alert">Impossible de charger le journal.</p>
             </section>
         );
     }
@@ -257,18 +264,18 @@ export default function SurvivorsPage() {
 
     return (
         <section>
-            <h1>Survivor log</h1>
+            <h1>Journal des survivants</h1>
             <label>
-                Search the log...
+                Rechercher dans le journal...
                 <input
                     type="search"
-                    placeholder="Search the log..."
+                    placeholder="Rechercher dans le journal..."
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                 />
             </label>
             <fieldset>
-                <legend>Filter log entries</legend>
+                <legend>Filtrer les entrées du journal</legend>
                 {categories.map((filter) => (
                     <button
                         key={filter}
@@ -276,11 +283,11 @@ export default function SurvivorsPage() {
                         aria-pressed={category === filter}
                         onClick={() => setCategory(filter)}
                     >
-                        {filter}
+                        {categoryLabels[filter]}
                     </button>
                 ))}
             </fieldset>
-            {error && <p role="alert">Failed to load logs.</p>}
+            {error && <p role="alert">Impossible de charger le journal.</p>}
             <SurvivorLogList
                 logs={visibleLogs}
                 announcement={announcement}

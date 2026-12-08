@@ -50,14 +50,14 @@ test("the public survivor log renders levels, timestamps, announcements, and pag
     assert.match(html, /<strong>ERROR<\/strong>/);
     assert.match(html, /aria-live="polite"/);
     assert.match(html, /New INFO log: Vote opened/);
-    assert.match(html, /<button type="button">Load more<\/button>/);
+    assert.match(html, /<button type="button">Charger plus<\/button>/);
 });
 
 test("the public page does not redirect guests to login", () => {
     const html = render(createElement(SurvivorsPage));
 
-    assert.match(html, /Survivor log/);
-    assert.match(html, /Loading\.\.\./);
+    assert.match(html, /Journal des survivants/);
+    assert.match(html, /Chargement\.\.\./);
     assert.doesNotMatch(html, /Log in|\/login/);
 });
 
@@ -124,6 +124,6 @@ test("an empty log displays its empty state and no pagination button", () => {
         }),
     );
 
-    assert.match(html, /No log entries found\./);
-    assert.doesNotMatch(html, /Load more/);
+    assert.match(html, /Aucune entrée de journal trouvée\./);
+    assert.doesNotMatch(html, /Charger plus/);
 });
