@@ -634,7 +634,7 @@ test("admin management routes reject regular users and keep passwords private", 
             headers: { "content-type": "application/json", cookie: userCookie },
             body: JSON.stringify({}),
         }),
-        fetch(`${baseUrl}/api/events`, {
+        fetch(`${baseUrl}/api/admin/events`, {
             method: "POST",
             headers: { "content-type": "application/json", cookie: userCookie },
             body: JSON.stringify({}),

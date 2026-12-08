@@ -25,7 +25,7 @@ export default function AdminEventsPage() {
         const data = new FormData(event.currentTarget);
         const saved = await action.run(
             () =>
-                api(`/events/${id}`, {
+                api(`/admin/events/${id}`, {
                     method: "PATCH",
                     body: {
                         title: data.get("title"),
@@ -44,7 +44,7 @@ export default function AdminEventsPage() {
         const data = new FormData(form);
         const created = await action.run(
             () =>
-                api("/events", {
+                api("/admin/events", {
                     method: "POST",
                     body: {
                         title: data.get("title"),
@@ -187,7 +187,7 @@ export default function AdminEventsPage() {
                 onConfirm={() =>
                     toDelete &&
                     action.run(
-                        () => api(`/events/${toDelete.id}`, { method: "DELETE" }),
+                        () => api(`/admin/events/${toDelete.id}`, { method: "DELETE" }),
                         "Impossible de supprimer cet événement.",
                     )
                 }
