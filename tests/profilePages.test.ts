@@ -28,7 +28,7 @@ test("the profile loads and displays account data from the current-user API", as
     });
 
     const profile = await loadProfile(() => assert.fail("Authenticated user was redirected"));
-    assert.equal(requestPath, "/api/auth/me");
+    assert.equal(requestPath, "/api/me");
     assert.deepEqual(profile, {
         username: "robin",
         email: "robin@example.test",

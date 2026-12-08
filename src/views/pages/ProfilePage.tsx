@@ -39,12 +39,10 @@ function parseProfile(value: unknown): ProfileData {
 
 export async function loadProfile(redirectTo: (path: string) => void) {
     try {
-        const response = await api<unknown>("/auth/me");
-        if (!isRecord(response) || !isRecord(response.user)) {
-            throw new Error("The profile response is invalid.");
-        }
+        const response = await api<unknown>("/me");
+        const source = isRecord(response) && isRecord(response.user) ? response.user : response;
 
-        const profile = parseProfile(response.user);
+        const profile = parseProfile(source);
         if (profile.role === "Guest") {
             redirectTo("/login");
             return null;
