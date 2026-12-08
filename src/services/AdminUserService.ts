@@ -1,5 +1,8 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { CreateAdminUserInput, UpdateAdminUserInput } from "../models/adminUser.schema.ts";
+import type {
+    CreateAdminUserInput,
+    UpdateAdminUserInput,
+} from "../shared/schemas/adminUser.schema.ts";
 import { hashPassword } from "../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -35,7 +38,7 @@ interface UserOperations {
                 email: string;
                 password: string;
                 role: UserRole;
-                wallet?: number;
+                wallet?: string;
             };
             select: typeof userSelect;
         }): Promise<UserRecord>;

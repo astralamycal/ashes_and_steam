@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { decimalAmountSchema } from "./common.schema.ts";
 
-const discountSchema = z.number().nonnegative().max(99_999_999.99).multipleOf(0.01);
+const discountSchema = decimalAmountSchema;
 
 export const createPromoCodeSchema = z
     .object({

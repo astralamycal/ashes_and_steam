@@ -1,7 +1,9 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
 import { ApiError } from "../middlewares/errors.ts";
-import type { CheckoutInput } from "../models/transaction.schema.ts";
+import type { CheckoutInput } from "../shared/schemas/transaction.schema.ts";
+import { toOrderDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import {
     TransactionService,
     type TransactionServiceContract,
@@ -37,8 +39,12 @@ export class TransactionController {
                 );
                 return;
             }
+            const result = await this.getService().listUserTransactions(
+                this.userId(req),
+                query.data,
+            );
             res.status(200).json({
-                data: await this.getService().listUserTransactions(this.userId(req), query.data),
+                data: { transactions: result.transactions.map(toOrderDto), total: result.total },
             });
         } catch (error) {
             next(mapServiceError(error));
@@ -51,19 +57,16 @@ export class TransactionController {
                 this.userId(req),
                 parseIdParam(req.params.transactionId, "Transaction ID"),
             );
-            res.status(200).json({ data: purchase });
+            res.status(200).json({ data: toOrderDto(purchase) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    checkout: RequestHandler = async (req, res, next) => {
+    checkout: ValidatedBodyHandler<CheckoutInput> = async (req, res, next) => {
         try {
-            const purchase = await this.getService().checkout(
-                this.userId(req),
-                req.body as CheckoutInput,
-            );
-            res.status(201).json({ data: purchase });
+            const purchase = await this.getService().checkout(this.userId(req), req.body);
+            res.status(201).json({ data: toOrderDto(purchase) });
         } catch (error) {
             next(mapServiceError(error));
         }

@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { ApiError } from "../middlewares/errors.ts";
+import { toAdminOrderDto } from "../mappers/toDto.ts";
 import {
     AdminTransactionService,
     type AdminTransactionServiceContract,
@@ -36,7 +37,13 @@ export class AdminTransactionController {
                 );
                 return;
             }
-            res.status(200).json({ data: await this.getService().listTransactions(query.data) });
+            const result = await this.getService().listTransactions(query.data);
+            res.status(200).json({
+                data: {
+                    transactions: result.transactions.map(toAdminOrderDto),
+                    total: result.total,
+                },
+            });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -47,7 +54,7 @@ export class AdminTransactionController {
             const transaction = await this.getService().getTransaction(
                 parseIdParam(req.params.transactionId, "Transaction ID"),
             );
-            res.status(200).json({ data: transaction });
+            res.status(200).json({ data: toAdminOrderDto(transaction) });
         } catch (error) {
             next(mapServiceError(error));
         }

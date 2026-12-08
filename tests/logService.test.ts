@@ -11,18 +11,24 @@ const sampleLog = {
     created_at: new Date("2026-12-03T12:00:00.000Z"),
 };
 
-test("logEvent creates a row that is public by definition", async () => {
+test("logEvent creates a row that is public by definition and broadcasts camelCase ISO 8601 DTO", async () => {
     let createdData: unknown;
-    const service = new LogService({
-        log: {
-            create: async ({ data }) => {
-                createdData = data;
-                return sampleLog;
+    const broadcasts: { room: string; type: string; data: unknown }[] = [];
+    const service = new LogService(
+        {
+            log: {
+                create: async ({ data }) => {
+                    createdData = data;
+                    return sampleLog;
+                },
+                findMany: async () => [],
+                count: async () => 0,
             },
-            findMany: async () => [],
-            count: async () => 0,
         },
-    });
+        ((room: string, type: string, data: unknown) => {
+            broadcasts.push({ room, type, data });
+        }) as never,
+    );
 
     const result = await service.logEvent(Type.INFO, " System online ");
 
@@ -32,6 +38,18 @@ test("logEvent creates a row that is public by definition", async () => {
         message: "System online",
         user_id: null,
     });
+    assert.deepEqual(broadcasts, [
+        {
+            room: "public",
+            type: "log",
+            data: {
+                id: 1,
+                type: Type.INFO,
+                message: "System online",
+                createdAt: "2026-12-03T12:00:00.000Z",
+            },
+        },
+    ]);
 });
 
 test("logEvent rejects messages containing private data", async () => {

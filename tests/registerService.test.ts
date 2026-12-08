@@ -43,7 +43,7 @@ test("registration passes promo_code_id to Prisma user.create", async () => {
         username: "robin",
         email: "robin@example.test",
         password: "correct-horse-battery",
-        promo_code_id: 7,
+        promoCodeId: 7,
     });
 
     assert.equal(createdData?.promo_code_id, 7);
@@ -109,7 +109,7 @@ test("registration rejects an unknown promo code before creating the user", asyn
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
-            promo_code_id: 999,
+            promoCodeId: 999,
         }),
         (error: unknown) =>
             error instanceof InvalidRegistrationInputError &&
@@ -144,7 +144,7 @@ test("registration reports an unknown promo code as invalid input", async () => 
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
-            promo_code_id: 999,
+            promoCodeId: 999,
         }),
         (error: unknown) =>
             error instanceof InvalidRegistrationInputError &&

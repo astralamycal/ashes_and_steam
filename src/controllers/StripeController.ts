@@ -1,6 +1,7 @@
 import type { Request, RequestHandler } from "express";
 import { ApiError } from "../middlewares/errors.ts";
-import type { StripeCheckoutInput } from "../models/stripe.schema.ts";
+import type { StripeCheckoutInput } from "../shared/schemas/stripe.schema.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { StripeService, type StripeServiceContract } from "../services/StripeService.ts";
 import { mapServiceError } from "./HelperController.ts";
 
@@ -13,11 +14,11 @@ export class StripeController {
         this.service = service;
     }
 
-    createCheckout: RequestHandler = async (req, res, next) => {
+    createCheckout: ValidatedBodyHandler<StripeCheckoutInput> = async (req, res, next) => {
         try {
             const session = await this.getService().createCheckoutSession(
                 this.userId(req),
-                req.body as StripeCheckoutInput,
+                req.body,
             );
             res.status(201).json({ data: session });
         } catch (error) {

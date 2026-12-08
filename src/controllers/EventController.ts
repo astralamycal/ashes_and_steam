@@ -1,5 +1,7 @@
 import type { RequestHandler } from "express";
-import type { CreateEventInput, UpdateEventInput } from "../models/event.schema.ts";
+import type { CreateEventInput, UpdateEventInput } from "../shared/schemas/event.schema.ts";
+import { toEventDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { EventService, type EventServiceContract } from "../services/EventService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
@@ -12,28 +14,29 @@ export class EventController {
 
     list: RequestHandler = async (_req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listEvents() });
+            const events = await this.getService().listEvents();
+            res.status(200).json({ data: events.map(toEventDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateEventInput> = async (req, res, next) => {
         try {
-            const event = await this.getService().createEvent(req.body as CreateEventInput);
-            res.status(201).json({ data: event });
+            const event = await this.getService().createEvent(req.body);
+            res.status(201).json({ data: toEventDto(event) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdateEventInput> = async (req, res, next) => {
         try {
             const event = await this.getService().updateEvent(
                 parseIdParam(req.params.eventId, "Event ID"),
-                req.body as UpdateEventInput,
+                req.body,
             );
-            res.status(200).json({ data: event });
+            res.status(200).json({ data: toEventDto(event) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -44,7 +47,7 @@ export class EventController {
             const event = await this.getService().deleteEvent(
                 parseIdParam(req.params.eventId, "Event ID"),
             );
-            res.status(200).json({ data: event });
+            res.status(200).json({ data: toEventDto(event) });
         } catch (error) {
             next(mapServiceError(error));
         }

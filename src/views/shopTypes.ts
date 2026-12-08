@@ -1,31 +1,27 @@
-// Réponses de l'API boutique. Les champs facultatifs ne sont pas encore tous renvoyés.
-export type Category = { id: number; name: string };
+import type {
+    CartItemDto,
+    CategoryDto,
+    CopperValueDto,
+    OrderDto,
+    OrderItemDto,
+    ProductDto,
+    PublicUser,
+    ValidatedPromoCodeDto,
+} from "../shared/dto/index.ts";
 
-export type Product = {
-    id: number;
-    name: string;
-    description: string;
-    category: Category;
-    unit_price: string;
-    stock: number;
-    image_url: string;
-    like: number;
-    vue: number;
+// Réponses de l'API boutique. Les champs facultatifs ne sont pas encore tous renvoyés.
+export type Category = CategoryDto;
+
+export type Product = ProductDto & {
     // Variation du prix sur 24 h, en %.
     trend?: number;
     likedByMe?: boolean;
 };
 
-export type CopperValue = { value: string; trend: string };
+export type CopperValue = Pick<CopperValueDto, "value" | "trend">;
 
 // GET /api/cart. Le stock et la catégorie des lignes ne sont pas encore renvoyés.
-export type CartLine = {
-    productId: number;
-    name: string;
-    imageUrl: string;
-    quantity: number;
-    unitPrice: string;
-    subtotal: string;
+export type CartLine = CartItemDto & {
     stock?: number;
     category?: Category;
 };
@@ -33,21 +29,14 @@ export type CartLine = {
 export type Cart = { items: CartLine[]; total: string };
 
 // POST /api/promo-codes/validate : remise en montant fixe de cuivre.
-export type Promo = { id: number; code: string; discount: string; expiration: string };
+export type Promo = ValidatedPromoCodeDto;
 
-export type PurchaseLine = { productId: number; name: string; quantity: number; unitPrice: string };
+export type PurchaseLine = OrderItemDto;
 
 // GET et POST /api/transactions.
-export type Purchase = {
-    id: number;
-    totalPrice: string;
-    discountAmount: string;
-    status: "PENDING" | "PAID" | "FAILED" | "CANCELED";
-    date: string;
-    products: PurchaseLine[];
-};
+export type Purchase = OrderDto;
 
-// GET /api/auth/me : pour l'instant seulement id et role, sans solde ni coordonnées.
+// GET /api/auth/me : uniquement id, role et éventuellement username.
 export type Me = {
-    user: { id: number; role: string; wallet?: string; username?: string; email?: string };
+    user: PublicUser;
 };

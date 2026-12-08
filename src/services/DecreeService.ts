@@ -1,5 +1,8 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { CreateDecreeInput, UpdateDecreeStatusInput } from "../models/decree.schema.ts";
+import type {
+    CreateDecreeInput,
+    UpdateDecreeStatusInput,
+} from "../shared/schemas/decree.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 

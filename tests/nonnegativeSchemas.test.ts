@@ -1,21 +1,34 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createAdminUserSchema } from "../src/models/adminUser.schema.ts";
-import { createProductSchema } from "../src/models/product.schema.ts";
-import { createPromoCodeSchema } from "../src/models/promoCode.schema.ts";
+import { createAdminUserSchema } from "../src/shared/schemas/adminUser.schema.ts";
+import { createCopperValueSchema } from "../src/shared/schemas/copperValue.schema.ts";
+import { createProductSchema } from "../src/shared/schemas/product.schema.ts";
+import { createPromoCodeSchema } from "../src/shared/schemas/promoCode.schema.ts";
 
 test("product prices and stock accept zero but reject negative values", () => {
     const product = {
         name: "Test product",
         description: "Test description",
-        category_id: 1,
-        unit_price: 0,
+        categoryId: 1,
+        unitPrice: "0.00",
         stock: 0,
-        image_url: "https://example.test/product.png",
+        imageUrl: "https://example.test/product.png",
     };
 
-    assert.equal(createProductSchema.safeParse(product).success, true);
-    assert.equal(createProductSchema.safeParse({ ...product, unit_price: -0.01 }).success, false);
+    const parsed = createProductSchema.safeParse(product);
+    assert.equal(parsed.success, true);
+    if (parsed.success) {
+        assert.equal(parsed.data.unitPrice, "0.00");
+        assert.equal(typeof parsed.data.unitPrice, "string");
+    }
+    assert.equal(createProductSchema.safeParse({ ...product, unitPrice: "12.5" }).success, false);
+    assert.equal(createProductSchema.safeParse({ ...product, unitPrice: "01.00" }).success, false);
+    assert.equal(
+        createProductSchema.safeParse({ ...product, unitPrice: "100000000.00" }).success,
+        false,
+    );
+    assert.equal(createProductSchema.safeParse({ ...product, unitPrice: "-0.01" }).success, false);
+    assert.equal(createProductSchema.safeParse({ ...product, unitPrice: 0 }).success, false);
     assert.equal(createProductSchema.safeParse({ ...product, stock: -1 }).success, false);
 });
 
@@ -26,8 +39,13 @@ test("wallet accepts zero but rejects negative values", () => {
         password: "password123",
     };
 
-    assert.equal(createAdminUserSchema.safeParse({ ...user, wallet: 0 }).success, true);
-    assert.equal(createAdminUserSchema.safeParse({ ...user, wallet: -0.01 }).success, false);
+    const parsed = createAdminUserSchema.safeParse({ ...user, wallet: "0.00" });
+    assert.equal(parsed.success, true);
+    if (parsed.success) {
+        assert.equal(parsed.data.wallet, "0.00");
+    }
+    assert.equal(createAdminUserSchema.safeParse({ ...user, wallet: 10 }).success, false);
+    assert.equal(createAdminUserSchema.safeParse({ ...user, wallet: "-0.01" }).success, false);
 });
 
 test("promo code discounts accept zero but reject negative values", () => {
@@ -36,6 +54,24 @@ test("promo code discounts accept zero but reject negative values", () => {
         expiration: "2030-01-01T00:00:00.000Z",
     };
 
-    assert.equal(createPromoCodeSchema.safeParse({ ...promoCode, discount: 0 }).success, true);
-    assert.equal(createPromoCodeSchema.safeParse({ ...promoCode, discount: -0.01 }).success, false);
+    const parsed = createPromoCodeSchema.safeParse({ ...promoCode, discount: "0.00" });
+    assert.equal(parsed.success, true);
+    if (parsed.success) {
+        assert.equal(parsed.data.discount, "0.00");
+    }
+    assert.equal(createPromoCodeSchema.safeParse({ ...promoCode, discount: 5 }).success, false);
+    assert.equal(
+        createPromoCodeSchema.safeParse({ ...promoCode, discount: "-0.01" }).success,
+        false,
+    );
+});
+
+test("copper value requires a positive decimal string", () => {
+    const parsed = createCopperValueSchema.safeParse({ value: "12.50" });
+    assert.equal(parsed.success, true);
+    if (parsed.success) {
+        assert.equal(parsed.data.value, "12.50");
+    }
+    assert.equal(createCopperValueSchema.safeParse({ value: "0.00" }).success, false);
+    assert.equal(createCopperValueSchema.safeParse({ value: 12.5 }).success, false);
 });

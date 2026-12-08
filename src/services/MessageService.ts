@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import type { CreateMessageInput } from "../models/message.schema.ts";
+import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
 
 const messageSelect = {
     id: true,

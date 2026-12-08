@@ -1,4 +1,4 @@
-import type { ContactInput } from "../models/contact.schema.ts";
+import type { ContactInput } from "../shared/schemas/contact.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { MailService } from "./mailer/MailService.ts";
 

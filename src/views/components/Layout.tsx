@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
+import type { CartDto, PublicUser } from "../../shared/dto/index.ts";
 import { ApiClientError, api } from "../api";
 import { CART_CHANGED } from "../cartApi.ts";
-import type { Cart } from "../shopTypes.ts";
 import { currentReading } from "../mocks/air.ts";
 import "../assets/styles/layout.css";
 import Footer from "./Footer.tsx";
@@ -21,7 +21,7 @@ export default function Layout() {
     useEffect(() => {
         let isMounted = true;
 
-        api<{ user: { role: Role } }>("/auth/me")
+        api<{ user: PublicUser }>("/auth/me")
             .then(({ user }) => {
                 if (isMounted) {
                     setRole(user.role);
@@ -53,7 +53,7 @@ export default function Layout() {
         let isMounted = true;
         // Sans panier lisible, le compteur garde sa dernière valeur : il n'est qu'indicatif.
         const load = () =>
-            api<Cart>("/cart")
+            api<CartDto>("/cart")
                 .then(({ items }) => {
                     if (isMounted)
                         setCartCount(items.reduce((sum, line) => sum + line.quantity, 0));

@@ -80,7 +80,10 @@ export function isSafePublicLogMessage(message: string): boolean {
 }
 
 export class LogService implements LogServiceContract {
-    constructor(private readonly db: LogDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: LogDatabase = getPrismaClient(),
+        private readonly notify: typeof broadcast = broadcast,
+    ) {}
 
     async logEvent(
         type: Type,
@@ -104,11 +107,11 @@ export class LogService implements LogServiceContract {
         }
 
         try {
-            broadcast("public", "log", {
+            this.notify("public", "log", {
                 id: saved.id,
                 type: saved.type,
                 message: saved.message,
-                created_at: saved.created_at,
+                createdAt: saved.created_at.toISOString(),
             });
         } catch (error) {
             console.error("Failed to broadcast public application log", error);

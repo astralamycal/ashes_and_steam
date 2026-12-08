@@ -5,7 +5,7 @@ import { AirService } from "../src/services/AirService.ts";
 
 test("air service starts normal, triggers manual red alert, broadcasts, and clears", async () => {
     const logged: { type: Type; message: string; userId?: number }[] = [];
-    const broadcasts: { room: string; type: string; alert: boolean }[] = [];
+    const broadcasts: { room: string; type: string; alert: boolean; updatedAt: string }[] = [];
 
     const service = new AirService(
         {
@@ -14,8 +14,8 @@ test("air service starts normal, triggers manual red alert, broadcasts, and clea
                 return undefined;
             },
         },
-        ((room: string, type: string, data: { alert: boolean }) => {
-            broadcasts.push({ room, type, alert: data.alert });
+        ((room: string, type: string, data: { alert: boolean; updatedAt: string }) => {
+            broadcasts.push({ room, type, alert: data.alert, updatedAt: data.updatedAt });
         }) as never,
     );
 
@@ -37,7 +37,17 @@ test("air service starts normal, triggers manual red alert, broadcasts, and clea
         { type: Type.INFO, message: "Air toxicity alert cleared", userId: 3 },
     ]);
     assert.deepEqual(broadcasts, [
-        { room: "public", type: "air_quality", alert: true },
-        { room: "public", type: "air_quality", alert: false },
+        {
+            room: "public",
+            type: "air_quality",
+            alert: true,
+            updatedAt: triggered.updatedAt.toISOString(),
+        },
+        {
+            room: "public",
+            type: "air_quality",
+            alert: false,
+            updatedAt: cleared.updatedAt.toISOString(),
+        },
     ]);
 });

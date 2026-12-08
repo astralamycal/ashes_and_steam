@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { Type } from "../../generated/prisma/enums.ts";
-import type { CheckoutInput } from "../models/transaction.schema.ts";
+import type { CheckoutInput } from "../shared/schemas/transaction.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import {

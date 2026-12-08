@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { Type } from "../../generated/prisma/enums.ts";
-import type { CastVoteInput } from "../models/vote.schema.ts";
+import type { CastVoteInput } from "../shared/schemas/vote.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";

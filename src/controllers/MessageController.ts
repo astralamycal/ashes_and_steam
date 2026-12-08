@@ -1,6 +1,8 @@
 import type { Request, RequestHandler } from "express";
-import { paginationQuerySchema } from "../models/common.schema.ts";
-import type { CreateMessageInput } from "../models/message.schema.ts";
+import { paginationQuerySchema } from "../shared/schemas/common.schema.ts";
+import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
+import { toMessageDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import {
     MessageService,
@@ -19,19 +21,19 @@ export class MessageController {
     get: RequestHandler = async (req, res, next) => {
         try {
             const query = parseQuery(paginationQuerySchema, req.query);
-            res.status(200).json({ data: await this.getService().getMessages(query) });
+            const result = await this.getService().getMessages(query);
+            res.status(200).json({
+                data: { messages: result.messages.map(toMessageDto), total: result.total },
+            });
         } catch (error) {
             next(this.mapError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateMessageInput> = async (req, res, next) => {
         try {
-            const message = await this.getService().createMessage(
-                this.userId(req),
-                req.body as CreateMessageInput,
-            );
-            res.status(201).json({ data: message });
+            const message = await this.getService().createMessage(this.userId(req), req.body);
+            res.status(201).json({ data: toMessageDto(message) });
         } catch (error) {
             next(this.mapError(error));
         }

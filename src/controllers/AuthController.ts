@@ -11,7 +11,13 @@ import {
     RegistrationConflictError,
     type UserInput,
 } from "../services/auth/RegisterService.ts";
-import type { VerifyTwoFactorInput } from "../models/auth.schema.ts";
+import type {
+    LoginInput as LoginRequestInput,
+    RegisterInput,
+    VerifyTwoFactorInput,
+} from "../shared/schemas/auth.schema.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { toAuthenticatedUserDto, toPublicUser } from "../mappers/toDto.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import {
@@ -47,10 +53,10 @@ export interface AuthControllerServices {
 export class AuthController {
     constructor(private readonly services: AuthControllerServices = {}) {}
 
-    register: RequestHandler = async (req, res, next) => {
+    register: ValidatedBodyHandler<RegisterInput> = async (req, res, next) => {
         try {
             const register = this.services.register ?? new Register();
-            const account = await register.saveUsertoDB(req.body as UserInput);
+            const account = await register.saveUsertoDB(req.body);
             const twoFactor = await this.startTwoFactorAuthentication(req, account, false);
 
             res.status(201).json({ data: twoFactor });
@@ -59,9 +65,9 @@ export class AuthController {
         }
     };
 
-    login: RequestHandler = async (req, res, next) => {
+    login: ValidatedBodyHandler<LoginRequestInput> = async (req, res, next) => {
         try {
-            const body = req.body as LoginInput & { remember?: boolean };
+            const body = req.body;
             const login = this.services.login ?? new Login();
             const account = await login.validateUser(
                 {
@@ -82,7 +88,7 @@ export class AuthController {
         }
     };
 
-    verify: RequestHandler = async (req, res, next) => {
+    verify: ValidatedBodyHandler<VerifyTwoFactorInput> = async (req, res, next) => {
         try {
             const pending = req.session.pendingTwoFactor;
             if (!pending) {
@@ -96,7 +102,7 @@ export class AuthController {
                 return;
             }
 
-            const { code } = req.body as VerifyTwoFactorInput;
+            const { code } = req.body;
             if (pending.attempts >= 5) {
                 delete req.session.pendingTwoFactor;
                 await this.saveSession(req);
@@ -137,7 +143,7 @@ export class AuthController {
 
             await this.startSession(req, account, pending.remember);
             await login.recordSuccessfulLogin(account.id);
-            res.status(200).json({ data: { user: this.publicAccount(account) } });
+            res.status(200).json({ data: { user: toAuthenticatedUserDto(account) } });
         } catch (error) {
             next(this.mapAuthError(error));
         }
@@ -176,7 +182,7 @@ export class AuthController {
             return;
         }
 
-        res.status(200).json({ data: { user: account } });
+        res.status(200).json({ data: { user: toPublicUser(account) } });
     };
 
     logout: RequestHandler = (req, res, next) => {
@@ -284,15 +290,6 @@ export class AuthController {
             return "***";
         }
         return `${localPart.charAt(0)}···@${domain}`;
-    }
-
-    private publicAccount(account: Account): Account {
-        return {
-            id: account.id,
-            username: account.username,
-            email: account.email,
-            role: account.role,
-        };
     }
 
     private mapAuthError(error: unknown): unknown {
