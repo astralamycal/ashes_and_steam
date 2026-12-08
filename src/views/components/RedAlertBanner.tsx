@@ -1,11 +1,9 @@
-import { isRedAlert } from "../mocks/air.ts";
-
-export default function RedAlertBanner({ level }: { level: number }) {
-    if (!isRedAlert(level)) return null;
+export default function RedAlertBanner({ alert, level }: { alert: boolean; level: number }) {
+    if (!alert) return null;
 
     return (
         <p className="alert-banner" role="alert">
-            RED ALERT – sulfur level at {level}%: stay in the shelter.
+            ALERTE ROUGE – taux de soufre à {level} % : restez à l'abri.
         </p>
     );
 }

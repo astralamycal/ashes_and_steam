@@ -3,18 +3,29 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import RedAlertBanner from "../src/views/components/RedAlertBanner.tsx";
-import AirQualityPage from "../src/views/pages/AirQualityPage.tsx";
+import { AirQualityView } from "../src/views/pages/AirQualityPage.tsx";
 
-const page = (level: number) => renderToStaticMarkup(createElement(AirQualityPage, { level }));
-const banner = (level: number) => renderToStaticMarkup(createElement(RedAlertBanner, { level }));
+const status = (level: number, alert: boolean) => ({ level, threshold: 80, alert });
+const page = (level: number, alert: boolean) =>
+    renderToStaticMarkup(createElement(AirQualityView, { status: status(level, alert) }));
+const banner = (level: number, alert: boolean) =>
+    renderToStaticMarkup(createElement(RedAlertBanner, { level, alert }));
 
-test("at the threshold the air is still normal", () => {
-    assert.match(page(80), /Status: Normal/);
-    assert.doesNotMatch(page(80), /Instructions/);
-    assert.equal(banner(80), "");
+test("without red alert the air is normal and no banner shows", () => {
+    assert.match(page(38, false), /État : Normal/);
+    assert.doesNotMatch(page(38, false), /Consignes/);
+    assert.equal(banner(38, false), "");
 });
 
-test("above the threshold the red alert shows", () => {
-    assert.match(page(81), /Status: Red Alert[\s\S]*Sulfur level: 81%[\s\S]*Instructions/);
-    assert.match(banner(81), /role="alert"[^>]*>RED ALERT/);
+test("a red alert shows the level, the instructions and the banner", () => {
+    assert.match(page(86, true), /État : Alerte Rouge[\s\S]*Taux de soufre : 86 %[\s\S]*Consignes/);
+    assert.match(banner(86, true), /role="alert"[^>]*>ALERTE ROUGE/);
+});
+
+test("the threshold shown comes from the server", () => {
+    assert.match(page(10, false), /Seuil d'alerte : 80 %/);
+});
+
+test("the page waits for the first value", () => {
+    assert.match(renderToStaticMarkup(createElement(AirQualityView, {})), /Chargement/);
 });
