@@ -2,6 +2,7 @@ import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { AirAlertInput } from "../models/air.schema.ts";
 import { logEvent, type LogService } from "./LogService.ts";
 import { broadcast } from "./ws/Connection.ts";
+import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
 
 export const DEFAULT_SULFUR_LEVEL = 38;
 export const SULFUR_THRESHOLD = 80;
@@ -34,12 +35,14 @@ export class AirService implements AirServiceContract {
         private readonly logs: Pick<LogService, "logEvent"> = { logEvent },
         private readonly notify: typeof broadcast = broadcast,
         private readonly random: () => number = Math.random,
+        private readonly alertPrices: Pick<AlertPriceService, "setActive"> = alertPriceService,
     ) {
         this.direction = this.random() < 0.5 ? -1 : 1;
         const updateTimer = setInterval(() => {
             void this.advanceReading();
         }, AIR_UPDATE_INTERVAL_MS);
         updateTimer.unref();
+        void this.syncAlertPrices(false);
     }
 
     getStatus(): AirStatus {
@@ -65,6 +68,7 @@ export class AirService implements AirServiceContract {
         this.updatedAt = new Date();
 
         const status = this.getStatus();
+        await this.syncAlertPrices(status.alert);
         await this.logs.logEvent(
             status.alert ? Type.WARNING : Type.INFO,
             status.alert ? "Air toxicity red alert triggered" : "Air toxicity alert cleared",
@@ -94,6 +98,7 @@ export class AirService implements AirServiceContract {
         this.updatedAt = new Date();
 
         const status = this.getStatus();
+        await this.syncAlertPrices(status.alert);
         if (status.alert !== previousAlert) {
             await this.logs.logEvent(
                 status.alert ? Type.WARNING : Type.INFO,
@@ -110,6 +115,14 @@ export class AirService implements AirServiceContract {
             this.notify("public", "air_quality", status);
         } catch (error) {
             console.error("Failed to broadcast air quality status", error);
+        }
+    }
+
+    private async syncAlertPrices(active: boolean): Promise<void> {
+        try {
+            await this.alertPrices.setActive(active);
+        } catch (error) {
+            console.error("Failed to apply red alert price variation", error);
         }
     }
 }
