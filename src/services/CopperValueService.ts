@@ -13,6 +13,10 @@ const copperValueSelect = {
     date: true,
 } as const;
 
+export const COPPER_UPDATE_INTERVAL_MS = 2 * 60 * 60 * 1000;
+const MAX_RANDOM_CHANGE_PERCENT = 2;
+const MAX_COPPER_VALUE_CENTS = 9_999_999_999;
+
 type CopperValueRecord = Prisma.CopperValueGetPayload<{ select: typeof copperValueSelect }>;
 
 interface CopperValueDatabase {
@@ -98,6 +102,25 @@ export class CopperValueService implements CopperValueServiceContract {
             console.error("Failed to broadcast copper value update", error);
         }
         return view;
+    }
+
+    async fluctuateRandomly(random: () => number = Math.random): Promise<CopperValue | null> {
+        const latest = await this.db.copperValue.findFirst({
+            orderBy: { date: "desc" },
+            select: copperValueSelect,
+        });
+        if (!latest) return null;
+
+        const currentCents = Math.round(Number(latest.value.toFixed(2)) * 100);
+        const maxChangeCents = Math.max(1, Math.floor((currentCents * MAX_RANDOM_CHANGE_PERCENT) / 100));
+        const changeCents = Math.floor(random() * maxChangeCents) + 1;
+        const direction = random() < 0.5 ? -1 : 1;
+        const nextCents = Math.min(
+            MAX_COPPER_VALUE_CENTS,
+            Math.max(1, currentCents + direction * changeCents),
+        );
+
+        return this.createValue({ value: nextCents / 100 });
     }
 
     private formatCents(cents: number): string {

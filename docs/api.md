@@ -91,12 +91,18 @@ interne n'est exposé).
 | GET                                                                           | `/api/copper-values`                     | Invité, utilisateur, éditeur, admin | Liste l'historique des cours du cuivre, du plus récent au plus ancien (`200`)                                                                                                                                                                                                    |
 | GET                                                                           | `/api/copper-values/latest`              | Invité, utilisateur, éditeur, admin | Renvoie le dernier cours du cuivre (`200`), ou `404` si aucun cours n'existe                                                                                                                                                                                                     |
 | POST                                                                          | `/api/copper-values`                     | Admin                               | Corps `{ "value": 19.5 }`; fixe un nouveau cours du cuivre, calcule la tendance et diffuse sur le WebSocket public (`201`)                                                                                                                                                       |
+
 | Les routes documentées sont enregistrées dans `src/routers/API.ts`. Toute     |
 | route `/api/test/*` est supprimée et renvoie `404`. Les produits nécessitent  |
 | une catégorie; les catégories se consultent publiquement et leur gestion est  |
 | réservée à l'admin. Les créations et suppressions sont refusées en cas de     |
 | conflit avec des données liées. Les réponses utilisateur n'incluent jamais le |
 | mot de passe.                                                                 |
+
+Le serveur fait aussi varier automatiquement le cours toutes les deux heures :
+le montant évolue dans une direction aléatoire, avec une variation maximale
+de 2 % par mise à jour. Chaque valeur est enregistrée dans l'historique existant
+et diffusée sur le WebSocket public.
 
 Le checkout ne reçoit ni les produits, ni les prix, ni le montant à payer du
 client : il utilise le panier en base. La remise promo est un montant fixe,
