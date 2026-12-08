@@ -92,7 +92,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                         <form onSubmit={(event) => save(event, product)}>
                                             <p>Modifier « {product.name} »</p>
                                             <Field
-                                                label="Prix (CPR)"
+                                                label="Prix (Cu)"
                                                 name="unit_price"
                                                 type="number"
                                                 min="0"

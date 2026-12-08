@@ -1,6 +1,6 @@
-// Le back renvoie "12.5" ou "24" pour les prix de produits : on remet toujours deux décimales.
+// Le back renvoie "12.5" ou "24" : au plus deux décimales, virgule française, unité « Cu ».
 export const formatCopper = (amount: string) =>
-    `${Number(amount).toFixed(2).replace(/\.00$/, "")} CPR`;
+    `${String(Number(Number(amount).toFixed(2))).replace(".", ",")} Cu`;
 
 // En centimes : un nombre à virgule fausserait les totaux.
 export const toCents = (amount: string) => Math.round(Number(amount) * 100);
