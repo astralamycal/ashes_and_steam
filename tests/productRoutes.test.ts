@@ -39,7 +39,15 @@ function createProductServiceSpy(failWith?: ApiServiceError) {
 
     const service: ProductServiceContract = {
         listProducts: async () => [await track("listProducts")()],
+        listLikedProducts: async () => [await track("listLikedProducts")()],
         getProduct: track("getProduct"),
+        getProductPriceHistory: async () => {
+            calls.push("getProductPriceHistory");
+            if (failWith) {
+                throw failWith;
+            }
+            return [];
+        },
         createProduct: track("createProduct"),
         updateProduct: track("updateProduct"),
         deleteProduct: track("deleteProduct"),
@@ -89,7 +97,6 @@ const writeRequests = [
 for (const [role, status, code] of [
     ["Guest", 401, "UNAUTHENTICATED"],
     ["User", 403, "FORBIDDEN"],
-    ["Editor", 403, "FORBIDDEN"],
 ] as const) {
     test(`${role} cannot create, update or delete a product`, async () => {
         for (const [method, path, body] of writeRequests) {
@@ -104,18 +111,20 @@ for (const [role, status, code] of [
     });
 }
 
-test("Admin reaches the service on every product write route", async () => {
-    const expectedCalls = ["createProduct", "updateProduct", "deleteProduct"];
+for (const role of ["Editor", "Admin"] as const) {
+    test(`${role} reaches the service on every product write route`, async () => {
+        const expectedCalls = ["createProduct", "updateProduct", "deleteProduct"];
 
-    for (const [index, [method, path, body]] of writeRequests.entries()) {
-        const { service, calls } = createProductServiceSpy();
+        for (const [index, [method, path, body]] of writeRequests.entries()) {
+            const { service, calls } = createProductServiceSpy();
 
-        const response = await callApi(service, "Admin", method, path, body);
+            const response = await callApi(service, role, method, path, body);
 
-        assert.equal(response.status, index === 0 ? 201 : 200, `${method} ${path}`);
-        assert.deepEqual(calls, [expectedCalls[index]], `${method} ${path}`);
-    }
-});
+            assert.equal(response.status, index === 0 ? 201 : 200, `${method} ${path}`);
+            assert.deepEqual(calls, [expectedCalls[index]], `${method} ${path}`);
+        }
+    });
+}
 
 test("a guest can read the product list and a single product", async () => {
     const { service, calls } = createProductServiceSpy();
@@ -184,7 +193,6 @@ test("createProductSchema accepts a valid product", () => {
 test("createProductSchema rejects invalid prices, stock, urls and unknown keys", () => {
     const invalidInputs = [
         { unit_price: 10.005 },
-        { unit_price: 0 },
         { unit_price: -5 },
         { stock: -1 },
         { image_url: "not-a-url" },

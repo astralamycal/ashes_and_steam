@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import type { CreateProductInput } from "../src/models/product.schema.ts";
+import type { CreateProductInput, UpdateProductInput } from "../src/models/product.schema.ts";
 import { ProductService } from "../src/services/ProductService.ts";
 
 interface TestProduct {
@@ -15,6 +15,13 @@ interface TestProduct {
     like: number;
     vue: number;
     category: { id: number; name: string };
+}
+
+interface PriceHistoryRow {
+    id: number;
+    product_id: number;
+    price: Prisma.Decimal;
+    created_at: Date;
 }
 
 const copperCategory = { id: 1, name: "Copper" };
@@ -58,36 +65,60 @@ function createProductDatabase(
     initialProducts: TestProduct[] = [],
     options: { referencedProductIds?: number[]; failPriceInsert?: boolean } = {},
 ) {
-    let products = new Map(initialProducts.map((item) => [item.id, item]));
-    let prices: { product_id: number; price: number }[] = [];
+    let products = new Map(initialProducts.map((item) => [item.id, { ...item }]));
+    let prices: PriceHistoryRow[] = [];
     let nextId = Math.max(0, ...products.keys()) + 1;
+    let nextPriceId = 1;
 
     const operations = {
         product: {
             findMany: async () => [...products.values()].sort((a, b) => a.id - b.id),
             findUnique: async ({ where }: { where: { id: number } }) =>
                 products.get(where.id) ?? null,
-            create: async ({ data }: { data: CreateProductInput }) => {
-                const input = data as unknown as Omit<TestProduct, "unit_price"> & {
-                    unit_price: number;
-                };
-                if ([...products.values()].some((item) => item.name === input.name)) {
+            create: async ({ data }: { data: CreateProductInput & { base_price: number } }) => {
+                if ([...products.values()].some((item) => item.name === data.name)) {
                     throw knownError("P2002");
                 }
                 const created = product({
-                    ...input,
+                    name: data.name,
+                    description: data.description,
+                    category_id: data.category_id,
+                    unit_price: new Prisma.Decimal(data.unit_price),
+                    stock: data.stock,
+                    image_url: data.image_url,
                     id: nextId++,
-                    unit_price: new Prisma.Decimal(input.unit_price),
                 });
                 products.set(created.id, created);
                 return created;
             },
-            update: async ({ where, data }: { where: { id: number }; data: object }) => {
+            update: async ({
+                where,
+                data,
+            }: {
+                where: { id: number };
+                data: UpdateProductInput | { vue: { increment: number } };
+            }) => {
                 const existing = products.get(where.id);
                 if (!existing) {
                     throw knownError("P2025");
                 }
-                const updated = { ...existing, ...data } as TestProduct;
+                if ("vue" in data && data.vue && "increment" in data.vue) {
+                    const updated = { ...existing, vue: existing.vue + data.vue.increment };
+                    products.set(where.id, updated);
+                    return updated;
+                }
+                const patch = data as UpdateProductInput;
+                const updated: TestProduct = {
+                    ...existing,
+                    ...(patch.name !== undefined ? { name: patch.name } : {}),
+                    ...(patch.description !== undefined ? { description: patch.description } : {}),
+                    ...(patch.category_id !== undefined ? { category_id: patch.category_id } : {}),
+                    ...(patch.stock !== undefined ? { stock: patch.stock } : {}),
+                    ...(patch.image_url !== undefined ? { image_url: patch.image_url } : {}),
+                    ...(patch.unit_price !== undefined
+                        ? { unit_price: new Prisma.Decimal(patch.unit_price) }
+                        : {}),
+                };
                 products.set(where.id, updated);
                 return updated;
             },
@@ -108,8 +139,15 @@ function createProductDatabase(
                 if (options.failPriceInsert) {
                     throw new Error("price history unavailable");
                 }
-                prices.push(data);
+                prices.push({
+                    id: nextPriceId++,
+                    product_id: data.product_id,
+                    price: new Prisma.Decimal(data.price),
+                    created_at: new Date(),
+                });
             },
+            findMany: async ({ where }: { where: { product_id: number } }) =>
+                prices.filter((entry) => entry.product_id === where.product_id),
         },
     };
 
@@ -119,9 +157,10 @@ function createProductDatabase(
             findUnique: async ({ where }: { where: { id: number } }) =>
                 where.id === copperCategory.id ? { id: copperCategory.id } : null,
         },
-        // Mimics a real transaction: any failure restores the state from before the callback.
         $transaction: async <T>(callback: (transaction: typeof operations) => Promise<T>) => {
-            const productsSnapshot = new Map(products);
+            const productsSnapshot = new Map(
+                [...products.entries()].map(([id, item]) => [id, { ...item }]),
+            );
             const pricesSnapshot = [...prices];
             try {
                 return await callback(operations);
@@ -132,7 +171,11 @@ function createProductDatabase(
             }
         },
         storedProducts: () => [...products.values()],
-        priceHistory: () => prices,
+        priceHistory: () =>
+            prices.map((entry) => ({
+                product_id: entry.product_id,
+                price: Number(entry.price),
+            })),
     };
 }
 
@@ -197,20 +240,20 @@ test("updateProduct records a price history entry only when the price changes", 
     const database = createProductDatabase([product({ id: 7 })]);
     const service = new ProductService(database);
 
-    await service.updateProduct(7, { stock: 3 });
+    await service.updateProduct(7, { stock: 3 }, "Admin");
     assert.deepEqual(database.priceHistory(), []);
 
-    await service.updateProduct(7, { unit_price: 12.5 });
+    await service.updateProduct(7, { unit_price: 12.5 }, "Admin");
     assert.deepEqual(database.priceHistory(), [{ product_id: 7, price: 12.5 }]);
 });
 
 test("updateProduct rejects an unknown product or category", async () => {
     const service = new ProductService(createProductDatabase([product({ id: 7 })]));
 
-    await assert.rejects(service.updateProduct(999, { stock: 1 }), {
+    await assert.rejects(service.updateProduct(999, { stock: 1 }, "Admin"), {
         code: "PRODUCT_NOT_FOUND",
     });
-    await assert.rejects(service.updateProduct(7, { category_id: 99 }), {
+    await assert.rejects(service.updateProduct(7, { category_id: 99 }, "Admin"), {
         code: "CATEGORY_NOT_FOUND",
     });
 });
