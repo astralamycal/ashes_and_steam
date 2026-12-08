@@ -86,7 +86,11 @@ export default function RegisterPage() {
                             <meter aria-hidden="true" min={0} max={4} value={strength.score} />
                             <p>Robustesse : {strength.label} · 8 caractères minimum</p>
                         </div>
-                        <Field label="Promo code (optional)" name="promoCode" autoComplete="off" />
+                        <Field
+                            label="Code promo (facultatif)"
+                            name="promoCode"
+                            autoComplete="off"
+                        />
                         <label className="auth-consent">
                             <input
                                 type="checkbox"

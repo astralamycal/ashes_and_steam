@@ -5,30 +5,30 @@ import { formatCopper } from "../money.ts";
 export default function ProfilePage() {
     return (
         <section className="profile">
-            <h1>My profile</h1>
+            <h1>Mon profil</h1>
             <p className="profile-avatar" aria-hidden="true">
                 {profile.username.charAt(0).toUpperCase()}
             </p>
             <dl className="profile-details">
-                <dt>Username</dt>
+                <dt>Nom d'utilisateur</dt>
                 <dd>{profile.username}</dd>
-                <dt>E-mail address</dt>
+                <dt>Adresse e-mail</dt>
                 <dd>{profile.email}</dd>
-                <dt>Role</dt>
+                <dt>Rôle</dt>
                 <dd>{profile.role}</dd>
-                <dt>Copper balance</dt>
+                <dt>Solde en cuivre</dt>
                 <dd className="profile-balance">{formatCopper(profile.wallet.toFixed(2))}</dd>
-                <dt>Two-factor authentication</dt>
+                <dt>Double authentification</dt>
                 <dd className="profile-two-factor">
-                    {profile.twoFactorEnabled ? "Enabled" : "Disabled"}
+                    {profile.twoFactorEnabled ? "Activée" : "Désactivée"}
                 </dd>
             </dl>
             <ul className="profile-actions">
                 <li>
-                    <Link to="/profile/edit">Edit my profile</Link>
+                    <Link to="/profile/edit">Modifier mon profil</Link>
                 </li>
                 <li>
-                    <Link to="/profile/purchases">My purchases</Link>
+                    <Link to="/profile/purchases">Mes achats</Link>
                 </li>
             </ul>
         </section>

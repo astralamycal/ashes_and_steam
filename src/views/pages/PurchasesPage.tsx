@@ -5,11 +5,11 @@ import { orders, type Order } from "../mocks/profile.ts";
 import { formatCopper, orderNumber } from "../money.ts";
 
 const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+    new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
 
 export function PurchaseList({ purchases }: { purchases: Order[] }) {
     if (purchases.length === 0) {
-        return <Message variant="empty">No purchases yet.</Message>;
+        return <Message variant="empty">Aucun achat pour le moment.</Message>;
     }
 
     return (
@@ -21,18 +21,18 @@ export function PurchaseList({ purchases }: { purchases: Order[] }) {
                 return (
                     <li key={order.id}>
                         <Card
-                            title={`Order no. ${number}`}
+                            title={`Commande n° ${number}`}
                             actions={
                                 <Link
                                     to={`/orders/${order.id}/invoice`}
-                                    aria-label={`Invoice, order ${number}`}
+                                    aria-label={`Facture, commande ${number}`}
                                 >
-                                    Invoice
+                                    Facture
                                 </Link>
                             }
                         >
                             <p>
-                                {count} {count === 1 ? "item" : "items"} ·{" "}
+                                {count} {count === 1 ? "article" : "articles"} ·{" "}
                                 <time dateTime={order.date}>{formatDate(order.date)}</time>
                             </p>
                             <p className="purchase-total">{formatCopper(order.totalPrice)}</p>
@@ -47,10 +47,10 @@ export function PurchaseList({ purchases }: { purchases: Order[] }) {
 export default function PurchasesPage() {
     return (
         <section className="purchases">
-            <h1>My purchases</h1>
+            <h1>Mes achats</h1>
             <PurchaseList purchases={orders} />
             <p>
-                <Link to="/profile">Back to my profile</Link>
+                <Link to="/profile">Retour à mon profil</Link>
             </p>
         </section>
     );
