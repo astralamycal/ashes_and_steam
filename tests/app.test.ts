@@ -733,6 +733,14 @@ test("authenticated cart routes return a cart and reject client-supplied prices"
     assert.equal(update.status, 200);
     assert.equal(remove.status, 200);
 
+    const invalidProductId = await fetch(`${baseUrl}/api/cart/items/not-a-number`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ quantity: 2 }),
+    });
+    assert.equal(invalidProductId.status, 400);
+    assert.equal((await invalidProductId.json()).error.code, "VALIDATION_ERROR");
+
     const addWithClientPrice = await fetch(`${baseUrl}/api/cart/items`, {
         method: "POST",
         headers: { "content-type": "application/json", cookie },

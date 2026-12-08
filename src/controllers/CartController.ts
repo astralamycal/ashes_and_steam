@@ -1,5 +1,4 @@
 import type { Request, RequestHandler } from "express";
-import { z } from "zod";
 import type { AddCartItemInput, UpdateCartItemInput } from "../shared/schemas/cart.schema.ts";
 import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import {
@@ -7,8 +6,7 @@ import {
     type CartServiceContract,
 } from "../services/CartService.ts";
 import { ApiError } from "../middlewares/errors.ts";
-
-const productIdSchema = z.coerce.number().int().positive().max(2_147_483_647);
+import { parseIdParam } from "./HelperController.ts";
 
 export interface CartControllerServices {
     cart?: CartServiceContract;
@@ -77,10 +75,6 @@ export class CartController {
     }
 
     private productId(req: Request): number {
-        const result = productIdSchema.safeParse(req.params.productId);
-        if (!result.success) {
-            throw new ApiError(400, "VALIDATION_ERROR", "Product ID must be a positive integer");
-        }
-        return result.data;
+        return parseIdParam(req.params.productId, "Product ID");
     }
 }
