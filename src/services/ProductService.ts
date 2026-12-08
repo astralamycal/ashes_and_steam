@@ -293,5 +293,9 @@ export class ProductService implements ProductServiceContract {
 const productPrismaErrors: PrismaErrorMappings = {
     P2025: { status: 404, code: "PRODUCT_NOT_FOUND", message: "Product does not exist" },
     P2002: { status: 409, code: "PRODUCT_NAME_TAKEN", message: "Product name already exists" },
-    P2003: { status: 409, code: "PRODUCT_IN_USE", message: "Product cannot be deleted while referenced by a transaction" },
+    P2003: {
+        status: 409,
+        code: "PRODUCT_IN_USE",
+        message: "Product cannot be deleted while referenced by a transaction",
+    },
 };

@@ -100,7 +100,11 @@ const app = createApp({
                     };
                 }
                 if (input.email !== account.email || input.password !== "correct-password") {
-                    throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
+                    throw new ApiError(
+                        401,
+                        "INVALID_CREDENTIALS",
+                        "Email or password is incorrect",
+                    );
                 }
                 return account;
             },

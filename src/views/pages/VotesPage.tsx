@@ -9,7 +9,8 @@ import { useApi } from "../useApi.ts";
 type MyVotes = { votes: { decree_id: number; vote: boolean }[] };
 
 // Le serveur garde `open` à vrai après la date de fin : on compare aussi la date.
-export const isOpen = ({ open, expiration }: DecreeDto) => open && new Date(expiration) > new Date();
+export const isOpen = ({ open, expiration }: DecreeDto) =>
+    open && new Date(expiration) > new Date();
 
 function linkLabel(decree: DecreeDto, voted: boolean) {
     if (!isOpen(decree)) return "Résultats";

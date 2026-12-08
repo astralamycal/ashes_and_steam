@@ -1,10 +1,7 @@
 import type { Request, RequestHandler } from "express";
 import type { AddCartItemInput, UpdateCartItemInput } from "../shared/schemas/cart.schema.ts";
 import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import {
-    CartService,
-    type CartServiceContract,
-} from "../services/CartService.ts";
+import { CartService, type CartServiceContract } from "../services/CartService.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { parseIdParam } from "./HelperController.ts";
 

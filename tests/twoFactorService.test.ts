@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
 import { TwoFactorGenerator } from "../src/services/auth/TwoFactorGenerator.ts";
-import { TwoFactorService, TwoFactorCodeUnavailableError } from "../src/services/auth/TwoFactorService.ts";
+import {
+    TwoFactorService,
+    TwoFactorCodeUnavailableError,
+} from "../src/services/auth/TwoFactorService.ts";
 
 const secret = "two-factor-service-test-secret";
 const codeValue = "123456";

@@ -3,10 +3,7 @@ import { paginationQuerySchema } from "../shared/schemas/common.schema.ts";
 import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
 import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { ApiError } from "../middlewares/errors.ts";
-import {
-    MessageService,
-    type MessageServiceContract,
-} from "../services/MessageService.ts";
+import { MessageService, type MessageServiceContract } from "../services/MessageService.ts";
 import { parseQuery } from "./HelperController.ts";
 
 export class MessageController {

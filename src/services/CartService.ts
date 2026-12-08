@@ -154,11 +154,7 @@ export class CartService implements CartServiceContract {
                 });
 
                 if (!existing) {
-                    throw new ApiError(
-                        404,
-                        "CART_ITEM_NOT_FOUND",
-                        "Item is not in the cart",
-                    );
+                    throw new ApiError(404, "CART_ITEM_NOT_FOUND", "Item is not in the cart");
                 }
 
                 this.ensureAvailableQuantity(product, quantity);
@@ -183,11 +179,7 @@ export class CartService implements CartServiceContract {
                 });
 
                 if (!existing) {
-                    throw new ApiError(
-                        404,
-                        "CART_ITEM_NOT_FOUND",
-                        "Item is not in the cart",
-                    );
+                    throw new ApiError(404, "CART_ITEM_NOT_FOUND", "Item is not in the cart");
                 }
 
                 await transaction.cartProducts.delete({ where: { cart_id_product_id: key } });
@@ -233,11 +225,7 @@ export class CartService implements CartServiceContract {
 
     private ensureAvailableQuantity(product: ProductRecord, quantity: number): void {
         if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-            throw new ApiError(
-                400,
-                "INVALID_QUANTITY",
-                "Quantity must be a positive integer",
-            );
+            throw new ApiError(400, "INVALID_QUANTITY", "Quantity must be a positive integer");
         }
         if (quantity > product.stock) {
             throw new ApiError(

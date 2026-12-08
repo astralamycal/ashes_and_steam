@@ -118,8 +118,7 @@ test("registration rejects an unknown promo code before creating the user", asyn
             promoCodeId: 999,
         }),
         (error: unknown) =>
-            error instanceof ApiError &&
-            error.code === "INVALID_REGISTRATION_INPUT",
+            error instanceof ApiError && error.code === "INVALID_REGISTRATION_INPUT",
     );
     assert.equal(userCreated, false);
 });
@@ -183,7 +182,6 @@ test("registration keeps unique-constraint errors as conflicts", async () => {
             email: "robin@example.test",
             password: "correct-horse-battery",
         }),
-        (error: unknown) =>
-            error instanceof ApiError && error.code === "EMAIL_TAKEN",
+        (error: unknown) => error instanceof ApiError && error.code === "EMAIL_TAKEN",
     );
 });

@@ -5,7 +5,11 @@ import type { RegisterInput } from "../../shared/schemas/auth.schema.ts";
 import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
 import { logEvent, type LogService } from "../LogService.ts";
 import { ApiError } from "../../middlewares/errors.ts";
-import { getPrismaErrorFields, isPrismaErrorCode, isPrismaKnownRequestError } from "../../utils/PrismaErrors.ts";
+import {
+    getPrismaErrorFields,
+    isPrismaErrorCode,
+    isPrismaKnownRequestError,
+} from "../../utils/PrismaErrors.ts";
 
 interface RegisterDatabase {
     promoCode: {
@@ -107,7 +111,11 @@ export class RegisterService {
                     throw new ApiError(409, "USERNAME_TAKEN", "The username is already taken.");
                 }
 
-                throw new ApiError(409, "USER_ALREADY_EXISTS", "User with the given credentials already exists.");
+                throw new ApiError(
+                    409,
+                    "USER_ALREADY_EXISTS",
+                    "User with the given credentials already exists.",
+                );
             }
 
             throw error;

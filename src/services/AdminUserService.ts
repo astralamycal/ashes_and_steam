@@ -217,6 +217,14 @@ export class AdminUserService implements AdminUserServiceContract {
 
 const adminUserPrismaErrors: PrismaErrorMappings = {
     P2025: { status: 404, code: "USER_NOT_FOUND", message: "User does not exist" },
-    P2002: { status: 409, code: "USER_ALREADY_EXISTS", message: "Username or email is already in use" },
-    P2003: { status: 409, code: "USER_IN_USE", message: "User cannot be deleted while referenced by other records" },
+    P2002: {
+        status: 409,
+        code: "USER_ALREADY_EXISTS",
+        message: "Username or email is already in use",
+    },
+    P2003: {
+        status: 409,
+        code: "USER_IN_USE",
+        message: "User cannot be deleted while referenced by other records",
+    },
 };

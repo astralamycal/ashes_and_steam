@@ -48,9 +48,7 @@ export default function ShadowTelegraphPage() {
         setError(undefined);
         setPending(true);
         try {
-            receive(
-                await api<MessageDto>("/messages", { method: "POST", body: parsed.data }),
-            );
+            receive(await api<MessageDto>("/messages", { method: "POST", body: parsed.data }));
             setContent("");
         } catch (caught) {
             setError(sendErrorMessage(caught));

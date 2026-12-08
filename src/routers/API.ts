@@ -124,7 +124,10 @@ export class API {
         let defaultTwoFactorService: TwoFactorService | undefined;
         const getDefaultTwoFactorService = (): TwoFactorService => {
             if (!defaultTwoFactorService) {
-                defaultTwoFactorService = new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
+                defaultTwoFactorService = new TwoFactorService(
+                    undefined,
+                    new TwoFactorGenerator(mailer),
+                );
             }
             return defaultTwoFactorService;
         };
@@ -225,7 +228,8 @@ export class API {
                 const { to } = req.body;
                 await mailer.testConnection();
                 const twoFactor =
-                    services.twoFactor ?? new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
+                    services.twoFactor ??
+                    new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
                 await twoFactor.sendTwoFactorCode(to);
                 res.status(200).json({ data: { message: "2FA code sent" } });
             };

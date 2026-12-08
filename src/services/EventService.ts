@@ -81,5 +81,9 @@ export class EventService implements EventServiceContract {
 
 const eventPrismaErrors: PrismaErrorMappings = {
     P2025: { status: 404, code: "EVENT_NOT_FOUND", message: "Event does not exist" },
-    P2003: { status: 409, code: "EVENT_IN_USE", message: "Event cannot be deleted while entries reference it" },
+    P2003: {
+        status: 409,
+        code: "EVENT_IN_USE",
+        message: "Event cannot be deleted while entries reference it",
+    },
 };

@@ -58,14 +58,12 @@ export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?
                             <span className="header-wallet">{formatCopper(me.data.wallet)}</span>
                         )}
                         <Link to="/profile">Mon profil</Link>
-                        <Button
-                            variant="secondary"
-                            onClick={handleLogout}
-                            disabled={logoutState}
-                        >
+                        <Button variant="secondary" onClick={handleLogout} disabled={logoutState}>
                             {logoutState ? "Déconnexion..." : "Déconnexion"}
                         </Button>
-                        {logoutError && <p className="error-message">Erreur lors de la déconnexion.</p>}
+                        {logoutError && (
+                            <p className="error-message">Erreur lors de la déconnexion.</p>
+                        )}
                     </>
                 ) : (
                     <Link to="/login">Connexion</Link>

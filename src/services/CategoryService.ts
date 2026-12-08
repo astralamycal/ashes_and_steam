@@ -78,5 +78,9 @@ export class CategoryService implements CategoryServiceContract {
 const categoryPrismaErrors: PrismaErrorMappings = {
     P2025: { status: 404, code: "CATEGORY_NOT_FOUND", message: "Category does not exist" },
     P2002: { status: 409, code: "CATEGORY_NAME_TAKEN", message: "Category name already exists" },
-    P2003: { status: 409, code: "CATEGORY_IN_USE", message: "Category cannot be deleted while products use it" },
+    P2003: {
+        status: 409,
+        code: "CATEGORY_IN_USE",
+        message: "Category cannot be deleted while products use it",
+    },
 };

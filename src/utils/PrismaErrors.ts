@@ -35,7 +35,5 @@ export function mapPrismaError(error: unknown, mappings: PrismaErrorMappings): u
     }
 
     const mapping = mappings[error.code as PrismaErrorCode];
-    return mapping
-        ? new ApiError(mapping.status, mapping.code, mapping.message)
-        : error;
+    return mapping ? new ApiError(mapping.status, mapping.code, mapping.message) : error;
 }

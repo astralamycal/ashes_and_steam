@@ -44,7 +44,12 @@ export class AuthController {
     register: ValidatedBodyHandler<RegisterInput> = async (req, res, next) => {
         try {
             const register = this.services.register;
-            if (!register) throw new ApiError(500, "INTERNAL_SERVER_ERROR", "Registration service is unavailable");
+            if (!register)
+                throw new ApiError(
+                    500,
+                    "INTERNAL_SERVER_ERROR",
+                    "Registration service is unavailable",
+                );
             const account = await register.saveUserToDb(req.body);
             const twoFactor = await this.startTwoFactorAuthentication(req, account, false);
 
@@ -58,7 +63,8 @@ export class AuthController {
         try {
             const body = req.body;
             const login = this.services.login;
-            if (!login) throw new ApiError(500, "INTERNAL_SERVER_ERROR", "Login service is unavailable");
+            if (!login)
+                throw new ApiError(500, "INTERNAL_SERVER_ERROR", "Login service is unavailable");
             const account = await login.validateUser(
                 {
                     email: body.email,
@@ -104,7 +110,11 @@ export class AuthController {
             if (!valid) {
                 const login = this.services.login;
                 if (!login) {
-                    throw new ApiError(500, "INTERNAL_SERVER_ERROR", "Login service is unavailable");
+                    throw new ApiError(
+                        500,
+                        "INTERNAL_SERVER_ERROR",
+                        "Login service is unavailable",
+                    );
                 }
                 await login.recordRejectedTwoFactorCode(pending.userId);
                 const attemptsExhausted = this.isTwoFactorVerificationLocked(pending.email);

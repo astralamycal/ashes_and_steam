@@ -140,7 +140,13 @@ export class LogService implements LogServiceContract {
                 this.db.log.count(),
             ]);
         } catch (error) {
-            throw new ApiError(500, "DATABASE_ERROR", "Failed to fetch log entries", undefined, error);
+            throw new ApiError(
+                500,
+                "DATABASE_ERROR",
+                "Failed to fetch log entries",
+                undefined,
+                error,
+            );
         }
 
         return {

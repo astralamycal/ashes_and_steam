@@ -152,6 +152,10 @@ export class EntryService implements EntryServiceContract {
 }
 
 const entryPrismaErrors: PrismaErrorMappings = {
-    P2002: { status: 409, code: "SHIFT_ALREADY_REGISTERED", message: "An entry already exists for this date and shift" },
+    P2002: {
+        status: 409,
+        code: "SHIFT_ALREADY_REGISTERED",
+        message: "An entry already exists for this date and shift",
+    },
     P2025: { status: 404, code: "ENTRY_NOT_FOUND", message: "Entry does not exist" },
 };
