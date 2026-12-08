@@ -228,18 +228,18 @@ export class API {
 
         router.get("/events", events.list);
         router.post(
-            "/events",
+            "/admin/events",
             requireRole("Admin"),
             validateBody(createEventSchema),
             events.create,
         );
         router.patch(
-            "/events/:eventId",
+            "/admin/events/:eventId",
             requireRole("Admin"),
             validateBody(updateEventSchema),
             events.update,
         );
-        router.delete("/events/:eventId", requireRole("Admin"), events.delete);
+        router.delete("/admin/events/:eventId", requireRole("Admin"), events.delete);
         router.get("/entries", requireAuthenticated, entries.list);
         router.post(
             "/entries",
