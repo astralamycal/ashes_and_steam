@@ -9,11 +9,11 @@ import {
     loadLogs,
     mergeLogs,
     SurvivorLogList,
-    type SurvivorLog,
 } from "../src/views/pages/SurvivorsPage.tsx";
 import SurvivorsPage from "../src/views/pages/SurvivorsPage.tsx";
+import type { PublicLogDto } from "../src/shared/dto/index.ts";
 
-const entries: SurvivorLog[] = [
+const entries: PublicLogDto[] = [
     { id: 4, type: "INFO", message: "Product purchased", createdAt: "2026-12-07T11:00:00.000Z" },
     { id: 3, type: "ERROR", message: "Power relay failed", createdAt: "2026-12-07T10:00:00.000Z" },
     {

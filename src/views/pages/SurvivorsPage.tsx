@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
-import type { LogDto } from "../../shared/dto/index.ts";
+import type { PublicLogDto } from "../../shared/dto/index.ts";
 
 const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
@@ -13,12 +13,10 @@ const categoryLabels: Record<LogCategory, string> = {
     Votes: "Votes",
 };
 
-export type SurvivorLog = Omit<LogDto, "userId">;
-
 export type LogCategory = (typeof categories)[number];
 
 type LogResponse = {
-    logs: SurvivorLog[];
+    logs: PublicLogDto[];
     total: number;
     count: number;
 };
@@ -27,12 +25,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
 }
 
-export function parseLog(value: unknown): SurvivorLog | null {
+export function parseLog(value: unknown): PublicLogDto | null {
     if (
         !isRecord(value) ||
         typeof value.id !== "number" ||
         !Number.isSafeInteger(value.id) ||
-        !logTypes.includes(value.type as SurvivorLog["type"]) ||
+        !logTypes.includes(value.type as PublicLogDto["type"]) ||
         typeof value.message !== "string"
     ) {
         return null;
@@ -45,13 +43,13 @@ export function parseLog(value: unknown): SurvivorLog | null {
 
     return {
         id: value.id,
-        type: value.type as SurvivorLog["type"],
+        type: value.type as PublicLogDto["type"],
         message: value.message,
         createdAt: new Date(timestamp).toISOString(),
     };
 }
 
-export function mergeLogs(current: SurvivorLog[], incoming: SurvivorLog[]): SurvivorLog[] {
+export function mergeLogs(current: PublicLogDto[], incoming: PublicLogDto[]): PublicLogDto[] {
     const byId = new Map(current.map((log) => [log.id, log]));
     for (const log of incoming) {
         byId.set(log.id, log);
@@ -63,7 +61,7 @@ export function mergeLogs(current: SurvivorLog[], incoming: SurvivorLog[]): Surv
     );
 }
 
-function matchesCategory(log: SurvivorLog, category: LogCategory): boolean {
+function matchesCategory(log: PublicLogDto, category: LogCategory): boolean {
     if (category === "All") {
         return true;
     }
@@ -79,10 +77,10 @@ function matchesCategory(log: SurvivorLog, category: LogCategory): boolean {
 }
 
 export function filterLogs(
-    logs: SurvivorLog[],
+    logs: PublicLogDto[],
     query: string,
     category: LogCategory,
-): SurvivorLog[] {
+): PublicLogDto[] {
     const normalizedQuery = query.trim().toLowerCase();
 
     return logs.filter(
@@ -106,7 +104,7 @@ export async function loadLogs(offset: number): Promise<LogResponse> {
     }
 
     return {
-        logs: response.logs.map(parseLog).filter((log): log is SurvivorLog => log !== null),
+        logs: response.logs.map(parseLog).filter((log): log is PublicLogDto => log !== null),
         total: response.total,
         count: response.logs.length,
     };
@@ -129,7 +127,7 @@ export function SurvivorLogList({
     isLoadingMore,
     onLoadMore,
 }: {
-    logs: SurvivorLog[];
+    logs: PublicLogDto[];
     announcement: string;
     hasMore: boolean;
     isLoadingMore: boolean;
@@ -168,7 +166,7 @@ export function SurvivorLogList({
 }
 
 export default function SurvivorsPage() {
-    const [logs, setLogs] = useState<SurvivorLog[]>([]);
+    const [logs, setLogs] = useState<PublicLogDto[]>([]);
     const [offset, setOffset] = useState(0);
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState("");

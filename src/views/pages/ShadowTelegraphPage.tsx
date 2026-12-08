@@ -7,15 +7,9 @@ import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import { useApi } from "../useApi.ts";
 import { useSocket } from "../useSocket.ts";
+import type { MessageDto } from "../../shared/dto/index.ts";
 
-type TelegraphMessage = {
-    id: number;
-    content: string;
-    created_at: string;
-    sender: { id: number; username: string };
-};
-
-type History = { messages: TelegraphMessage[]; total: number };
+type History = { messages: MessageDto[]; total: number };
 
 const time = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
@@ -33,15 +27,15 @@ function sendErrorMessage(error: unknown) {
 export default function ShadowTelegraphPage() {
     const history = useApi<History>("/messages");
     const me = useApi<{ user: { id: number } }>("/auth/me");
-    const [live, setLive] = useState<TelegraphMessage[]>([]);
+    const [live, setLive] = useState<MessageDto[]>([]);
     const [content, setContent] = useState("");
     const [error, setError] = useState<string>();
     const [pending, setPending] = useState(false);
 
-    function receive(message: TelegraphMessage) {
+    function receive(message: MessageDto) {
         setLive((current) => [...current, message]);
     }
-    useSocket<TelegraphMessage>("message", receive);
+    useSocket<MessageDto>("message", receive);
 
     async function send(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -55,7 +49,7 @@ export default function ShadowTelegraphPage() {
         setPending(true);
         try {
             receive(
-                await api<TelegraphMessage>("/messages", { method: "POST", body: parsed.data }),
+                await api<MessageDto>("/messages", { method: "POST", body: parsed.data }),
             );
             setContent("");
         } catch (caught) {
@@ -76,7 +70,7 @@ export default function ShadowTelegraphPage() {
                 {({ messages }) => {
                     // L'API renvoie les plus récents d'abord ; un message peut arriver deux fois
                     // (réponse à l'envoi puis diffusion), on ne le garde qu'une fois.
-                    const all = new Map<number, TelegraphMessage>();
+                    const all = new Map<number, MessageDto>();
                     for (const message of [...messages].reverse().concat(live)) {
                         all.set(message.id, message);
                     }
@@ -94,7 +88,7 @@ export default function ShadowTelegraphPage() {
                                             {message.sender.id === me.data?.user.id
                                                 ? "vous"
                                                 : message.sender.username}{" "}
-                                            · {time.format(new Date(message.created_at))}
+                                            · {time.format(new Date(message.createdAt))}
                                         </small>
                                     </li>
                                 ))}
