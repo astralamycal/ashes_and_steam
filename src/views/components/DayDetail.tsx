@@ -1,0 +1,111 @@
+import { Link } from "react-router";
+import { eventTypes, type CalendarEvent } from "../adminApi.ts";
+import {
+    countLabel,
+    dayKey,
+    loadLabels,
+    loadLevel,
+    longDay,
+    shifts,
+    type Shift,
+    type ShiftNote,
+} from "../calendar.ts";
+import Button from "./Button.tsx";
+import Card from "./Card.tsx";
+import Message from "./Message.tsx";
+
+const time = (iso: string) =>
+    new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+type DayDetailProps = {
+    day: Date;
+    events: CalendarEvent[];
+    connected: boolean;
+    // Notes du compte pour ce jour ; `undefined` tant qu'elles se chargent.
+    notes?: ShiftNote[];
+    onDelete: (note: ShiftNote) => void;
+};
+
+function ShiftCard({
+    day,
+    shift,
+    note,
+    onDelete,
+}: {
+    day: Date;
+    shift: Shift;
+    note?: ShiftNote;
+    onDelete: (note: ShiftNote) => void;
+}) {
+    return (
+        <Card
+            title={shifts[shift]}
+            actions={
+                note ? (
+                    <>
+                        <Link to={`/rotation-calendar/note/${note.id}`}>Modifier</Link>
+                        <Button variant="secondary" onClick={() => onDelete(note)}>
+                            Supprimer
+                        </Button>
+                    </>
+                ) : (
+                    <Link to={`/rotation-calendar/note?date=${dayKey(day)}&shift=${shift}`}>
+                        Ajouter une note
+                    </Link>
+                )
+            }
+        >
+            <p>{note ? note.notes : "Aucune note pour ce quart."}</p>
+        </Card>
+    );
+}
+
+export default function DayDetail({ day, events, connected, notes, onDelete }: DayDetailProps) {
+    return (
+        <section aria-labelledby="day-title">
+            <h2 id="day-title">{longDay(day)}</h2>
+            <p>
+                {loadLabels[loadLevel(events.length)]} · {countLabel(events.length)}
+            </p>
+
+            <h3>Événements</h3>
+            {events.length === 0 ? (
+                <Message variant="empty">Aucun événement ce jour-là.</Message>
+            ) : (
+                <ul>
+                    {events.map((event) => (
+                        <li key={event.id}>
+                            <Card title={event.title}>
+                                <p>
+                                    <time dateTime={event.date}>{time(event.date)}</time> ·{" "}
+                                    {eventTypes[event.type]}
+                                </p>
+                            </Card>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <h3>Notes de quart</h3>
+            {!connected ? (
+                <p>
+                    <Link to="/login">Se connecter pour voir vos notes de quart</Link>
+                </p>
+            ) : (
+                notes && (
+                    <>
+                        {(Object.keys(shifts) as Shift[]).map((shift) => (
+                            <ShiftCard
+                                key={shift}
+                                day={day}
+                                shift={shift}
+                                note={notes.find((note) => note.shift === shift)}
+                                onDelete={onDelete}
+                            />
+                        ))}
+                    </>
+                )
+            )}
+        </section>
+    );
+}

@@ -26,6 +26,7 @@ import PurchasesPage from "./pages/PurchasesPage";
 import RegisterPage from "./pages/RegisterPage";
 import RotationCalendarPage from "./pages/RotationCalendarPage";
 import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
+import ShiftNotePage from "./pages/ShiftNotePage";
 import StorefrontPage from "./pages/StorefrontPage";
 import SurvivorsPage from "./pages/SurvivorsPage";
 import TwoFactorPage from "./pages/TwoFactorPage";
@@ -75,6 +76,16 @@ const router = createBrowserRouter([
                         path: "rotation-calendar",
                         handle: { title: "Calendrier de rotation" },
                         element: <RotationCalendarPage />,
+                    },
+                    {
+                        path: "rotation-calendar/note",
+                        handle: { title: "Note de quart" },
+                        element: <ShiftNotePage />,
+                    },
+                    {
+                        path: "rotation-calendar/note/:entryId",
+                        handle: { title: "Modifier la note de quart" },
+                        element: <ShiftNotePage />,
                     },
                     {
                         path: "shadow-telegraph",
