@@ -16,12 +16,11 @@ const statuses = { PENDING: "En attente", PAID: "Payée", FAILED: "Échouée", C
 
 type OrderConfirmedProps = {
     order: Purchase;
-    // Absents tant que l'API ne renvoie pas le solde ni l'e-mail.
+    // Absent tant que l'API ne renvoie pas le solde.
     wallet?: string;
-    email?: string;
 };
 
-export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
+export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
     const title = useRef<HTMLHeadingElement>(null);
@@ -35,7 +34,7 @@ export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
                 Commande n° {number} acceptée
             </h1>
             <CheckoutSteps current={4} />
-            <p>Merci.{email && ` Un e-mail de confirmation est envoyé à ${email}.`}</p>
+            <p>Merci.</p>
 
             <h2>Récapitulatif</h2>
             <dl>
@@ -104,5 +103,5 @@ export default function OrderConfirmedPage() {
         );
     }
 
-    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} email={me.data?.email} />;
+    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} />;
 }

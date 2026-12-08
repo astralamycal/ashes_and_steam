@@ -93,14 +93,13 @@ test("the confirmation shows the order and links to its invoice", () => {
     assert.match(html, /Commande n° 0013 acceptée/);
     assert.match(html, /href="\/orders\/13\/invoice"/);
     assert.match(html, /Gas mask · 2 × 46 Cu = 92 Cu/);
-    assert.doesNotMatch(html, /Solde actuel/);
+    assert.doesNotMatch(html, /Solde actuel|e-mail/);
 });
 
-test("the confirmation adds the balance and e-mail when the API sends them", () => {
+test("the confirmation adds the balance when the API sends them", () => {
     const html = inRouter(
-        createElement(OrderConfirmed, { order, wallet: "36.00", email: "robin@example.test" }),
+        createElement(OrderConfirmed, { order, wallet: "36.00" }),
     );
 
     assert.match(html, /Solde actuel<\/dt><dd>36 Cu/);
-    assert.match(html, /robin@example\.test/);
 });
