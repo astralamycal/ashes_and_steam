@@ -58,7 +58,7 @@ test("the sidebar links follow each user's role", () => {
     assert.ok(admin.has("/shadow-telegraph"));
     assert.ok(admin.has("/admin"));
     assert.ok(admin.has("/admin/users"));
-    assert.ok(admin.has("/admin/logs"));
+    assert.ok(!admin.has("/admin/logs"));
     assert.ok(!admin.has("/editor"));
 });
 
