@@ -29,9 +29,7 @@ export default function AdminUsersPage() {
     return (
         <section>
             <h1>Utilisateurs et rôles</h1>
-            <p>
-                Attribuer les rôles Utilisateur, Éditeur et Admin, ou supprimer un compte.
-            </p>
+            <p>Attribuer les rôles Utilisateur, Éditeur et Admin, ou supprimer un compte.</p>
             <label>
                 Filtrer par rôle{" "}
                 <select
@@ -109,7 +107,10 @@ export default function AdminUsersPage() {
                     </>
                 )}
             </Loaded>
-            <p>Chaque changement de rôle et chaque suppression de compte est inscrit dans le journal.</p>
+            <p>
+                Chaque changement de rôle et chaque suppression de compte est inscrit dans le
+                journal.
+            </p>
             <ConfirmDelete
                 message={`Supprimer le compte de ${toDelete?.username} ? Cette action est définitive.`}
                 target={toDelete?.username ?? null}

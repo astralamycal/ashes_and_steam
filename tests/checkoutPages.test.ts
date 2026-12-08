@@ -97,9 +97,7 @@ test("the confirmation shows the order and links to its invoice", () => {
 });
 
 test("the confirmation adds the balance when the API sends them", () => {
-    const html = inRouter(
-        createElement(OrderConfirmed, { order, wallet: "36.00" }),
-    );
+    const html = inRouter(createElement(OrderConfirmed, { order, wallet: "36.00" }));
 
     assert.match(html, /Solde actuel<\/dt><dd>36 Cu/);
 });
