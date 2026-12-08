@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { contactSchema } from "../../models/contact.schema.ts";
+import { contactSchema } from "../../shared/schemas/contact.schema.ts";
 import { ApiClientError, api } from "../api.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
