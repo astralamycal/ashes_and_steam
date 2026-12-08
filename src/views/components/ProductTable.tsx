@@ -80,7 +80,6 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                             <th scope="col">Catégorie</th>
                             <th scope="col">Prix</th>
                             <th scope="col">Stock</th>
-                            <th scope="col">Vues</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -88,7 +87,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                         {shown.map((product) =>
                             editing === product.id ? (
                                 <tr key={product.id}>
-                                    <td colSpan={6}>
+                                    <td colSpan={5}>
                                         <form onSubmit={(event) => save(event, product)}>
                                             <p>Modifier « {product.name} »</p>
                                             <Field
@@ -128,7 +127,6 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                         {product.stock}
                                         {product.stock < LOW_STOCK && <strong> (stock bas)</strong>}
                                     </td>
-                                    <td>{product.vue}</td>
                                     <td>
                                         <Button
                                             variant="secondary"

@@ -238,7 +238,7 @@ export function toValidatedPromoCodeDto(
 }
 
 export function toCopperValueDto(
-    value: Awaited<ReturnType<CopperValueServiceContract["listValues"]>>[number],
+    value: Awaited<ReturnType<CopperValueServiceContract["listValues"]>>["values"][number],
 ): CopperValueDto {
     return {
         id: value.id,

@@ -80,7 +80,7 @@ function createAdminSpies() {
                 discountAmount: "0.00",
                 status: "PAID",
                 date: new Date("2026-01-01T00:00:00Z"),
-                user: { id: 1, username: "user", email: "user@example.test" },
+                user: { id: 1, username: "user", email: "user@example.test", role: "User" },
                 products: [],
             };
         },
