@@ -24,8 +24,11 @@ interface CopperValueDatabase {
         findMany(args: {
             where?: { date: { gte: Date } };
             orderBy: { date: "desc" };
+            skip: number;
+            take: number;
             select: typeof copperValueSelect;
         }): Promise<CopperValueRecord[]>;
+        count(args: { where?: { date: { gte: Date } } }): Promise<number>;
         findFirst(args: {
             orderBy: { date: "desc" };
             select: typeof copperValueSelect;
@@ -45,31 +48,50 @@ export interface CopperValue {
 }
 
 export interface CopperValueServiceContract {
-    listValues(options?: { days?: number }): Promise<CopperValue[]>;
+    listValues(options?: CopperValueListOptions): Promise<CopperValuePage>;
     latestValue(): Promise<CopperValue>;
     createValue(input: CreateCopperValueInput): Promise<CopperValue>;
+}
+
+export interface CopperValueListOptions {
+    days?: number;
+    limit?: number;
+    offset?: number;
+}
+
+export interface CopperValuePage {
+    values: CopperValue[];
+    total: number;
+    limit: number;
+    offset: number;
 }
 
 export class CopperValueService implements CopperValueServiceContract {
     constructor(private readonly db: CopperValueDatabase = getPrismaClient()) {}
 
-    async listValues(options: { days?: number } = {}): Promise<CopperValue[]> {
-        const filter =
+    async listValues(options: CopperValueListOptions = {}): Promise<CopperValuePage> {
+        const limit = options.limit ?? 50;
+        const offset = options.offset ?? 0;
+        const where =
             options.days === undefined
-                ? {}
-                : {
-                      where: {
-                          date: {
-                              gte: new Date(Date.now() - options.days * 24 * 60 * 60 * 1000),
-                          },
-                      },
-                  };
-        const values = await this.db.copperValue.findMany({
-            ...filter,
-            orderBy: { date: "desc" },
-            select: copperValueSelect,
-        });
-        return values.map((value) => this.toView(value));
+                ? undefined
+                : { date: { gte: new Date(Date.now() - options.days * 24 * 60 * 60 * 1000) } };
+        const [values, total] = await Promise.all([
+            this.db.copperValue.findMany({
+                ...(where ? { where } : {}),
+                orderBy: { date: "desc" },
+                skip: offset,
+                take: limit,
+                select: copperValueSelect,
+            }),
+            this.db.copperValue.count(where ? { where } : {}),
+        ]);
+        return {
+            values: values.map((value) => this.toView(value)),
+            total,
+            limit,
+            offset,
+        };
     }
 
     async latestValue(): Promise<CopperValue> {

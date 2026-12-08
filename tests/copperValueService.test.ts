@@ -4,12 +4,17 @@ import { Prisma } from "../generated/prisma/client.ts";
 import { CopperValueService } from "../src/services/CopperValueService.ts";
 
 test("listValues limits the query to the requested number of days", async () => {
-    let query: { where?: { date: { gte: Date } } } | undefined;
+    let query: { where?: { date: { gte: Date } }; skip: number; take: number } | undefined;
+    let countWhere: { date: { gte: Date } } | undefined;
     const service = new CopperValueService({
         copperValue: {
             findMany: async (args) => {
                 query = args;
                 return [];
+            },
+            count: async (args) => {
+                countWhere = args.where;
+                return 42;
             },
             findFirst: async () => null,
             create: async () => {
@@ -19,12 +24,16 @@ test("listValues limits the query to the requested number of days", async () => 
     });
 
     const before = Date.now();
-    await service.listValues({ days: 30 });
+    const page = await service.listValues({ days: 30, limit: 10, offset: 20 });
 
     assert.ok(query?.where?.date.gte);
     const cutoff = query.where.date.gte.getTime();
     const expectedCutoff = before - 30 * 24 * 60 * 60 * 1000;
     assert.ok(Math.abs(cutoff - expectedCutoff) < 100);
+    assert.equal(query.skip, 20);
+    assert.equal(query.take, 10);
+    assert.deepEqual(countWhere, query.where);
+    assert.deepEqual(page, { values: [], total: 42, limit: 10, offset: 20 });
 });
 
 test("createValue calculates positive and negative trends from the latest rate", async () => {
@@ -34,6 +43,7 @@ test("createValue calculates positive and negative trends from the latest rate",
     const service = new CopperValueService({
         copperValue: {
             findMany: async () => [],
+            count: async () => 0,
             findFirst: async () =>
                 latestValue === null
                     ? null

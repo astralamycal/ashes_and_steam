@@ -19,7 +19,11 @@ export class CopperValueController {
     list: RequestHandler = async (req, res, next) => {
         try {
             const query = parseQuery(copperValueQuerySchema, req.query);
-            res.status(200).json({ data: await this.getService().listValues(query) });
+            const page = await this.getService().listValues(query);
+            res.status(200).json({
+                data: page.values,
+                pagination: { total: page.total, limit: page.limit, offset: page.offset },
+            });
         } catch (error) {
             next(mapServiceError(error));
         }

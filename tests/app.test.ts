@@ -32,6 +32,7 @@ let registeredInput: UserInput | undefined;
 let registeredAccount: typeof account | undefined;
 let nextRegisteredId = 4;
 let createdMessageSenderId: number | undefined;
+let requestedCopperList: { days?: number; limit: number; offset: number } | undefined;
 let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
@@ -184,7 +185,14 @@ const app = createApp({
             }),
         },
         copperValues: {
-            listValues: async () => [],
+            listValues: async (options) => {
+                requestedCopperList = {
+                    days: options?.days,
+                    limit: options?.limit ?? 50,
+                    offset: options?.offset ?? 0,
+                };
+                return { values: [], total: 3, limit: requestedCopperList.limit, offset: requestedCopperList.offset };
+            },
             latestValue: async () => ({
                 id: 1,
                 value: "18.50",
@@ -962,6 +970,18 @@ test("copper values can be created by Editors and Admins", async () => {
         body: JSON.stringify({ value: 19 }),
     });
     assert.equal(adminRes.status, 201);
+});
+
+test("copper value history supports days and pagination", async () => {
+    const response = await fetch(
+        `${baseUrl}/api/copper-values?days=30&limit=10&offset=20`,
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+        data: [],
+        pagination: { total: 3, limit: 10, offset: 20 },
+    });
+    assert.deepEqual(requestedCopperList, { days: 30, limit: 10, offset: 20 });
 });
 
 test("air monitor is public and manual alert is restricted to Admins", async () => {
