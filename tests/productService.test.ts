@@ -59,7 +59,8 @@ test("liked product queries are scoped to the requesting user", async () => {
 });
 
 test("product price history is returned chronologically with fixed-precision prices", async () => {
-    const createdAt = new Date("2026-01-01T00:00:00Z");
+    const olderDate = new Date("2026-01-01T00:00:00Z");
+    const newerDate = new Date("2026-01-02T00:00:00Z");
     let historyQuery: unknown;
     const product = {
         id: 1,
@@ -89,14 +90,18 @@ test("product price history is returned chronologically with fixed-precision pri
             create: rejectIfCalled,
             findMany: async (args) => {
                 historyQuery = args;
-                return [{ id: 1, price: new Prisma.Decimal("2.50"), created_at: createdAt }];
+                return [
+                    { id: 2, price: new Prisma.Decimal("3.00"), created_at: newerDate },
+                    { id: 1, price: new Prisma.Decimal("2.50"), created_at: olderDate },
+                ];
             },
         },
         $transaction: rejectIfCalled,
     });
 
     assert.deepEqual(await service.getProductPriceHistory(1), [
-        { id: 1, price: "2.50", createdAt },
+        { id: 1, price: "2.50", createdAt: olderDate },
+        { id: 2, price: "3.00", createdAt: newerDate },
     ]);
     assert.deepEqual(historyQuery, {
         where: { product_id: 1 },

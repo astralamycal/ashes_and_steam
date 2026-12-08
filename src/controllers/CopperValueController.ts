@@ -1,10 +1,13 @@
 import type { RequestHandler } from "express";
-import type { CreateCopperValueInput } from "../models/copperValue.schema.ts";
+import {
+    copperValueQuerySchema,
+    type CreateCopperValueInput,
+} from "../models/copperValue.schema.ts";
 import {
     CopperValueService,
     type CopperValueServiceContract,
 } from "../services/CopperValueService.ts";
-import { mapServiceError } from "./HelperController.ts";
+import { mapServiceError, parseQuery } from "./HelperController.ts";
 
 export class CopperValueController {
     private service?: CopperValueServiceContract;
@@ -13,9 +16,10 @@ export class CopperValueController {
         this.service = service;
     }
 
-    list: RequestHandler = async (_req, res, next) => {
+    list: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listValues() });
+            const query = parseQuery(copperValueQuerySchema, req.query);
+            res.status(200).json({ data: await this.getService().listValues(query) });
         } catch (error) {
             next(mapServiceError(error));
         }

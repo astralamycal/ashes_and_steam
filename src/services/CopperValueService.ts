@@ -22,6 +22,7 @@ type CopperValueRecord = Prisma.CopperValueGetPayload<{ select: typeof copperVal
 interface CopperValueDatabase {
     copperValue: {
         findMany(args: {
+            where?: { date: { gte: Date } };
             orderBy: { date: "desc" };
             select: typeof copperValueSelect;
         }): Promise<CopperValueRecord[]>;
@@ -44,7 +45,7 @@ export interface CopperValue {
 }
 
 export interface CopperValueServiceContract {
-    listValues(): Promise<CopperValue[]>;
+    listValues(options?: { days?: number }): Promise<CopperValue[]>;
     latestValue(): Promise<CopperValue>;
     createValue(input: CreateCopperValueInput): Promise<CopperValue>;
 }
@@ -52,8 +53,19 @@ export interface CopperValueServiceContract {
 export class CopperValueService implements CopperValueServiceContract {
     constructor(private readonly db: CopperValueDatabase = getPrismaClient()) {}
 
-    async listValues(): Promise<CopperValue[]> {
+    async listValues(options: { days?: number } = {}): Promise<CopperValue[]> {
+        const filter =
+            options.days === undefined
+                ? {}
+                : {
+                      where: {
+                          date: {
+                              gte: new Date(Date.now() - options.days * 24 * 60 * 60 * 1000),
+                          },
+                      },
+                  };
         const values = await this.db.copperValue.findMany({
+            ...filter,
             orderBy: { date: "desc" },
             select: copperValueSelect,
         });

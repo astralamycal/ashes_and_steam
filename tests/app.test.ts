@@ -923,7 +923,7 @@ test("malformed JSON returns a JSON 400", async () => {
     assert.equal(body.error.code, "BAD_REQUEST");
 });
 
-test("copper values can be created by Admins only", async () => {
+test("copper values can be created by Editors and Admins", async () => {
     const userCookie = await loginWithTwoFactor(account.email);
     const editorCookie = await loginWithTwoFactor("editor@example.test");
     const adminCookie = await loginWithTwoFactor("admin@example.test");
@@ -954,7 +954,7 @@ test("copper values can be created by Admins only", async () => {
         headers: { "content-type": "application/json", cookie: editorCookie },
         body: JSON.stringify({ value: 20.5 }),
     });
-    assert.equal(editorRes.status, 403);
+    assert.equal(editorRes.status, 201);
 
     const adminRes = await fetch(`${baseUrl}/api/copper-values`, {
         method: "POST",

@@ -3,6 +3,30 @@ import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
 import { CopperValueService } from "../src/services/CopperValueService.ts";
 
+test("listValues limits the query to the requested number of days", async () => {
+    let query: { where?: { date: { gte: Date } } } | undefined;
+    const service = new CopperValueService({
+        copperValue: {
+            findMany: async (args) => {
+                query = args;
+                return [];
+            },
+            findFirst: async () => null,
+            create: async () => {
+                throw new Error("Not used in this test");
+            },
+        },
+    });
+
+    const before = Date.now();
+    await service.listValues({ days: 30 });
+
+    assert.ok(query?.where?.date.gte);
+    const cutoff = query.where.date.gte.getTime();
+    const expectedCutoff = before - 30 * 24 * 60 * 60 * 1000;
+    assert.ok(Math.abs(cutoff - expectedCutoff) < 100);
+});
+
 test("createValue calculates positive and negative trends from the latest rate", async () => {
     let latestValue: Prisma.Decimal | null = new Prisma.Decimal("18.50");
     let createdData: { value: string; trend: string } | undefined;
