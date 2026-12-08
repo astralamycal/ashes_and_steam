@@ -1,10 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
 
-// Formule validée le 07/12 : docs/variation-prix.md.
-// P = borner(B × (1 + D) × Fstock × Fcuivre, 0,50 × B, 2 × B), arrondi au centime.
-// Le +10 % de l'Alerte Rouge est appliqué à la lecture par AlertPriceService, pas ici.
-
 const Decimal = Prisma.Decimal;
 type DecimalInput = Prisma.Decimal | string | number;
 
@@ -53,7 +49,6 @@ function clamp(value: Prisma.Decimal, min: DecimalInput, max: DecimalInput): Pri
     return Decimal.max(min, Decimal.min(max, value));
 }
 
-// ln(1 + n) : les premiers signaux comptent beaucoup, puis de moins en moins.
 function weighted(weight: number, count: number): Prisma.Decimal {
     return new Decimal(1).plus(Math.max(0, count)).ln().times(weight);
 }
@@ -65,14 +60,12 @@ export function computePrice(input: PriceInputs): Prisma.Decimal {
         .plus(weighted(LIKE_WEIGHT, input.likes))
         .plus(weighted(PURCHASE_WEIGHT, input.recentPurchases));
 
-    // 10 unités ou plus : aucun effet ; dernier exemplaire : +20 %.
     const shortage = Decimal.max(
         0,
         new Decimal(LOW_STOCK_THRESHOLD).minus(input.stock).div(LOW_STOCK_THRESHOLD),
     );
     const stockFactor = shortage.times(LOW_STOCK_MAX_BOOST).plus(1);
 
-    // Cuivre plus cher que d'habitude : il en faut moins, le prix en cuivre baisse.
     const copper = new Decimal(input.copper);
     const reference = new Decimal(input.copperReference);
     const copperFactor = reference.isZero()
@@ -90,7 +83,6 @@ export function computePrice(input: PriceInputs): Prisma.Decimal {
     return bounded.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 }
 
-// Cours actuel et moyenne des 30 derniers jours. Sans cours en base, le cuivre n'a aucun effet.
 export async function getCopperInputs(
     db: PricingDatabase,
     now: Date = new Date(),
@@ -110,9 +102,6 @@ export async function getCopperInputs(
     return { copper: latest.value, copperReference: average._avg.value ?? latest.value };
 }
 
-// Recalcule le prix d'un produit à partir de son état actuel.
-// À appeler dans la même $transaction que l'action (vue, like, achat, stock, cuivre).
-// N'écrit une ligne d'historique que si le prix change.
 export async function refreshProductPrice(
     db: PricingDatabase,
     productId: number,
@@ -163,7 +152,6 @@ export async function refreshProductPrice(
     return { productId, name: product.name, price: price.toFixed(2) };
 }
 
-// Nouveau cours du cuivre : tous les produits sont recalculés, le cours n'est lu qu'une fois.
 export async function refreshAllPrices(
     db: PricingDatabase,
     now: Date = new Date(),
@@ -179,8 +167,6 @@ export async function refreshAllPrices(
     return changes;
 }
 
-// À appeler APRÈS la transaction : le +10 % d'une Alerte Rouge en cours repart du nouveau prix.
-// Dans la transaction, un rollback laisserait l'alerte calculée sur un prix absent de la base.
 export function applyPriceChanges(
     changes: (PriceChange | null)[],
     alertPrices: Pick<AlertPriceService, "updateProductPrice"> = alertPriceService,

@@ -10,7 +10,6 @@ import {
     type PricingDatabase,
 } from "../src/services/pricing.ts";
 
-// Produit de référence : aucun signal, stock suffisant, cuivre à son cours habituel.
 const quiet: PriceInputs = {
     basePrice: "20.00",
     views: 0,
@@ -88,15 +87,12 @@ test("stock: no effect from 10 units, +20 % on the last one", () => {
 
 test("copper: no effect at the reference, opposite direction, effect kept within ±20 %", () => {
     assert.equal(price({ copper: "18.70" }), "20.00");
-    // Cuivre +10 % → prix −5 %.
     assert.equal(price({ copper: "20.57" }), "19.00");
     assert.equal(price({ copper: "1000" }), "16.00");
     assert.equal(price({ copper: "0" }), "24.00");
-    // Pas de référence : pas de division par zéro, pas d'effet.
     assert.equal(price({ copper: "18.70", copperReference: "0" }), "20.00");
 });
 
-// Fausse base : juste assez pour refreshProductPrice et refreshAllPrices.
 function fakeDatabase(
     options: { unitPrice?: string; soldQuantity?: number | null; copper?: string | null } = {},
 ) {
