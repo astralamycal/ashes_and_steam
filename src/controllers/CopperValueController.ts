@@ -9,7 +9,7 @@ import {
 } from "../services/CopperValueService.ts";
 import { toCopperValueDto } from "../mappers/toDto.ts";
 import { mapServiceError, parseQuery } from "./HelperController.ts";
-import { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 
 export class CopperValueController {
     private service?: CopperValueServiceContract;

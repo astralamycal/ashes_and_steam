@@ -18,7 +18,6 @@
         "prisma7.config.ts",
         "db-conn/**/*.ts",
         "src/**/*.ts",
-        "src/shared/**/*.ts",
         "tests/**/*.ts"
     ],
     "exclude": ["node_modules", "generated"]

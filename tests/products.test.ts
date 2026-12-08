@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
 import { ProductService } from "../src/services/ProductService.ts";
-import { CreateProductInput, UpdateProductInput } from "../src/shared/schemas/product.schema.ts";
+import { CreateProductInput } from "../src/shared/schemas/product.schema.ts";
 
 interface TestProduct {
     id: number;
