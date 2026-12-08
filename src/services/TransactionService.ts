@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CheckoutInput } from "../shared/schemas/transaction.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -199,7 +199,7 @@ export class TransactionService implements TransactionServiceContract {
             },
             { isolationLevel: "Serializable" },
         );
-        await logEvent(Type.INFO, "Purchase completed", { userId });
+        await logEvent(Type.INFO, "Purchase completed", LogCategory.MARKET, { userId });
         return purchase;
     }
 

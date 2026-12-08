@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { MeExportDto } from "../shared/dto/me-export.dto.ts";
 import type { UpdateMeInput } from "../shared/schemas/me.schema.ts";
 import {
@@ -223,7 +223,13 @@ export class MeService implements MeServiceContract {
                 this.db.log.findMany({
                     where: { user_id: userId },
                     orderBy: { created_at: "desc" },
-                    select: { id: true, type: true, message: true, created_at: true },
+                    select: {
+                        id: true,
+                        type: true,
+                        category: true,
+                        message: true,
+                        created_at: true,
+                    },
                 }),
             ]);
 
@@ -305,7 +311,7 @@ export class MeService implements MeServiceContract {
             { isolationLevel: "Serializable" },
         );
 
-        await logEvent(Type.INFO, "User account deleted");
+        await logEvent(Type.INFO, "User account deleted", LogCategory.SURVIVOR);
         return { deleted: true };
     }
 

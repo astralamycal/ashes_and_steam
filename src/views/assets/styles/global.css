@@ -1,13 +1,29 @@
 @import url("./variables.css");
 
 body {
-    width: 100%;
-    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    width: 100vw;
     overflow-x: hidden;
+}
+
+#root {
+    min-height: 100%;
+    width: 100%;
     margin: 0;
     color: var(--color-text);
     background: url("../images/cog_bg.png") repeat;
     font-family: var(--font-content);
+    font-size: var(--font-content-size);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.bar {
+    background: linear-gradient(to right, #4a5545, #1e261f, #4a5545);
 }
 
 h1,
@@ -34,4 +50,21 @@ a:hover,
 a:visited {
     color: var(--color-hover);
     text-shadow: 0 0 3px var(--color-hover);
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    background-color: var(--color-bg);
+    width: 50%;
+}
+
+.product-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
 }

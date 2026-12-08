@@ -1,7 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
-import { toCopperValueDto } from "../mappers/toDto.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateCopperValueInput } from "../shared/schemas/copperValue.schema.ts";
+import { toCopperValueDto } from "../mappers/toDto.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { toCents } from "./checkoutHelpers.ts";
@@ -95,7 +95,7 @@ export class CopperValueService implements CopperValueServiceContract {
         });
 
         const view = this.toView(created);
-        await this.logs.logEvent(Type.INFO, "Copper value updated");
+        await this.logs.logEvent(Type.INFO, "Copper value updated", LogCategory.MARKET);
         try {
             this.notify("public", "copper_value", toCopperValueDto(view));
         } catch (error) {

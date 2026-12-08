@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import Layout from "./components/Layout";
+import RoleGate from "./components/RoleGate";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
 import CartPage from "./pages/CartPage";
@@ -11,6 +12,12 @@ import EditorPage from "./pages/EditorPage";
 import ErrorPage, { RouteErrorPage } from "./pages/ErrorPage";
 import InvoicePage from "./pages/InvoicePage";
 import LegalPage from "./pages/LegalPage";
+import AdminEventsPage from "./pages/admin/AdminEventsPage";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AdminPromoCodesPage from "./pages/admin/AdminPromoCodesPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import AdminVotesPage from "./pages/admin/AdminVotesPage";
 import LoginPage from "./pages/LoginPage";
 import OrderConfirmedPage from "./pages/OrderConfirmedPage";
 import ProductPage from "./pages/ProductPage";
@@ -19,6 +26,7 @@ import PurchasesPage from "./pages/PurchasesPage";
 import RegisterPage from "./pages/RegisterPage";
 import RotationCalendarPage from "./pages/RotationCalendarPage";
 import ShadowTelegraphPage from "./pages/ShadowTelegraphPage";
+import ShiftNotePage from "./pages/ShiftNotePage";
 import StorefrontPage from "./pages/StorefrontPage";
 import SurvivorsPage from "./pages/SurvivorsPage";
 import TwoFactorPage from "./pages/TwoFactorPage";
@@ -70,6 +78,16 @@ const router = createBrowserRouter([
                         element: <RotationCalendarPage />,
                     },
                     {
+                        path: "rotation-calendar/note",
+                        handle: { title: "Note de quart" },
+                        element: <ShiftNotePage />,
+                    },
+                    {
+                        path: "rotation-calendar/note/:entryId",
+                        handle: { title: "Modifier la note de quart" },
+                        element: <ShiftNotePage />,
+                    },
+                    {
                         path: "shadow-telegraph",
                         handle: { title: "Télégraphe" },
                         element: <ShadowTelegraphPage />,
@@ -102,11 +120,53 @@ const router = createBrowserRouter([
                         handle: { title: "Qualité de l'air" },
                         element: <AirQualityPage />,
                     },
-                    { path: "editor", handle: { title: "Éditeur" }, element: <EditorPage /> },
+                    {
+                        path: "editor",
+                        element: <RoleGate roles={["Editor", "Admin"]} />,
+                        children: [
+                            { index: true, handle: { title: "Éditeur" }, element: <EditorPage /> },
+                        ],
+                    },
                     {
                         path: "admin",
-                        handle: { title: "Administration" },
-                        element: <AdminDashboardPage />,
+                        element: <RoleGate roles={["Admin"]} />,
+                        children: [
+                            {
+                                index: true,
+                                handle: { title: "Administration" },
+                                element: <AdminDashboardPage />,
+                            },
+                            {
+                                path: "users",
+                                handle: { title: "Utilisateurs" },
+                                element: <AdminUsersPage />,
+                            },
+                            {
+                                path: "products",
+                                handle: { title: "Articles" },
+                                element: <AdminProductsPage />,
+                            },
+                            {
+                                path: "orders",
+                                handle: { title: "Commandes" },
+                                element: <AdminOrdersPage />,
+                            },
+                            {
+                                path: "promo-codes",
+                                handle: { title: "Codes de réduction" },
+                                element: <AdminPromoCodesPage />,
+                            },
+                            {
+                                path: "votes/new",
+                                handle: { title: "Créer un vote" },
+                                element: <AdminVotesPage />,
+                            },
+                            {
+                                path: "events",
+                                handle: { title: "Événements" },
+                                element: <AdminEventsPage />,
+                            },
+                        ],
                     },
                     {
                         path: "legal",

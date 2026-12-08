@@ -1,10 +1,11 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateProductInput, UpdateProductInput } from "../shared/schemas/product.schema.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { logEvent } from "./LogService.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
+import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
 
 const productSelect = {
     id: true,
@@ -116,27 +117,37 @@ export interface ProductServiceContract {
 export class ProductService implements ProductServiceContract {
     constructor(
         private readonly db: ProductDatabase = getPrismaClient() as unknown as ProductDatabase,
+        private readonly alertPrices: Pick<
+            AlertPriceService,
+            "getEffectivePrice" | "getMemoryPriceHistory" | "updateProductPrice" | "forgetProduct"
+        > = alertPriceService,
     ) {}
 
-    listProducts(): Promise<ProductRecord[]> {
-        return this.db.product.findMany({ orderBy: { id: "asc" }, select: productSelect });
+    async listProducts(): Promise<ProductRecord[]> {
+        const products = await this.db.product.findMany({
+            orderBy: { id: "asc" },
+            select: productSelect,
+        });
+        return products.map((product) => this.withEffectivePrice(product));
     }
 
-    listLikedProducts(userId: number): Promise<ProductRecord[]> {
-        return this.db.product.findMany({
+    async listLikedProducts(userId: number): Promise<ProductRecord[]> {
+        const products = await this.db.product.findMany({
             where: { productLikes: { some: { user_id: userId } } },
             orderBy: { id: "asc" },
             select: productSelect,
         });
+        return products.map((product) => this.withEffectivePrice(product));
     }
 
     async getProduct(id: number): Promise<ProductRecord> {
         try {
-            return await this.db.product.update({
+            const product = await this.db.product.update({
                 where: { id },
                 data: { vue: { increment: 1 } },
                 select: productSelect,
             });
+            return this.withEffectivePrice(product);
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
@@ -155,11 +166,14 @@ export class ProductService implements ProductServiceContract {
             orderBy: { created_at: "asc" },
             select: productPriceHistorySelect,
         });
-        return history.map((entry) => ({
+        const persistedHistory = history.map((entry) => ({
             id: entry.id,
             price: entry.price.toFixed(2),
             createdAt: entry.created_at,
         }));
+        return [...persistedHistory, ...this.alertPrices.getMemoryPriceHistory(id)].sort(
+            (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
+        );
     }
 
     async createProduct(input: CreateProductInput): Promise<ProductRecord> {
@@ -238,7 +252,7 @@ export class ProductService implements ProductServiceContract {
                 });
                 if (unitPrice !== undefined) {
                     await transaction.productPrice.create({
-                        data: { product_id: id, price: unitPrice },
+                        data: { product_id: id, price: this.alertPrices.getEffectivePrice(id, unitPrice) }
                     });
                 }
                 return product;
@@ -246,15 +260,20 @@ export class ProductService implements ProductServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
+        
         if (unitPrice !== undefined) {
-            await logEvent(Type.INFO, "Product price changed");
+            this.alertPrices.updateProductPrice(id, product.name, unitPrice);
+            await logEvent(Type.INFO, "Product price changed", LogCategory.MARKET);
         }
-        return product;
+        
+        return this.withEffectivePrice(product);
     }
 
     async deleteProduct(id: number): Promise<ProductRecord> {
         try {
-            return await this.db.product.delete({ where: { id }, select: productSelect });
+            const product = await this.db.product.delete({ where: { id }, select: productSelect });
+            this.alertPrices.forgetProduct(id);
+            return product;
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
@@ -281,5 +300,11 @@ export class ProductService implements ProductServiceContract {
             }
         }
         return error;
+    }
+
+    private withEffectivePrice(product: ProductRecord): ProductRecord {
+        const price = this.alertPrices.getEffectivePrice(product.id, product.unit_price);
+        if (price === product.unit_price.toFixed(2)) return product;
+        return { ...product, unit_price: new Prisma.Decimal(price) };
     }
 }

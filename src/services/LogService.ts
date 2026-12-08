@@ -1,11 +1,12 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { broadcast } from "./ws/Connection.ts";
 
 const logSelect = {
     id: true,
     type: true,
+    category: true,
     message: true,
     user_id: true,
     created_at: true,
@@ -32,6 +33,7 @@ export interface LogOptions {
 
 export interface AddLogInput {
     type: Type;
+    category: LogCategory;
     message: string;
     user_id?: number;
 }
@@ -39,6 +41,7 @@ export interface AddLogInput {
 export interface LogEntry {
     id: number;
     type: Type;
+    category: LogCategory;
     message: string;
     userId: number | null;
     createdAt: Date;
@@ -88,15 +91,17 @@ export class LogService implements LogServiceContract {
     async logEvent(
         type: Type,
         message: string,
+        category: LogCategory,
         options: LogOptions = {},
     ): Promise<LogRecord | undefined> {
-        this.validateLogEvent(type, message, options);
+        this.validateLogEvent(type, message, category, options);
 
         let saved: LogRecord;
         try {
             saved = await this.db.log.create({
                 data: {
                     type,
+                    category,
                     message: message.trim(),
                     user_id: options.userId ?? null,
                 },
@@ -110,6 +115,7 @@ export class LogService implements LogServiceContract {
             this.notify("public", "log", {
                 id: saved.id,
                 type: saved.type,
+                category: saved.category,
                 message: saved.message,
                 createdAt: saved.created_at.toISOString(),
             });
@@ -121,7 +127,9 @@ export class LogService implements LogServiceContract {
     }
 
     addLog(input: AddLogInput): Promise<LogRecord | undefined> {
-        return this.logEvent(input.type, input.message, { userId: input.user_id });
+        return this.logEvent(input.type, input.message, input.category, {
+            userId: input.user_id,
+        });
     }
 
     async getLogs(
@@ -144,9 +152,10 @@ export class LogService implements LogServiceContract {
         }
 
         return {
-            logs: logs.map(({ id, type, message, user_id, created_at }) => ({
+            logs: logs.map(({ id, type, category, message, user_id, created_at }) => ({
                 id,
                 type,
+                category,
                 message,
                 userId: user_id,
                 createdAt: created_at,
@@ -155,9 +164,17 @@ export class LogService implements LogServiceContract {
         };
     }
 
-    private validateLogEvent(type: Type, message: string, options: LogOptions): void {
+    private validateLogEvent(
+        type: Type,
+        message: string,
+        category: LogCategory,
+        options: LogOptions,
+    ): void {
         if (!Object.values(Type).includes(type)) {
             throw new LogServiceError("INVALID_INPUT", "Log type is invalid");
+        }
+        if (!Object.values(LogCategory).includes(category)) {
+            throw new LogServiceError("INVALID_INPUT", "Log category is invalid");
         }
         if (typeof message !== "string" || message.trim().length === 0) {
             throw new LogServiceError("INVALID_INPUT", "Log message must not be empty");
@@ -180,6 +197,7 @@ export class LogService implements LogServiceContract {
 export function logEvent(
     type: Type,
     message: string,
+    category: LogCategory,
     options: LogOptions = {},
 ): Promise<LogRecord | undefined> {
     let service: LogService;
@@ -190,5 +208,5 @@ export function logEvent(
         return Promise.resolve(undefined);
     }
 
-    return service.logEvent(type, message, options);
+    return service.logEvent(type, message, category, options);
 }

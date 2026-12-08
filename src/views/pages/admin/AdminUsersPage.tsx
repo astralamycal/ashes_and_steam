@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { type AdminUser, roleLabels, useAdminAction } from "../../adminApi.ts";
+import { api } from "../../api.ts";
+import Button from "../../components/Button.tsx";
+import ConfirmDelete from "../../components/ConfirmDelete.tsx";
+import Loaded from "../../components/Loaded.tsx";
+import Message from "../../components/Message.tsx";
+import Pagination from "../../components/Pagination.tsx";
+import { formatCopper } from "../../money.ts";
+import { useApi } from "../../useApi.ts";
+
+const LIMIT = 20;
+
+export default function AdminUsersPage() {
+    const [offset, setOffset] = useState(0);
+    const [role, setRole] = useState("");
+    const [toDelete, setToDelete] = useState<AdminUser | null>(null);
+    const users = useApi<{ users: AdminUser[]; total: number }>(
+        `/admin/users?limit=${LIMIT}&offset=${offset}${role && `&role=${role}`}`,
+    );
+    const action = useAdminAction(users.retry);
+
+    const changeRole = (user: AdminUser, next: string) =>
+        action.run(
+            () => api(`/admin/users/${user.id}`, { method: "PATCH", body: { role: next } }),
+            "Impossible de changer le rôle (un admin ne peut pas modifier le sien).",
+        );
+
+    return (
+        <section>
+            <h1>Utilisateurs et rôles</h1>
+            <p>
+                Attribuer les rôles Utilisateur, Éditeur et Admin, ou bannir un compte (le compte
+                est supprimé).
+            </p>
+            <label>
+                Filtrer par rôle{" "}
+                <select
+                    value={role}
+                    onChange={(event) => {
+                        setRole(event.target.value);
+                        setOffset(0);
+                    }}
+                >
+                    <option value="">Tous les rôles</option>
+                    {Object.entries(roleLabels).map(([value, label]) => (
+                        <option key={value} value={value}>
+                            {label}
+                        </option>
+                    ))}
+                </select>
+            </label>
+            {action.error && <Message variant="error">{action.error}</Message>}
+            <Loaded state={users}>
+                {({ users: list, total }) => (
+                    <>
+                        <table>
+                            <caption>Habitants de la colonie</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Habitant</th>
+                                    <th scope="col">E-mail</th>
+                                    <th scope="col">Rôle</th>
+                                    <th scope="col">Solde</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {list.map((user) => (
+                                    <tr key={user.id}>
+                                        <th scope="row">{user.username}</th>
+                                        <td>{user.email}</td>
+                                        <td>
+                                            <select
+                                                aria-label={`Rôle de ${user.username}`}
+                                                value={user.role}
+                                                onChange={(event) =>
+                                                    changeRole(user, event.target.value)
+                                                }
+                                            >
+                                                {Object.entries(roleLabels).map(
+                                                    ([value, label]) => (
+                                                        <option key={value} value={value}>
+                                                            {label}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </td>
+                                        <td>{formatCopper(user.wallet ?? "0")}</td>
+                                        <td>
+                                            <Button
+                                                className="button-danger"
+                                                aria-label={`Bannir ${user.username}`}
+                                                onClick={() => setToDelete(user)}
+                                            >
+                                                Bannir
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        <Pagination
+                            total={total}
+                            limit={LIMIT}
+                            offset={offset}
+                            onChange={setOffset}
+                        />
+                    </>
+                )}
+            </Loaded>
+            <p>Chaque changement de rôle et chaque bannissement est inscrit dans les logs.</p>
+            <ConfirmDelete
+                verb="Bannir"
+                target={toDelete?.username ?? null}
+                onClose={() => setToDelete(null)}
+                onConfirm={() =>
+                    toDelete &&
+                    action.run(
+                        () => api(`/admin/users/${toDelete.id}`, { method: "DELETE" }),
+                        "Impossible de bannir ce compte.",
+                    )
+                }
+            />
+        </section>
+    );
+}

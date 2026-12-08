@@ -36,7 +36,5 @@ export type PurchaseLine = OrderItemDto;
 // GET et POST /api/transactions.
 export type Purchase = OrderDto;
 
-// GET /api/auth/me : uniquement id, role et éventuellement username.
-export type Me = {
-    user: PublicUser;
-};
+// GET /api/me : profil du compte connecté, le solde arrive en chaîne (Decimal Prisma).
+export type Me = { id: number; role: string; wallet: string; username: string; email: string };

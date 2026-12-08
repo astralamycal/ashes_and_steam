@@ -6,7 +6,7 @@ import {
     RegistrationConflictError,
 } from "../src/services/auth/RegisterService.ts";
 import { Prisma, type User } from "../generated/prisma/client.ts";
-import { Type } from "../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../generated/prisma/enums.ts";
 
 const ignoreLogs = { logEvent: async () => undefined };
 
@@ -33,8 +33,8 @@ test("registration passes promo_code_id to Prisma user.create", async () => {
         },
     };
     const register = new Register(database, {
-        logEvent: async (type, message, options) => {
-            logEntries.push({ type, message, options });
+        logEvent: async (type, message, category, options) => {
+            logEntries.push({ type, message, category, options });
             return undefined;
         },
     });
@@ -49,7 +49,12 @@ test("registration passes promo_code_id to Prisma user.create", async () => {
     assert.equal(createdData?.promo_code_id, 7);
     assert.equal("promoCodeId" in (createdData ?? {}), false);
     assert.deepEqual(logEntries, [
-        { type: Type.INFO, message: "Account registered", options: { userId: 1 } },
+        {
+            type: Type.INFO,
+            message: "Account registered",
+            category: LogCategory.SURVIVOR,
+            options: { userId: 1 },
+        },
     ]);
 });
 

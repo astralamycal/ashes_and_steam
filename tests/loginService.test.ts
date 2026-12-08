@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Type } from "../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../generated/prisma/enums.ts";
 import { InvalidCredentialsError, Login } from "../src/services/auth/LoginService.ts";
 import { hashPassword } from "../src/utils/SecurityConfig.ts";
 
@@ -21,8 +21,13 @@ async function createLogin(logEntries: unknown[], userExists = true) {
         },
     };
     const accessLogs = {
-        logEvent: async (type: Type, message: string, options: { userId?: number }) => {
-            logEntries.push({ type, message, ...options });
+        logEvent: async (
+            type: Type,
+            message: string,
+            category: LogCategory,
+            options: { userId?: number },
+        ) => {
+            logEntries.push({ type, message, category, ...options });
             return {};
         },
     };
@@ -36,7 +41,14 @@ test("successful login records an INFO access log", async () => {
 
     await login.validateUser({ email, password });
 
-    assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", userId: 12 }]);
+    assert.deepEqual(logEntries, [
+        {
+            type: Type.INFO,
+            message: "Successful login",
+            category: LogCategory.SURVIVOR,
+            userId: 12,
+        },
+    ]);
 });
 
 test("successful password validation can defer its success log until after 2FA", async () => {
@@ -47,7 +59,14 @@ test("successful password validation can defer its success log until after 2FA",
     assert.deepEqual(logEntries, []);
 
     await login.recordSuccessfulLogin(12);
-    assert.deepEqual(logEntries, [{ type: Type.INFO, message: "Successful login", userId: 12 }]);
+    assert.deepEqual(logEntries, [
+        {
+            type: Type.INFO,
+            message: "Successful login",
+            category: LogCategory.SURVIVOR,
+            userId: 12,
+        },
+    ]);
 });
 
 test("a rejected 2FA code creates a generic WARNING without user secrets", async () => {
@@ -56,7 +75,14 @@ test("a rejected 2FA code creates a generic WARNING without user secrets", async
 
     await login.recordRejectedTwoFactorCode(12);
 
-    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Code 2FA refusé", userId: 12 }]);
+    assert.deepEqual(logEntries, [
+        {
+            type: Type.WARNING,
+            message: "Code 2FA refusé",
+            category: LogCategory.SURVIVOR,
+            userId: 12,
+        },
+    ]);
     assert.equal(JSON.stringify(logEntries).includes(email), false);
     assert.equal(JSON.stringify(logEntries).includes("123456"), false);
 });
@@ -69,7 +95,14 @@ test("failed login records a WARNING access log without credentials", async () =
         constructor: InvalidCredentialsError,
     });
 
-    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Failed login", userId: 12 }]);
+    assert.deepEqual(logEntries, [
+        {
+            type: Type.WARNING,
+            message: "Failed login",
+            category: LogCategory.SURVIVOR,
+            userId: 12,
+        },
+    ]);
     assert.equal(JSON.stringify(logEntries).includes(email), false);
     assert.equal(JSON.stringify(logEntries).includes("wrong password"), false);
 });
@@ -82,5 +115,11 @@ test("unknown account login attempts are recorded without a user ID", async () =
         constructor: InvalidCredentialsError,
     });
 
-    assert.deepEqual(logEntries, [{ type: Type.WARNING, message: "Failed login" }]);
+    assert.deepEqual(logEntries, [
+        {
+            type: Type.WARNING,
+            message: "Failed login",
+            category: LogCategory.SURVIVOR,
+        },
+    ]);
 });

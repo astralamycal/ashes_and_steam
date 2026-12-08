@@ -1,4 +1,4 @@
-import { Type } from "../../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
 import { verifyPassword } from "../../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { LogService } from "../LogService.ts";
@@ -100,7 +100,12 @@ export class Login {
     private async recordAccessLog(type: Type, message: string, userId?: number): Promise<void> {
         try {
             const accessLogs = this.accessLogs ?? new LogService(this.db);
-            await accessLogs.logEvent(type, message, userId === undefined ? {} : { userId });
+            await accessLogs.logEvent(
+                type,
+                message,
+                LogCategory.SURVIVOR,
+                userId === undefined ? {} : { userId },
+            );
         } catch (error) {
             console.error("Failed to record authentication event", error);
         }

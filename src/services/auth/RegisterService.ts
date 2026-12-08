@@ -1,8 +1,8 @@
 import { hashPassword } from "../../utils/SecurityConfig.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { Prisma, type User } from "../../../generated/prisma/client.ts";
-import { Type } from "../../../generated/prisma/enums.ts";
 import type { RegisterInput } from "../../shared/schemas/auth.schema.ts";
+import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
 import { logEvent, type LogService } from "../LogService.ts";
 
 interface RegisterDatabase {
@@ -124,7 +124,9 @@ export class Register {
         }
 
         try {
-            await this.logs.logEvent(Type.INFO, "Account registered", { userId: account.id });
+            await this.logs.logEvent(Type.INFO, "Account registered", LogCategory.SURVIVOR, {
+                userId: account.id,
+            });
         } catch (error) {
             console.error("Failed to record account registration", error);
         }

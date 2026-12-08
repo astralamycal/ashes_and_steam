@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateEventInput, UpdateEventInput } from "../shared/schemas/event.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
@@ -46,7 +46,7 @@ export class EventService implements EventServiceContract {
             data: { ...input, date: new Date(input.date) },
             select: eventSelect,
         });
-        await logEvent(Type.INFO, "Colony event created");
+        await logEvent(Type.INFO, "Colony event created", LogCategory.EVENT);
         return event;
     }
 
@@ -62,7 +62,7 @@ export class EventService implements EventServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
-        await logEvent(Type.INFO, "Colony event updated");
+        await logEvent(Type.INFO, "Colony event updated", LogCategory.EVENT);
         return event;
     }
 
@@ -73,7 +73,7 @@ export class EventService implements EventServiceContract {
         } catch (error) {
             throw this.mapDatabaseError(error);
         }
-        await logEvent(Type.INFO, "Colony event deleted");
+        await logEvent(Type.INFO, "Colony event deleted", LogCategory.EVENT);
         return event;
     }
 

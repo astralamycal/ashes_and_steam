@@ -1,5 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { alertPriceService } from "./AlertPriceService.ts";
 
 const productSelect = {
     id: true,
@@ -260,7 +261,11 @@ export class CartService implements CartServiceContract {
     private summarizeCart(items: CartItemRecord[]): CartSummary {
         let totalCents = 0n;
         const summary = items.map(({ product, quantity }) => {
-            const unitPriceCents = this.decimalToCents(product.unit_price.toFixed(2));
+            const effectivePrice = alertPriceService.getEffectivePrice(
+                product.id,
+                product.unit_price,
+            );
+            const unitPriceCents = this.decimalToCents(effectivePrice);
             const subtotalCents = unitPriceCents * BigInt(quantity);
             totalCents += subtotalCents;
             return {
