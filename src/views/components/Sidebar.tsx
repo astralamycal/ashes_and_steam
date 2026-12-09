@@ -29,10 +29,7 @@ export default function Sidebar({
                     to="/"
                     aria-label="Ashes & Steam, accueil"
                     onClick={onClose}
-                >
-                    <span className="sidebar-logo-gear" aria-hidden="true" />
-                    A&amp;S
-                </Link>
+                />
                 {sections.map((section) => {
                     const links = items.filter((item) => item.section === section);
                     if (links.length === 0) return null;
