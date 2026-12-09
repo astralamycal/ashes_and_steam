@@ -72,7 +72,7 @@ test("the discount of the promo code shows in the order", () => {
     const promo = { id: 1, code: "STEAM10", discount: "10.00", expiration: "2027-01-01" };
     const html = payment({ promo });
 
-    assert.match(html, /Remise \(STEAM10\)<\/dt><dd>−10 Cu/);
+    assert.match(html, /Réduction \(STEAM10\)<\/dt><dd class="cart-discount">−10 Cu/);
     assert.match(html, /Payer 92 Cu/);
 });
 
@@ -91,7 +91,9 @@ test("the confirmation shows the order and links to its invoice", () => {
     const html = inRouter(createElement(OrderConfirmed, { order }));
 
     assert.match(html, /Commande n° 0013 acceptée/);
-    assert.match(html, /href="\/orders\/13\/invoice"/);
+    assert.match(html, /class="button button-primary" href="\/orders\/13\/invoice"/);
+    assert.match(html, /Retour au comptoir/);
+    assert.match(html, /Suivre mes achats/);
     assert.match(html, /Gas mask · 2 × 46 Cu = 92 Cu/);
     assert.doesNotMatch(html, /Solde actuel|e-mail/);
 });

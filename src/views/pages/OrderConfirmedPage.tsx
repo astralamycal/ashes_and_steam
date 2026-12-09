@@ -9,6 +9,7 @@ import { formatCopper, lineTotal, orderNumber } from "../money.ts";
 import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import "../assets/styles/order-confirmed.css";
 
 const formatDateTime = (date: string) =>
     new Date(date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
@@ -37,48 +38,58 @@ export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
             <CheckoutSteps current={4} />
             <p>Merci.</p>
 
-            <h2>Récapitulatif</h2>
-            <dl>
-                <dt>Date</dt>
-                <dd>
-                    <time dateTime={order.date}>{formatDateTime(order.date)}</time>
-                </dd>
-                <dt>Paiement</dt>
-                <dd>Cuivre</dd>
-                <dt>Articles</dt>
-                <dd>{count}</dd>
-                <dt>Total</dt>
-                <dd>{formatCopper(order.totalPrice)}</dd>
-                <dt>Statut</dt>
-                <dd>{statuses[order.status]}</dd>
-                {wallet !== undefined && (
-                    <>
-                        <dt>Solde actuel</dt>
-                        <dd>{formatCopper(wallet)}</dd>
-                    </>
-                )}
-            </dl>
-            <ul className="order-lines">
-                {order.products.map((line) => (
-                    <li key={line.productId}>
-                        {line.name} · {line.quantity} × {formatCopper(line.unitPrice)} ={" "}
-                        {formatCopper(lineTotal(line.unitPrice, line.quantity))}
-                    </li>
-                ))}
-            </ul>
+            <section className="order-recap">
+                <h2>Récapitulatif</h2>
+                <dl>
+                    <dt>Date</dt>
+                    <dd>
+                        <time dateTime={order.date}>{formatDateTime(order.date)}</time>
+                    </dd>
+                    <dt>Paiement</dt>
+                    <dd>Cuivre</dd>
+                    <dt>Articles</dt>
+                    <dd>{count}</dd>
+                    <dt>Total</dt>
+                    <dd>{formatCopper(order.totalPrice)}</dd>
+                    <dt>Statut</dt>
+                    <dd className="order-status">{statuses[order.status]}</dd>
+                    {wallet !== undefined && (
+                        <>
+                            <dt>Solde actuel</dt>
+                            <dd>{formatCopper(wallet)}</dd>
+                        </>
+                    )}
+                </dl>
+                <ul className="order-lines">
+                    {order.products.map((line) => (
+                        <li key={line.productId}>
+                            {line.name} · {line.quantity} × {formatCopper(line.unitPrice)} ={" "}
+                            {formatCopper(lineTotal(line.unitPrice, line.quantity))}
+                        </li>
+                    ))}
+                </ul>
+            </section>
 
-            <h2>Et maintenant ?</h2>
-            <ul className="order-actions">
-                <li>
-                    <Link to={`/orders/${order.id}/invoice`}>Voir la facture</Link>
-                </li>
-                <li>
-                    <Link to="/">Retour à la boutique</Link>
-                </li>
-                <li>
-                    <Link to="/profile/purchases">Mes achats</Link>
-                </li>
-            </ul>
+            <section className="order-next">
+                <h2>Et maintenant ?</h2>
+                <ul className="order-actions">
+                    <li>
+                        <Link className="button button-primary" to={`/orders/${order.id}/invoice`}>
+                            Voir la facture
+                        </Link>
+                    </li>
+                    <li>
+                        <Link className="button button-secondary" to="/">
+                            Retour au comptoir
+                        </Link>
+                    </li>
+                    <li>
+                        <Link className="button button-secondary" to="/profile/purchases">
+                            Suivre mes achats
+                        </Link>
+                    </li>
+                </ul>
+            </section>
         </section>
     );
 }

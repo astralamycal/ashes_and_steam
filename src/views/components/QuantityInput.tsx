@@ -8,10 +8,18 @@ type QuantityInputProps = {
     value: string;
     max: number;
     error?: string;
+    hideLabel?: boolean;
     onChange: (value: string) => void;
 };
 
-export default function QuantityInput({ label, value, max, error, onChange }: QuantityInputProps) {
+export default function QuantityInput({
+    label,
+    value,
+    max,
+    error,
+    hideLabel,
+    onChange,
+}: QuantityInputProps) {
     const wrapper = useRef<HTMLDivElement>(null);
     const step = (delta: number) => {
         const next = Math.min(max, Math.max(1, Math.trunc(Number(value)) + delta));
@@ -40,6 +48,7 @@ export default function QuantityInput({ label, value, max, error, onChange }: Qu
                 required
                 value={value}
                 error={error}
+                hideLabel={hideLabel}
                 onChange={(event) => onChange(event.target.value)}
             />
             <Button

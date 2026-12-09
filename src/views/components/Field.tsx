@@ -1,11 +1,12 @@
 import { useId, type ComponentProps } from "react";
 
-type FieldProps = { label: string; error?: string } & (
+// « hideLabel » : libellé gardé pour les lecteurs d'écran quand un en-tête de colonne le montre déjà.
+type FieldProps = { label: string; error?: string; hideLabel?: boolean } & (
     | ({ multiline?: false } & ComponentProps<"input">)
     | ({ multiline: true } & ComponentProps<"textarea">)
 );
 
-export default function Field({ label, error, ...control }: FieldProps) {
+export default function Field({ label, error, hideLabel = false, ...control }: FieldProps) {
     const generatedId = useId();
     const id = control.id ?? generatedId;
     const errorId = `${id}-error`;
@@ -28,7 +29,10 @@ export default function Field({ label, error, ...control }: FieldProps) {
 
     return (
         <div className="field">
-            <label className="field-label" htmlFor={id}>
+            <label
+                className={hideLabel ? "field-label visually-hidden" : "field-label"}
+                htmlFor={id}
+            >
                 {label}
             </label>
             {input}

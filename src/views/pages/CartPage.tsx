@@ -13,6 +13,8 @@ import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
 import type { Cart, CartLine, Promo } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import "../assets/styles/cart.css";
+import "../assets/styles/cart-mobile.css";
 
 type LineProps = {
     line: CartLine;
@@ -21,7 +23,7 @@ type LineProps = {
 };
 
 function Line({ line, onQuantity, onRemove }: LineProps) {
-    const { productId, name, category, unitPrice, quantity, stock, subtotal } = line;
+    const { productId, name, imageUrl, category, unitPrice, quantity, stock, subtotal } = line;
     const [draft, setDraft] = useState(String(quantity));
     // shortcut: GET /api/cart ne renvoie pas le stock, plafond provisoire ; le serveur refuse le surplus.
     const max = stock ?? 99;
@@ -39,13 +41,19 @@ function Line({ line, onQuantity, onRemove }: LineProps) {
 
     return (
         <tr>
+            {/* Vignette décorative : le nom suit dans l'en-tête de ligne. */}
+            <td className="cart-thumb">
+                {imageUrl ? <img src={imageUrl} alt="" /> : <span className="thumb-placeholder" />}
+            </td>
             <th scope="row">
                 <Link to={`/products/${productId}`}>{name}</Link>
                 {category && <p>{category.name}</p>}
             </th>
-            <td>{formatCopper(unitPrice)}</td>
-            <td>
+            <td className="cart-price">{formatCopper(unitPrice)}</td>
+            <td className="cart-quantity">
+                {/* L'en-tête « Quantité » le montre déjà : le libellé reste pour les lecteurs d'écran. */}
                 <QuantityInput
+                    hideLabel
                     label={`Quantité de ${name}`}
                     value={draft}
                     max={max}
@@ -53,8 +61,8 @@ function Line({ line, onQuantity, onRemove }: LineProps) {
                     onChange={change}
                 />
             </td>
-            <td>{formatCopper(subtotal)}</td>
-            <td>
+            <td className="cart-subtotal">{formatCopper(subtotal)}</td>
+            <td className="cart-remove">
                 <Button variant="secondary" aria-label={`Retirer ${name}`} onClick={onRemove}>
                     Retirer
                 </Button>
@@ -149,12 +157,13 @@ export function CartView({
             <p role="status">{status}</p>
             {editError && <Message variant="error">{editError}</Message>}
             {items.length === 0 ? (
-                <>
-                    <Message variant="empty">Votre panier prend la poussière.</Message>
-                    <p>
-                        <Link to="/">Aller à la boutique</Link>
-                    </p>
-                </>
+                <section className="cart-empty">
+                    <h2>Votre panier prend la poussière.</h2>
+                    <p>Le comptoir regorge pourtant de trésors récupérés.</p>
+                    <Link className="button button-secondary" to="/">
+                        Aller au comptoir
+                    </Link>
+                </section>
             ) : (
                 <>
                     <p>
@@ -164,6 +173,7 @@ export function CartView({
                     <table className="cart-table">
                         <thead>
                             <tr>
+                                <td />
                                 <th scope="col">Article</th>
                                 <th scope="col">Prix</th>
                                 <th scope="col">Quantité</th>
@@ -187,6 +197,10 @@ export function CartView({
                     </p>
                     <section className="cart-summary">
                         <h2>Récapitulatif</h2>
+                        <dl>
+                            <dt>Sous-total</dt>
+                            <dd>{formatCopper(cart.total)}</dd>
+                        </dl>
                         <PromoForm
                             promo={promo}
                             discount={discount}
@@ -195,23 +209,19 @@ export function CartView({
                             onClear={onClearPromo}
                         />
                         <dl>
-                            <dt>Sous-total</dt>
-                            <dd>{formatCopper(cart.total)}</dd>
-                            <dt>Remise</dt>
-                            <dd>−{formatCopper(discount)}</dd>
+                            <dt>Réduction</dt>
+                            <dd className="cart-discount">−{formatCopper(discount)}</dd>
                             <dt>Total</dt>
                             <dd className="cart-total">{formatCopper(total)}</dd>
-                            {wallet !== undefined && remaining !== undefined && (
-                                <>
-                                    <dt>Solde actuel</dt>
-                                    <dd>{formatCopper(wallet)}</dd>
-                                    <dt>Solde après achat</dt>
-                                    <dd>
-                                        {remaining < 0 ? "—" : formatCopper(fromCents(remaining))}
-                                    </dd>
-                                </>
-                            )}
                         </dl>
+                        {wallet !== undefined && remaining !== undefined && (
+                            <dl className="cart-balance">
+                                <dt>Solde actuel</dt>
+                                <dd>{formatCopper(wallet)}</dd>
+                                <dt>Solde après achat</dt>
+                                <dd>{remaining < 0 ? "—" : formatCopper(fromCents(remaining))}</dd>
+                            </dl>
+                        )}
                         {remaining !== undefined && remaining < 0 ? (
                             <>
                                 <Message variant="error">

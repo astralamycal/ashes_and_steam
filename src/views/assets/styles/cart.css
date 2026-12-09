@@ -1,0 +1,262 @@
+/* Mon panier (maquette Figma « Mon panier ») : tableau à gauche, récapitulatif à droite. */
+.cart {
+    display: grid;
+    grid-template-columns: minmax(0, 640fr) minmax(0, 352fr);
+    /* Le récapitulatif, plus haut que la colonne gauche, grandit dans la dernière ligne (1fr) sans écarter les autres. */
+    grid-template-rows: repeat(6, auto) 1fr;
+    align-items: start;
+    column-gap: 16px;
+}
+
+.cart > * {
+    grid-column: 1;
+    margin: 0;
+}
+
+.cart > p:not([role]) {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--color-label);
+}
+
+.cart > p:has(> a) {
+    font-size: 13px;
+}
+
+.cart > p:has(> a)::before {
+    content: "\2039\FE0E  ";
+    content: "\2039\FE0E  " / "";
+    color: var(--color-link);
+}
+
+/* Panier vide : écran avec rouage, titre et retour au comptoir (maquette 268:3930) */
+.cart-empty {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 26px;
+    margin-top: 19px;
+    padding: 30px 23px;
+    border: 1px solid var(--color-plate-header);
+    background:
+        url("../images/order-gear-large.svg") left 23px center / 130px no-repeat,
+        var(--color-bg);
+    box-shadow: var(--screen-shadow);
+}
+
+.cart-empty > * {
+    grid-column: 2;
+    margin: 0;
+}
+
+.cart-empty h2 {
+    font: 400 32px/1.1 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.cart-empty p {
+    color: var(--color-screen-text);
+}
+
+.cart-empty .button {
+    justify-self: start;
+    min-width: 220px;
+    margin-top: 12px;
+}
+
+/* Tableau du panier, vignette dans un petit écran (maquette 265:2967) */
+.cart-table {
+    width: 100%;
+    margin-top: 19px;
+    border: 1px solid var(--color-border);
+    border-collapse: collapse;
+    background: var(--color-panel);
+}
+
+.cart-table thead th {
+    padding: 9px 14px;
+    background: var(--color-plate-header);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--color-link);
+}
+
+.cart-table tbody tr:nth-child(odd) {
+    background: var(--color-surface);
+}
+
+.cart-table tbody :is(th, td) {
+    height: 72px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--color-text);
+}
+
+.cart-table tbody th a {
+    color: var(--color-text);
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.cart-table tbody th a:hover {
+    text-decoration: underline;
+}
+
+.cart-table .cart-thumb {
+    width: 52px;
+}
+
+.cart-thumb :is(img, .thumb-placeholder) {
+    display: block;
+    box-sizing: border-box;
+    width: 52px;
+    height: 52px;
+}
+
+.cart-thumb img {
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    object-fit: cover;
+}
+
+.cart-table tbody th p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+/* Retirer : carré rouge marqué d'une croix, le nom complet est dans aria-label. */
+.cart-remove .button {
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    background: var(--color-danger);
+    font-size: 0;
+    color: var(--color-on-danger);
+}
+
+.cart-remove .button::before {
+    content: "\2715\FE0E";
+    content: "\2715\FE0E" / "";
+    font-size: 13px;
+}
+
+/* Récapitulatif : sous-total, code promo, réduction, total séparé, solde, paiement */
+.cart-summary {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin-top: 92px;
+}
+
+.promo-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    align-items: start;
+    gap: 10px;
+}
+
+.promo-form .button {
+    min-height: 36px;
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+/* Code appliqué : pastille verte */
+.cart-summary p[role="status"] {
+    width: fit-content;
+    margin: 10px 0 0;
+}
+
+.cart-summary p[role="status"]:not(:empty) {
+    padding: 2px 15px;
+    background: var(--color-text);
+    font-size: 12px;
+    color: var(--color-bg);
+}
+
+.cart-summary > .button-secondary {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.cart-summary dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin: 0;
+    font-size: 14px;
+}
+
+.cart-summary .promo-form,
+.cart-summary dl:not(:first-of-type) {
+    margin-top: 8px;
+}
+
+.cart-summary dt,
+.cart-summary dd {
+    margin: 0;
+    padding-block: 7px;
+}
+
+.cart-summary dt {
+    color: var(--color-label);
+}
+
+.cart-summary dd {
+    text-align: right;
+    color: var(--color-text);
+}
+
+.cart-summary .cart-discount {
+    color: var(--color-link);
+}
+
+/* Total bien détaché de la remise et du code promo */
+.cart-summary dt:has(+ .cart-total),
+.cart-summary .cart-total {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+}
+
+.cart-summary dt:has(+ .cart-total) {
+    display: flex;
+    align-items: center;
+}
+
+.cart-table .cart-price {
+    color: var(--color-label);
+}
+
+.cart-summary .cart-total {
+    font: 48px/1 var(--font-title);
+    text-shadow: var(--glow-text);
+}
+
+/* Solde actuel et après achat : petit écran */
+.cart-summary .cart-balance {
+    padding: 4px 11px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    font-size: 13px;
+}
+
+.cart-balance dt {
+    font-size: 12px;
+    color: var(--color-screen-text);
+}
+
+.cart-summary dl.cart-balance,
+.cart-summary > .message,
+.cart-summary > .button-primary {
+    margin-top: 16px;
+}
+
+.cart-summary > .button-primary {
+    width: 100%;
+    min-height: 44px;
+}

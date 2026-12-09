@@ -1,0 +1,233 @@
+/* Styles communs aux pages boutique (catalogue, fiche, panier, paiement, confirmation).
+   Limités à ces pages : :where() garde la spécificité d'origine sans toucher l'en-tête ni les autres cartes. */
+
+/* Bouton secondaire */
+:where(.storefront, .product, .cart, .checkout, .order-confirmed) .button-secondary {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+/* Lien présenté en bouton (« Passer au paiement », « Voir la facture ») */
+:where(.cart-summary, .order-actions, .cart-empty) a.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-decoration: none;
+    text-shadow: none;
+}
+
+:where(.cart-summary, .order-actions) a.button-primary,
+:where(.cart-summary, .order-actions) a.button-primary:visited {
+    color: var(--color-button-text);
+}
+
+:where(.order-actions, .cart-empty) a.button-secondary:visited {
+    color: var(--color-link);
+}
+
+/* Bouton à bascule (j'aime) : le cœur se remplit, la forme change avec l'état. */
+:where(.storefront, .product) .button[aria-pressed="true"] svg path {
+    fill: currentColor;
+}
+
+:where(.storefront, .product) .button svg {
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+}
+
+:where(.storefront, .product, .cart, .checkout) .button:disabled {
+    border-color: var(--color-border);
+    background: var(--color-disabled);
+    color: var(--color-dim);
+    box-shadow: none;
+}
+
+/* Quantité (composant QuantityInput) : − champ + sur une ligne, libellé au-dessus.
+   .field s'efface pour que libellé, champ et erreur se rangent dans la grille. */
+.quantity {
+    display: grid;
+    grid-template-columns: 36px 46px 36px;
+    align-items: center;
+}
+
+.quantity .field {
+    display: contents;
+}
+
+.quantity .field-label {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    margin-bottom: 5px;
+}
+
+.quantity .field-error {
+    grid-column: 1 / -1;
+    margin-top: 5px;
+}
+
+.quantity .button {
+    grid-row: 2;
+    min-height: 36px;
+    padding: 0;
+}
+
+.quantity .field-control {
+    grid-row: 2;
+    min-height: 38px;
+    padding: 0;
+    text-align: center;
+    font-size: 16px;
+    appearance: textfield;
+}
+
+.quantity .field-control::-webkit-inner-spin-button {
+    appearance: none;
+}
+
+/* Étapes de commande (composant CheckoutSteps) : petit écran numéroté par étape */
+.checkout-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 7px 15px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-panel);
+    color: var(--color-dim-text);
+    counter-reset: checkout-step;
+}
+
+.checkout-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    counter-increment: checkout-step;
+}
+
+.checkout-step::before {
+    content: counter(checkout-step);
+    content: counter(checkout-step) / "";
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    box-shadow: var(--screen-shadow);
+    font: 20px/22px var(--font-title);
+    text-align: center;
+}
+
+.checkout-step-done::before {
+    content: "\2713\FE0E";
+    content: "\2713\FE0E" / "";
+}
+
+.checkout-step-done,
+.checkout-step-current::before {
+    color: var(--color-text);
+}
+
+.checkout-step-current {
+    color: var(--color-link);
+}
+
+/* Liaison entre deux étapes : verte une fois l'étape franchie */
+.checkout-step:not(:last-child)::after {
+    content: "";
+    width: 14px;
+    height: 1px;
+    margin-left: 10px;
+    background: var(--color-plate-header);
+}
+
+.checkout-step-done::after {
+    background: var(--color-text);
+}
+/* Pages de la boutique : marges et titre. :where() laisse chaque page les surcharger. */
+:where(.storefront, .product, .cart, .checkout, .order-confirmed) {
+    padding: 18px 32px 32px;
+}
+
+:where(.storefront, .product, .cart, .checkout) > h1 {
+    margin: 0;
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+/* Plaques rivetées de la boutique */
+:where(
+    .purchase-plate,
+    .product > .price-chart,
+    .cart-summary,
+    .order-summary,
+    .payment-form,
+    .order-recap,
+    .order-next
+) {
+    box-sizing: border-box;
+    padding: 0 18px 18px;
+    border: 1px solid var(--color-border);
+    background: var(--plate-rivets), var(--color-surface);
+    box-shadow: var(--bevel-raised);
+}
+
+:where(.product > .price-chart, .cart-summary, .order-summary, .order-recap, .order-next) > h2,
+:where(.payment-form legend) {
+    box-sizing: border-box;
+    margin: 0 -17px 14px;
+    padding: 3px 14px;
+    font: 400 22px/26px var(--font-title);
+    color: var(--color-link);
+    text-shadow: var(--glow-link);
+    background:
+        var(--rivet) left 4px top 4px / 6px 6px no-repeat,
+        var(--rivet) right 4px top 4px / 6px 6px no-repeat,
+        var(--color-plate-header);
+}
+
+/* Fenêtre de dialogue (composant Modal) */
+
+/* Mobile : les trois étapes sur une ligne (maquette 265:3292) ; trop longues, elles défilent dans la liste, pas la page. */
+@media (max-width: 768px) {
+    .checkout-steps {
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 7px 10px;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow-x: auto;
+    }
+
+    .checkout-step {
+        gap: 6px;
+    }
+
+    .checkout-step:not(:last-child)::after {
+        width: 8px;
+        margin-left: 2px;
+    }
+}
+
+/* Vignette sans image : écran sombre marqué d'un rouage (maquette « Image (espace réservé) ») */
+.thumb-placeholder {
+    display: block;
+    box-sizing: border-box;
+    border: 1px solid var(--color-plate-header);
+    background:
+        url("../images/order-gear-large.svg") center / 50% no-repeat,
+        var(--color-bg);
+    box-shadow: var(--screen-shadow);
+}

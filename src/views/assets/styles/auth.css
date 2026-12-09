@@ -159,6 +159,11 @@
         padding: 11px;
     }
 
+    /* État de l'étape en deuxième ligne, sous son nom */
+    .auth-page .auth-step-state {
+        display: block;
+    }
+
     /* En-têtes de plaque absents de la maquette mobile, gardés pour les lecteurs d'écran. */
     .auth-page .auth-form > h2,
     .auth-page .auth-aside > h2 {

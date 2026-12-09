@@ -5,21 +5,28 @@ import { addCartItem, cartErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import CopperRateIndicator from "../components/CopperRateIndicator.tsx";
 import Message from "../components/Message.tsx";
+import PageNav from "../components/PageNav.tsx";
 import ProductCard from "../components/ProductCard.tsx";
 import type { Role } from "../components/sidebarItems.ts";
+import SortMenu from "../components/SortMenu.tsx";
 import { useLikes } from "../likes.ts";
 import type { Category, CopperValue, Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import { useMediaQuery } from "../useMediaQuery.ts";
+import "../assets/styles/store-nav.css";
 
 const sorts: Record<string, { label: string; compare: (a: Product, b: Product) => number }> = {
-    likes: { label: "Les plus aimés", compare: (a, b) => b.likeCount - a.likeCount },
+    likes: { label: "les plus aimés", compare: (a, b) => b.likeCount - a.likeCount },
     price: {
-        label: "Prix croissant",
+        label: "prix croissant",
         compare: (a, b) => Number(a.unitPrice) - Number(b.unitPrice),
     },
     // L'API ne renvoie pas de date de création : l'identifiant le plus grand est le plus récent.
-    newest: { label: "Les plus récents", compare: (a, b) => b.id - a.id },
+    newest: { label: "les plus récents", compare: (a, b) => b.id - a.id },
 };
+
+// Maquette : deux rangées de quatre cartes sur grand écran, deux rangées de deux sur mobile.
+const pageSize = { wide: 8, narrow: 4 };
 
 type StorefrontProps = {
     products: Product[];
@@ -51,15 +58,22 @@ export function Storefront({
         likedByMe: likes.states[product.id]?.liked ?? likedIds.includes(product.id),
     }));
 
-    const shown = current
+    const matching = current
         .filter((product) => !category || product.category.name === category)
         .sort(sorts[sort].compare);
+    const size = useMediaQuery("(max-width: 768px)") ? pageSize.narrow : pageSize.wide;
+    const pages = Math.max(1, Math.ceil(matching.length / size));
+    // Une adresse périmée (page trop grande ou illisible) retombe sur une page existante.
+    const page = Math.min(Math.max(1, Math.trunc(Number(params.get("page"))) || 1), pages);
+    const shown = matching.slice((page - 1) * size, page * size);
 
     function setParam(name: string, value: string | null) {
         setParams(
             (current) => {
                 if (value) current.set(name, value);
                 else current.delete(name);
+                // Un autre filtre ou tri ramène à la première page.
+                if (name !== "page") current.delete("page");
                 return current;
             },
             { replace: true },
@@ -78,8 +92,8 @@ export function Storefront({
     return (
         <>
             <p>
-                {shown.length} {shown.length === 1 ? "article" : "articles"} · les prix suivent le
-                cours du cuivre
+                {matching.length} {matching.length === 1 ? "article" : "articles"} · les prix
+                suivent le cours du cuivre
             </p>
             {copper && <CopperRateIndicator {...copper} />}
 
@@ -96,16 +110,12 @@ export function Storefront({
                 ))}
             </div>
 
-            <label className="sort">
-                Trier par{" "}
-                <select value={sort} onChange={(event) => setParam("sort", event.target.value)}>
-                    {Object.entries(sorts).map(([value, { label }]) => (
-                        <option key={value} value={value}>
-                            {label}
-                        </option>
-                    ))}
-                </select>
-            </label>
+            <SortMenu
+                label="Trier"
+                options={Object.entries(sorts).map(([value, { label }]) => ({ value, label }))}
+                value={sort}
+                onChange={(value) => setParam("sort", value)}
+            />
 
             {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
             <p role="status">{status}</p>
@@ -130,6 +140,11 @@ export function Storefront({
                     ))}
                 </ul>
             )}
+            <PageNav
+                page={page}
+                pages={pages}
+                onChange={(next) => setParam("page", next === 1 ? null : String(next))}
+            />
         </>
     );
 }

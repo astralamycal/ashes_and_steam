@@ -11,6 +11,8 @@ import { discountOf, formatCopper, lineTotal } from "../src/views/money.ts";
 import { lastWeek, priceTrend, type PricePoint } from "../src/views/priceHistory.ts";
 import type { Product } from "../src/views/shopTypes.ts";
 import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
+import PageNav, { pageItems } from "../src/views/components/PageNav.tsx";
+import SortMenu from "../src/views/components/SortMenu.tsx";
 import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
 const shop = (
@@ -48,7 +50,10 @@ test("a user can like and add the items in stock only", () => {
     assert.doesNotMatch(html, /href="\/login"/);
     assert.match(html, /aria-label="J&#x27;aime Gas mask, 128 j&#x27;aime"/);
     assert.match(html, /aria-label="Ajouter Gas mask au panier"/);
-    assert.match(html, /<button[^>]*aria-label="Ajouter Sulfur filter au panier"[^>]*disabled/);
+    assert.match(
+        html,
+        /<button[^>]*aria-label="Ajouter Sulfur filter au panier"[^>]*disabled[^>]*>Épuisé</,
+    );
 });
 
 test("the like button shows which items the account already liked", () => {
@@ -109,7 +114,8 @@ test("the product page offers the cart to users only", () => {
     assert.match(item(false, 1), /Connectez-vous pour ajouter cet article/);
     assert.doesNotMatch(item(false, 1), /type="number"/);
     assert.match(item(true, 8), /<button[^>]*disabled[^>]*>Ajouter au panier/);
-    assert.match(item(true, 8), /Rupture de stock\./);
+    assert.match(item(true, 8), /Article épuisé\./);
+    assert.match(item(true, 8), /class="product-badge product-badge-out">Rupture</);
     assert.doesNotMatch(item(true, 8), /type="number"/);
 });
 
@@ -140,6 +146,7 @@ test("the product page shows the trend and the chart once the history is loaded"
     assert.doesNotMatch(item(false, 1), /price-chart/);
     assert.match(item(false, 1, history), /price-chart/);
     assert.match(item(false, 1, history), /Cours sur 7 jours/);
+    assert.match(item(false, 1, history), /preserveAspectRatio="none"/);
 });
 
 test("a line total is exact to the cent", () => {
@@ -155,6 +162,11 @@ test("a price keeps two decimals, except round amounts", () => {
 
 test("the product page has a like button for users only", () => {
     assert.match(item(true, 1), /aria-pressed="false".*<\/svg> J&#x27;aime/);
+    // Sur la ligne quantité / panier, comme sur la maquette.
+    assert.match(
+        item(true, 1),
+        /class="purchase-form"[^]*Ajouter au panier[^]*J&#x27;aime[^]*<\/form>/,
+    );
     assert.match(item(true, 1, undefined, true), /aria-pressed="true".*<\/svg> J&#x27;aime/);
     assert.doesNotMatch(item(false, 1), /aria-pressed/);
 });
@@ -184,4 +196,62 @@ test("purchase errors are explained from their code", () => {
     assert.match(purchaseErrorMessage(error(401, "UNAUTHENTICATED"), "x"), /Connectez-vous/);
     assert.equal(purchaseErrorMessage(error(500, "INTERNAL_SERVER_ERROR"), "repli"), "repli");
     assert.equal(purchaseErrorMessage(new Error("boom"), "repli"), "repli");
+});
+
+test("the page numbers keep the first, the last and three around the current page", () => {
+    assert.deepEqual(pageItems(1, 7), [1, 2, 3, "gap", 7]);
+    assert.deepEqual(pageItems(4, 10), [1, 2, 3, 4, 5, "gap", 10]);
+    assert.deepEqual(pageItems(10, 10), [1, "gap", 8, 9, 10]);
+    assert.deepEqual(pageItems(2, 3), [1, 2, 3]);
+});
+
+test("the pagination names the current page and hides itself for a single page", () => {
+    const nav = (page: number, pages: number) =>
+        renderToStaticMarkup(createElement(PageNav, { page, pages, onChange: () => {} }));
+
+    assert.match(nav(2, 7), /Page 2 sur 7/);
+    assert.match(nav(2, 7), /aria-current="page"[^>]*>2</);
+    assert.match(nav(1, 7), /<button[^>]*aria-label="Page précédente"[^>]*disabled/);
+    assert.equal(nav(1, 1), "");
+});
+
+test("a catalogue of more than one page shows the first eight articles only", () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({
+        ...products[0],
+        id: index + 1,
+        name: `Article ${index + 1}`,
+    }));
+    const html = shop(true, "/", many);
+
+    assert.equal(titles(html).length, 8);
+    assert.match(html, /Page 1 sur 2/);
+    assert.match(shop(true, "/?page=2", many), /Page 2 sur 2/);
+    assert.equal(titles(shop(true, "/?page=2", many)).length, 2);
+    assert.match(shop(true, "/?page=99", many), /Page 2 sur 2/);
+});
+
+test("the sort menu is a labelled combobox over a listbox", () => {
+    const html = renderToStaticMarkup(
+        createElement(SortMenu, {
+            label: "Trier",
+            options: [
+                { value: "likes", label: "Les plus aimés" },
+                { value: "price", label: "Prix croissant" },
+            ],
+            value: "price",
+            onChange: () => {},
+        }),
+    );
+
+    assert.match(html, /role="combobox"[^>]*aria-expanded="false"/);
+    assert.match(html, /role="listbox"[^>]*hidden/);
+    assert.match(html, /role="option"[^>]*aria-selected="true"[^>]*>Prix croissant</);
+    assert.match(html, /Trier :<\/span> <span[^>]*>Prix croissant</);
+});
+
+test("the product page shows one thumbnail of its only image", () => {
+    assert.match(
+        item(true, 1),
+        /<ul class="product-thumbs" aria-hidden="true"><li><img src="[^"]+" alt=""/,
+    );
 });
