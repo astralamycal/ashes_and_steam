@@ -9,6 +9,7 @@ import Message from "../../components/Message.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import "../../assets/styles/admin-users.css";
 
 const LIMIT = 20;
 
@@ -28,11 +29,13 @@ export default function AdminUsersPage() {
         );
 
     return (
-        <section>
+        <section className="admin-page admin-users">
             <h1>Utilisateurs et rôles</h1>
-            <p>Attribuer les rôles Utilisateur, Éditeur et Admin, ou supprimer un compte.</p>
-            <label>
-                Filtrer par rôle{" "}
+            <p className="admin-subtitle">
+                Attribuer les rôles Utilisateur, Éditeur et Admin · supprimer un compte
+            </p>
+            <label className="admin-filter">
+                <span className="visually-hidden">Filtrer par rôle</span>
                 <select
                     value={role}
                     onChange={(event) => {
@@ -52,8 +55,8 @@ export default function AdminUsersPage() {
             <Loaded state={users}>
                 {({ users: list, total }) => (
                     <>
-                        <table>
-                            <caption>Habitants de la colonie</caption>
+                        <table className="admin-table">
+                            <caption className="visually-hidden">Habitants de la colonie</caption>
                             <thead>
                                 <tr>
                                     <th scope="col">Habitant</th>
@@ -108,7 +111,7 @@ export default function AdminUsersPage() {
                     </>
                 )}
             </Loaded>
-            <p>
+            <p className="admin-info">
                 Chaque changement de rôle et chaque suppression de compte est inscrit dans le
                 journal.
             </p>

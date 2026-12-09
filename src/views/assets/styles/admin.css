@@ -146,3 +146,113 @@
         font-size: 20px;
     }
 }
+
+/* Liste déroulante et champ de recherche creusés */
+.admin-page select {
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    box-shadow: var(--bevel-sunken);
+}
+
+.admin-page select:disabled {
+    cursor: not-allowed;
+    color: var(--color-dim-text);
+}
+
+/* Tableau d'administration : en-tête plaque, lignes alternées */
+.admin-table {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-collapse: collapse;
+    background: var(--color-panel);
+}
+
+.admin-table thead th {
+    padding: 9px 12px;
+    background: var(--color-plate-header);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--color-link);
+}
+
+.admin-table tbody tr:nth-child(odd) {
+    background: var(--color-surface);
+}
+
+.admin-table tbody :is(th, td) {
+    height: 48px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--color-label);
+}
+
+.admin-table tbody th {
+    color: var(--color-text);
+}
+
+.admin-table .button {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 14px;
+}
+
+/* Pagination (composant partagé) : compteur à gauche, boutons à droite */
+.admin-page nav[aria-label="Pagination"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.admin-page nav[aria-label="Pagination"] > p {
+    margin: 0 auto 0 0;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.admin-page nav[aria-label="Pagination"] .button-secondary {
+    min-height: 32px;
+}
+
+.admin-page .button:disabled {
+    opacity: 0.5;
+}
+
+/* Plaque d'information */
+.admin-info {
+    box-sizing: border-box;
+    margin: 24px 0 0;
+    padding: 24px 24px 24px 56px;
+    border: 1px solid var(--color-border);
+    background: var(--plate-rivets), var(--color-surface);
+    box-shadow: var(--bevel-raised);
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.admin-info::before {
+    content: "i";
+    float: left;
+    margin: -8px 0 0 -39px;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--color-link);
+    border-radius: 50%;
+    font: 400 18px/20px var(--font-title);
+    text-align: center;
+    color: var(--color-link);
+}
+
+.admin-page .message-error {
+    margin-block: 12px;
+}
