@@ -1,0 +1,165 @@
+/* Vérification 2FA : une seule plaque centrée, code en six cases, renvoi du code. */
+.auth-verify {
+    --auth-resend-bg: #1c241d;
+    --auth-code-box: 70px;
+    --auth-code-gap: 16px;
+}
+
+.auth-verify .auth-form,
+.auth-verify .auth-steps {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 680px);
+}
+
+.auth-verify .auth-form {
+    flex-flow: row wrap;
+    align-content: start;
+    align-items: center;
+    gap: 18px 16px;
+    min-height: 520px;
+    padding-inline: 89px;
+}
+
+.auth-verify .auth-form > * {
+    flex: 1 0 100%;
+}
+
+.auth-verify .auth-form > h2 {
+    margin: 0 -88px 10px;
+}
+
+.auth-verify .auth-form > h2 + p {
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-verify .auth-form > p:has(+ .auth-resend),
+.auth-verify .auth-resend,
+.auth-verify .auth-resend + p {
+    flex: 0 1 auto;
+}
+
+.auth-verify .auth-form > p:has(+ .auth-resend) {
+    margin-right: 19px;
+}
+
+.auth-verify .auth-resend + p {
+    margin-left: auto;
+}
+
+.auth-verify .auth-form > p:last-child {
+    font-size: 12px;
+}
+
+/* Étapes reliées par un trait, étape en cours marquée */
+.auth-verify .auth-step-current::before {
+    content: "\25B6\FE0E  " counter(auth-step) " ";
+}
+
+.auth-verify .auth-step:not(:last-child)::after {
+    content: "──────";
+    content: "──────" / "";
+    margin-inline: 24px;
+}
+
+/* Code 2FA : six cases dessinées en fond, un chiffre par case (pas = 1ch + letter-spacing). */
+.auth-verify .auth-code {
+    --auth-code-line: var(--color-border);
+    --auth-code-width: calc(6 * var(--auth-code-box) + 5 * var(--auth-code-gap));
+    /* Plus large que les cases : l'espacement après le 6e chiffre ne doit pas faire défiler le champ. */
+    width: calc(var(--auth-code-width) + var(--auth-code-gap) + (var(--auth-code-box) - 1ch) / 2);
+    height: 84px;
+    padding: 0 0 0 calc((var(--auth-code-box) - 1ch) / 2);
+    border: 0;
+    background:
+        repeating-linear-gradient(
+                90deg,
+                transparent 0 var(--auth-code-box),
+                var(--color-surface) var(--auth-code-box)
+                    calc(var(--auth-code-box) + var(--auth-code-gap))
+            )
+            0 0 / var(--auth-code-width) 100% no-repeat,
+        linear-gradient(var(--auth-code-line) 0 0) 0 0 / var(--auth-code-width) 1px no-repeat,
+        linear-gradient(var(--auth-code-line) 0 0) 0 100% / var(--auth-code-width) 1px no-repeat,
+        repeating-linear-gradient(
+                90deg,
+                var(--auth-code-line) 0 1px,
+                transparent 1px calc(var(--auth-code-box) - 1px),
+                var(--auth-code-line) calc(var(--auth-code-box) - 1px) var(--auth-code-box),
+                transparent var(--auth-code-box) calc(var(--auth-code-box) + var(--auth-code-gap))
+            )
+            0 0 / var(--auth-code-width) 100% no-repeat,
+        linear-gradient(var(--color-bg) 0 0) 0 0 / var(--auth-code-width) 100% no-repeat;
+    box-shadow: none;
+    font-family: var(--font-title);
+    font-size: 60px;
+    letter-spacing: calc(var(--auth-code-box) + var(--auth-code-gap) - 1ch);
+    text-shadow: 0 0 5px rgb(155 229 138 / 50%);
+}
+
+/* Le champ déborde des cases (voir plus haut) : on coupe ce surplus invisible, curseur compris. */
+.auth-verify .field:has(.auth-code) {
+    min-width: 0;
+    overflow: clip;
+}
+
+/* Erreur : cases en or ; focus (avec ou sans erreur) : cases en vert clair.
+   Pas de contour : il couvrirait aussi la zone hors cases. */
+.auth-verify .auth-code:focus-visible,
+.auth-verify .auth-code[aria-invalid="true"] {
+    --auth-code-line: var(--color-hover);
+    padding-left: calc((var(--auth-code-box) - 1ch) / 2);
+    border: 0;
+    outline: none;
+}
+
+.auth-verify .auth-code:focus-visible {
+    --auth-code-line: var(--color-text);
+}
+
+.auth-verify .auth-resend {
+    width: 220px;
+    max-width: 100%;
+    min-height: 32px;
+    border: 1px solid var(--color-border);
+    background: var(--auth-resend-bg);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.auth-verify .auth-resend:disabled {
+    color: var(--color-dim-text);
+}
+
+@media (max-width: 768px) {
+    .auth-verify {
+        --auth-code-box: 48px;
+        --auth-code-gap: 9px;
+    }
+
+    .auth-verify .auth-form {
+        min-height: 0;
+        padding: 11px;
+    }
+
+    .auth-verify .auth-form > * {
+        flex-basis: 100%;
+        margin: 0;
+    }
+
+    .auth-verify .auth-resend + p {
+        margin-left: 0;
+    }
+
+    .auth-verify .auth-code {
+        height: 62px;
+        font-size: 44px;
+    }
+
+    .auth-verify .auth-resend {
+        width: 100%;
+        min-height: 34px;
+    }
+}
