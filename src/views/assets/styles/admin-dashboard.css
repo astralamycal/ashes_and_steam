@@ -1,0 +1,85 @@
+/* Accueil admin (maquette Figma « Administration et éditeur », 173:451 et 173:481). */
+
+.admin-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+/* Plaque « Qualité de l'air » */
+.admin-air {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+}
+
+.admin-air-level {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+    font: 400 56px/1 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.admin-air-level .admin-tag {
+    margin-top: 14px;
+    font: 12px/18px var(--font-content);
+    text-shadow: none;
+}
+
+.admin-air-label,
+.admin-air-status {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-screen-text);
+}
+
+.admin-air-status {
+    font-size: 12px;
+}
+
+/* Jauge : niveau rempli, repère rouge au seuil */
+.admin-gauge {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: 16px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-panel);
+    background-image: linear-gradient(var(--color-text), var(--color-text));
+    background-size: var(--level) 100%;
+    background-repeat: no-repeat;
+}
+
+.admin-gauge::after {
+    content: "";
+    position: absolute;
+    inset: -1px auto -1px var(--threshold);
+    width: 2px;
+    background: var(--color-danger);
+}
+
+/* Plaque « Raccourcis » */
+.admin-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-shortcuts .admin-link {
+    height: 100%;
+}
+
+@media (max-width: 767px) {
+    .admin-dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-air-level {
+        font-size: 44px;
+    }
+}
