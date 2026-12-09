@@ -17,6 +17,7 @@ import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
 import type { Cart, Promo } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import "../assets/styles/checkout.css";
 
 type PaymentProps = {
     cart: Cart;
@@ -77,8 +78,8 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
                 <dl>
                     <dt>Sous-total</dt>
                     <dd>{formatCopper(cart.total)}</dd>
-                    <dt>Remise{promo && ` (${promo.code})`}</dt>
-                    <dd>−{formatCopper(discount)}</dd>
+                    <dt>Réduction{promo && ` (${promo.code})`}</dt>
+                    <dd className="cart-discount">−{formatCopper(discount)}</dd>
                     <dt>Total</dt>
                     <dd className="cart-total">{formatCopper(total)}</dd>
                 </dl>

@@ -1,0 +1,213 @@
+/* Paiement (maquette Figma « Paiement ») : étapes en haut à droite, moyen de paiement à gauche,
+   récapitulatif de la commande à droite. */
+.checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 620fr) minmax(0, 372fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.checkout > * {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.checkout > h1 {
+    grid-row: 1;
+    margin-bottom: 8px;
+}
+
+.checkout > .checkout-steps {
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    max-width: calc(100% - 260px);
+    margin-bottom: 8px;
+}
+
+.checkout > .payment-form {
+    grid-column: 1;
+    grid-row: 2;
+    /* Même hauteur que le récapitulatif, contenu en haut. */
+    align-self: stretch;
+    align-content: start;
+}
+
+.checkout > .order-summary {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.checkout > p:has(> a) {
+    grid-column: 1;
+    font-size: 13px;
+}
+
+.checkout > p:has(> a)::before {
+    content: "\2039\FE0E  ";
+    content: "\2039\FE0E  " / "";
+    color: var(--color-link);
+}
+
+/* Moyen de paiement */
+.payment-form {
+    display: grid;
+    gap: 14px;
+}
+
+.payment-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Flottante, la légende devient un bloc ordinaire : elle sert d'en-tête de plaque. */
+.payment-form legend {
+    float: left;
+    width: calc(100% + 34px);
+}
+
+.payment-form label {
+    clear: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 14px;
+    border: 2px solid var(--color-hover);
+    background: var(--color-panel);
+    font-size: 15px;
+    color: var(--color-link);
+    cursor: pointer;
+}
+
+.payment-form input[type="radio"] {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 2px solid var(--color-hover);
+    border-radius: 50%;
+    background: var(--color-bg);
+    appearance: none;
+}
+
+.payment-form input[type="radio"]:checked {
+    background: radial-gradient(circle, var(--color-hover) 4.5px, var(--color-bg) 5px);
+}
+
+.payment-form > p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.payment-form > .button {
+    min-height: 46px;
+}
+
+/* Récapitulatif de la commande */
+.order-summary ul {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-summary li {
+    padding: 10px 0;
+    font-size: 13px;
+    color: var(--color-text);
+}
+
+.order-summary li + li {
+    border-top: 1px solid var(--color-plate-header);
+}
+
+.order-summary dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 13px;
+    margin: 14px 0;
+    font-size: 13px;
+}
+
+.order-summary dt {
+    color: var(--color-label);
+}
+
+.order-summary dd {
+    margin: 0;
+    text-align: right;
+    color: var(--color-text);
+}
+
+.order-summary .cart-discount {
+    color: var(--color-link);
+}
+
+.order-summary dt:last-of-type {
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+.order-summary .cart-total {
+    margin-top: 16px;
+    font: 52px/1 var(--font-title);
+    text-shadow: var(--glow-text);
+}
+
+/* Information sur les prix figés : petit écran */
+.order-summary > p {
+    margin: 0;
+    padding: 11px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    box-shadow: var(--screen-shadow);
+    font-size: 12px;
+    color: var(--color-screen-text);
+}
+
+/* Fenêtre « Stripe, mode test » (composant Modal), limitée au paiement : les autres pages gardent la leur. */
+.checkout .modal {
+    max-width: min(420px, calc(100vw - 32px));
+    margin: auto;
+    padding: 0 18px 18px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--bevel-raised);
+}
+
+.checkout .modal > h2 {
+    margin: 0 -18px 12px;
+    padding: 3px 14px;
+    font-weight: 400;
+    color: var(--color-link);
+    background: var(--color-plate-header);
+}
+
+.checkout .modal .button {
+    margin: 8px 8px 0 0;
+}
+
+.checkout .modal::backdrop {
+    background: var(--backdrop);
+}
+
+@media (max-width: 768px) {
+    .checkout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+    }
+
+    .checkout > h1 {
+        font-size: 38px;
+    }
+
+    .checkout > .checkout-steps,
+    .checkout > .payment-form,
+    .checkout > .order-summary {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: stretch;
+        max-width: none;
+    }
+}
