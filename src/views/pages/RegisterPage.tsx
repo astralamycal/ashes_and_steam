@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiClientError, api } from "../api.ts";
 import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
+import "../assets/styles/auth-register.css";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import PasswordField from "../components/PasswordField.tsx";

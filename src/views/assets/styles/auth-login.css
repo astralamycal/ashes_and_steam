@@ -1,0 +1,188 @@
+/* Connexion : plaque d'identification, terminal d'accès animé, étapes en encadré. */
+.auth-login {
+    --auth-terminal-text: #6fbf62;
+}
+
+.auth-login .auth-form {
+    min-height: 440px;
+}
+
+.auth-login .auth-form > p:last-child {
+    text-align: end;
+}
+
+.auth-login .auth-aside {
+    grid-row: 3 / span 2;
+    min-height: 570px;
+}
+
+/* Interrupteur « Rester connecté » */
+.auth-login .auth-remember {
+    margin-bottom: 4px;
+    padding-left: 50px;
+    line-height: 20px;
+}
+
+.auth-login .auth-remember input {
+    width: 40px;
+    height: 20px;
+    border-radius: 10px;
+}
+
+.auth-login .auth-remember input::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-dim);
+}
+
+.auth-login .auth-remember input:checked::before {
+    left: 22px;
+    background: var(--color-text);
+}
+
+/* Terminal d'accès */
+.auth-login .auth-terminal ul {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 500px;
+    padding: 17px;
+    border: 1px solid var(--color-plate-header);
+    background: url("../images/auth-gear-terminal.svg") right 11px bottom 31px / 140px no-repeat
+        var(--color-bg);
+    box-shadow: var(--screen-shadow);
+    font-size: 14px;
+    color: var(--auth-terminal-text);
+}
+
+.auth-login .auth-terminal li::before {
+    content: "> ";
+}
+
+.auth-login .auth-terminal li:last-child {
+    margin-top: 28px;
+    color: var(--color-text);
+}
+
+.auth-login .auth-terminal li:last-child::after {
+    content: "▌";
+    content: "▌" / "";
+    display: block;
+    margin-top: 12px;
+    font-size: 16px;
+    text-shadow: 0 0 5px rgb(155 229 138 / 50%);
+}
+
+/* Les lignes s'impriment l'une après l'autre, puis le curseur clignote. */
+.auth-login .auth-terminal li {
+    animation: auth-type 0.8s steps(32) both;
+}
+
+.auth-login .auth-terminal li:nth-child(2) {
+    animation-delay: 0.9s;
+}
+
+.auth-login .auth-terminal li:nth-child(3) {
+    animation-delay: 1.8s;
+}
+
+.auth-login .auth-terminal li:nth-child(4) {
+    animation-delay: 2.7s;
+}
+
+.auth-login .auth-terminal li:nth-child(5) {
+    animation-delay: 3.6s;
+}
+
+.auth-login .auth-terminal li:last-child::after {
+    animation: auth-blink 1s steps(1) 4.4s infinite;
+}
+
+@keyframes auth-type {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes auth-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-login .auth-terminal li,
+    .auth-login .auth-terminal li:last-child::after {
+        animation: none;
+    }
+}
+
+/* Étapes : encadré avec numéros en écran */
+.auth-login .auth-steps {
+    flex-wrap: wrap;
+    justify-content: start;
+    gap: 12px;
+    min-height: 114px;
+    padding: 23px 18px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-panel);
+}
+
+.auth-login .auth-step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-login .auth-step::before {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    box-shadow: var(--screen-shadow);
+    font-family: var(--font-title);
+    font-size: 32px;
+    line-height: 44px;
+    text-align: center;
+    text-shadow: 0 0 5px currentcolor;
+}
+
+@media (max-width: 768px) {
+    .auth-login .auth-form {
+        min-height: 0;
+    }
+
+    .auth-login .auth-form > p:last-child {
+        text-align: start;
+    }
+
+    .auth-login .auth-steps {
+        display: none;
+    }
+
+    .auth-login .auth-aside {
+        grid-row: auto;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .auth-login .auth-terminal ul {
+        min-height: 220px;
+        font-size: 13px;
+    }
+}

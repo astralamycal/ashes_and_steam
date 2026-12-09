@@ -67,3 +67,142 @@ a:visited {
     gap: 1rem;
     padding: 1rem;
 }
+
+/* Champs de formulaire (composants Field et PasswordField) */
+.field {
+    display: grid;
+    gap: 5px;
+}
+
+.field-label {
+    color: var(--color-label);
+}
+
+.field-control {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    box-shadow:
+        inset -2px -2px 0 var(--bevel-light),
+        inset 2px 2px 0 var(--bevel-dark);
+}
+
+textarea.field-control {
+    padding-block: 8px;
+}
+
+.field-control[aria-invalid="true"] {
+    padding-left: 7px;
+    border: 2px solid var(--color-hover);
+}
+
+.field-error {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-hover);
+}
+
+.field-error::before {
+    content: "\26A0\FE0E  ";
+    content: "\26A0\FE0E  " / "";
+}
+
+/* Focus visible sur tout élément interactif */
+.field-control:focus-visible,
+input[type="checkbox"]:focus-visible,
+.button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+}
+
+.field-control:focus-visible {
+    outline-offset: -2px;
+}
+
+/* Champ en erreur : bordure déjà or, le focus se détache donc à l'extérieur. */
+.field-control[aria-invalid="true"]:focus-visible {
+    outline-offset: 2px;
+}
+
+/* Mot de passe : bouton œil dans le champ, libellé gardé pour les lecteurs d'écran */
+.password-field {
+    position: relative;
+}
+
+.password-field .field-control {
+    padding-right: 40px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0;
+    color: var(--color-link);
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--color-hover);
+}
+
+/* L'icône suit l'état : œil quand le mot de passe est masqué, œil barré quand il est affiché. */
+.password-toggle::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+
+.password-field:has(input[type="text"]) .password-toggle::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E");
+}
+
+/* Bouton principal */
+.button-primary {
+    min-height: 42px;
+    border: 1px solid var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow:
+        inset -2px -2px 0 var(--bevel-dark),
+        inset 2px 2px 0 var(--bevel-light);
+}
+
+.button:disabled {
+    cursor: not-allowed;
+}
+
+/* Messages d'erreur et de succès (composant Message) */
+.message-error,
+.message-success {
+    margin: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--color-hover);
+    background: var(--color-panel);
+    font-size: 12px;
+    color: var(--color-hover);
+}
+
+.message-success {
+    border-color: var(--color-text);
+    color: var(--color-text);
+}
