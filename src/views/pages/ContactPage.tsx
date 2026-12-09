@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { contactSchema } from "../../shared/schemas/contact.schema.ts";
 import { ApiClientError, api } from "../api.ts";
+import "../assets/styles/contact.css";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
@@ -24,7 +26,7 @@ function failureMessage(error: unknown) {
 export default function ContactPage() {
     const [errors, setErrors] = useState<FieldErrors>({});
     const [failure, setFailure] = useState<string>();
-    const [sent, setSent] = useState(false);
+    const [sentEmail, setSentEmail] = useState<string>();
     const [pending, setPending] = useState(false);
 
     async function submit(event: FormEvent<HTMLFormElement>) {
@@ -40,14 +42,14 @@ export default function ContactPage() {
         const invalid = validate(contactSchema, values, labels);
         setErrors(invalid);
         setFailure(undefined);
-        setSent(false);
+        setSentEmail(undefined);
         if (Object.keys(invalid).length > 0) return;
 
         setPending(true);
         try {
             await api("/contact", { method: "POST", body: values });
             form.reset();
-            setSent(true);
+            setSentEmail(values.email);
         } catch (error) {
             if (error instanceof ApiClientError && error.details) {
                 setErrors(fieldErrors(error.details, labels));
@@ -60,49 +62,71 @@ export default function ContactPage() {
     }
 
     return (
-        <section>
-            <header>
-                <h1>Nous écrire</h1>
-                <p>Le message est envoyé par e-mail à l'équipe de la colonie.</p>
-            </header>
+        <section className="contact-page">
+            <div className="contact-layout">
+                <div className="contact-panel">
+                    <p className="contact-intro">
+                        Le message est envoyé par e-mail à l'équipe de la colonie.
+                    </p>
 
-            <form onSubmit={submit} noValidate>
-                <Field
-                    label="Nom"
-                    name="name"
-                    autoComplete="name"
-                    placeholder="Votre nom"
-                    maxLength={100}
-                    required
-                    error={errors.name}
-                />
-                <Field
-                    label="E-mail"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="vous@exemple.fr"
-                    required
-                    error={errors.email}
-                />
-                <Field
-                    label="Message"
-                    name="message"
-                    multiline
-                    rows={5}
-                    placeholder="Votre message..."
-                    maxLength={5000}
-                    required
-                    error={errors.message}
-                />
-                {sent && <Message variant="success">Message envoyé, merci !</Message>}
-                {failure && <Message variant="error">{failure}</Message>}
-                <Button type="submit" disabled={pending}>
-                    {pending ? "Envoi…" : "Envoyer"}
-                </Button>
-            </form>
+                    {sentEmail ? (
+                        <Message variant="success" className="message-confirmation">
+                            <span className="message-confirmation-icon" aria-hidden="true" />
+                            <h2 className="message-confirmation-title">Message envoyé</h2>
+                            <p className="message-confirmation-copy">
+                                Merci de nous avoir écrit. Nous vous répondrons à l’adresse{" "}
+                                <strong>{sentEmail}</strong>.
+                            </p>
+                            <Link to="/">Retour à l’accueil</Link>
+                        </Message>
+                    ) : (
+                        <form className="contact-fields" onSubmit={submit} noValidate>
+                            <div className="contact-field">
+                                <Field
+                                    label="Nom"
+                                    name="name"
+                                    autoComplete="name"
+                                    placeholder="Votre nom"
+                                    maxLength={100}
+                                    required
+                                    error={errors.name}
+                                />
+                            </div>
+                            <div className="contact-field">
+                                <Field
+                                    label="E-mail"
+                                    name="email"
+                                    type="email"
+                                    autoComplete="email"
+                                    placeholder="vous@exemple.fr"
+                                    required
+                                    error={errors.email}
+                                />
+                            </div>
+                            <div className="contact-field">
+                                <Field
+                                    label="Message"
+                                    name="message"
+                                    multiline
+                                    rows={5}
+                                    placeholder="Votre message..."
+                                    maxLength={5000}
+                                    required
+                                    error={errors.message}
+                                />
+                            </div>
+                            {failure && <Message variant="error">{failure}</Message>}
+                            <Button type="submit" disabled={pending}>
+                                {pending ? "Envoi…" : "Envoyer"}
+                            </Button>
+                        </form>
+                    )}
 
-            <p>Vos données servent uniquement à vous répondre.</p>
+                    <p className="contact-privacy">
+                        Vos données servent uniquement à vous répondre.
+                    </p>
+                </div>
+            </div>
         </section>
     );
 }
