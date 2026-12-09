@@ -1,12 +1,6 @@
 /* Pages d'authentification : partie commune (maquette Figma, charte A « Écran de l'abri »).
    Chaque page a ensuite son fichier : auth-login.css, auth-register.css, auth-verify.css. */
 
-/* shortcut: .layout-body ne s'étire pas encore (carte CSS 2/6), à retirer quand layout.css le fera. */
-.layout-body:has(.auth-page) {
-    flex: 1;
-    min-width: 0;
-}
-
 .auth-page {
     display: grid;
     /* Rapport 560/432 de la maquette, étiré sur toute la largeur disponible. */
