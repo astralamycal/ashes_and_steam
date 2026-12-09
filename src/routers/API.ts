@@ -198,9 +198,7 @@ export class API {
         const productLikes = new ProductLikeController(services.productLikes);
         const stripe = new StripeController(services.stripe);
         const transactions = new TransactionController(services.transactions);
-        const userWriteDuringAlert = blockUserWritesDuringRedAlert(() =>
-            air.isRedAlertActive(),
-        );
+        const userWriteDuringAlert = blockUserWritesDuringRedAlert(() => air.isRedAlertActive());
 
         router.get("/health", (_req, res) => {
             res.status(200).json({ data: { status: "ok" } });
