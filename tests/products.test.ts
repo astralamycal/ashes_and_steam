@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
 import { ProductService } from "../src/services/ProductService.ts";
+import { setPriceRefresher } from "../src/services/pricing.ts";
 import type { CreateProductInput } from "../src/shared/schemas/product.schema.ts";
 
 interface TestProduct {
@@ -270,15 +271,56 @@ test("createProduct leaves no product behind when the price history cannot be wr
     assert.equal(database.storedProducts().length, 0);
 });
 
-test("updateProduct records a price history entry only when the price changes", async () => {
+test("getProduct counts a view only when asked and then refreshes the price", async () => {
+    const database = createProductDatabase([product({ id: 5 })]);
+    const service = new ProductService(database);
+    const targets: unknown[] = [];
+    setPriceRefresher(async (target) => {
+        targets.push(target);
+        return [];
+    });
+    try {
+        await service.getProduct(5);
+        assert.equal(database.storedProducts()[0]?.vue, 0);
+        assert.deepEqual(targets, []);
+
+        await service.getProduct(5, { countView: true });
+        assert.equal(database.storedProducts()[0]?.vue, 1);
+        assert.deepEqual(targets, [[5]]);
+    } finally {
+        setPriceRefresher();
+    }
+});
+
+test("updateProduct stores the typed price as base price and asks for a price refresh", async () => {
     const database = createProductDatabase([product({ id: 7 })]);
     const service = new ProductService(database);
+    const updates: unknown[] = [];
+    const update = database.product.update;
+    database.product.update = async (args) => {
+        updates.push(args.data);
+        return update(args);
+    };
+    const targets: unknown[] = [];
+    setPriceRefresher(async (target) => {
+        targets.push(target);
+        return [{ productId: 7, name: "Steam valve", price: "13.10" }];
+    });
+    try {
+        await service.updateProduct(7, { name: "Brass valve" }, "Admin");
+        assert.deepEqual(targets, []);
 
-    await service.updateProduct(7, { stock: 3 }, "Admin");
-    assert.deepEqual(database.priceHistory(), []);
+        const updated = await service.updateProduct(7, { unitPrice: "12.50" }, "Admin");
+        assert.deepEqual(updates[updates.length - 1], { base_price: "12.50" });
+        assert.deepEqual(targets, [[7]]);
+        assert.equal(updated.unit_price.toFixed(2), "13.10");
 
-    await service.updateProduct(7, { unitPrice: "12.50" }, "Admin");
-    assert.deepEqual(database.priceHistory(), [{ product_id: 7, price: 12.5 }]);
+        await service.updateProduct(7, { stock: 3 }, "Admin");
+        assert.deepEqual(targets, [[7], [7]]);
+        assert.deepEqual(database.priceHistory(), []);
+    } finally {
+        setPriceRefresher();
+    }
 });
 
 test("updateProduct rejects an unknown product or category", async () => {

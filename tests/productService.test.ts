@@ -240,7 +240,7 @@ test("product price history is returned chronologically with fixed-precision pri
     });
 });
 
-test("getProduct atomically increments product view count", async () => {
+test("getProduct atomically increments the view count when a view is counted", async () => {
     let updateArgs: unknown;
     const updatedProduct = {
         id: 1,
@@ -273,7 +273,7 @@ test("getProduct atomically increments product view count", async () => {
         $transaction: rejectIfCalled,
     });
 
-    const result = await service.getProduct(1);
+    const result = await service.getProduct(1, { countView: true });
 
     assert.equal(result.vue, 1);
     assert.deepEqual((updateArgs as { data: unknown }).data, { vue: { increment: 1 } });

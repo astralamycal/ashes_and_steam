@@ -33,9 +33,10 @@ export class ProductController {
 
     get: RequestHandler = async (req, res, next) => {
         try {
-            const product = await this.getService().getProduct(
-                parseIdParam(req.params.productId, "Product ID"),
-            );
+            const productId = parseIdParam(req.params.productId, "Product ID");
+            const product = await this.getService().getProduct(productId, {
+                countView: this.countViewOnce(req, productId),
+            });
             res.status(200).json({ data: toProductDto(product) });
         } catch (error) {
             next(mapServiceError(error));
@@ -97,5 +98,17 @@ export class ProductController {
             throw new ApiError(401, "UNAUTHENTICATED", "Authentication is required");
         }
         return userId;
+    }
+
+    private countViewOnce(req: Request, productId: number): boolean {
+        if (!req.session.user) {
+            return false;
+        }
+        const viewed = req.session.viewedProducts ?? [];
+        if (viewed.includes(productId)) {
+            return false;
+        }
+        req.session.viewedProducts = [...viewed, productId];
+        return true;
     }
 }

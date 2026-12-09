@@ -4,6 +4,7 @@ import type { CreateProductInput, UpdateProductInput } from "../shared/schemas/p
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { logEvent } from "./LogService.ts";
+import { signalPriceChange } from "./pricing.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
 import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
@@ -70,6 +71,7 @@ interface ProductOperations {
                       description?: string;
                       category_id?: number;
                       unit_price?: string;
+                      base_price?: string;
                       stock?: number;
                       image_url?: string;
                   }
@@ -104,7 +106,7 @@ interface ProductDatabase extends ProductOperations {
 export interface ProductServiceContract {
     listProducts(): Promise<ProductRecord[]>;
     listLikedProducts(userId: number): Promise<ProductRecord[]>;
-    getProduct(id: number): Promise<ProductRecord>;
+    getProduct(id: number, options?: { countView: boolean }): Promise<ProductRecord>;
     getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]>;
     createProduct(input: CreateProductInput): Promise<ProductRecord>;
     updateProduct(
@@ -141,17 +143,29 @@ export class ProductService implements ProductServiceContract {
         return products.map((product) => this.withEffectivePrice(product));
     }
 
-    async getProduct(id: number): Promise<ProductRecord> {
+    async getProduct(id: number, options = { countView: false }): Promise<ProductRecord> {
+        if (!options.countView) {
+            const product = await this.db.product.findUnique({
+                where: { id },
+                select: productSelect,
+            });
+            if (!product) {
+                throw new ApiServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
+            }
+            return this.withEffectivePrice(product);
+        }
+
+        let product: ProductRecord;
         try {
-            const product = await this.db.product.update({
+            product = await this.db.product.update({
                 where: { id },
                 data: { vue: { increment: 1 } },
                 select: productSelect,
             });
-            return this.withEffectivePrice(product);
         } catch (error) {
             throw mapPrismaError(error, productPrismaErrors);
         }
+        return this.withEffectivePrice(await this.withRefreshedPrice(product));
     }
 
     async getProductPriceHistory(id: number): Promise<ProductPriceHistoryEntry[]> {
@@ -246,27 +260,21 @@ export class ProductService implements ProductServiceContract {
                     data: {
                         ...data,
                         ...(categoryId === undefined ? {} : { category_id: categoryId }),
-                        ...(unitPrice === undefined ? {} : { unit_price: unitPrice }),
+                        ...(unitPrice === undefined ? {} : { base_price: unitPrice }),
                         ...(imageUrl === undefined ? {} : { image_url: imageUrl }),
                     },
                     select: productSelect,
                 });
-                if (unitPrice !== undefined) {
-                    await transaction.productPrice.create({
-                        data: {
-                            product_id: id,
-                            price: this.alertPrices.getEffectivePrice(id, unitPrice),
-                        },
-                    });
-                }
                 return product;
             });
         } catch (error) {
             throw mapPrismaError(error, productPrismaErrors);
         }
 
+        if (unitPrice !== undefined || data.stock !== undefined) {
+            product = await this.withRefreshedPrice(product);
+        }
         if (unitPrice !== undefined) {
-            this.alertPrices.updateProductPrice(id, product.name, unitPrice);
             await logEvent(Type.INFO, "Product price changed", LogCategory.MARKET);
         }
 
@@ -281,6 +289,11 @@ export class ProductService implements ProductServiceContract {
         } catch (error) {
             throw mapPrismaError(error, productPrismaErrors);
         }
+    }
+
+    private async withRefreshedPrice(product: ProductRecord): Promise<ProductRecord> {
+        const [change] = await signalPriceChange([product.id]);
+        return change ? { ...product, unit_price: new Prisma.Decimal(change.price) } : product;
     }
 
     private withEffectivePrice(product: ProductRecord): ProductRecord {

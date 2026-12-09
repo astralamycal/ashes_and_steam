@@ -7,6 +7,7 @@ declare module "express-session" {
             id: number;
             role: AuthenticatedRole;
         };
+        viewedProducts?: number[];
         pendingTwoFactor?: {
             userId: number;
             email: string;
