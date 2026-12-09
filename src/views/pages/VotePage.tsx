@@ -8,7 +8,7 @@ import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
-import { isOpen } from "./VotesPage.tsx";
+import { isOpen, type MyVotes } from "./VotesPage.tsx";
 import type { DecreeDto, VoteSummaryDto } from "../../shared/dto/index.ts";
 import "../assets/styles/votes.css";
 
@@ -143,7 +143,7 @@ export default function VotePage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const decree = useApi<DecreeDto>(`/decrees/${id}`);
     const summary = useApi<VoteSummaryDto>(`/decrees/${id}/votes`);
-    const me = useApi<{ votes: { decree_id: number; vote: boolean }[] }>(connected ? "/me" : null);
+    const me = useApi<MyVotes>(connected ? "/me/export" : null);
     const [cast, setCast] = useState<{ summary: VoteSummaryDto; vote: boolean }>();
     const [error, setError] = useState<string>();
     const [pending, setPending] = useState(false);
@@ -195,7 +195,7 @@ export default function VotePage() {
                     connected={connected}
                     myVote={
                         cast?.vote ??
-                        me.data?.votes.find((item) => item.decree_id === data.decree.id)?.vote ??
+                        me.data?.votes.find((item) => item.decreeId === data.decree.id)?.vote ??
                         null
                     }
                     error={error}
