@@ -4,12 +4,12 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    align-items: start;
-    margin-top: 24px;
+    align-items: stretch;
 }
 
 .admin-votes-form {
     display: grid;
+    align-content: start;
     gap: 14px;
     padding-bottom: 16px;
 }
@@ -19,26 +19,107 @@
 }
 
 .admin-votes-form textarea.field-control {
-    min-height: 96px;
+    min-height: 72px;
     resize: vertical;
 }
 
 .admin-votes-form .button {
-    margin-top: 4px;
+    min-height: 36px;
 }
 
-.admin-votes-grid > section {
+.admin-votes-when {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-votes-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0 4px;
+    padding: 0;
+    border: 0;
+}
+
+.admin-votes-choices legend {
+    grid-column: 1 / -1;
+    margin-bottom: 5px;
+    padding: 0;
+    color: var(--color-label);
+}
+
+/* Aperçu habitant */
+.admin-votes-preview {
     padding-bottom: 12px;
 }
 
-.admin-votes-grid > section > :not(h2) {
+.admin-votes-card {
+    display: grid;
+    gap: 10px;
+    margin: 0 4px;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+}
+
+.admin-votes-image {
+    height: 140px;
+}
+
+.admin-votes-card h3 {
+    margin: 0;
+    font: 400 24px/1.2 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.admin-votes-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.admin-votes-description {
+    min-height: 56px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.admin-votes-choices-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-votes-card .admin-link:disabled {
+    cursor: default;
+}
+
+.admin-votes-list {
+    margin-top: 16px;
+    padding-bottom: 12px;
+}
+
+.admin-votes-list > :not(h2) {
     margin-inline: 4px;
 }
 
 @media (max-width: 767px) {
     .admin-votes-grid {
         grid-template-columns: minmax(0, 1fr);
-        margin-top: 16px;
+    }
+
+    .admin-votes-when {
+        gap: 12px;
+    }
+
+    .admin-votes-preview {
+        display: none;
     }
 
     /* Chaque vote devient une carte : titre et statut, fin, action. */
