@@ -177,6 +177,60 @@
     width: 100%;
 }
 
+/* Grand écran : la fiche tient dans la zone visible, l'image absorbe la hauteur restante. */
+@media (min-width: 769px) {
+    .product {
+        box-sizing: border-box;
+        height: 100%;
+        padding-top: 10px;
+        padding-bottom: 20px;
+    }
+
+    .product > h1 {
+        margin-bottom: 10px;
+        font-size: 40px;
+    }
+
+    .purchase-plate {
+        padding: 14px 20px;
+    }
+
+    .purchase-plate .product-price {
+        font-size: 56px;
+    }
+
+    .purchase-plate .product-description {
+        margin-top: 12px;
+    }
+
+    .purchase-form {
+        margin-top: 16px;
+    }
+
+    .purchase-form p {
+        margin-top: 10px;
+    }
+
+    .product > .price-chart {
+        margin-top: 10px;
+    }
+
+    .product-gallery {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        min-height: 0;
+    }
+
+    .product-image {
+        flex: 1 1 0;
+        /* Hauteur nulle : la taille d'origine de l'image ne pousse plus la ligne de la grille. */
+        height: 0;
+        min-height: 0;
+        aspect-ratio: auto;
+    }
+}
+
 /* Mobile : une colonne, image avant le titre comme sur la maquette */
 @media (max-width: 768px) {
     .product {
