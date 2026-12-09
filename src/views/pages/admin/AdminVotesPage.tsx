@@ -61,7 +61,7 @@ export default function AdminVotesPage() {
                     className="admin-plate admin-votes-form"
                     onSubmit={create}
                     onChange={(event) => {
-                        const { name, value } = event.target as HTMLInputElement;
+                        const { name, value } = event.target as unknown as HTMLInputElement;
                         setDraft((current) => ({ ...current, [name]: value }));
                     }}
                 >
