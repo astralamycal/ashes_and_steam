@@ -2,6 +2,7 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
+import { broadcast } from "./ws/Connection.ts";
 
 const messageSelect = {
     id: true,
@@ -54,7 +55,10 @@ export interface MessageServiceContract {
 export { ApiError as MessageServiceError };
 
 export class MessageService implements MessageServiceContract {
-    constructor(private readonly db: MessageDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: MessageDatabase = getPrismaClient(),
+        private readonly notify: typeof broadcast = broadcast,
+    ) {}
 
     async getMessages(
         options: { offset: number; limit: number; before?: number } = { offset: 0, limit: 50 },
@@ -86,7 +90,7 @@ export class MessageService implements MessageServiceContract {
             }
         }
 
-        return this.db.message.create({
+        const message = await this.db.message.create({
             data: {
                 content: input.content,
                 sender_id: senderId,
@@ -94,5 +98,13 @@ export class MessageService implements MessageServiceContract {
             },
             select: messageSelect,
         });
+
+        try {
+            this.notify("staff", "message", message);
+        } catch (error) {
+            console.error("Failed to broadcast staff message", error);
+        }
+
+        return message;
     }
 }
