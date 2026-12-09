@@ -78,6 +78,28 @@ Les trois comptes utilisent le mot de passe défini par `SEED_PASSWORD` dans `.e
 
 **Carte test Stripe: utiliser les valeurs du .env: STRIPE_SECRET_KEY**
 
+## Démarrage avec Docker (`init.sh`)
+
+Pour lancer toute l'application avec Docker, utilisez le script depuis la racine du dépôt. Il crée le fichier `.env` si nécessaire, démarre PostgreSQL, applique les migrations, lance le backend et le frontend, puis charge les données de développement.
+
+Prérequis : Docker avec le plugin Compose (`docker compose`) et OpenSSL. Lancez :
+
+```bash
+cd ashes_and_steam
+chmod +x init.sh   # seulement si ./init.sh indique « Permission denied »
+./init.sh
+```
+
+À la première exécution, le script copie `.env.example`, génère les secrets locaux de session, de 2FA et du seed, puis demande interactivement les paramètres PostgreSQL, le port et l'adresse publique de l'application. Les champs PostgreSQL peuvent garder leurs valeurs proposées pour un environnement local.
+
+Il propose aussi de configurer Stripe et SMTP. Ces services sont facultatifs : laissez les valeurs vides si vous ne les utilisez pas. Pour les paiements de test, saisissez une clé Stripe de test (`sk_test_…`) et le secret de signature du webhook (`whsec_…`). Les secrets sont saisis sans être affichés. Appuyez sur Entrée pour conserver la valeur existante; saisissez `-` pour effacer une valeur facultative.
+
+Le script conserve un `.env` déjà présent. Si le volume PostgreSQL existe déjà, il ne demande pas de changer ses identifiants, car ils doivent correspondre à ceux utilisés lors de l'initialisation de cette base. Si le volume existe mais que `.env` a été perdu, le script s'arrête : restaurez l'ancien fichier `.env` pour éviter de perdre l'accès à la base.
+
+Une fois le script terminé, ouvrez [http://localhost:8080](http://localhost:8080). Le seed crée les trois comptes de test listés ci-dessus; leur mot de passe est la valeur `SEED_PASSWORD` dans `.env`.
+
+Pour afficher les journaux ou arrêter les conteneurs, utilisez les commandes Docker Compose affichées à la fin de `init.sh`. Pour relancer la configuration après avoir modifié `.env`, exécutez de nouveau `./init.sh`.
+
 ## Architecture et rôle des dossiers
 
 ### Racine du projet
