@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
 import type { ProductDto, ProductPriceHistoryDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
+import { LikeIcon } from "../components/Icons.tsx";
 import Message from "../components/Message.tsx";
 import PriceChart from "../components/PriceChart.tsx";
 import { badge, Trend } from "../components/ProductCard.tsx";
@@ -115,7 +116,7 @@ export function ProductDetail({ product, history, connected, liked = false }: Pr
                         aria-pressed={likedNow}
                         onClick={() => likes.toggle(product.id, likedNow)}
                     >
-                        ♥ J'aime
+                        <LikeIcon /> J'aime
                     </Button>
                     <p role="status">{likeStatus}</p>
                     {/* La clé remet la quantité et le message à zéro d'un article à l'autre. */}
