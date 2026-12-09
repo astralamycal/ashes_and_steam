@@ -37,7 +37,8 @@
 }
 
 .air-quality .toxicity {
-    max-width: 600px;
+    /* 600 px sur la maquette (écran de 1248 px), puis la jauge suit la largeur de l'écran. */
+    max-width: clamp(600px, 48vw, 960px);
 }
 
 .toxicity-level {
