@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
 import type { ProductDto, ProductPriceHistoryDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import { LikeIcon } from "../components/Icons.tsx";
 import Message from "../components/Message.tsx";
 import PriceChart from "../components/PriceChart.tsx";
-import { badge, Trend } from "../components/ProductCard.tsx";
+import { badge, ProductBadge, Trend } from "../components/ProductCard.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { addCartItem, cartErrorMessage } from "../cartApi.ts";
@@ -15,8 +15,10 @@ import { lastWeek, priceTrend, type PricePoint } from "../priceHistory.ts";
 import type { Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import "../assets/styles/product.css";
 
-function Purchase({ product }: { product: Product }) {
+// « like » : le bouton J'aime, rangé sur la ligne quantité / panier comme sur la maquette.
+function Purchase({ product, like }: { product: Product; like: ReactNode }) {
     const [quantity, setQuantity] = useState("1");
     const [status, setStatus] = useState("");
     const [sending, setSending] = useState(false);
@@ -49,15 +51,17 @@ function Purchase({ product }: { product: Product }) {
                     <Button type="submit" disabled={sending}>
                         Ajouter au panier
                     </Button>
+                    {like}
                     <p>
                         Sous-total : {formatCopper(lineTotal(product.unitPrice, Number(quantity)))}
                     </p>
                 </form>
             ) : (
-                <>
+                <div className="purchase-form">
                     <Button disabled>Ajouter au panier</Button>
-                    <p>Rupture de stock.</p>
-                </>
+                    {like}
+                    <p>Article épuisé.</p>
+                </div>
             )}
             {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
             <p role="status">{status}</p>
@@ -101,32 +105,50 @@ export function ProductDetail({ product, history, connected, liked = false }: Pr
                 </ol>
             </nav>
             <h1>{name}</h1>
-            <img className="product-image" src={imageUrl} alt={name} />
-            {label && <p className="product-badge">{label}</p>}
-            <p className="product-price">{formatCopper(unitPrice)}</p>
-            {trend !== undefined && <Trend value={trend} />}
-            <p>
-                {like} j'aime · {viewCount} {viewCount > 1 ? "vues" : "vue"} · {stock} en stock
-            </p>
-            <p>{description}</p>
-            {connected ? (
-                <>
-                    <Button
-                        variant="secondary"
-                        aria-pressed={likedNow}
-                        onClick={() => likes.toggle(product.id, likedNow)}
-                    >
-                        <LikeIcon /> J'aime
-                    </Button>
-                    <p role="status">{likeStatus}</p>
-                    {/* La clé remet la quantité et le message à zéro d'un article à l'autre. */}
-                    <Purchase key={product.id} product={product} />
-                </>
-            ) : (
-                <p>
-                    <Link to="/login">Connectez-vous pour ajouter cet article à votre panier</Link>
+            <div className="product-gallery">
+                <img className="product-image" src={imageUrl} alt={name} />
+                {/* L'API ne renvoie qu'une image : une seule miniature, la même, décorative. */}
+                <ul className="product-thumbs" aria-hidden="true">
+                    <li>
+                        <img src={imageUrl} alt="" />
+                    </li>
+                </ul>
+            </div>
+            {label && <ProductBadge label={label} />}
+            <div className="purchase-plate">
+                <p className="product-category">{category.name}</p>
+                <p className="product-price">{formatCopper(unitPrice)}</p>
+                {trend !== undefined && <Trend value={trend} period />}
+                <p className="product-stats">
+                    {like} j'aime · {viewCount} {viewCount > 1 ? "vues" : "vue"} · {stock} en stock
                 </p>
-            )}
+                <p className="product-description">{description}</p>
+                {connected ? (
+                    <>
+                        {/* La clé remet la quantité et le message à zéro d'un article à l'autre. */}
+                        <Purchase
+                            key={product.id}
+                            product={product}
+                            like={
+                                <Button
+                                    variant="secondary"
+                                    aria-pressed={likedNow}
+                                    onClick={() => likes.toggle(product.id, likedNow)}
+                                >
+                                    <LikeIcon /> J'aime
+                                </Button>
+                            }
+                        />
+                        <p role="status">{likeStatus}</p>
+                    </>
+                ) : (
+                    <p>
+                        <Link to="/login">
+                            Connectez-vous pour ajouter cet article à votre panier
+                        </Link>
+                    </p>
+                )}
+            </div>
             {week && week.length > 0 && <PriceChart points={week} />}
         </article>
     );

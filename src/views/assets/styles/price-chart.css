@@ -1,0 +1,77 @@
+/* Cours sur 7 jours (composant PriceChart, fiche produit et éditeur) : la courbe dans un écran.
+   Maquette 268:3811 : écran de 524 × 126, trois lignes de grille, aire, courbe, points et dates. */
+.price-chart-screen {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.price-chart svg {
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: 126px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    box-shadow: var(--screen-shadow);
+    color: var(--color-text);
+}
+
+/* Le SVG s'étire (preserveAspectRatio="none") : traits et points gardent leur taille. */
+.price-chart svg :is(path, polyline) {
+    vector-effect: non-scaling-stroke;
+}
+
+.price-chart-grid {
+    stroke: var(--color-plate-header);
+    stroke-width: 1;
+}
+
+.price-chart-area {
+    fill: var(--chart-area);
+}
+
+.price-chart-point {
+    stroke: currentColor;
+    stroke-width: 6;
+    stroke-linecap: square;
+}
+
+.price-chart-days {
+    position: absolute;
+    inset: auto 0 6px;
+    height: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 10px;
+    line-height: 12px;
+    color: var(--color-label);
+}
+
+.price-chart-days li {
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+.price-chart summary {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--color-link);
+    cursor: pointer;
+}
+
+.price-chart table {
+    width: 100%;
+    margin-top: 6px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.price-chart :is(th, td) {
+    padding: 3px 0;
+    border-bottom: 1px solid var(--color-plate-header);
+    text-align: left;
+    font-weight: 400;
+    color: var(--color-label);
+}
