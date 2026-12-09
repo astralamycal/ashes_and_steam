@@ -20,6 +20,7 @@ interface RegisterDatabase {
     };
     user: {
         create(args: { data: Prisma.UserUncheckedCreateInput }): Promise<User>;
+        delete?(args: { where: Prisma.UserWhereUniqueInput }): Promise<User>;
     };
 }
 
@@ -130,5 +131,12 @@ export class RegisterService {
         }
 
         return account;
+    }
+
+    async deleteUser(id: number): Promise<void> {
+        if (!this.db.user.delete) {
+            throw new Error("User deletion is unavailable");
+        }
+        await this.db.user.delete({ where: { id } });
     }
 }
