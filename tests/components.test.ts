@@ -32,6 +32,19 @@ test("only error messages interrupt screen readers", () => {
     assert.match(render("empty"), /role="status"/);
 });
 
+test("a message can receive page-specific styling", () => {
+    const html = renderToStaticMarkup(
+        createElement(Message, {
+            variant: "success",
+            className: "message-confirmation",
+            children: "Message envoyé",
+        }),
+    );
+
+    assert.match(html, /class="message message-success message-confirmation"/);
+    assert.match(html, /role="status"/);
+});
+
 test("a delete confirmation uses the default sentence or a custom message", () => {
     const render = (props: object) =>
         renderToStaticMarkup(
