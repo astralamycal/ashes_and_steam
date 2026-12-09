@@ -2,7 +2,6 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CreateEventInput, UpdateEventInput } from "../shared/schemas/event.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
 import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 

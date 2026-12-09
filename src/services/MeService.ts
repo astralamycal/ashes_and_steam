@@ -1,4 +1,3 @@
-import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { MeExportDto } from "../shared/dto/me-export.dto.ts";
 import type { UpdateMeInput } from "../shared/schemas/me.schema.ts";

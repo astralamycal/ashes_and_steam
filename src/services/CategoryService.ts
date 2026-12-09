@@ -4,7 +4,6 @@ import type {
     UpdateCategoryInput,
 } from "../shared/schemas/category.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
 import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const categorySelect = { id: true, name: true } as const;

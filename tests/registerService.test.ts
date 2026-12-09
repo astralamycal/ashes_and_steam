@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     RegisterService,
-    RegistrationConflictError,
     InvalidRegistrationInputError,
 } from "../src/services/auth/RegisterService.ts";
 import { ApiError } from "../src/middlewares/errors.ts";

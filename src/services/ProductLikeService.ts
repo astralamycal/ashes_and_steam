@@ -1,4 +1,3 @@
-import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";

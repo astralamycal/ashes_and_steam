@@ -1,4 +1,3 @@
-import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { CastVoteInput } from "../shared/schemas/vote.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";

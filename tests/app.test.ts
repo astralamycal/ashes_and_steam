@@ -11,7 +11,7 @@ import {
     resendRateLimit,
     verifyRateLimit,
 } from "../src/middlewares/rateLimit.ts";
-import { InvalidCredentialsError, type LoginInput } from "../src/services/auth/LoginService.ts";
+import { type LoginInput } from "../src/services/auth/LoginService.ts";
 import { ApiError } from "../src/middlewares/errors.ts";
 import type { UserInput } from "../src/services/auth/RegisterService.ts";
 
