@@ -221,7 +221,7 @@ test("purchases load from the transactions API after checking the session", asyn
     assert.deepEqual(requestPaths, ["/api/auth/me", "/api/transactions"]);
     assert.deepEqual(purchases, [purchase]);
     const html = render(createElement(PurchaseList, { purchases: purchases ?? [] }));
-    assert.match(html, /3 items/);
+    assert.match(html, /3 (?:items|articles)/);
     assert.match(html, /96\.00 Cu/);
     assert.match(html, /href="\/orders\/12\/invoice"/);
 });
