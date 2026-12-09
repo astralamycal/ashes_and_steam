@@ -8,6 +8,7 @@ import Message from "../components/Message.tsx";
 import { useApi } from "../useApi.ts";
 import { useSocket } from "../useSocket.ts";
 import type { MessageDto } from "../../shared/dto/index.ts";
+import "../assets/styles/telegraph.css";
 
 type History = { messages: MessageDto[]; total: number };
 
@@ -58,8 +59,8 @@ export default function ShadowTelegraphPage() {
     }
 
     return (
-        <section>
-            <header>
+        <section className="telegraph">
+            <header className="telegraph-header">
                 <h1>Télégraphe de l'ombre</h1>
                 <p>Réservé aux éditeurs et aux admins.</p>
             </header>
@@ -74,29 +75,42 @@ export default function ShadowTelegraphPage() {
                     }
 
                     return (
-                        <div role="log" aria-live="polite" aria-label="Messages du télégraphe">
+                        <div
+                            className="telegraph-log"
+                            role="log"
+                            aria-live="polite"
+                            aria-label="Messages du télégraphe"
+                        >
                             {all.size === 0 && (
                                 <Message variant="empty">Aucun message pour l'instant.</Message>
                             )}
-                            <ul>
-                                {[...all.values()].map((message) => (
-                                    <li key={message.id}>
-                                        <p>{message.content}</p>
-                                        <small>
-                                            {message.sender.id === me.data?.user.id
-                                                ? "vous"
-                                                : message.sender.username}{" "}
-                                            · {time.format(new Date(message.createdAt))}
-                                        </small>
-                                    </li>
-                                ))}
+                            <ul className="telegraph-messages">
+                                {[...all.values()].map((message) => {
+                                    const mine = message.sender.id === me.data?.user.id;
+                                    return (
+                                        <li
+                                            key={message.id}
+                                            className={
+                                                mine
+                                                    ? "telegraph-message telegraph-message-mine"
+                                                    : "telegraph-message"
+                                            }
+                                        >
+                                            <p>{message.content}</p>
+                                            <small>
+                                                {mine ? "vous" : message.sender.username} ·{" "}
+                                                {time.format(new Date(message.createdAt))}
+                                            </small>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         </div>
                     );
                 }}
             </Loaded>
 
-            <form onSubmit={send}>
+            <form className="telegraph-form" onSubmit={send}>
                 <Field
                     label="Écrire un message"
                     name="content"
