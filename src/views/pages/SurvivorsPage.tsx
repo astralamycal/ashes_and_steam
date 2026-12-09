@@ -1,10 +1,50 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
-import type { PublicLogDto } from "../../shared/dto/index.ts";
+import type { LogCategory as PublicLogCategory, PublicLogDto } from "../../shared/dto/index.ts";
 
 const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
 const categories = ["All", "Events", "Market", "Votes"] as const;
+const logTypeLabels: Record<PublicLogDto["type"], string> = {
+    INFO: "Information",
+    WARNING: "Avertissement",
+    ERROR: "Erreur",
+};
+const logMessageTranslations: Record<string, string> = {
+    "Account registered": "Compte créé",
+    "Air pressure event": "Événement de pression atmosphérique",
+    "Air toxicity alert cleared": "Alerte de toxicité de l’air levée",
+    "Air toxicity red alert triggered": "Alerte rouge de toxicité de l’air déclenchée",
+    "Colony event created": "Événement de la colonie créé",
+    "Colony event deleted": "Événement de la colonie supprimé",
+    "Colony event updated": "Événement de la colonie modifié",
+    "Copper value updated": "Cours du cuivre mis à jour",
+    "Failed login": "Échec de connexion",
+    "Power relay failed": "Défaillance du relais d’alimentation",
+    "Product price changed": "Prix d’un article modifié",
+    "Product purchased": "Article acheté",
+    "Purchase completed": "Achat effectué",
+    "Stripe purchase completed": "Achat Stripe confirmé",
+    "Stripe purchase could not be completed": "Échec de l’achat Stripe",
+    "Successful login": "Connexion réussie",
+    "System online": "Système opérationnel",
+    "System started": "Système démarré",
+    "User account deleted": "Compte utilisateur supprimé",
+    "Vote cast": "Vote enregistré",
+    "Vote opened": "Vote ouvert",
+};
+const publicLogCategories = new Set<PublicLogCategory>([
+    "EVENT",
+    "MARKET",
+    "VOTE",
+    "ALERT",
+    "SURVIVOR",
+]);
+const categoryToLogCategories: Record<Exclude<LogCategory, "All">, PublicLogCategory[]> = {
+    Events: ["EVENT", "ALERT"],
+    Market: ["MARKET"],
+    Votes: ["VOTE"],
+};
 
 const categoryLabels: Record<LogCategory, string> = {
     All: "Tout",
@@ -14,6 +54,10 @@ const categoryLabels: Record<LogCategory, string> = {
 };
 
 export type LogCategory = (typeof categories)[number];
+
+function displayLogMessage(message: string): string {
+    return logMessageTranslations[message] ?? message;
+}
 
 type LogResponse = {
     logs: PublicLogDto[];
@@ -41,11 +85,18 @@ export function parseLog(value: unknown): PublicLogDto | null {
         return null;
     }
 
+    const category =
+        typeof value.category === "string" &&
+        publicLogCategories.has(value.category as PublicLogCategory)
+            ? (value.category as PublicLogCategory)
+            : undefined;
+
     return {
         id: value.id,
         type: value.type as PublicLogDto["type"],
         message: value.message,
         createdAt: new Date(timestamp).toISOString(),
+        ...(category ? { category } : {}),
     };
 }
 
@@ -64,6 +115,10 @@ export function mergeLogs(current: PublicLogDto[], incoming: PublicLogDto[]): Pu
 function matchesCategory(log: PublicLogDto, category: LogCategory): boolean {
     if (category === "All") {
         return true;
+    }
+
+    if (log.category) {
+        return categoryToLogCategories[category].includes(log.category);
     }
 
     const text = `${log.type} ${log.message}`.toLowerCase();
@@ -87,7 +142,9 @@ export function filterLogs(
         (log) =>
             matchesCategory(log, category) &&
             (!normalizedQuery ||
-                `${log.type} ${log.message}`.toLowerCase().includes(normalizedQuery)),
+                `${log.type} ${logTypeLabels[log.type]} ${log.message} ${displayLogMessage(log.message)}`
+                    .toLowerCase()
+                    .includes(normalizedQuery)),
     );
 }
 
@@ -117,7 +174,7 @@ function getWebSocketUrl(): string {
 }
 
 export function LiveStatus({ announcement }: { announcement: string }) {
-    return <p aria-live="polite">En direct - mise à jour automatique. {announcement}</p>;
+    return <p aria-live="polite">En direct — actualisation automatique. {announcement}</p>;
 }
 
 export function SurvivorLogList({
@@ -140,20 +197,24 @@ export function SurvivorLogList({
                 <p>Aucune entrée de journal trouvée.</p>
             ) : (
                 <ul>
-                    {logs.map((log) => (
-                        <li key={log.id}>
-                            <article>
-                                <time dateTime={log.createdAt}>
-                                    {new Date(log.createdAt).toLocaleString("fr-FR")}
-                                </time>
-                                <p>
-                                    <strong>{log.type}</strong>
-                                </p>
-                                <h2>{log.message.split(/[.!?]/, 1)[0] || log.message}</h2>
-                                <p>{log.message}</p>
-                            </article>
-                        </li>
-                    ))}
+                    {logs.map((log) => {
+                        const message = displayLogMessage(log.message);
+
+                        return (
+                            <li key={log.id}>
+                                <article>
+                                    <time dateTime={log.createdAt}>
+                                        {new Date(log.createdAt).toLocaleString("fr-FR")}
+                                    </time>
+                                    <p>
+                                        <strong>{logTypeLabels[log.type]}</strong>
+                                    </p>
+                                    <h2>{message.split(/[.!?]/, 1)[0] || message}</h2>
+                                    <p>{message}</p>
+                                </article>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
             {hasMore && (
@@ -227,7 +288,9 @@ export default function SurvivorsPage() {
 
             knownLogIds.current.add(log.id);
             setTotal((currentTotal) => currentTotal + 1);
-            setAnnouncement(`Nouveau journal ${log.type} : ${log.message}`);
+            setAnnouncement(
+                `Nouvelle entrée — ${logTypeLabels[log.type]} : ${displayLogMessage(log.message)}`,
+            );
             setLogs((current) => mergeLogs(current, [log]));
         });
 

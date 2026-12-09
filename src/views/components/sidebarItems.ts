@@ -17,7 +17,7 @@ type SidebarSection = {
 const items: SidebarItem[] = [
     { to: "/", label: "All items", section: "Trading post" },
     { to: "/votes", label: "Votes", section: "Colony" },
-    { to: "/survivors", label: "Survivor log", section: "Colony" },
+    { to: "/survivors", label: "Journal des survivants", section: "Colony" },
     { to: "/air-quality", label: "Air quality", section: "Colony" },
     { to: "/contact", label: "Contact us", section: "Colony" },
     { to: "/rotation-calendar", label: "Calendar", section: "Colony" },

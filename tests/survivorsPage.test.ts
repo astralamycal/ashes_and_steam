@@ -8,6 +8,7 @@ import {
     filterLogs,
     loadLogs,
     mergeLogs,
+    parseLog,
     SurvivorLogList,
 } from "../src/views/pages/SurvivorsPage.tsx";
 import SurvivorsPage from "../src/views/pages/SurvivorsPage.tsx";
@@ -37,7 +38,7 @@ test("the public survivor log renders levels, timestamps, announcements, and pag
     const html = render(
         createElement(SurvivorLogList, {
             logs: entries,
-            announcement: "New INFO log: Vote opened",
+            announcement: "Nouvelle entrée — Information : Vote ouvert",
             hasMore: true,
             isLoadingMore: false,
             onLoadMore: () => undefined,
@@ -45,12 +46,42 @@ test("the public survivor log renders levels, timestamps, announcements, and pag
     );
 
     assert.match(html, /<time dateTime="2026-12-07T10:00:00\.000Z">/);
-    assert.match(html, /<strong>INFO<\/strong>/);
-    assert.match(html, /<strong>WARNING<\/strong>/);
-    assert.match(html, /<strong>ERROR<\/strong>/);
+    assert.match(html, /<strong>Information<\/strong>/);
+    assert.match(html, /<strong>Avertissement<\/strong>/);
+    assert.match(html, /<strong>Erreur<\/strong>/);
     assert.match(html, /aria-live="polite"/);
-    assert.match(html, /New INFO log: Vote opened/);
+    assert.match(html, /Nouvelle entrée — Information : Vote ouvert/);
+    assert.match(html, /Article acheté/);
     assert.match(html, /<button type="button">Charger plus<\/button>/);
+});
+
+test("log searches match the French display message", () => {
+    assert.deepEqual(
+        filterLogs(entries, "article acheté", "All").map(({ id }) => id),
+        [4],
+    );
+});
+
+test("known application log messages are rendered in French", () => {
+    const html = render(
+        createElement(SurvivorLogList, {
+            logs: [
+                {
+                    id: 8,
+                    type: "INFO",
+                    message: "User account deleted",
+                    createdAt: "2026-12-07T14:00:00.000Z",
+                },
+            ],
+            announcement: "",
+            hasMore: false,
+            isLoadingMore: false,
+            onLoadMore: () => undefined,
+        }),
+    );
+
+    assert.match(html, /Compte utilisateur supprimé/);
+    assert.doesNotMatch(html, /User account deleted/);
 });
 
 test("the public page does not redirect guests to login", () => {
@@ -101,6 +132,35 @@ test("search and category filters only show matching loaded logs", () => {
     assert.deepEqual(
         filterLogs(entries, "", "Market").map(({ id }) => id),
         [4],
+    );
+});
+
+test("category filters use structured categories with localized log messages", () => {
+    const marketLog = parseLog({
+        id: 5,
+        type: "INFO",
+        category: "MARKET",
+        message: "Commande terminée",
+        createdAt: "2026-12-07T12:00:00.000Z",
+    });
+    const eventLog = parseLog({
+        id: 6,
+        type: "WARNING",
+        category: "ALERT",
+        message: "Pression atmosphérique instable",
+        createdAt: "2026-12-07T13:00:00.000Z",
+    });
+
+    assert.ok(marketLog);
+    assert.ok(eventLog);
+    assert.equal(marketLog.category, "MARKET");
+    assert.deepEqual(
+        filterLogs([marketLog, eventLog], "", "Market").map(({ id }) => id),
+        [5],
+    );
+    assert.deepEqual(
+        filterLogs([marketLog, eventLog], "", "Events").map(({ id }) => id),
+        [6],
     );
 });
 

@@ -1,4 +1,5 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
+import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
 
 const Decimal = Prisma.Decimal;
@@ -174,4 +175,45 @@ export function applyPriceChanges(
     for (const change of changes) {
         if (change) alertPrices.updateProductPrice(change.productId, change.name, change.price);
     }
+}
+
+export type PriceTarget = readonly number[] | "all";
+export type PriceRefresher = (target: PriceTarget) => Promise<PriceChange[]>;
+export type PriceRefreshDatabase = Pick<PrismaClient, "$transaction">;
+
+const noPriceRefresh: PriceRefresher = async () => [];
+let refreshPrices: PriceRefresher = noPriceRefresh;
+
+export function setPriceRefresher(refresher: PriceRefresher = noPriceRefresh): void {
+    refreshPrices = refresher;
+}
+
+// Called after the action has committed: a like or a purchase must not fail because of the price.
+export async function signalPriceChange(target: PriceTarget): Promise<PriceChange[]> {
+    try {
+        return await refreshPrices(target);
+    } catch (error) {
+        console.error("Failed to refresh product prices", error);
+        return [];
+    }
+}
+
+export function createDatabasePriceRefresher(
+    db: PriceRefreshDatabase = getPrismaClient(),
+    alertPrices: Pick<AlertPriceService, "updateProductPrice"> = alertPriceService,
+): PriceRefresher {
+    return async (target) => {
+        const changes = await db.$transaction(async (transaction) => {
+            if (target === "all") return refreshAllPrices(transaction);
+            const copper = await getCopperInputs(transaction);
+            const results: PriceChange[] = [];
+            for (const productId of new Set(target)) {
+                const change = await refreshProductPrice(transaction, productId, { copper });
+                if (change) results.push(change);
+            }
+            return results;
+        });
+        applyPriceChanges(changes, alertPrices);
+        return changes;
+    };
 }

@@ -15,6 +15,7 @@ import {
     COPPER_UPDATE_INTERVAL_MS,
     CopperValueService,
 } from "./src/services/CopperValueService.ts";
+import { createDatabasePriceRefresher, setPriceRefresher } from "./src/services/pricing.ts";
 
 const port = process.env.PORT || 3000;
 
@@ -24,6 +25,7 @@ const sessionSecret = process.env.SESSION_SECRET;
 const sessionParser = createSessionMiddleware({ store: sessionStore, secret: sessionSecret });
 const userService = new UserService();
 setStaffRoleResolver((userId) => userService.findUserRole(userId));
+setPriceRefresher(createDatabasePriceRefresher());
 const copperValues = new CopperValueService();
 
 const app = createApp({

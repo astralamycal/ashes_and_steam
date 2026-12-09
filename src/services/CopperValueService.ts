@@ -7,6 +7,7 @@ import { ApiServiceError } from "./ApiServiceError.ts";
 import { toCents } from "./checkoutHelpers.ts";
 import { logEvent, type LogService } from "./LogService.ts";
 import { broadcast } from "./ws/Connection.ts";
+import { signalPriceChange } from "./pricing.ts";
 
 const copperValueSelect = {
     id: true,
@@ -139,6 +140,7 @@ export class CopperValueService implements CopperValueServiceContract {
         } catch (error) {
             console.error("Failed to broadcast copper value update", error);
         }
+        await signalPriceChange("all");
         return view;
     }
 

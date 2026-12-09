@@ -7,6 +7,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 import { apiErrorHandler } from "../src/middlewares/errors.ts";
 import { createApiRouter } from "../src/routers/API.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
+import { setPriceRefresher } from "../src/services/pricing.ts";
 import {
     ProductLikeService,
     type ProductLikeServiceContract,
@@ -89,6 +90,22 @@ test("likeProduct stores the like and updates the product counter", async () => 
     assert.deepEqual(state, { productId, likes: 1, liked: true });
     assert.deepEqual(database.storedLikes(), [{ product_id: productId, user_id: userId }]);
     assert.equal(database.productLikeCount(productId), 1);
+});
+
+test("liking and unliking a product ask for its price to be refreshed", async () => {
+    const targets: unknown[] = [];
+    setPriceRefresher(async (target) => {
+        targets.push(target);
+        return [];
+    });
+    try {
+        const service = new ProductLikeService(createLikeDatabase());
+        await service.likeProduct(productId, userId);
+        await service.unlikeProduct(productId, userId);
+        assert.deepEqual(targets, [[productId], [productId]]);
+    } finally {
+        setPriceRefresher();
+    }
 });
 
 test("likeProduct called twice by the same user keeps a single like", async () => {

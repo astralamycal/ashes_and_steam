@@ -337,6 +337,11 @@ const app = createApp({
 });
 
 beforeEach(() => {
+    airState.level = 38;
+    airState.alert = false;
+    airState.manualAlert = false;
+    airState.updatedAt = new Date("2026-01-01T00:00:00Z");
+
     const rateLimiters = [
         contactRateLimit,
         loginRateLimit,
