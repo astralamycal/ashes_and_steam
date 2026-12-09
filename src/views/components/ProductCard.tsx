@@ -20,7 +20,17 @@ export function badge({ stock, likeCount }: Pick<Product, "stock" | "likeCount">
     return likeCount >= 100 ? "Populaire" : null;
 }
 
-export function Trend({ value }: { value: number }) {
+// « Rupture » se distingue en rouge, en plus du texte.
+export function ProductBadge({ label }: { label: string }) {
+    return (
+        <p className={label === "Rupture" ? "product-badge product-badge-out" : "product-badge"}>
+            {label}
+        </p>
+    );
+}
+
+// « period » écrit la durée en clair, comme sur la fiche produit.
+export function Trend({ value, period = false }: { value: number; period?: boolean }) {
     const [direction, arrow, label] =
         value > 0
             ? ["up", <TrendUpIcon />, "en hausse"]
@@ -30,10 +40,11 @@ export function Trend({ value }: { value: number }) {
 
     return (
         <p className={`trend trend-${direction}`}>
-            <span role="img" aria-label={`Prix ${label} sur 24 h :`}>
+            <span role="img" aria-label={period ? `Prix ${label} :` : `Prix ${label} sur 24 h :`}>
                 {arrow}
             </span>{" "}
             {formatPercent(value)}
+            {period && " sur 24 h"}
         </p>
     );
 }
@@ -71,7 +82,7 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
                                 disabled={stock === 0}
                                 onClick={onAdd}
                             >
-                                {stock === 0 ? "Rupture" : "Ajouter"}
+                                {stock === 0 ? "Épuisé" : "Ajouter"}
                             </Button>
                         )}
                     </>
@@ -85,7 +96,7 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
                 )
             }
         >
-            {label && <p className="product-badge">{label}</p>}
+            {label && <ProductBadge label={label} />}
             <p className="product-category">{category.name}</p>
             <p className="product-price">{formatCopper(unitPrice)}</p>
             {trend !== undefined && <Trend value={trend} />}

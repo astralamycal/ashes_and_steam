@@ -1,0 +1,115 @@
+/* Catalogue : menu de tri (maquette 265:2809 et 265:2873) et pagination. */
+
+.storefront .sort-menu {
+    grid-column: 2;
+    position: relative;
+    margin-top: 16px;
+}
+
+.sort-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    box-sizing: border-box;
+    width: 240px;
+    min-height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--bevel-sunken);
+}
+
+.sort-menu-button:hover {
+    border-color: var(--color-link);
+}
+
+.sort-menu-arrow {
+    margin-left: auto;
+    color: var(--color-link);
+}
+
+.sort-menu-list {
+    position: absolute;
+    z-index: 5;
+    inset: 100% 0 auto;
+    margin: 2px 0 0;
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+    box-shadow: var(--bevel-raised);
+}
+
+.sort-menu-list[hidden] {
+    display: none;
+}
+
+.sort-menu-list li {
+    padding: 8px 9px;
+    cursor: pointer;
+}
+
+.sort-menu-list li[data-active="true"],
+.sort-menu-list li:hover {
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+}
+
+.sort-menu-list li[aria-selected="true"] {
+    color: var(--color-link);
+    box-shadow: inset 3px 0 0 var(--color-hover);
+}
+
+/* Pagination : « Page 1 sur 7 » à gauche, numéros à droite */
+.page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 18px;
+}
+
+.page-nav p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.page-nav ul {
+    display: flex;
+    gap: 6px;
+}
+
+.page-nav .button,
+.page-nav li > span {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 30px;
+    padding: 0;
+    font-size: 13px;
+}
+
+.page-nav li > span {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    box-shadow: var(--bevel-raised);
+}
+
+@media (max-width: 768px) {
+    .storefront .sort-menu {
+        grid-column: 1 / -1;
+    }
+
+    .sort-menu-button {
+        width: 100%;
+        min-height: 32px;
+    }
+}
