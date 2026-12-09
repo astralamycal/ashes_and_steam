@@ -1,8 +1,12 @@
 import type { Request, RequestHandler } from "express";
-import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
+import {
+    listMessagesQuerySchema,
+    type CreateMessageInput,
+} from "../shared/schemas/message.schema.ts";
 import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { MessageService, type MessageServiceContract } from "../services/MessageService.ts";
+import { parseQuery } from "./HelperController.ts";
 
 export class MessageController {
     private service?: MessageServiceContract;
@@ -13,7 +17,7 @@ export class MessageController {
 
     get: RequestHandler = async (req, res, next) => {
         try {
-            const query = req.query as unknown as Parameters<MessageServiceContract["getMessages"]>[0];
+            const query = parseQuery(listMessagesQuerySchema, req.query);
             const result = await this.getService().getMessages(query);
             res.status(200).json({
                 data: { messages: result.messages, total: result.total },
