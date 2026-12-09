@@ -1,0 +1,272 @@
+/* Journal des survivants (maquette Figma « Journal et Toxicité », 198:1029 et 198:1175). */
+
+/* Ordre d'affichage : titre (et recherche sur grand écran), « En direct », filtres, liste. */
+.survivors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0 24px;
+    padding: 18px 32px 32px;
+}
+
+.survivors > * {
+    flex: 1 1 100%;
+    order: 4;
+}
+
+.survivors > h1 {
+    flex: 1 1 auto;
+    order: 0;
+    margin: 0;
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+/* « En direct » sous le titre, avec le voyant vert de la maquette. */
+.survivors-live {
+    order: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.survivors-live::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-text);
+    box-shadow: var(--glow-text);
+}
+
+/* Recherche : à droite du titre sur grand écran. */
+.survivors-search {
+    flex: 1 1 240px;
+    order: 0;
+    align-self: center;
+    max-width: 320px;
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.survivors-search .field-control {
+    font-size: 14px;
+}
+
+/* Filtres en grille : des colonnes de même largeur, alignées quand elles passent à la ligne. */
+.survivors-filters {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 10px;
+    min-width: 0;
+    margin: 24px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.survivors-filters button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.survivors-filters button:hover {
+    border-color: var(--color-link);
+}
+
+/* Filtre actif : enfoncé et souligné en laiton, pas seulement plus clair. */
+.survivors-filters button[aria-pressed="true"] {
+    background: var(--color-plate-header);
+    color: var(--color-button);
+    box-shadow:
+        var(--bevel-sunken),
+        inset 0 -3px 0 var(--color-hover);
+}
+
+.survivors-filters button:focus-visible,
+.survivors > button:focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+}
+
+.survivors > p[role="status"],
+.survivors > p[role="alert"],
+.survivors-empty {
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--color-label);
+}
+
+.survivors > p[role="alert"] {
+    color: var(--color-hover);
+}
+
+.survivors-log {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* Une plaque par entrée : voyant, type et message, heure à droite. */
+.survivors-entry {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "dot type time"
+        "dot message time";
+    align-items: center;
+    column-gap: 20px;
+    row-gap: 2px;
+    position: relative;
+    box-sizing: border-box;
+    min-height: 70px;
+    padding: 12px 20px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--bevel-raised);
+}
+
+/* Le voyant reprend la couleur du type ; le type reste écrit à côté. */
+.survivors-entry::before {
+    content: "";
+    grid-area: dot;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-text);
+}
+
+.survivors-entry-warning::before,
+.survivors-entry-error::before {
+    background: var(--color-danger);
+}
+
+.survivors-type {
+    grid-area: type;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.survivors-type strong {
+    font-weight: 400;
+}
+
+.survivors-message {
+    grid-area: message;
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.survivors-entry time {
+    grid-area: time;
+    font-size: 13px;
+    color: var(--color-label);
+    white-space: nowrap;
+}
+
+/* « Charger plus » : bouton laiton sous la liste. */
+.survivors > button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    margin-top: 16px;
+    padding: 0 24px;
+    border: 1px solid var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.survivors > button:enabled:hover {
+    background: var(--color-button);
+}
+
+.survivors > button:disabled {
+    cursor: not-allowed;
+}
+
+/* Sous 1200 px, la barre latérale laisse trop peu de place à côté du titre :
+   la recherche passe sous « En direct ». */
+@media (max-width: 1199px) {
+    .survivors-search {
+        flex-basis: 100%;
+        order: 2;
+        max-width: 360px;
+        margin: 16px 0 0;
+    }
+}
+
+/* Tablette et petit ordinateur (barre latérale visible) : marges réduites. */
+@media (max-width: 1023px) {
+    .survivors {
+        padding: 16px 16px 24px;
+    }
+
+    .survivors > h1 {
+        font-size: 40px;
+    }
+}
+
+/* Mobile : recherche sous le titre, filtres sur deux colonnes, heure sous le message. */
+@media (max-width: 767px) {
+    .survivors > h1 {
+        font-size: 34px;
+    }
+
+    .survivors-search {
+        max-width: none;
+    }
+
+    .survivors-filters {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        margin-top: 16px;
+        gap: 8px;
+    }
+
+    .survivors-filters button {
+        min-height: 36px;
+        font-size: 13px;
+    }
+
+    .survivors-entry {
+        grid-template-columns: 28px minmax(0, 1fr);
+        grid-template-areas:
+            "dot type"
+            "dot message"
+            "dot time";
+        align-items: start;
+        column-gap: 14px;
+        padding: 12px;
+    }
+
+    .survivors-entry::before {
+        width: 28px;
+        height: 28px;
+    }
+
+    .survivors-entry time {
+        margin-top: 6px;
+        font-size: 12px;
+        white-space: normal;
+    }
+}

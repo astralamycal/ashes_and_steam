@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
 import type { LogCategory as PublicLogCategory, PublicLogDto } from "../../shared/dto/index.ts";
+import "../assets/styles/survivors.css";
 
 const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
@@ -174,7 +175,11 @@ function getWebSocketUrl(): string {
 }
 
 export function LiveStatus({ announcement }: { announcement: string }) {
-    return <p aria-live="polite">En direct — actualisation automatique. {announcement}</p>;
+    return (
+        <p className="survivors-live" aria-live="polite">
+            En direct — actualisation automatique. {announcement}
+        </p>
+    );
 }
 
 export function SurvivorLogList({
@@ -194,23 +199,27 @@ export function SurvivorLogList({
         <>
             <LiveStatus announcement={announcement} />
             {logs.length === 0 ? (
-                <p>Aucune entrée de journal trouvée.</p>
+                <p className="survivors-empty">Aucune entrée de journal trouvée.</p>
             ) : (
-                <ul>
+                <ul className="survivors-log">
                     {logs.map((log) => {
                         const message = displayLogMessage(log.message);
 
                         return (
                             <li key={log.id}>
-                                <article>
+                                <article
+                                    className={`survivors-entry survivors-entry-${log.type.toLowerCase()}`}
+                                >
                                     <time dateTime={log.createdAt}>
                                         {new Date(log.createdAt).toLocaleString("fr-FR")}
                                     </time>
-                                    <p>
+                                    <p className="survivors-type">
                                         <strong>{logTypeLabels[log.type]}</strong>
                                     </p>
-                                    <h2>{message.split(/[.!?]/, 1)[0] || message}</h2>
-                                    <p>{message}</p>
+                                    <h2 className="visually-hidden">
+                                        {message.split(/[.!?]/, 1)[0] || message}
+                                    </h2>
+                                    <p className="survivors-message">{message}</p>
                                 </article>
                             </li>
                         );
@@ -299,7 +308,7 @@ export default function SurvivorsPage() {
 
     if (isLoading) {
         return (
-            <section>
+            <section className="survivors">
                 <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
                 <p role="status">Chargement...</p>
@@ -309,7 +318,7 @@ export default function SurvivorsPage() {
 
     if (error && logs.length === 0) {
         return (
-            <section>
+            <section className="survivors">
                 <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
                 <p role="alert">Impossible de charger le journal.</p>
@@ -320,19 +329,20 @@ export default function SurvivorsPage() {
     const visibleLogs = filterLogs(logs, search, category);
 
     return (
-        <section>
+        <section className="survivors">
             <h1>Journal des survivants</h1>
-            <label>
+            <label className="survivors-search">
                 Rechercher dans le journal...
                 <input
+                    className="field-control"
                     type="search"
                     placeholder="Rechercher dans le journal..."
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                 />
             </label>
-            <fieldset>
-                <legend>Filtrer les entrées du journal</legend>
+            <fieldset className="survivors-filters">
+                <legend className="visually-hidden">Filtrer les entrées du journal</legend>
                 {categories.map((filter) => (
                     <button
                         key={filter}
