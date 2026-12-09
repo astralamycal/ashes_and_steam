@@ -39,6 +39,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-ashes}:${POSTGRES_PASSWORD:-ashes_dev_password}@db:5432/${POSTGRES_DB:-ashes_and_steam}?schema=public
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
       TWO_FACTOR_HMAC_SECRET: ${TWO_FACTOR_HMAC_SECRET:?Set TWO_FACTOR_HMAC_SECRET in .env}
+      SEED_PASSWORD: ${SEED_PASSWORD:?Set SEED_PASSWORD in .env}
       SALT_ROUNDS: ${SALT_ROUNDS:-12}
       APP_ORIGIN: ${PUBLIC_APP_ORIGIN:-http://localhost:8080}
       SMTP_HOST: ${SMTP_HOST:-}

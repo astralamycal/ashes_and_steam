@@ -3,190 +3,136 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$SCRIPT_DIR/.env"
+ENV_EXAMPLE="$SCRIPT_DIR/.env.example"
 COMPOSE_FILE="$SCRIPT_DIR/docker-compose.yml"
+PROJECT_NAME="${COMPOSE_PROJECT_NAME:-$(basename -- "$SCRIPT_DIR" | tr '[:upper:]' '[:lower:]')}"
+DB_VOLUME="${PROJECT_NAME}_postgres_data"
 
-cd ${SCRIPT_DIR}
-
-cat <<'MESSAGE'
-Ce script lance l'environnement de développement pour le projet et creer le fichier.
-
-Il va crée un fichier .env à la racine du projet si il n'existe pas, et va lancer les conteneurs docker définis dans le fichier docker-compose.yml.
-MESSAGE
-
-read -r -p "Voulez-vous continuer ? (y/n) " confirm
-case "${confirm,,}" in
-    y|yes) ;;
-    n|no) echo "Setup aborted"; exit 0 ;;
-    *) echo "Veuillez repondre par 'y' ou 'n'." >&2; exit 1 ;;
-esac
-
-if ! command -v node >/dev/null 2>&1; then
-    echo "Node.js est requis pour initialiser le projet. Veuillez installer Node.js et relancer ce script" >&2
+if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+    echo "Docker with the Compose plugin is required." >&2
     exit 1
 fi
 
-
-if ! docker compose version >/dev/null 2>&1; then
-    echo "Docker Compose is required. Install Docker with the Compose plugin and run this script again." >&2
-    exit 1
-fi
-if [[ ! -f "$COMPOSE_FILE" ]]; then
-    echo "Could not find $COMPOSE_FILE" >&2
+if [[ ! -f "$COMPOSE_FILE" || ! -f "$ENV_EXAMPLE" ]]; then
+    echo "Expected docker-compose.yml and .env.example in $SCRIPT_DIR." >&2
     exit 1
 fi
 
-# Percent-encode a string so it is safe inside a URL (needed for the DB password)
-urlencode() {
-    local s=$1 i c out=
-    for (( i=0; i<${#s}; i++ )); do
-        c=${s:i:1}
-        case $c in
-            [A-Za-z0-9._~-]) out+=$c ;;
-            *) out+=$(printf '%%%02X' "'$c") ;;
-        esac
-    done
-    printf '%s' "$out"
-}
-
-# Ask for a value with a default: ask_default VAR "Label" "default"
-ask_default() {
-    local __v
-    read -r -p "$2 [$3]: " __v
-    printf -v "$1" '%s' "${__v:-$3}"
-}
-
-# Reject characters that would break a double-quoted .env value
-is_env_safe() {
-    [[ -n "$1" && "$1" != *[\"\\\$\`]* && "$1" != *$'\n'* ]]
-}
-
-random_secret() {
-    openssl rand -hex "${1:-32}"
-}
-
-write_env_file() {
-    local port db_host db_name db_user db_password app_origin
-    local smtp_host smtp_port smtp_user smtp_pass contact_email
-    local stripe_secret stripe_webhook stripe_currency
-
-    ask_default port "App port" "3000"
-    [[ "$port" =~ ^[0-9]+$ ]] || { echo "Port must be a number." >&2; return 1; }
-
-    ask_default db_host "PostgreSQL host (use 'db' with Docker Compose)" "localhost"
-    ask_default db_name "PostgreSQL database" "franken_slides"
-    ask_default db_user "PostgreSQL username" "slides_user"
-    if [[ ! "$db_name" =~ ^[A-Za-z0-9_]+$ || ! "$db_user" =~ ^[A-Za-z0-9_]+$ ]]; then
-        echo "Use only letters, numbers, and underscores for the database name and user." >&2
-        return 1
+set_env_value() {
+    local key=$1
+    local value=$2
+    if grep -q "^${key}=" "$ENV_FILE"; then
+        sed -i "s|^${key}=.*|${key}=\"${value}\"|" "$ENV_FILE"
+    else
+        printf '%s="%s"\n' "$key" "$value" >> "$ENV_FILE"
     fi
-
-    read -r -s -p "PostgreSQL password (letters/numbers and . _ @ % + = : ! -): " db_password
-    printf '\n'
-    if [[ ! "$db_password" =~ ^[A-Za-z0-9._@%+=:!-]+$ ]]; then
-        echo "Password is empty or contains characters this .env setup does not accept." >&2
-        return 1
-    fi
-
-    ask_default app_origin "Frontend origin (APP_ORIGIN)" "http://localhost:5173"
-
-    # SMTP
-    ask_default smtp_host "SMTP host" "smtp.gmail.com"
-    ask_default smtp_port "SMTP port" "587"
-    ask_default smtp_user "SMTP user / sender address" "ton-adresse@example.com"
-    read -r -s -p "SMTP app password (empty to fill in later): " smtp_pass
-    printf '\n'
-    smtp_pass=${smtp_pass// /}   # Google shows app passwords with spaces
-    smtp_pass=${smtp_pass:-ton-mot-de-passe-d-application}
-    ask_default contact_email "Contact email" "$smtp_user"
-
-    # Stripe
-    read -r -s -p "Stripe secret key (empty to fill in later): " stripe_secret
-    printf '\n'
-    stripe_secret=${stripe_secret:-sk_test_replace_me}
-    read -r -s -p "Stripe webhook secret (empty to fill in later): " stripe_webhook
-    printf '\n'
-    stripe_webhook=${stripe_webhook:-whsec_replace_me}
-    ask_default stripe_currency "Stripe currency" "eur"
-
-    local v
-    for v in "$app_origin" "$smtp_host" "$smtp_port" "$smtp_user" "$smtp_pass" \
-             "$contact_email" "$stripe_secret" "$stripe_webhook" "$stripe_currency"; do
-        if ! is_env_safe "$v"; then
-            echo "A value is empty or contains one of: \" \\ \$ \` or a newline." >&2
-            return 1
-        fi
-    done
-
-    local session_secret seed_password hmac_secret
-    session_secret=$(random_secret 48)
-    seed_password=$(random_secret 16)
-    hmac_secret=$(random_secret 32)
-
-    umask 077
-    cat > "$ENV_FILE" <<EOF_ENV
-PORT=$port
-DATABASE_URL="postgresql://$(urlencode "$db_user"):$(urlencode "$db_password")@$db_host:5432/$db_name?schema=public"
-SESSION_SECRET="$session_secret"
-SALT_ROUNDS=12
-SEED_PASSWORD="$seed_password" #mot de passe pour les faux comptes tests
-TWO_FACTOR_HMAC_SECRET="$hmac_secret" #secret pour générer OTP
-APP_ORIGIN="$app_origin"
-
-# for mailer
-SMTP_HOST=$smtp_host
-SMTP_PORT=$smtp_port
-SMTP_USER=$smtp_user
-SMTP_PASS=$smtp_pass
-SMTP_FROM=$smtp_user
-CONTACT_EMAIL=$contact_email
-
-# Stripe
-STRIPE_SECRET_KEY=$stripe_secret
-STRIPE_WEBHOOK_SECRET=$stripe_webhook
-STRIPE_CURRENCY=$stripe_currency
-EOF_ENV
-    chmod 600 "$ENV_FILE"
-    echo "Created $ENV_FILE with owner-only permissions."
-    echo "Seed account password (also stored in the file): $seed_password"
 }
 
-if ! grep -q '^JWT_SECRET=[^[:space:]]' "$ENV_FILE"; then
-    if ! command -v openssl >/dev/null 2>&1; then
-        echo "OpenSSL is required to generate the JWT signing key." >&2
-        exit 1
-    fi
-    sed -i '/^JWT_SECRET=/d' "$ENV_FILE"
-    printf '\nJWT_SECRET=%s\n' "$(openssl rand -base64 32)" >> "$ENV_FILE"
-    chmod 600 "$ENV_FILE"
-    echo "Generated a JWT signing key in $ENV_FILE."
-fi
+get_env_value() {
+    local key=$1
+    local line value
+    line="$(grep -m1 "^${key}=" "$ENV_FILE" || true)"
+    value=${line#*=}
+    value=${value%%[[:space:]]#*}
+    value=${value#\"}
+    value=${value%\"}
+    printf '%s' "$value"
+}
 
-if [[ -e "$ENV_FILE" ]]; then
-    echo "An existing .env file was found; it will not be overwritten automatically."
-    read -r -p "Replace it? This can desynchronize credentials from an existing PostgreSQL volume. (y/N) " replace_env
-    case "${replace_env,,}" in
-        y|yes) write_env_file ;;
-        *) echo "Keeping the existing .env file." ;;
-    esac
-else
-    echo "Step 1: creating .env"
-    write_env_file
+has_db_volume=false
+if docker volume inspect "$DB_VOLUME" >/dev/null 2>&1; then
+    has_db_volume=true
 fi
 
 if [[ ! -f "$ENV_FILE" ]]; then
-    echo "No .env file is available; cannot start the application." >&2
+    if [[ "$has_db_volume" == true ]]; then
+        echo "Database volume $DB_VOLUME already exists but .env is missing." >&2
+        echo "Restore the .env used to initialize it; a new password would lock the app out of that database." >&2
+        exit 1
+    fi
+    if ! command -v openssl >/dev/null 2>&1; then
+        echo "OpenSSL is required to generate local secrets." >&2
+        exit 1
+    fi
+
+    umask 077
+    cp "$ENV_EXAMPLE" "$ENV_FILE"
+    set_env_value SESSION_SECRET "$(openssl rand -hex 48)"
+    set_env_value TWO_FACTOR_HMAC_SECRET "$(openssl rand -hex 32)"
+    set_env_value SEED_PASSWORD "$(openssl rand -hex 16)"
+    echo "Created $ENV_FILE from .env.example with generated local secrets."
+else
+    echo "Keeping existing $ENV_FILE."
+    needs_random_secrets=false
+    if grep -q '^SESSION_SECRET="long-secret-aleatoire"$' "$ENV_FILE" || \
+        grep -q '^TWO_FACTOR_HMAC_SECRET="secret-aleatoire"' "$ENV_FILE" || \
+        grep -q '^SEED_PASSWORD="remplacer-avec-un-long-mot-de-passe-seed"' "$ENV_FILE"; then
+        needs_random_secrets=true
+    fi
+    if [[ "$needs_random_secrets" == true ]] && ! command -v openssl >/dev/null 2>&1; then
+        echo "OpenSSL is required to replace template secrets in .env." >&2
+        exit 1
+    fi
+
+    if grep -q '^SESSION_SECRET="long-secret-aleatoire"$' "$ENV_FILE"; then
+        set_env_value SESSION_SECRET "$(openssl rand -hex 48)"
+    fi
+    if grep -q '^TWO_FACTOR_HMAC_SECRET="secret-aleatoire"' "$ENV_FILE"; then
+        set_env_value TWO_FACTOR_HMAC_SECRET "$(openssl rand -hex 32)"
+    fi
+    if grep -q '^SEED_PASSWORD="remplacer-avec-un-long-mot-de-passe-seed"' "$ENV_FILE"; then
+        set_env_value SEED_PASSWORD "$(openssl rand -hex 16)"
+    fi
+fi
+
+for key in POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD; do
+    if ! grep -qE "^${key}=.+$" "$ENV_FILE"; then
+        if [[ "$has_db_volume" == true ]]; then
+            echo "$ENV_FILE is missing $key while $DB_VOLUME already exists." >&2
+            echo "Set the original PostgreSQL credentials in .env before continuing." >&2
+            exit 1
+        fi
+    fi
+done
+
+if [[ "$has_db_volume" == false ]]; then
+    grep -qE '^POSTGRES_DB=.+$' "$ENV_FILE" || set_env_value POSTGRES_DB "ashes_and_steam"
+    grep -qE '^POSTGRES_USER=.+$' "$ENV_FILE" || set_env_value POSTGRES_USER "ashes"
+    grep -qE '^POSTGRES_PASSWORD=.+$' "$ENV_FILE" || set_env_value POSTGRES_PASSWORD "ashes_dev_password"
+fi
+
+grep -qE '^FRONTEND_PORT=.+$' "$ENV_FILE" || set_env_value FRONTEND_PORT "8080"
+grep -qE '^PUBLIC_APP_ORIGIN=.+$' "$ENV_FILE" || set_env_value PUBLIC_APP_ORIGIN "http://localhost:8080"
+
+seed_password="$(get_env_value SEED_PASSWORD)"
+if [[ ${#seed_password} -lt 12 ]]; then
+    echo "SEED_PASSWORD in .env must contain at least 12 characters." >&2
+    exit 1
+fi
+frontend_port="$(get_env_value FRONTEND_PORT)"
+
+chmod 600 "$ENV_FILE"
+
+compose=(docker compose --env-file "$ENV_FILE" --project-directory "$SCRIPT_DIR" -f "$COMPOSE_FILE")
+if ! "${compose[@]}" config --quiet; then
+    echo "Compose configuration is invalid. Check the values in $ENV_FILE." >&2
     exit 1
 fi
 
-echo "Step 2: building the Spring Boot JAR"
-(
-    cd "$SCRIPT_DIR/backend"
-    bash ./mvnw clean package -DskipTests
-)
+echo "Building and starting the app, database, and migrations..."
+"${compose[@]}" up --build -d
 
-echo "Step 3: recreating Docker Compose containers and network"
-docker compose --env-file "$ENV_FILE" --project-directory "$SCRIPT_DIR" -f "$COMPOSE_FILE" down --remove-orphans
-docker compose --env-file "$ENV_FILE" --project-directory "$SCRIPT_DIR" -f "$COMPOSE_FILE" up --build -d
+echo "Seeding development accounts and sample data..."
+"${compose[@]}" run --rm --no-deps backend ./node_modules/.bin/prisma db seed --config prisma7.config.ts
 
-echo "Frankenslides is starting. Open the frontend on port 5173."
-echo "To stop it, run: docker compose --env-file $ENV_FILE --project-directory $SCRIPT_DIR -f $COMPOSE_FILE down"
+cat <<MESSAGE
+
+The app is available at http://localhost:${frontend_port:-8080}.
+Seeded account emails: user@seed.ashes-and-steam.local, editor@seed.ashes-and-steam.local, admin@seed.ashes-and-steam.local
+Their password is the SEED_PASSWORD value in $ENV_FILE.
+Configure SMTP and Stripe values there if you need e-mail or Stripe payments.
+MESSAGE
+printf 'To view logs: docker compose --env-file "%s" --project-directory "%s" -f "%s" logs -f\n' \
+    "$ENV_FILE" "$SCRIPT_DIR" "$COMPOSE_FILE"
+printf 'To stop the containers: docker compose --env-file "%s" --project-directory "%s" -f "%s" down\n' \
+    "$ENV_FILE" "$SCRIPT_DIR" "$COMPOSE_FILE"

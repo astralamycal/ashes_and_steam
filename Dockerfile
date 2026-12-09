@@ -14,6 +14,7 @@ FROM dependencies AS backend
 COPY server.ts ./
 COPY src ./src
 
+ENV PATH="/app/node_modules/.bin:${PATH}"
 ENV NODE_ENV=production
 ENV PORT=3000
 EXPOSE 3000
