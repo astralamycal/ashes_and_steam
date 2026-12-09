@@ -2,6 +2,7 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
+import { broadcast } from "./ws/Connection.ts";
 
 const messageSelect = {
     id: true,
@@ -18,7 +19,8 @@ type MessageRecord = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
 interface MessageDatabase {
     message: {
         findMany(args: {
-            orderBy: { created_at: "desc" };
+            where?: { id: { lt: number } };
+            orderBy: { id: "desc" };
             skip: number;
             take: number;
             select: typeof messageSelect;
@@ -45,6 +47,7 @@ export interface MessageServiceContract {
     getMessages(options?: {
         offset: number;
         limit: number;
+        before?: number;
     }): Promise<{ messages: MessageRecord[]; total: number }>;
     createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord>;
 }
@@ -52,14 +55,19 @@ export interface MessageServiceContract {
 export { ApiError as MessageServiceError };
 
 export class MessageService implements MessageServiceContract {
-    constructor(private readonly db: MessageDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: MessageDatabase = getPrismaClient(),
+        private readonly notify: typeof broadcast = broadcast,
+    ) {}
 
     async getMessages(
-        options: { offset: number; limit: number } = { offset: 0, limit: 50 },
+        options: { offset: number; limit: number; before?: number } = { offset: 0, limit: 50 },
     ): Promise<{ messages: MessageRecord[]; total: number }> {
+        const where = options.before === undefined ? undefined : { id: { lt: options.before } };
         const [messages, total] = await Promise.all([
             this.db.message.findMany({
-                orderBy: { created_at: "desc" },
+                ...(where ? { where } : {}),
+                orderBy: { id: "desc" },
                 skip: options.offset,
                 take: options.limit,
                 select: messageSelect,
@@ -82,7 +90,7 @@ export class MessageService implements MessageServiceContract {
             }
         }
 
-        return this.db.message.create({
+        const message = await this.db.message.create({
             data: {
                 content: input.content,
                 sender_id: senderId,
@@ -90,5 +98,13 @@ export class MessageService implements MessageServiceContract {
             },
             select: messageSelect,
         });
+
+        try {
+            this.notify("staff", "message", message);
+        } catch (error) {
+            console.error("Failed to broadcast staff message", error);
+        }
+
+        return message;
     }
 }
