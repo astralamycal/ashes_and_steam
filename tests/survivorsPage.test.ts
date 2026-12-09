@@ -143,25 +143,38 @@ test("category filters use structured categories with localized log messages", (
         message: "Commande terminée",
         createdAt: "2026-12-07T12:00:00.000Z",
     });
-    const eventLog = parseLog({
+    const alertLog = parseLog({
         id: 6,
         type: "WARNING",
         category: "ALERT",
         message: "Pression atmosphérique instable",
         createdAt: "2026-12-07T13:00:00.000Z",
     });
+    const survivorLog = parseLog({
+        id: 7,
+        type: "INFO",
+        category: "SURVIVOR",
+        message: "Compte créé",
+        createdAt: "2026-12-07T14:00:00.000Z",
+    });
 
     assert.ok(marketLog);
-    assert.ok(eventLog);
+    assert.ok(alertLog);
+    assert.ok(survivorLog);
     assert.equal(marketLog.category, "MARKET");
     assert.deepEqual(
-        filterLogs([marketLog, eventLog], "", "Market").map(({ id }) => id),
+        filterLogs([marketLog, alertLog, survivorLog], "", "Market").map(({ id }) => id),
         [5],
     );
     assert.deepEqual(
-        filterLogs([marketLog, eventLog], "", "Events").map(({ id }) => id),
+        filterLogs([marketLog, alertLog, survivorLog], "", "Alerts").map(({ id }) => id),
         [6],
     );
+    assert.deepEqual(
+        filterLogs([marketLog, alertLog, survivorLog], "", "Survivors").map(({ id }) => id),
+        [7],
+    );
+    assert.deepEqual(filterLogs([marketLog, alertLog, survivorLog], "", "Events"), []);
 });
 
 test("live logs are added newest first and duplicate IDs are removed", () => {
