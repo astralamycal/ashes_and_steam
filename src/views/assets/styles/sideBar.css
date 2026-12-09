@@ -2,16 +2,10 @@
     text-transform: uppercase;
 }
 
-.layout-row {
-    display: flex;
-}
-
 .layout-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 176px;
+    grid-column: 1;
+    grid-row: 2;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     text-align: left;
@@ -19,8 +13,13 @@
     padding: 20px 10px;
 }
 
+/* La colonne s'étire sur toute la page ; seuls les liens restent visibles pendant le défilement. */
 .layout-sidebar nav {
+    position: sticky;
+    top: 20px;
     width: 100%;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
 }
 
 .sidebar-heading {
