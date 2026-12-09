@@ -43,6 +43,21 @@
     flex: none;
 }
 
+/* Grand écran : la pagination flotte en haut à droite, à côté du titre, pour ne pas réduire les cartes. */
+@media (min-width: 769px) {
+    .storefront {
+        position: relative;
+    }
+
+    .storefront > .page-nav {
+        position: absolute;
+        top: 18px;
+        right: 32px;
+        flex-wrap: nowrap;
+        margin-top: 0;
+    }
+}
+
 /* Filtres et tri côte à côte. */
 .storefront-controls {
     display: grid;
@@ -321,6 +336,10 @@
     .storefront {
         padding-top: 10px;
         padding-bottom: 16px;
+    }
+
+    .storefront > .page-nav {
+        top: 10px;
     }
 
     .storefront > h1 {

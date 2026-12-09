@@ -2,8 +2,8 @@ type Area = { width: number; height: number; gapX: number; gapY: number };
 
 // Cartes presque carrées : ni plus basses que minHeight (les textes ne tiendraient plus), ni plus hautes
 // que maxHeight, avec un rapport largeur/hauteur compris entre 0,85 et 1,25.
-const minHeight = 190;
-const maxHeight = 360;
+const minHeight = 215;
+const maxHeight = 420;
 const minRatio = 0.85;
 const maxRatio = 1.25;
 

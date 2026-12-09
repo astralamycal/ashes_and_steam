@@ -173,6 +173,12 @@ export function Storefront({
             {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
             <p role="status">{status}</p>
 
+            <PageNav
+                page={page}
+                pages={pages}
+                onChange={(next) => setParam("page", next === 1 ? null : String(next))}
+            />
+
             {shown.length === 0 ? (
                 <Message variant="empty">
                     {query
@@ -197,11 +203,6 @@ export function Storefront({
                     </ul>
                 </div>
             )}
-            <PageNav
-                page={page}
-                pages={pages}
-                onChange={(next) => setParam("page", next === 1 ? null : String(next))}
-            />
         </>
     );
 }
