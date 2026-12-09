@@ -31,6 +31,11 @@
     flex: 0 1 240px;
 }
 
+/* 7 lignes + plaque sélectionnée tiennent sans défilement */
+.admin-page.admin-orders table tbody :is(th, td) {
+    height: 40px;
+}
+
 /* Plaque « Commande sélectionnée » */
 .admin-selected {
     display: flex;

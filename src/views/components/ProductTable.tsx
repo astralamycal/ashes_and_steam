@@ -7,6 +7,7 @@ import Button from "./Button.tsx";
 import ConfirmDelete from "./ConfirmDelete.tsx";
 import Field from "./Field.tsx";
 import { Trend } from "./ProductCard.tsx";
+import FillerRows from "./FillerRows.tsx";
 import Message from "./Message.tsx";
 import Pagination from "./Pagination.tsx";
 
@@ -194,6 +195,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                 </tr>
                             ),
                         )}
+                        <FillerRows count={PAGE_SIZE - shown.length} columns={7} />
                     </tbody>
                 </table>
             )}

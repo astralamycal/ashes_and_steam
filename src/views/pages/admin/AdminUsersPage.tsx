@@ -4,6 +4,7 @@ import { roleLabels, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import ConfirmDelete from "../../components/ConfirmDelete.tsx";
+import FillerRows from "../../components/FillerRows.tsx";
 import Loaded from "../../components/Loaded.tsx";
 import Message from "../../components/Message.tsx";
 import Pagination from "../../components/Pagination.tsx";
@@ -143,6 +144,7 @@ export default function AdminUsersPage() {
                                             </td>
                                         </tr>
                                     ))}
+                                    <FillerRows count={LIMIT - list.length} columns={7} />
                                 </tbody>
                             </table>
                             <Pagination

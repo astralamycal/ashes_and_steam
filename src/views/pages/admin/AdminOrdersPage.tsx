@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { AdminOrderDto, OrderStatus } from "../../../shared/dto/index.ts";
 import { orderStatusLabels } from "../../adminApi.ts";
+import FillerRows from "../../components/FillerRows.tsx";
 import Loaded from "../../components/Loaded.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper, orderNumber } from "../../money.ts";
@@ -152,6 +153,7 @@ export default function AdminOrdersPage() {
                                             </td>
                                         </tr>
                                     ))}
+                                    <FillerRows count={LIMIT - list.length} columns={8} />
                                 </tbody>
                             </table>
                             <Pagination
