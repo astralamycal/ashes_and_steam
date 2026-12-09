@@ -5,12 +5,14 @@
     flex-direction: column;
     box-sizing: border-box;
     min-height: 100%;
-    padding: 18px 32px 32px;
+    /* Toute la largeur, comme le calendrier ; à 1248 px on retombe sur les 1008 px de la maquette. */
+    max-width: none;
+    padding: 28px 0 32px;
 }
 
 .telegraph-header h1 {
     margin: 0;
-    font-size: 48px;
+    font-size: 58px;
     font-weight: 400;
     color: var(--color-text);
     text-shadow: var(--glow-text);
@@ -23,15 +25,18 @@
 }
 
 /* Fil des messages : un écran sombre qui défile, les derniers messages en bas. */
+/* Le fil et la saisie forment un seul écran, comme sur la maquette. */
 .telegraph-log {
     box-sizing: border-box;
+    min-height: 320px;
     max-height: min(60vh, 560px);
     margin-top: 24px;
-    padding: 20px 24px;
+    padding: 24px 24px 8px;
     overflow-y: auto;
     border: 1px solid var(--color-border);
+    border-bottom: 0;
     background: var(--color-bg);
-    box-shadow: var(--screen-shadow);
+    box-shadow: inset 0 8px 10px -6px rgb(0 0 0 / 85%);
 }
 
 .telegraph-log > .message {
@@ -46,13 +51,15 @@
 /* Messages des autres à gauche sur plaque, les miens à droite en laiton. */
 .telegraph-message {
     display: grid;
-    justify-items: start;
-    gap: 6px;
-    max-width: min(70%, 560px);
+    justify-items: stretch;
+    gap: 8px;
+    /* 420 px sur la maquette, puis une bulle plus large quand le fil s'élargit. */
+    width: min(70%, max(420px, 33vw));
 }
 
 .telegraph-message p {
     margin: 0;
+    min-height: 40px;
     padding: 14px 16px;
     border: 1px solid var(--color-plate-header);
     background: var(--color-surface);
@@ -70,7 +77,10 @@
 
 .telegraph-message-mine {
     justify-self: end;
-    justify-items: end;
+}
+
+.telegraph-message-mine small {
+    justify-self: end;
 }
 
 .telegraph-message-mine p {
@@ -83,27 +93,49 @@
 .telegraph-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+    align-items: start;
     gap: 16px;
-    margin-top: 16px;
+    padding: 16px 24px 24px;
+    border: 1px solid var(--color-border);
+    border-top: 0;
+    background: var(--color-bg);
+}
+
+/* Le libellé reste pour les lecteurs d'écran ; la maquette n'affiche que l'indication du champ. */
+.telegraph-form .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .telegraph-form .field-control {
-    min-height: 52px;
-    padding: 0 14px;
+    min-height: 58px;
+    padding: 0 16px;
+    border-bottom: 2px solid var(--color-border);
     font-size: 15px;
 }
 
 .telegraph-form .button {
-    min-width: 120px;
-    min-height: 52px;
-    padding: 0 20px;
+    min-width: 104px;
+    min-height: 58px;
+    padding: 0 18px;
+    border-color: var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-text);
     font-size: 16px;
+}
+
+.telegraph-form .button:enabled:hover {
+    border-color: var(--color-link);
+    background: var(--color-surface-screen);
 }
 
 @media (max-width: 1023px) {
     .telegraph {
-        padding: 16px 16px 24px;
+        padding: 16px 0 24px;
     }
 
     .telegraph-header h1 {
@@ -118,15 +150,16 @@
 
     .telegraph-log {
         max-height: 60vh;
-        padding: 14px 12px;
+        padding: 14px 12px 4px;
     }
 
     .telegraph-message {
-        max-width: 85%;
+        width: 80%;
     }
 
     .telegraph-form {
         gap: 10px;
+        padding: 12px;
     }
 
     .telegraph-form .button {
