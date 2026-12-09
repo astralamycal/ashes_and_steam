@@ -7,8 +7,8 @@ export default function Sidebar({ role }: { role: Role }) {
 
     return (
         <aside className="layout-sidebar bar">
-            <nav className="sidebar" aria-label="Primary navigation">
-                <Link className="sidebar-logo" to="/" aria-label="Ashes & Steam home">
+            <nav className="sidebar" aria-label="Navigation principale">
+                <Link className="sidebar-logo" to="/" aria-label="Ashes & Steam, accueil">
                     A&amp;S
                 </Link>
                 {sections.map((section) => {

@@ -23,7 +23,7 @@ test("the header only offers the login link to a guest", () => {
     const guest = render(Header, "Guest");
 
     assert.match(guest, /Connexion/);
-    assert.doesNotMatch(guest, /Déconnexion/);
+    assert.doesNotMatch(guest, /Se déconnecter/);
     assert.match(guest, /href="\/login"/);
     assert.doesNotMatch(guest, /href="\/(cart|profile|admin)"/);
     assert.doesNotMatch(guest, /128 Cu/);
@@ -43,7 +43,7 @@ test("the header gives an editor the cart and profile", () => {
     const editor = render(Header, "Editor");
 
     assert.match(editor, /Mon profil/);
-    assert.match(editor, /Déconnexion/);
+    assert.match(editor, /aria-label="Se déconnecter"/);
     assert.match(editor, /href="\/cart"/);
     assert.match(editor, /aria-label="Panier, 0 article"/);
     assert.doesNotMatch(editor, /href="\/admin"/);

@@ -154,9 +154,9 @@ test("a price keeps two decimals, except round amounts", () => {
 });
 
 test("the product page has a like button for users only", () => {
-    assert.match(item(true, 1), /aria-pressed="false"[^>]*>♥ J&#x27;aime/);
-    assert.match(item(true, 1, undefined, true), /aria-pressed="true"[^>]*>♥ J&#x27;aime/);
-    assert.doesNotMatch(item(false, 1), /♥ J&#x27;aime/);
+    assert.match(item(true, 1), /aria-pressed="false".*<\/svg> J&#x27;aime/);
+    assert.match(item(true, 1, undefined, true), /aria-pressed="true".*<\/svg> J&#x27;aime/);
+    assert.doesNotMatch(item(false, 1), /aria-pressed/);
 });
 
 test("server errors become French messages", () => {

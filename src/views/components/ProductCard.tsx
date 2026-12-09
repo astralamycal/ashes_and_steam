@@ -3,6 +3,7 @@ import { formatCopper, formatPercent } from "../money.ts";
 import type { Product } from "../shopTypes.ts";
 import Button from "./Button.tsx";
 import Card from "./Card.tsx";
+import { LikeIcon, TrendDownIcon, TrendUpIcon } from "./Icons.tsx";
 import "../assets/styles/store.css";
 
 type ProductCardProps = {
@@ -22,9 +23,9 @@ export function badge({ stock, likeCount }: Pick<Product, "stock" | "likeCount">
 export function Trend({ value }: { value: number }) {
     const [direction, arrow, label] =
         value > 0
-            ? ["up", "▲", "en hausse"]
+            ? ["up", <TrendUpIcon />, "en hausse"]
             : value < 0
-              ? ["down", "▼", "en baisse"]
+              ? ["down", <TrendDownIcon />, "en baisse"]
               : ["flat", "=", "stable"];
 
     return (
@@ -40,7 +41,7 @@ export function Trend({ value }: { value: number }) {
 export default function ProductCard({ product, connected, onAdd, onLike }: ProductCardProps) {
     const { name, category, unitPrice, stock, imageUrl, likeCount, likedByMe, trend } = product;
     const label = badge(product);
-    const likes = `♥ ${likeCount} j'aime`;
+    const likes = `${likeCount} j'aime`;
 
     return (
         <Card
@@ -57,10 +58,12 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
                                 aria-label={`J'aime ${name}, ${likeCount} j'aime`}
                                 onClick={onLike}
                             >
-                                ♥ {likeCount}
+                                <LikeIcon /> {likeCount}
                             </Button>
                         ) : (
-                            <span>{likes}</span>
+                            <span>
+                                <LikeIcon /> {likes}
+                            </span>
                         )}
                         {onAdd && (
                             <Button
@@ -74,7 +77,9 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
                     </>
                 ) : (
                     <>
-                        <span>{likes}</span>
+                        <span>
+                            <LikeIcon /> {likes}
+                        </span>
                         <Link to="/login">Connectez-vous pour acheter</Link>
                     </>
                 )
