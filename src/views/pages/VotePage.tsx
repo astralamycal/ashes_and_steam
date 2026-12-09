@@ -10,6 +10,7 @@ import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import { isOpen } from "./VotesPage.tsx";
 import type { DecreeDto, VoteSummaryDto } from "../../shared/dto/index.ts";
+import "../assets/styles/votes.css";
 
 // Le serveur répond en anglais : on affiche un message français selon le code d'erreur.
 export function voteErrorMessage(error: unknown) {
@@ -22,7 +23,7 @@ export function voteErrorMessage(error: unknown) {
 
 export function Results({ yes, no, closed }: { yes: number; no: number; closed: boolean }) {
     const total = yes + no;
-    if (total === 0) return <p>Aucun vote enregistré.</p>;
+    if (total === 0) return <p className="vote-outcome">Aucun vote enregistré.</p>;
 
     const percent = Math.round((yes / total) * 100);
     const rows = [
@@ -33,14 +34,18 @@ export function Results({ yes, no, closed }: { yes: number; no: number; closed: 
     return (
         <>
             {rows.map(({ label, count, value }) => (
-                <p key={label}>
+                <p key={label} className="vote-result">
                     <label>
                         {`${label} · ${count} voix · ${value} %`}{" "}
                         <meter min={0} max={100} value={value} />
                     </label>
                 </p>
             ))}
-            {closed && <p>{yes > no ? "Proposition adoptée." : "Proposition rejetée."}</p>}
+            {closed && (
+                <p className="vote-outcome">
+                    {yes > no ? "Proposition adoptée." : "Proposition rejetée."}
+                </p>
+            )}
         </>
     );
 }
@@ -64,7 +69,7 @@ function Ballot({
 }: Omit<ViewProps, "decree" | "summary">) {
     if (!connected) {
         return (
-            <p>
+            <p className="vote-login">
                 <Link to="/login">Se connecter pour voter</Link>
             </p>
         );
@@ -120,11 +125,13 @@ export function VoteView(props: ViewProps) {
     return (
         <article className="vote">
             <h1>{decree.title}</h1>
-            <p>{decree.description}</p>
-            {open ? <Ballot {...props} /> : <h2>Vote clos</h2>}
-            <Results yes={summary.yes} no={summary.no} closed={!open} />
-            <p>Une voix par habitant.</p>
-            <p>
+            <p className="vote-description">{decree.description}</p>
+            <div className="vote-panel">
+                {open ? <Ballot {...props} /> : <h2>Vote clos</h2>}
+                <Results yes={summary.yes} no={summary.no} closed={!open} />
+            </div>
+            <p className="vote-note">Une voix par habitant.</p>
+            <p className="vote-back">
                 <Link to="/votes">Retour aux votes</Link>
             </p>
         </article>

@@ -5,6 +5,7 @@ import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { useApi } from "../useApi.ts";
+import "../assets/styles/votes.css";
 
 type MyVotes = { votes: { decree_id: number; vote: boolean }[] };
 
@@ -27,7 +28,7 @@ export function DecreeList({
     votedIds?: number[];
 }) {
     return (
-        <section>
+        <section className="vote-group">
             <h2>{title}</h2>
             {items.length === 0 ? (
                 <Message variant="empty">Aucun vote ici.</Message>
