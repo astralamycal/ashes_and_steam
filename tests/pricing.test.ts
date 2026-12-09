@@ -4,9 +4,13 @@ import { Prisma } from "../generated/prisma/client.ts";
 import {
     applyPriceChanges,
     computePrice,
+    createDatabasePriceRefresher,
     refreshAllPrices,
     refreshProductPrice,
+    setPriceRefresher,
+    signalPriceChange,
     type PriceInputs,
+    type PriceRefreshDatabase,
     type PricingDatabase,
 } from "../src/services/pricing.ts";
 
@@ -200,4 +204,83 @@ test("applyPriceChanges passes new prices to the Red Alert service", () => {
         },
     });
     assert.deepEqual(received, [[3, "Lampe", "24.00"]]);
+});
+
+function transactionOver(db: PricingDatabase): PriceRefreshDatabase {
+    const transactional = {
+        $transaction: async <T>(callback: (transaction: PricingDatabase) => Promise<T>) =>
+            callback(db),
+    };
+    return transactional as unknown as PriceRefreshDatabase;
+}
+
+test("signalPriceChange does nothing until a refresher is set", async () => {
+    setPriceRefresher();
+    assert.deepEqual(await signalPriceChange([1]), []);
+});
+
+test("signalPriceChange passes the target to the refresher and returns its changes", async () => {
+    const targets: unknown[] = [];
+    setPriceRefresher(async (target) => {
+        targets.push(target);
+        return [{ productId: 1, name: "Lampe", price: "21.00" }];
+    });
+    try {
+        assert.deepEqual(await signalPriceChange([1]), [
+            { productId: 1, name: "Lampe", price: "21.00" },
+        ]);
+        assert.deepEqual(targets, [[1]]);
+    } finally {
+        setPriceRefresher();
+    }
+});
+
+test("signalPriceChange keeps the action alive when the refresh fails", async () => {
+    const originalError = console.error;
+    console.error = () => {};
+    setPriceRefresher(async () => {
+        throw new Error("database down");
+    });
+    try {
+        assert.deepEqual(await signalPriceChange("all"), []);
+    } finally {
+        console.error = originalError;
+        setPriceRefresher();
+    }
+});
+
+test("the database refresher refreshes each product once and updates Red Alert prices", async () => {
+    const { db, calls } = fakeDatabase({ soldQuantity: 6 });
+    const alerted: number[] = [];
+    const refresher = createDatabasePriceRefresher(transactionOver(db), {
+        updateProductPrice: (productId) => {
+            alerted.push(productId);
+        },
+    });
+
+    const changes = await refresher([1, 1, 2]);
+
+    assert.deepEqual(
+        changes.map((change) => change.productId),
+        [1, 2],
+    );
+    assert.equal(calls.copperReads, 1);
+    assert.deepEqual(alerted, [1, 2]);
+});
+
+test("the database refresher recalculates every product for a new copper rate", async () => {
+    const { db } = fakeDatabase({ copper: "20.57" });
+    const refresher = createDatabasePriceRefresher(transactionOver(db), {
+        updateProductPrice: () => {},
+    });
+
+    const changes = await refresher("all");
+
+    assert.deepEqual(
+        changes.map((change) => [change.productId, change.price]),
+        [
+            [1, "19.00"],
+            [2, "19.00"],
+        ],
+    );
 });
