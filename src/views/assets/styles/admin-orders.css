@@ -1,18 +1,5 @@
 /* Commandes (maquette Figma « Administration et éditeur », 173:461 et 173:490). */
 
-.admin-orders .admin-status-pending {
-    border-color: var(--color-text);
-    background: none;
-    color: var(--color-text);
-}
-
-.admin-orders .admin-status-failed,
-.admin-orders .admin-status-canceled {
-    border-color: var(--color-danger);
-    background: var(--color-danger);
-    color: var(--color-on-danger);
-}
-
 /* « Détail » : bouton secondaire qui déplie les lignes de la commande */
 .admin-orders details > summary {
     box-sizing: border-box;

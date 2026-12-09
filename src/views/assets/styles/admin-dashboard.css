@@ -2,9 +2,81 @@
 
 .admin-dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 16px;
     align-items: start;
+}
+
+/* Compteurs */
+.admin-counter {
+    grid-column: span 2;
+    padding: 12px;
+}
+
+.admin-counter-label {
+    display: flex;
+    gap: 12px;
+    margin: 0 0 10px 3px;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.admin-counter-delta {
+    font-size: 12px;
+    color: var(--color-link);
+}
+
+.admin-counter-value {
+    margin: 0;
+    height: 60px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    font: 400 40px/1 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+/* Plaques du milieu et du bas : colonne large (620) puis colonne étroite (372) */
+.admin-wide {
+    grid-column: span 5;
+}
+
+.admin-narrow {
+    grid-column: span 3;
+}
+
+/* Graphique en barres */
+.admin-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    height: 190px;
+    padding: 12px 11px 8px;
+}
+
+.admin-chart-day {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 0;
+}
+
+.admin-chart-bar {
+    display: block;
+    height: var(--height);
+    background: var(--color-screen-text);
+}
+
+.admin-chart-day:last-child .admin-chart-bar {
+    background: var(--color-text);
+}
+
+.admin-chart-label {
+    font-size: 11px;
+    text-align: center;
+    color: var(--color-screen-text);
 }
 
 /* Plaque « Qualité de l'air » */
@@ -12,6 +84,8 @@
     display: grid;
     gap: 10px;
     justify-items: start;
+    min-height: 190px;
+    padding: 9px 15px 15px;
 }
 
 .admin-air-level {
@@ -20,6 +94,8 @@
     justify-content: space-between;
     width: 100%;
     margin: 0;
+    padding-right: 24px;
+    box-sizing: border-box;
     font: 400 56px/1 var(--font-title);
     color: var(--color-text);
     text-shadow: var(--glow-text);
@@ -32,13 +108,13 @@
 }
 
 .admin-air-label,
-.admin-air-status {
+.admin-air-note {
     margin: 0;
     font-size: 13px;
     color: var(--color-screen-text);
 }
 
-.admin-air-status {
+.admin-air-note {
     font-size: 12px;
 }
 
@@ -49,7 +125,7 @@
     width: 100%;
     height: 16px;
     border: 1px solid var(--color-plate-header);
-    background: var(--color-panel);
+    background: var(--color-gauge);
     background-image: linear-gradient(var(--color-text), var(--color-text));
     background-size: var(--level) 100%;
     background-repeat: no-repeat;
@@ -63,6 +139,28 @@
     background: var(--color-danger);
 }
 
+/* Tableau des dernières commandes : lignes de 34 px */
+.admin-dashboard table {
+    margin: 0 0 0;
+}
+
+.admin-dashboard table thead :is(th, td) {
+    height: 34px;
+    padding: 0 12px;
+    background: var(--color-plate-header);
+    font-size: 13px;
+}
+
+.admin-dashboard table tbody :is(th, td) {
+    height: 34px;
+}
+
+.admin-dashboard table .admin-link {
+    display: inline-flex;
+    min-height: 28px;
+    padding: 0 12px;
+}
+
 /* Plaque « Raccourcis » */
 .admin-shortcuts {
     display: grid;
@@ -70,13 +168,29 @@
     gap: 12px;
 }
 
-.admin-shortcuts .admin-link {
-    height: 100%;
+@media (max-width: 1023px) {
+    .admin-wide,
+    .admin-narrow {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (max-width: 767px) {
-    .admin-dashboard-grid {
-        grid-template-columns: minmax(0, 1fr);
+    .admin-counter {
+        grid-column: span 4;
+    }
+
+    .admin-counter-value {
+        height: 50px;
+        font-size: 34px;
+    }
+
+    .admin-counter-label {
+        font-size: 11px;
+    }
+
+    .admin-chart {
+        height: 144px;
     }
 
     .admin-air-level {

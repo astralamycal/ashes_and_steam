@@ -68,6 +68,20 @@
     color: var(--color-on-danger);
 }
 
+/* Statuts de commande */
+.admin-status-pending {
+    border-color: var(--color-text);
+    background: none;
+    color: var(--color-text);
+}
+
+.admin-status-failed,
+.admin-status-canceled {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
 .admin-tag-off {
     border-color: var(--color-border);
     background: none;
