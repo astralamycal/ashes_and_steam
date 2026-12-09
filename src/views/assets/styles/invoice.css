@@ -3,7 +3,7 @@
     .layout-header,
     .layout-sidebar,
     .layout-footer,
-    .alert-banner,
+    .telegraph-banner,
     .skip-link,
     .invoice-actions,
     .invoice-page > h1 {
@@ -20,6 +20,8 @@
     .layout-body,
     .layout-main {
         display: block;
+        height: auto;
+        overflow: visible;
         background: #fff;
         padding: 0;
         margin: 0;

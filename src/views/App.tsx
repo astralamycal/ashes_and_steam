@@ -42,14 +42,14 @@ const router = createBrowserRouter([
                 // Une page qui plante est remplacée sans faire disparaître le menu.
                 errorElement: <RouteErrorPage />,
                 children: [
-                    { index: true, handle: { title: "Comptoir" }, element: <StorefrontPage /> },
+                    { index: true, handle: { title: "Le Comptoir" }, element: <StorefrontPage /> },
                     { path: "login", handle: { title: "Connexion" }, element: <LoginPage /> },
                     {
                         path: "register",
                         handle: { title: "Inscription" },
                         element: <RegisterPage />,
                     },
-                    { index: true, handle: { title: "Comptoir" }, element: <StorefrontPage /> },
+                    { index: true, handle: { title: "Le Comptoir" }, element: <StorefrontPage /> },
                     {
                         path: "products/:id",
                         handle: { title: "Article" },

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import RedAlertBanner from "../src/views/components/RedAlertBanner.tsx";
+import TelegraphBanner from "../src/views/components/TelegraphBanner.tsx";
 import { AirQualityView } from "../src/views/pages/AirQualityPage.tsx";
 
 const status = (level: number, alert: boolean) => ({
@@ -15,12 +15,13 @@ const status = (level: number, alert: boolean) => ({
 const page = (level: number, alert: boolean) =>
     renderToStaticMarkup(createElement(AirQualityView, { status: status(level, alert) }));
 const banner = (level: number, alert: boolean) =>
-    renderToStaticMarkup(createElement(RedAlertBanner, { level, alert }));
+    renderToStaticMarkup(createElement(TelegraphBanner, { airStatus: status(level, alert) }));
 
-test("without red alert the air is normal and no banner shows", () => {
+test("without red alert the air is normal and the banner stays calm", () => {
     assert.match(page(38, false), /État : Normal/);
     assert.doesNotMatch(page(38, false), /Consignes/);
-    assert.equal(banner(38, false), "");
+    assert.doesNotMatch(banner(38, false), /role="alert"/);
+    assert.match(banner(38, false), /TÉLÉGRAPHE — Air : 38 % de soufre/);
 });
 
 test("a red alert shows the level, the instructions and the banner", () => {

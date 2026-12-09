@@ -1,6 +1,6 @@
 export type Role = "Guest" | "User" | "Editor" | "Admin";
 
-export const sections = ["Trading post", "Colony", "Engine room"] as const;
+export const sections = ["Comptoir", "Colonie", "Salle des machines"] as const;
 
 type SidebarItem = {
     to: string;
@@ -15,31 +15,41 @@ type SidebarSection = {
 };
 
 const items: SidebarItem[] = [
-    { to: "/", label: "All items", section: "Trading post" },
-    { to: "/votes", label: "Votes", section: "Colony" },
-    { to: "/survivors", label: "Journal des survivants", section: "Colony" },
-    { to: "/air-quality", label: "Air quality", section: "Colony" },
-    { to: "/contact", label: "Contact us", section: "Colony" },
-    { to: "/rotation-calendar", label: "Calendar", section: "Colony" },
+    { to: "/", label: "Tous les articles", section: "Comptoir" },
+    { to: "/votes", label: "Votes", section: "Colonie" },
+    { to: "/survivors", label: "Journal", section: "Colonie" },
+    { to: "/rotation-calendar", label: "Calendrier", section: "Colonie" },
+    { to: "/air-quality", label: "Qualité de l’air", section: "Colonie" },
+    { to: "/contact", label: "Nous écrire", section: "Colonie" },
     {
-        to: "/shadow-telegraph",
-        label: "Telegraph",
-        section: "Engine room",
-        roles: ["Editor", "Admin"],
+        to: "/editor",
+        label: "Atelier de l'éditeur",
+        section: "Salle des machines",
+        roles: ["Editor"],
     },
-    { to: "/admin", label: "Tableau de bord", section: "Engine room", roles: ["Admin"] },
-    { to: "/admin/users", label: "Utilisateurs", section: "Engine room", roles: ["Admin"] },
-    { to: "/admin/products", label: "Articles", section: "Engine room", roles: ["Admin"] },
-    { to: "/admin/orders", label: "Commandes", section: "Engine room", roles: ["Admin"] },
+    { to: "/admin", label: "Tableau de bord", section: "Salle des machines", roles: ["Admin"] },
+    { to: "/admin/users", label: "Utilisateurs", section: "Salle des machines", roles: ["Admin"] },
+    { to: "/admin/products", label: "Articles", section: "Salle des machines", roles: ["Admin"] },
+    { to: "/admin/orders", label: "Commandes", section: "Salle des machines", roles: ["Admin"] },
     {
         to: "/admin/promo-codes",
         label: "Codes de réduction",
-        section: "Engine room",
+        section: "Salle des machines",
         roles: ["Admin"],
     },
-    { to: "/admin/votes/new", label: "Créer un vote", section: "Engine room", roles: ["Admin"] },
-    { to: "/admin/events", label: "Événements", section: "Engine room", roles: ["Admin"] },
-    { to: "/editor", label: "Atelier de l'éditeur", section: "Engine room", roles: ["Editor"] },
+    {
+        to: "/admin/votes/new",
+        label: "Créer un vote",
+        section: "Salle des machines",
+        roles: ["Admin"],
+    },
+    { to: "/admin/events", label: "Événements", section: "Salle des machines", roles: ["Admin"] },
+    {
+        to: "/shadow-telegraph",
+        label: "Télégraphe",
+        section: "Salle des machines",
+        roles: ["Editor", "Admin"],
+    },
 ];
 
 export const sidebarSections: SidebarSection[] = sections.map((title) => ({
