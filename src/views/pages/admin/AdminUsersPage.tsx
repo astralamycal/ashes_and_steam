@@ -103,6 +103,7 @@ export default function AdminUsersPage() {
                             </tbody>
                         </table>
                         <Pagination
+                            noun="Habitants"
                             total={total}
                             limit={LIMIT}
                             offset={offset}

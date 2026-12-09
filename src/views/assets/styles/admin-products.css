@@ -1,20 +1,20 @@
 /* Articles (maquette Figma « Administration et éditeur », 173:457 et 173:487). */
 
-.admin-add {
-    margin-bottom: 16px;
+.admin-products {
+    position: relative;
 }
 
-/* « Ajouter un article » : bouton principal aligné à droite */
+/* « + Ajouter un article » : bouton principal en haut à droite, le formulaire s'ouvre dessous */
 .admin-add > summary {
+    position: absolute;
+    top: 30px;
+    right: 32px;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: fit-content;
-    min-width: 220px;
+    width: 220px;
     min-height: 40px;
-    margin-left: auto;
-    padding: 0 16px;
     border: 1px solid var(--color-button-border);
     background: var(--color-hover);
     color: var(--color-button-text);
@@ -35,7 +35,7 @@
 .admin-add > form {
     display: grid;
     gap: 12px;
-    margin-top: 16px;
+    margin-bottom: 20px;
     padding: 16px;
     border: 1px solid var(--color-border);
     background: var(--plate-rivets), var(--color-surface);
@@ -44,6 +44,16 @@
 
 .admin-add > form .button {
     justify-self: start;
+}
+
+/* Colonnes : vignette, article, catégorie, prix, stock, tendance, actions */
+.admin-products tbody td:nth-child(7) {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-products .trend {
+    margin: 0;
 }
 
 /* Ligne en cours de modification */
@@ -63,10 +73,12 @@
 
 @media (max-width: 767px) {
     .admin-add > summary {
+        position: static;
         width: 100%;
+        margin-bottom: 16px;
     }
 
-    /* Chaque article devient une carte : nom, catégorie et prix, stock, actions. */
+    /* Chaque article devient une carte : vignette, nom et tendance, catégorie et prix, stock, actions. */
     .admin-page.admin-products table,
     .admin-page.admin-products tbody {
         display: block;
@@ -80,9 +92,9 @@
 
     .admin-page.admin-products tbody tr {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: 72px auto auto minmax(0, 1fr);
         align-items: center;
-        gap: 6px 12px;
+        gap: 6px 8px;
         margin-bottom: 12px;
         padding: 12px;
         border: 1px solid var(--color-border);
@@ -99,19 +111,56 @@
         grid-column: 1 / -1;
     }
 
+    .admin-page.admin-products .admin-thumb-cell {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        width: 72px;
+    }
+
+    .admin-page.admin-products .admin-thumb {
+        width: 72px;
+        height: 72px;
+    }
+
     .admin-page.admin-products tbody th {
-        grid-column: 1 / -1;
+        grid-column: 2 / 4;
+        grid-row: 1;
         font-size: 15px;
     }
 
+    .admin-page.admin-products tbody td:nth-child(6) {
+        grid-column: 4;
+        grid-row: 1;
+        justify-self: end;
+    }
+
     .admin-page.admin-products tbody td:nth-child(3) {
-        text-align: right;
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .admin-page.admin-products tbody td:nth-child(4) {
+        grid-column: 3 / 5;
+        grid-row: 2;
+    }
+
+    .admin-page.admin-products tbody td:nth-child(4)::before {
+        content: "· ";
     }
 
     .admin-page.admin-products tbody td:nth-child(5) {
-        grid-column: 1 / -1;
-        display: flex;
+        grid-column: 2 / 4;
+        grid-row: 3;
+    }
+
+    .admin-page.admin-products tbody td:nth-child(5):not(:has(strong))::before,
+    .admin-page.admin-products tbody td:nth-child(5) strong::before {
+        content: "Stock ";
+    }
+
+    .admin-page.admin-products tbody td:nth-child(7) {
+        grid-column: 3 / 5;
+        grid-row: 3;
         justify-content: flex-end;
-        gap: 8px;
     }
 }

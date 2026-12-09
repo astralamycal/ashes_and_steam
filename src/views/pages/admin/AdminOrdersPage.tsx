@@ -87,6 +87,7 @@ export default function AdminOrdersPage() {
                             </tbody>
                         </table>
                         <Pagination
+                            noun="Commandes"
                             total={total}
                             limit={LIMIT}
                             offset={offset}
