@@ -11,7 +11,7 @@ body {
 #root {
     min-height: 100%;
     width: auto;
-    margin: 0 0 0 196px;
+    margin: 0;
     color: var(--color-text);
     background: url("../images/cog_bg.png") repeat;
     font-family: var(--font-content);
@@ -50,19 +50,6 @@ a:hover,
 a:visited {
     color: var(--color-hover);
     text-shadow: 0 0 3px var(--color-hover);
-}
-
-.layout {
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    width: 100%;
-}
-
-/* shortcut: .layout-body ne s'étire pas encore (carte CSS 2/6), à retirer quand layout.css le fera. */
-.layout-body {
-    flex: 1;
-    min-width: 0;
 }
 
 /* Masquage visuel : hors de l'écran, toujours lu par les lecteurs d'écran. */
