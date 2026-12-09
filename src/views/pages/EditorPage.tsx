@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import type { CopperValueDto } from "../../shared/dto/index.ts";
 import { useAdminAction } from "../adminApi.ts";
 import { api } from "../api.ts";
 import Button from "../components/Button.tsx";
@@ -11,7 +12,7 @@ import ProductTable from "../components/ProductTable.tsx";
 import type { Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 
-type CopperRow = { id: number; value: string; trend: string; date: string };
+type CopperRow = CopperValueDto;
 
 export default function EditorPage() {
     const products = useApi<Product[]>("/products");

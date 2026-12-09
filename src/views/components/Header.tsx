@@ -5,6 +5,7 @@ import type { Me } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import Button from "./Button.tsx";
 import type { Role } from "./sidebarItems.ts";
+import { useState } from "react";
 
 const defaultTitle = "Ashes & Steam";
 
@@ -20,6 +21,21 @@ export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?
     const pageTitle = routeTitle ?? defaultTitle;
     const isConnected = role !== "Guest";
     const me = useApi<Me>(isConnected ? "/me" : null);
+    const [logoutState, setLogoutState] = useState(false);
+    const [logoutError, setLogoutError] = useState(false);
+
+    const handleLogout = async () => {
+        setLogoutState(true);
+        setLogoutError(false);
+        try {
+            await api("/auth/logout", { method: "POST" });
+            window.location.assign("/login");
+        } catch {
+            setLogoutError(true);
+        } finally {
+            setLogoutState(false);
+        }
+    };
 
     return (
         <header className="layout-header">
@@ -42,18 +58,12 @@ export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?
                             <span className="header-wallet">{formatCopper(me.data.wallet)}</span>
                         )}
                         <Link to="/profile">Mon profil</Link>
-                        <Button
-                            variant="secondary"
-                            // Bouton texte provisoire, à remplacer par l'icône de la maquette.
-                            // Rechargement complet : la session et le panier repartent de zéro.
-                            onClick={() =>
-                                api("/auth/logout", { method: "POST" })
-                                    .catch(() => {})
-                                    .finally(() => window.location.assign("/login"))
-                            }
-                        >
-                            Déconnexion
+                        <Button variant="secondary" onClick={handleLogout} disabled={logoutState}>
+                            {logoutState ? "Déconnexion..." : "Déconnexion"}
                         </Button>
+                        {logoutError && (
+                            <p className="error-message">Erreur lors de la déconnexion.</p>
+                        )}
                     </>
                 ) : (
                     <Link to="/login">Connexion</Link>

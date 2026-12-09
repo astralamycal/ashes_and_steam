@@ -2,6 +2,7 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import type { ShiftNoteInput, UpdateShiftNoteInput } from "../shared/schemas/entry.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const entrySelect = {
     id: true,
@@ -90,7 +91,7 @@ export class EntryService implements EntryServiceContract {
                 select: entrySelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, entryPrismaErrors);
         }
     }
 
@@ -115,7 +116,7 @@ export class EntryService implements EntryServiceContract {
                 select: entrySelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, entryPrismaErrors);
         }
     }
 
@@ -124,7 +125,7 @@ export class EntryService implements EntryServiceContract {
         try {
             return await this.db.entry.delete({ where: { id }, select: entrySelect });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, entryPrismaErrors);
         }
     }
 
@@ -148,20 +149,13 @@ export class EntryService implements EntryServiceContract {
     private toDate(value: string): Date {
         return new Date(`${value}T00:00:00.000Z`);
     }
-
-    private mapDatabaseError(error: unknown): unknown {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === "P2002") {
-                return new ApiServiceError(
-                    409,
-                    "SHIFT_ALREADY_REGISTERED",
-                    "An entry already exists for this date and shift",
-                );
-            }
-            if (error.code === "P2025") {
-                return new ApiServiceError(404, "ENTRY_NOT_FOUND", "Entry does not exist");
-            }
-        }
-        return error;
-    }
 }
+
+const entryPrismaErrors: PrismaErrorMappings = {
+    P2002: {
+        status: 409,
+        code: "SHIFT_ALREADY_REGISTERED",
+        message: "An entry already exists for this date and shift",
+    },
+    P2025: { status: 404, code: "ENTRY_NOT_FOUND", message: "Entry does not exist" },
+};

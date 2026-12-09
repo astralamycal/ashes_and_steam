@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
-import { type Decree, formatDate, useAdminAction } from "../../adminApi.ts";
+import type { DecreeDto } from "../../../shared/dto/index.ts";
+import { formatDate, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import Field from "../../components/Field.tsx";
@@ -8,7 +9,7 @@ import Message from "../../components/Message.tsx";
 import { useApi } from "../../useApi.ts";
 
 export default function AdminVotesPage() {
-    const decrees = useApi<Decree[]>("/decrees");
+    const decrees = useApi<DecreeDto[]>("/decrees");
     const action = useAdminAction(decrees.retry);
 
     async function create(event: FormEvent<HTMLFormElement>) {

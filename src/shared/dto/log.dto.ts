@@ -7,3 +7,5 @@ export interface LogDto {
     userId: number | null;
     createdAt: string;
 }
+
+export type PublicLogDto = Omit<LogDto, "userId">;

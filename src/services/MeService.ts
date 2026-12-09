@@ -1,4 +1,3 @@
-import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import type { MeExportDto } from "../shared/dto/me-export.dto.ts";
 import type { UpdateMeInput } from "../shared/schemas/me.schema.ts";
@@ -13,10 +12,11 @@ import {
 } from "../mappers/toDto.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { hashPassword, verifyPassword } from "../utils/SecurityConfig.ts";
+import { hashPassword, verifyPassword } from "../utils/password.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
-import { TwoFactorService } from "./auth/TwoFactorService.ts";
+import { TwoFactorCodeUnavailableError, TwoFactorService } from "./auth/TwoFactorService.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
 
 export interface MeProfile {
     id: number;
@@ -156,7 +156,7 @@ export class MeService implements MeServiceContract {
                 twoFactorEnabled: updated.two_factor_auth[0]?.enabled ?? false,
             };
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            if (isPrismaErrorCode(error, "P2002")) {
                 throw new ApiServiceError(
                     409,
                     "USER_ALREADY_EXISTS",
@@ -320,12 +320,7 @@ export class MeService implements MeServiceContract {
         try {
             valid = await this.twoFactor.verifyTwoFactorCode(email, code);
         } catch (error) {
-            if (
-                error instanceof Error &&
-                (error.message === "No 2FA code found for this user" ||
-                    error.message === "2FA code has expired" ||
-                    error.message === "2FA code has already been used")
-            ) {
+            if (error instanceof TwoFactorCodeUnavailableError) {
                 valid = false;
             } else {
                 throw error;

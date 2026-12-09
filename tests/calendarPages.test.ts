@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import type { CalendarEvent } from "../src/views/adminApi.ts";
 import { ApiClientError } from "../src/views/api.ts";
 import {
     dayKey,
@@ -17,8 +16,9 @@ import {
 import CalendarGrid from "../src/views/components/CalendarGrid.tsx";
 import DayDetail from "../src/views/components/DayDetail.tsx";
 import { noteErrorMessage, ShiftNoteForm } from "../src/views/pages/ShiftNotePage.tsx";
+import type { EventDto } from "../src/shared/dto/index.ts";
 
-const event = (id: number, date: string): CalendarEvent => ({
+const event = (id: number, date: string): EventDto => ({
     id,
     title: `Événement ${id}`,
     type: "MAINTENANCE",

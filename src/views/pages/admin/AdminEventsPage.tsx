@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { type CalendarEvent, eventTypes, formatDate, useAdminAction } from "../../adminApi.ts";
+import type { EventDto } from "../../../shared/dto/index.ts";
+import { eventTypes, formatDate, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import ConfirmDelete from "../../components/ConfirmDelete.tsx";
@@ -15,9 +16,9 @@ const toLocalInput = (iso: string) => {
 };
 
 export default function AdminEventsPage() {
-    const events = useApi<CalendarEvent[]>("/events");
+    const events = useApi<EventDto[]>("/events");
     const action = useAdminAction(events.retry);
-    const [toDelete, setToDelete] = useState<CalendarEvent | null>(null);
+    const [toDelete, setToDelete] = useState<EventDto | null>(null);
     const [editing, setEditing] = useState<number | null>(null);
 
     async function save(event: FormEvent<HTMLFormElement>, id: number) {

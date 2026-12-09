@@ -1,6 +1,7 @@
 import type {
     AirStatusDto,
     AdminOrderDto,
+    AdminUserDto,
     AuthenticatedUserDto,
     CartDto,
     CategoryDto,
@@ -82,8 +83,14 @@ export function toAuthenticatedUserDto(user: {
     };
 }
 
-export function toAdminUserDto(user: AdminUserRecord): PublicUser {
-    return toPublicUser(user);
+export function toAdminUserDto(user: AdminUserRecord): AdminUserDto {
+    return {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        wallet: user.wallet?.toFixed(2) ?? null,
+    };
 }
 
 export function toCategoryDto(category: CategoryRecord): CategoryDto {

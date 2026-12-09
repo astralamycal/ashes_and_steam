@@ -1,5 +1,5 @@
 import { useOutletContext, Link } from "react-router";
-import { type Decree } from "../adminApi.ts";
+import { type DecreeDto } from "../../shared/dto/index.ts";
 import Card from "../components/Card.tsx";
 import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
@@ -9,9 +9,10 @@ import { useApi } from "../useApi.ts";
 type MyVotes = { votes: { decree_id: number; vote: boolean }[] };
 
 // Le serveur garde `open` à vrai après la date de fin : on compare aussi la date.
-export const isOpen = ({ open, expiration }: Decree) => open && new Date(expiration) > new Date();
+export const isOpen = ({ open, expiration }: DecreeDto) =>
+    open && new Date(expiration) > new Date();
 
-function linkLabel(decree: Decree, voted: boolean) {
+function linkLabel(decree: DecreeDto, voted: boolean) {
     if (!isOpen(decree)) return "Résultats";
     return voted ? "Déjà voté" : "Voter";
 }
@@ -22,7 +23,7 @@ export function DecreeList({
     votedIds = [],
 }: {
     title: string;
-    items: Decree[];
+    items: DecreeDto[];
     votedIds?: number[];
 }) {
     return (
@@ -58,7 +59,7 @@ export function DecreeList({
 
 export default function VotesPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const decrees = useApi<Decree[]>("/decrees");
+    const decrees = useApi<DecreeDto[]>("/decrees");
     const me = useApi<MyVotes>(connected ? "/me" : null);
     const votedIds = me.data?.votes.map((item) => item.decree_id);
 

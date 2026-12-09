@@ -1,6 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
+import { ApiError } from "../middlewares/errors.ts";
 
 const messageSelect = {
     id: true,
@@ -48,16 +49,7 @@ export interface MessageServiceContract {
     createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord>;
 }
 
-export class MessageServiceError extends Error {
-    constructor(
-        public readonly status: 404,
-        public readonly code: string,
-        message: string,
-    ) {
-        super(message);
-        this.name = "MessageServiceError";
-    }
-}
+export { ApiError as MessageServiceError };
 
 export class MessageService implements MessageServiceContract {
     constructor(private readonly db: MessageDatabase = getPrismaClient()) {}
@@ -86,7 +78,7 @@ export class MessageService implements MessageServiceContract {
                 select: { id: true },
             });
             if (!receiver) {
-                throw new MessageServiceError(404, "USER_NOT_FOUND", "Recipient does not exist");
+                throw new ApiError(404, "USER_NOT_FOUND", "Recipient does not exist");
             }
         }
 

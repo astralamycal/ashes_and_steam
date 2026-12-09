@@ -11,7 +11,8 @@ import {
     resendRateLimit,
     verifyRateLimit,
 } from "../src/middlewares/rateLimit.ts";
-import { InvalidCredentialsError, type LoginInput } from "../src/services/auth/LoginService.ts";
+import { type LoginInput } from "../src/services/auth/LoginService.ts";
+import { ApiError } from "../src/middlewares/errors.ts";
 import type { UserInput } from "../src/services/auth/RegisterService.ts";
 
 let server: Server;
@@ -43,6 +44,7 @@ let requestedCopperList: { days?: number; limit: number; offset: number } | unde
 let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
+let twoFactorFailedAttempts = 0;
 const authLogEntries: {
     type: "INFO" | "WARNING";
     message: string;
@@ -62,7 +64,7 @@ const app = createApp({
     secureCookie: false,
     apiServices: {
         register: {
-            saveUsertoDB: async (input: UserInput) => {
+            saveUserToDb: async (input: UserInput) => {
                 registeredInput = input;
                 registeredAccount = {
                     ...account,
@@ -98,7 +100,11 @@ const app = createApp({
                     };
                 }
                 if (input.email !== account.email || input.password !== "correct-password") {
-                    throw new InvalidCredentialsError();
+                    throw new ApiError(
+                        401,
+                        "INVALID_CREDENTIALS",
+                        "Email or password is incorrect",
+                    );
                 }
                 return account;
             },
@@ -136,9 +142,16 @@ const app = createApp({
         twoFactor: {
             sendTwoFactorCode: async (email: string) => {
                 sentTwoFactorEmails.push(email);
+                twoFactorFailedAttempts = 0;
             },
-            verifyTwoFactorCode: async (_email: string, value: string) =>
-                twoFactorAcceptCode && value === "123456",
+            verifyTwoFactorCode: async (_email: string, value: string) => {
+                if (!twoFactorAcceptCode || value !== "123456") {
+                    twoFactorFailedAttempts += 1;
+                    return false;
+                }
+                return true;
+            },
+            isVerificationLocked: () => twoFactorFailedAttempts >= 5,
         },
         cart: {
             getCart: async () => emptyCart,
@@ -154,7 +167,7 @@ const app = createApp({
                 {
                     id: 1,
                     price: "2.50",
-                    createdAt: new Date("2026-01-01T00:00:00Z"),
+                    createdAt: new Date("2026-01-01T00:00:00.000Z"),
                 },
             ],
             createProduct: async () => testProduct,
@@ -335,6 +348,7 @@ beforeEach(() => {
         limiter.resetKey("127.0.0.1");
         limiter.resetKey("::/56");
     }
+    twoFactorFailedAttempts = 0;
 });
 
 function sessionCookie(response: Response): string {
@@ -668,10 +682,10 @@ test("admin management routes reject regular users and keep passwords private", 
     assert.deepEqual(usersBody.data.users[0], {
         id: 3,
         username: "admin",
+        email: "admin@example.test",
         role: "Admin",
+        wallet: "10.00",
     });
-    assert.equal(JSON.stringify(usersBody).includes("admin@example.test"), false);
-    assert.equal(JSON.stringify(usersBody).includes("wallet"), false);
     assert.equal(JSON.stringify(usersBody).includes("password"), false);
     assert.equal(JSON.stringify(usersBody).includes("code_hash"), false);
 
@@ -688,8 +702,6 @@ test("admin management routes reject regular users and keep passwords private", 
     assert.equal(created.status, 201);
     assert.equal(createdBody.data.username, "new-admin-user");
     assert.equal("password" in createdBody.data, false);
-    assert.equal("email" in createdBody.data, false);
-    assert.equal("wallet" in createdBody.data, false);
     assert.equal("code_hash" in createdBody.data, false);
 });
 
@@ -722,6 +734,14 @@ test("authenticated cart routes return a cart and reject client-supplied prices"
     assert.equal(add.status, 200);
     assert.equal(update.status, 200);
     assert.equal(remove.status, 200);
+
+    const invalidProductId = await fetch(`${baseUrl}/api/cart/items/not-a-number`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ quantity: 2 }),
+    });
+    assert.equal(invalidProductId.status, 400);
+    assert.equal((await invalidProductId.json()).error.code, "VALIDATION_ERROR");
 
     const addWithClientPrice = await fetch(`${baseUrl}/api/cart/items`, {
         method: "POST",
