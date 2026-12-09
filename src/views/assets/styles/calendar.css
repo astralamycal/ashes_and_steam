@@ -1,0 +1,538 @@
+/* Calendrier de rotation et notes de quart (maquette Figma « Calendrier », 198:448 à 198:664). */
+
+.rotation-calendar,
+.shift-note {
+    padding: 18px 32px 32px;
+}
+
+.rotation-calendar > h1,
+.shift-note > h1 {
+    margin: 0;
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+/* Grand écran : le mois à gauche, le détail du jour choisi à droite. */
+.rotation-calendar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    column-gap: 32px;
+}
+
+.rotation-calendar > * {
+    grid-column: 1 / -1;
+}
+
+.rotation-calendar > .calendar-nav,
+.rotation-calendar > .calendar-grid,
+.rotation-calendar > .calendar-legend {
+    grid-column: 1;
+}
+
+.rotation-calendar > .day-detail {
+    grid-row: 2 / 6;
+    grid-column: 2;
+}
+
+.calendar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.calendar-nav h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    font: 40px var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.calendar-nav h2::first-letter {
+    text-transform: uppercase;
+}
+
+.calendar-nav .button,
+.day-detail .card-actions .button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-plate-header);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+/* Grille du mois : 7 colonnes, une case par jour. */
+.calendar-grid {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.calendar-weekdays,
+.calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.calendar-weekdays span {
+    font-size: 14px;
+    text-align: center;
+    color: var(--color-label);
+}
+
+.calendar-day {
+    box-sizing: border-box;
+    min-height: 72px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-panel);
+    color: var(--color-text);
+}
+
+.calendar-day-medium {
+    border-color: var(--color-border);
+    background: var(--color-surface-screen);
+}
+
+.calendar-day-busy {
+    border-color: var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+}
+
+.calendar-day-outside {
+    border-color: var(--color-border);
+    background: transparent;
+    color: var(--color-dim-text);
+}
+
+/* Jour choisi : bordure épaisse, pas seulement une couleur. */
+.calendar-day[aria-selected="true"] {
+    box-shadow: inset 0 0 0 3px var(--color-text);
+}
+
+.calendar-day button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 70px;
+    padding: 6px 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.calendar-day button:hover {
+    text-decoration: underline;
+}
+
+.calendar-day button:focus-visible,
+.calendar-nav .button:focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+}
+
+/* Aujourd'hui : numéro souligné. */
+.calendar-day button[aria-current="date"] {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+}
+
+/* Points décoratifs : le nombre d'événements est déjà dans le libellé du bouton. */
+.calendar-day-medium button::after,
+.calendar-day-busy button::after {
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.calendar-day-medium button::after {
+    content: "●●";
+    content: "●●" / "";
+    color: var(--color-text);
+}
+
+.calendar-day-busy button::after {
+    content: "●●●";
+    content: "●●●" / "";
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.calendar-legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.calendar-legend li::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-panel);
+}
+
+.calendar-legend li:nth-child(1)::before {
+    border-color: var(--color-button-border);
+    background: var(--color-hover);
+}
+
+.calendar-legend li:nth-child(2)::before {
+    border-color: var(--color-border);
+    background: var(--color-surface-screen);
+}
+
+/* Détail du jour : événements puis notes de quart. */
+.day-detail {
+    margin-top: 16px;
+}
+
+.day-detail > h2 {
+    margin: 0;
+    font: 32px var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.day-detail > h2::first-letter {
+    text-transform: uppercase;
+}
+
+.day-detail-load {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.day-detail > h3 {
+    margin: 24px 0 12px;
+    font: 18px var(--font-content);
+    color: var(--color-text);
+}
+
+.day-detail > .message {
+    color: var(--color-label);
+}
+
+.day-events {
+    display: grid;
+    gap: 12px;
+}
+
+.day-detail .store-card {
+    box-sizing: border-box;
+    width: auto;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--bevel-raised);
+}
+
+/* Événement : vignette à rouage, titre, heure et type. */
+.day-events .store-card {
+    flex-direction: row;
+    gap: 16px;
+    padding: 12px 16px;
+}
+
+.day-events .card-image-container {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+}
+
+.day-events .card-image-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-surface-screen);
+    mask: url("../icons/nav-logo-gear.svg") center / 26px no-repeat;
+}
+
+.day-detail .card-content {
+    display: grid;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+}
+
+.day-detail .card-title {
+    font: 18px var(--font-content);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.day-detail .card-content p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text);
+}
+
+/* Quart du matin et quart du soir : une plaque chacun, sans vignette. */
+.day-detail > .store-card {
+    align-items: stretch;
+    padding: 16px 18px;
+}
+
+.day-detail > .store-card + .store-card {
+    margin-top: 16px;
+}
+
+.day-detail > .store-card .card-image-container {
+    display: none;
+}
+
+.day-detail .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.day-detail .card-actions a,
+.day-detail-login a,
+.shift-note-login a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-plate-header);
+    color: var(--color-link);
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: var(--bevel-raised);
+}
+
+.calendar-nav .button:enabled:hover,
+.day-detail .card-actions .button:enabled:hover,
+.day-detail .card-actions a:hover,
+.day-detail-login a:hover,
+.shift-note-login a:hover {
+    border-color: var(--color-link);
+}
+
+/* Note de quart : formulaire dans une plaque. */
+.shift-note-form {
+    box-sizing: border-box;
+    max-width: 1000px;
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--bevel-raised);
+}
+
+.shift-note-form fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+    align-items: end;
+    gap: 24px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.shift-note-form legend {
+    margin-bottom: 12px;
+    padding: 0;
+    font-size: 18px;
+    color: var(--color-text);
+}
+
+/* « Matin » et « Soir » : grandes cases cliquables, comme sur la maquette. */
+.shift-note-form fieldset > label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+    padding: 0 18px;
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+    font-size: 20px;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.shift-note-form fieldset > label:has(:checked) {
+    border-color: var(--color-text);
+    box-shadow: inset 0 0 0 1px var(--color-text);
+}
+
+.shift-note-form input[type="radio"] {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
+    background: transparent;
+    appearance: none;
+    cursor: inherit;
+}
+
+.shift-note-form input[type="radio"]:checked {
+    background: radial-gradient(circle, var(--color-text) 0 45%, transparent 50%);
+}
+
+.shift-note-form .field:has(textarea),
+.shift-note-form .button {
+    grid-column: 1 / -1;
+}
+
+.shift-note-form .field-control {
+    min-height: 48px;
+    font-size: 15px;
+}
+
+.shift-note-form textarea.field-control {
+    min-height: 160px;
+    padding: 12px;
+    resize: vertical;
+}
+
+.shift-note-form .button {
+    min-height: 52px;
+    font-size: 16px;
+}
+
+.shift-note-form fieldset:disabled {
+    opacity: 0.7;
+}
+
+.shift-note-form .message {
+    margin-top: 16px;
+}
+
+.shift-note-hint {
+    margin: 20px 0 0;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.shift-note-login {
+    padding: 18px 32px;
+}
+
+/* Sous 1200 px, le détail du jour passe sous le mois. */
+@media (max-width: 1199px) {
+    .rotation-calendar {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+
+    .rotation-calendar > .day-detail {
+        grid-row: auto;
+        grid-column: 1;
+        margin-top: 32px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .rotation-calendar,
+    .shift-note,
+    .shift-note-login {
+        padding: 16px 16px 24px;
+    }
+
+    .rotation-calendar > h1,
+    .shift-note > h1 {
+        font-size: 40px;
+    }
+}
+
+@media (max-width: 767px) {
+    .rotation-calendar > h1,
+    .shift-note > h1 {
+        font-size: 32px;
+    }
+
+    .calendar-nav h2 {
+        flex-basis: 100%;
+        font-size: 32px;
+    }
+
+    .calendar-nav .button {
+        flex: 1 1 0;
+    }
+
+    .calendar-grid,
+    .calendar-weekdays,
+    .calendar-week {
+        gap: 4px;
+    }
+
+    .calendar-weekdays span {
+        font-size: 12px;
+    }
+
+    .calendar-day,
+    .calendar-day button {
+        min-height: 50px;
+    }
+
+    .calendar-day button {
+        padding: 4px 5px;
+        font-size: 12px;
+    }
+
+    .calendar-day-medium button::after,
+    .calendar-day-busy button::after {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .shift-note-form {
+        padding: 16px;
+    }
+
+    .shift-note-form fieldset {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .shift-note-form fieldset > .field {
+        grid-column: 1 / -1;
+    }
+
+    .shift-note-form fieldset > label {
+        gap: 10px;
+        min-height: 60px;
+        padding: 0 12px;
+        font-size: 17px;
+    }
+
+    .shift-note-form input[type="radio"] {
+        width: 26px;
+        height: 26px;
+    }
+}

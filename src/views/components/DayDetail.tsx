@@ -63,9 +63,9 @@ function ShiftCard({
 
 export default function DayDetail({ day, events, connected, notes, onDelete }: DayDetailProps) {
     return (
-        <section aria-labelledby="day-title">
+        <section className="day-detail" aria-labelledby="day-title">
             <h2 id="day-title">{longDay(day)}</h2>
-            <p>
+            <p className="day-detail-load">
                 {loadLabels[loadLevel(events.length)]} · {countLabel(events.length)}
             </p>
 
@@ -73,7 +73,7 @@ export default function DayDetail({ day, events, connected, notes, onDelete }: D
             {events.length === 0 ? (
                 <Message variant="empty">Aucun événement ce jour-là.</Message>
             ) : (
-                <ul>
+                <ul className="day-events">
                     {events.map((event) => (
                         <li key={event.id}>
                             <Card title={event.title}>
@@ -89,7 +89,7 @@ export default function DayDetail({ day, events, connected, notes, onDelete }: D
 
             <h3>Notes de quart</h3>
             {!connected ? (
-                <p>
+                <p className="day-detail-login">
                     <Link to="/login">Se connecter pour voir vos notes de quart</Link>
                 </p>
             ) : (

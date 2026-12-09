@@ -43,11 +43,12 @@ export default function CalendarGrid({ selected, days, onSelect }: CalendarGridP
     return (
         <div
             ref={grid}
+            className="calendar-grid"
             role="grid"
             aria-label={selected.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}
             onKeyDown={onKeyDown}
         >
-            <div role="row">
+            <div className="calendar-weekdays" role="row">
                 {weekdays.map((name) => (
                     <span key={name} role="columnheader">
                         {name}
@@ -55,7 +56,7 @@ export default function CalendarGrid({ selected, days, onSelect }: CalendarGridP
                 ))}
             </div>
             {Array.from({ length: cells.length / 7 }, (_, week) => (
-                <div key={week} role="row">
+                <div key={week} className="calendar-week" role="row">
                     {cells.slice(week * 7, week * 7 + 7).map((date) => {
                         const key = dayKey(date);
                         const count = days.get(key)?.length ?? 0;
