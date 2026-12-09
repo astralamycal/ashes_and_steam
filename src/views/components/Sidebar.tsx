@@ -24,32 +24,21 @@ export default function Sidebar({
             data-open={isOpen ? "true" : "false"}
         >
             <nav className="sidebar" aria-label="Navigation principale">
-                <div className="sidebar-top">
-                    <Link
-                        className="sidebar-logo"
-                        to="/"
-                        aria-label="Ashes & Steam, accueil"
-                        onClick={onClose}
-                    >
-                        A&amp;S
-                    </Link>
-                    {onClose && (
-                        <button
-                            type="button"
-                            className="sidebar-close"
-                            aria-label="Fermer la navigation"
-                            onClick={onClose}
-                        >
-                            ×
-                        </button>
-                    )}
-                </div>
+                <Link
+                    className="sidebar-logo"
+                    to="/"
+                    aria-label="Ashes & Steam, accueil"
+                    onClick={onClose}
+                />
                 {sections.map((section) => {
                     const links = items.filter((item) => item.section === section);
                     if (links.length === 0) return null;
 
                     return (
-                        <div className="sidebar-section" key={section}>
+                        <div
+                            className={`sidebar-section${section === "Salle des machines" ? " is-bottom" : ""}`}
+                            key={section}
+                        >
                             <h2 className="sidebar-heading">{section}</h2>
                             <ul className="sidebar-list">
                                 {links.map((item) => (

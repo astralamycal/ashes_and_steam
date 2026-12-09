@@ -7,8 +7,8 @@ import { useAirStatus } from "../useAirStatus.ts";
 import "../assets/styles/layout.css";
 import Footer from "./Footer.tsx";
 import Header from "./Header.tsx";
-import RedAlertBanner from "./RedAlertBanner.tsx";
 import Sidebar from "./Sidebar.tsx";
+import TelegraphBanner from "./TelegraphBanner.tsx";
 import type { Role } from "./sidebarItems.ts";
 
 const SIDEBAR_ID = "primary-sidebar";
@@ -112,22 +112,13 @@ export default function Layout() {
             <a className="skip-link" href="#content">
                 Aller au contenu
             </a>
+            <TelegraphBanner airStatus={air} />
             <Sidebar id={SIDEBAR_ID} role={role} isOpen={isMenuOpen} onClose={closeMenu} />
-            {isMenuOpen && (
-                <button
-                    type="button"
-                    className="sidebar-backdrop"
-                    aria-label="Fermer le menu"
-                    onClick={closeMenu}
-                />
-            )}
-            {air && <RedAlertBanner alert={air.alert} level={air.level} />}
             <div className="layout-row">
                 <div className="layout-body">
                     <Header
                         role={role}
                         cartCount={cartCount}
-                        airStatus={air}
                         isMenuOpen={isMenuOpen}
                         onToggleMenu={toggleMenu}
                         sidebarId={SIDEBAR_ID}

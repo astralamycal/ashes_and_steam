@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
 import type { CategoryDto, CopperValueDto, ProductDto } from "../../shared/dto/index.ts";
 import { addCartItem, cartErrorMessage } from "../cartApi.ts";
@@ -12,6 +12,7 @@ import SortMenu from "../components/SortMenu.tsx";
 import { useLikes } from "../likes.ts";
 import type { Category, CopperValue, Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import { fitCards } from "../cardGrid.ts";
 import { useMediaQuery } from "../useMediaQuery.ts";
 import "../assets/styles/store-nav.css";
 
@@ -47,6 +48,7 @@ export function Storefront({
     // Filtre et tri dans l'adresse : ils survivent au retour arrière et se partagent.
     const [params, setParams] = useSearchParams();
     const category = params.get("category");
+    const query = (params.get("q") ?? "").trim().toLowerCase();
     const sort = Object.hasOwn(sorts, params.get("sort") ?? "") ? params.get("sort")! : "likes";
     const [status, setStatus] = useState("");
     const likes = useLikes(setStatus);
@@ -60,12 +62,61 @@ export function Storefront({
 
     const matching = current
         .filter((product) => !category || product.category.name === category)
+        .filter((product) => product.name.toLowerCase().includes(query))
         .sort(sorts[sort].compare);
-    const size = useMediaQuery("(max-width: 768px)") ? pageSize.narrow : pageSize.wide;
+    const defaultSize = useMediaQuery("(max-width: 768px)") ? pageSize.narrow : pageSize.wide;
+    // Pas de défilement : on affiche autant d'articles que la place disponible en contient.
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [fit, setFit] = useState<number>();
+    const size = fit ?? defaultSize;
     const pages = Math.max(1, Math.ceil(matching.length / size));
     // Une adresse périmée (page trop grande ou illisible) retombe sur une page existante.
     const page = Math.min(Math.max(1, Math.trunc(Number(params.get("page"))) || 1), pages);
     const shown = matching.slice((page - 1) * size, page * size);
+
+    const hasItems = matching.length > 0;
+    useEffect(() => {
+        const box = scrollRef.current;
+        if (!box) return;
+        const measure = () => {
+            const list = box.firstElementChild;
+            const card = list?.firstElementChild;
+            if (!list || !(card instanceof HTMLElement)) return;
+            const style = getComputedStyle(list);
+            const top = parseFloat(style.marginTop) || 0;
+            // Grand écran : colonnes et hauteur de carte calculées pour remplir la zone.
+            const fitted = window.matchMedia("(min-width: 769px)").matches
+                ? fitCards({
+                      width: box.clientWidth,
+                      // 1 px de marge : les arrondis feraient apparaître l'ascenseur.
+                      height: box.clientHeight - top - 1,
+                      gapX: parseFloat(style.columnGap) || 0,
+                      gapY: parseFloat(style.rowGap) || 0,
+                  })
+                : undefined;
+            if (fitted && list instanceof HTMLElement) {
+                list.style.setProperty("--columns", String(fitted.columns));
+                list.style.setProperty("--card-height", `${fitted.cardHeight}px`);
+                setFit(fitted.columns * fitted.rows);
+                return;
+            }
+            if (list instanceof HTMLElement) {
+                list.style.removeProperty("--columns");
+                list.style.removeProperty("--card-height");
+            }
+            const columns = style.gridTemplateColumns.split(" ").length;
+            const gap = parseFloat(style.rowGap) || 0;
+            const rows = Math.floor((box.clientHeight - top + gap) / (card.offsetHeight + gap));
+            // Une rangée au minimum : sur un écran très bas, la liste défile en dernier recours.
+            setFit(columns * Math.max(1, rows));
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(box);
+        // La hauteur d'une carte peut changer sans que la zone bouge (police, image chargée).
+        if (box.firstElementChild) observer.observe(box.firstElementChild);
+        return () => observer.disconnect();
+    }, [hasItems]);
 
     function setParam(name: string, value: string | null) {
         setParams(
@@ -97,54 +148,61 @@ export function Storefront({
             </p>
             {copper && <CopperRateIndicator {...copper} />}
 
-            <div className="category-filters" role="group" aria-label="Catégorie">
-                {[null, ...categories.map((item) => item.name)].map((name) => (
-                    <Button
-                        key={name ?? "Tous"}
-                        variant={category === name ? "primary" : "secondary"}
-                        aria-pressed={category === name}
-                        onClick={() => setParam("category", name)}
-                    >
-                        {name ?? "Tous"}
-                    </Button>
-                ))}
-            </div>
+            <div className="storefront-controls">
+                <div className="category-filters" role="group" aria-label="Catégorie">
+                    {[null, ...categories.map((item) => item.name)].map((name) => (
+                        <Button
+                            key={name ?? "Tous"}
+                            variant={category === name ? "primary" : "secondary"}
+                            aria-pressed={category === name}
+                            onClick={() => setParam("category", name)}
+                        >
+                            {name ?? "Tous"}
+                        </Button>
+                    ))}
+                </div>
 
-            <SortMenu
-                label="Trier"
-                options={Object.entries(sorts).map(([value, { label }]) => ({ value, label }))}
-                value={sort}
-                onChange={(value) => setParam("sort", value)}
-            />
+                <SortMenu
+                    label="Trier"
+                    options={Object.entries(sorts).map(([value, { label }]) => ({ value, label }))}
+                    value={sort}
+                    onChange={(value) => setParam("sort", value)}
+                />
+            </div>
 
             {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
             <p role="status">{status}</p>
 
-            {shown.length === 0 ? (
-                <Message variant="empty">
-                    {category
-                        ? "Aucun article dans cette catégorie."
-                        : "Aucun article en vente pour le moment."}
-                </Message>
-            ) : (
-                <ul className="product-list">
-                    {shown.map((product) => (
-                        <li key={product.id}>
-                            <ProductCard
-                                product={product}
-                                connected={connected}
-                                onAdd={() => add(product)}
-                                onLike={() => likes.toggle(product.id, product.likedByMe)}
-                            />
-                        </li>
-                    ))}
-                </ul>
-            )}
             <PageNav
                 page={page}
                 pages={pages}
                 onChange={(next) => setParam("page", next === 1 ? null : String(next))}
             />
+
+            {shown.length === 0 ? (
+                <Message variant="empty">
+                    {query
+                        ? "Aucun article ne correspond à votre recherche."
+                        : category
+                          ? "Aucun article dans cette catégorie."
+                          : "Aucun article en vente pour le moment."}
+                </Message>
+            ) : (
+                <div className="product-scroll" ref={scrollRef}>
+                    <ul className="product-list">
+                        {shown.map((product) => (
+                            <li key={product.id}>
+                                <ProductCard
+                                    product={product}
+                                    connected={connected}
+                                    onAdd={() => add(product)}
+                                    onLike={() => likes.toggle(product.id, product.likedByMe)}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </>
     );
 }

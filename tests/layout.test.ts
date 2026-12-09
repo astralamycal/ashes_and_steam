@@ -49,19 +49,19 @@ test("the header gives an editor the cart and profile", () => {
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
-test("the header gives an admin the cart, wallet and profile", () => {
+test("the header gives an admin the engine room and profile, without the cart", () => {
     const admin = render(Header, "Admin");
 
     assert.match(admin, /Mon profil/);
-    assert.doesNotMatch(admin, /href="\/admin"/);
-    assert.match(admin, /href="\/cart"/);
+    assert.match(admin, /aria-label="Salle des machines"/);
+    assert.doesNotMatch(admin, /href="\/cart"/);
 });
 
 test("the engine room only appears for editors and admins", () => {
-    assert.doesNotMatch(render(Sidebar, "Guest"), /Engine room/);
-    assert.doesNotMatch(render(Sidebar, "User"), /Engine room/);
-    assert.match(render(Sidebar, "Editor"), /Engine room/);
-    assert.match(render(Sidebar, "Admin"), /Engine room/);
+    assert.doesNotMatch(render(Sidebar, "Guest"), /Salle des machines/);
+    assert.doesNotMatch(render(Sidebar, "User"), /Salle des machines/);
+    assert.match(render(Sidebar, "Editor"), /Salle des machines/);
+    assert.match(render(Sidebar, "Admin"), /Salle des machines/);
 });
 
 test("the header shows how many items the cart holds", () => {
