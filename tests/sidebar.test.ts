@@ -38,7 +38,7 @@ test("a guest sees only public sidebar links including the survivor log", () => 
         destinations,
         new Set(["/", "/votes", "/survivors", "/air-quality", "/contact", "/rotation-calendar"]),
     );
-    assert.match(markup, /Survivor log/);
+    assert.match(markup, /Journal des survivants/);
     assert.doesNotMatch(markup, /Telegraph|Administration|Engine room/);
     assert.ok(items.some((item) => item.to === "/survivors" && !item.roles));
 });
@@ -75,7 +75,8 @@ test("the sidebar links follow each user's role", () => {
 test("the survivor log and telegraph point to distinct routes", () => {
     assert.ok(
         items.some(
-            (item) => item.label === "Survivor log" && item.to === "/survivors" && !item.roles,
+            (item) =>
+                item.label === "Journal des survivants" && item.to === "/survivors" && !item.roles,
         ),
     );
     assert.ok(
