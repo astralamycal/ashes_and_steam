@@ -1,0 +1,156 @@
+/* Créer un événement (maquette Figma « Administration et éditeur », 173:471 et 173:499). */
+
+.admin-events-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.admin-events-form {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding-bottom: 16px;
+}
+
+.admin-events-form > :not(h2) {
+    margin-inline: 4px;
+}
+
+.admin-events-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-events-actions .button {
+    min-height: 36px;
+}
+
+.admin-events-actions .button-secondary {
+    background: none;
+    box-shadow: none;
+}
+
+/* Rappel du prochain événement : mobile seulement, la liste est plus bas */
+.admin-events-next {
+    display: none;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    font-size: 11px;
+    color: var(--color-label);
+}
+
+/* Liste « Prochains événements » */
+.admin-events-list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 12px;
+}
+
+.admin-events-list > :not(h2) {
+    margin-inline: 4px;
+}
+
+.admin-events-list ul {
+    display: grid;
+    flex: 1;
+    gap: 12px;
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+}
+
+.admin-event-card {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--color-panel);
+}
+
+.admin-event-date {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    text-align: center;
+}
+
+.admin-event-date strong {
+    font: 400 28px/1 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.admin-event-date span {
+    font-size: 10px;
+    color: var(--color-label);
+}
+
+.admin-event-card p {
+    margin: 0;
+}
+
+.admin-event-title {
+    font-size: 13px;
+    color: var(--color-text);
+}
+
+.admin-event-time {
+    margin: 4px 0 6px;
+    font-size: 11px;
+    color: var(--color-label);
+}
+
+.admin-event-buttons {
+    display: flex;
+    align-self: end;
+    gap: 6px;
+}
+
+.admin-page .admin-event-buttons .button {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+.admin-event-all {
+    display: block;
+    margin-top: 14px;
+    font-size: 12px;
+}
+
+/* Étiquettes de type */
+.admin-events .admin-event-maintenance {
+    border-color: var(--color-hover);
+    background: var(--color-hover);
+}
+
+.admin-events .admin-event-couvre_feu {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+@media (max-width: 767px) {
+    .admin-events-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-events-actions {
+        gap: 12px;
+    }
+
+    .admin-events-next {
+        display: block;
+    }
+}

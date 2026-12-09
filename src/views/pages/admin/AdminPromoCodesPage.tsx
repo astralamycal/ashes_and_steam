@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { PromoCodeDto } from "../../../shared/dto/index.ts";
 import { formatDate, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
@@ -7,28 +7,44 @@ import Field from "../../components/Field.tsx";
 import Message from "../../components/Message.tsx";
 import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import "../../assets/styles/admin-promo-codes.css";
+
+const WEEKS = 12;
+
+// Valeur d'un champ datetime-local (heure locale) à partir d'une date ISO.
+const toLocalInput = (iso: string) => {
+    const date = new Date(iso);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
 
 export default function AdminPromoCodesPage() {
     const codes = useApi<PromoCodeDto[]>("/admin/promo-codes");
     const action = useAdminAction(codes.retry);
+    const [editing, setEditing] = useState<PromoCodeDto | null>(null);
 
-    async function create(event: FormEvent<HTMLFormElement>) {
+    async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = event.currentTarget;
         const data = new FormData(form);
-        const created = await action.run(
+        const body = {
+            code: data.get("code"),
+            discount: Number(data.get("discount")).toFixed(2),
+            expiration: new Date(String(data.get("expiration"))).toISOString(),
+            active: data.get("active") === "on",
+        };
+        const saved = await action.run(
             () =>
-                api("/admin/promo-codes", {
-                    method: "POST",
-                    body: {
-                        code: data.get("code"),
-                        discount: Number(data.get("discount")).toFixed(2),
-                        expiration: new Date(String(data.get("expiration"))).toISOString(),
-                    },
-                }),
-            "Impossible de créer le code (il existe peut-être déjà).",
+                editing
+                    ? api(`/admin/promo-codes/${editing.id}`, { method: "PATCH", body })
+                    : api("/admin/promo-codes", { method: "POST", body }),
+            editing
+                ? "Impossible de modifier ce code."
+                : "Impossible de créer le code (il existe peut-être déjà).",
         );
-        if (created) form.reset();
+        if (saved) {
+            form.reset();
+            setEditing(null);
+        }
     }
 
     if (codes.loading) return <p>Chargement...</p>;
@@ -37,71 +53,141 @@ export default function AdminPromoCodesPage() {
     const promoCodes = codes.data ?? [];
 
     return (
-        <section>
+        <section className="admin-page admin-promo">
             <h1>Codes de réduction</h1>
-            <p>Chaque code retire un montant fixe en cuivre sur une commande.</p>
-            <form onSubmit={create}>
-                <Field label="Code" name="code" required maxLength={255} />
-                <Field
-                    label="Montant (Cu)"
-                    name="discount"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required
-                />
-                <Field label="Expire le" name="expiration" type="datetime-local" required />
-                <Button type="submit">Créer le code</Button>
-            </form>
-            {action.error && <Message variant="error">{action.error}</Message>}
-            {promoCodes.length === 0 ? (
-                <Message variant="empty">Aucun code de réduction.</Message>
-            ) : (
-                <table>
-                    <caption>Codes de réduction</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Code</th>
-                            <th scope="col">Réduction</th>
-                            <th scope="col">Expiration</th>
-                            <th scope="col">Statut</th>
-                            <th scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {promoCodes.map((promo) => (
-                            <tr key={promo.id}>
-                                <th scope="row">{promo.code}</th>
-                                <td>{formatCopper(promo.discount)}</td>
-                                <td>
-                                    <time dateTime={promo.expiration}>
-                                        {formatDate(promo.expiration)}
-                                    </time>
-                                </td>
-                                <td>{promo.active ? "Actif" : "Désactivé"}</td>
-                                <td>
-                                    <Button
-                                        variant="secondary"
-                                        aria-label={`${promo.active ? "Désactiver" : "Activer"} ${promo.code}`}
-                                        onClick={() =>
-                                            action.run(
-                                                () =>
-                                                    api(`/admin/promo-codes/${promo.id}`, {
-                                                        method: "PATCH",
-                                                        body: { active: !promo.active },
-                                                    }),
-                                                "Impossible de modifier ce code.",
-                                            )
-                                        }
-                                    >
-                                        {promo.active ? "Désactiver" : "Activer"}
-                                    </Button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
+            <p className="admin-subtitle">
+                Chaque code retire un montant fixe en cuivre sur une commande.
+            </p>
+            <div className="admin-promo-grid">
+                <form
+                    key={editing?.id ?? "new"}
+                    className="admin-plate admin-promo-form"
+                    onSubmit={save}
+                >
+                    <h2>{editing ? "Modifier le code" : "Nouveau code"}</h2>
+                    <Field
+                        label="Code"
+                        name="code"
+                        required
+                        maxLength={255}
+                        defaultValue={editing?.code}
+                    />
+                    <Field
+                        label="Montant (Cu)"
+                        name="discount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required
+                        defaultValue={editing?.discount}
+                    />
+                    <Field
+                        label="Expire le"
+                        name="expiration"
+                        type="datetime-local"
+                        required
+                        defaultValue={editing ? toLocalInput(editing.expiration) : undefined}
+                    />
+                    <label className="admin-switch-label">
+                        <input
+                            type="checkbox"
+                            name="active"
+                            role="switch"
+                            className="admin-switch"
+                            defaultChecked={editing?.active ?? true}
+                        />
+                        Code actif dès sa création
+                    </label>
+                    <Button type="submit">
+                        {editing ? "Enregistrer le code" : "Créer le code"}
+                    </Button>
+                    {editing && (
+                        <Button variant="secondary" onClick={() => setEditing(null)}>
+                            Annuler
+                        </Button>
+                    )}
+                    <p className="admin-note">Le code est saisi au panier, en majuscules.</p>
+                </form>
+                <div className="admin-promo-side">
+                    {action.error && <Message variant="error">{action.error}</Message>}
+                    {promoCodes.length === 0 ? (
+                        <Message variant="empty">Aucun code de réduction.</Message>
+                    ) : (
+                        <table>
+                            <caption className="visually-hidden">Codes de réduction</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Code</th>
+                                    <th scope="col">Montant</th>
+                                    <th scope="col">Expire le</th>
+                                    <th scope="col">Utilisés</th>
+                                    <th scope="col">Actif</th>
+                                    <td />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {promoCodes.map((promo) => (
+                                    <tr key={promo.id}>
+                                        <th scope="row">{promo.code}</th>
+                                        <td>−{formatCopper(promo.discount)}</td>
+                                        <td>
+                                            {new Date(promo.expiration) < new Date() ? (
+                                                <span className="admin-tag admin-tag-danger">
+                                                    Expiré
+                                                </span>
+                                            ) : (
+                                                <time dateTime={promo.expiration}>
+                                                    {formatDate(promo.expiration)}
+                                                </time>
+                                            )}
+                                        </td>
+                                        <td>N/A</td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                role="switch"
+                                                aria-checked={promo.active}
+                                                aria-label={`${promo.active ? "Désactiver" : "Activer"} ${promo.code}`}
+                                                className="admin-switch-button"
+                                                onClick={() =>
+                                                    action.run(
+                                                        () =>
+                                                            api(`/admin/promo-codes/${promo.id}`, {
+                                                                method: "PATCH",
+                                                                body: { active: !promo.active },
+                                                            }),
+                                                        "Impossible de modifier ce code.",
+                                                    )
+                                                }
+                                            />
+                                        </td>
+                                        <td>
+                                            <Button
+                                                variant="secondary"
+                                                aria-label={`Modifier ${promo.code}`}
+                                                onClick={() => setEditing(promo)}
+                                            >
+                                                Modifier
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+                    <section className="admin-plate">
+                        <h2>Utilisation — 30 jours</h2>
+                        <div className="admin-screen admin-promo-chart">
+                            <p>Codes utilisés par semaine</p>
+                            <div role="img" aria-label="Utilisation : N/A" className="admin-bars">
+                                {Array.from({ length: WEEKS }, (_, index) => (
+                                    <span key={index} className="admin-chart-bar" />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
         </section>
     );
 }

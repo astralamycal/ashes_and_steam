@@ -6,10 +6,14 @@ import type { Product } from "../shopTypes.ts";
 import Button from "./Button.tsx";
 import ConfirmDelete from "./ConfirmDelete.tsx";
 import Field from "./Field.tsx";
+import { Trend } from "./ProductCard.tsx";
+import FillerRows from "./FillerRows.tsx";
 import Message from "./Message.tsx";
+import Pagination from "./Pagination.tsx";
 
 // Rouge dans la maquette : en dessous, l'article est signalé en stock bas.
 const LOW_STOCK = 5;
+const PAGE_SIZE = 7;
 
 type ProductTableProps = { products: Product[]; canDelete: boolean; onChanged: () => void };
 
@@ -19,14 +23,19 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
     const [toDelete, setToDelete] = useState<Product | null>(null);
     const [search, setSearch] = useState("");
     const [categoryId, setCategoryId] = useState("");
+    const [page, setPage] = useState(0);
     const action = useAdminAction(onChanged);
 
     const categories = [...new Map(products.map((p) => [p.category.id, p.category])).values()];
-    const shown = products.filter(
-        (p) =>
-            p.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-            (categoryId === "" || String(p.category.id) === categoryId),
-    );
+    const matching = products
+        .filter(
+            (p) =>
+                p.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+                (categoryId === "" || String(p.category.id) === categoryId),
+        )
+        .sort((a, b) => b.likeCount - a.likeCount);
+    const current = Math.min(page, Math.max(0, Math.ceil(matching.length / PAGE_SIZE) - 1));
+    const shown = matching.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
     async function save(event: FormEvent<HTMLFormElement>, product: Product) {
         event.preventDefault();
@@ -47,18 +56,28 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
 
     return (
         <>
-            <p>
-                <label>
-                    Rechercher un article{" "}
+            <div className="admin-toolbar">
+                <label className="admin-toolbar-search">
+                    <span className="visually-hidden">Rechercher un article</span>
                     <input
                         type="search"
+                        placeholder="Rechercher un article…"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPage(0);
+                        }}
                     />
-                </label>{" "}
+                </label>
                 <label>
-                    Catégorie{" "}
-                    <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                    <span className="visually-hidden">Catégorie</span>
+                    <select
+                        value={categoryId}
+                        onChange={(e) => {
+                            setCategoryId(e.target.value);
+                            setPage(0);
+                        }}
+                    >
                         <option value="">Toutes les catégories</option>
                         {categories.map((category) => (
                             <option key={category.id} value={category.id}>
@@ -67,19 +86,27 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                         ))}
                     </select>
                 </label>
-            </p>
+                <label>
+                    <span className="visually-hidden">Tri</span>
+                    <select>
+                        <option>Trier : popularité</option>
+                    </select>
+                </label>
+            </div>
             {action.error && <Message variant="error">{action.error}</Message>}
             {shown.length === 0 ? (
                 <Message variant="empty">Aucun article ne correspond.</Message>
             ) : (
                 <table>
-                    <caption>Articles du comptoir</caption>
+                    <caption className="visually-hidden">Articles du comptoir</caption>
                     <thead>
                         <tr>
+                            <td />
                             <th scope="col">Article</th>
                             <th scope="col">Catégorie</th>
                             <th scope="col">Prix</th>
                             <th scope="col">Stock</th>
+                            <th scope="col">Tendance</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -87,7 +114,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                         {shown.map((product) =>
                             editing === product.id ? (
                                 <tr key={product.id}>
-                                    <td colSpan={5}>
+                                    <td colSpan={7}>
                                         <form onSubmit={(event) => save(event, product)}>
                                             <p>Modifier « {product.name} »</p>
                                             <Field
@@ -120,12 +147,32 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                 </tr>
                             ) : (
                                 <tr key={product.id}>
+                                    <td className="admin-thumb-cell">
+                                        <span className="admin-thumb">
+                                            <img src={product.imageUrl} alt="" />
+                                        </span>
+                                    </td>
                                     <th scope="row">{product.name}</th>
                                     <td>{product.category.name}</td>
                                     <td>{formatCopper(product.unitPrice)}</td>
                                     <td>
-                                        {product.stock}
-                                        {product.stock < LOW_STOCK && <strong> (stock bas)</strong>}
+                                        {product.stock < LOW_STOCK ? (
+                                            <strong>
+                                                <span className="visually-hidden">
+                                                    Stock bas :{" "}
+                                                </span>
+                                                {product.stock}
+                                            </strong>
+                                        ) : (
+                                            product.stock
+                                        )}
+                                    </td>
+                                    <td>
+                                        {product.trend === undefined ? (
+                                            "N/A"
+                                        ) : (
+                                            <Trend value={product.trend} />
+                                        )}
                                     </td>
                                     <td>
                                         <Button
@@ -148,13 +195,19 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                 </tr>
                             ),
                         )}
+                        <FillerRows count={PAGE_SIZE - shown.length} columns={7} />
                     </tbody>
                 </table>
             )}
-            <p>
-                Stock bas : moins de {LOW_STOCK} unités. Chaque modification est inscrite dans les
-                logs.
-            </p>
+            <Pagination
+                noun="Articles"
+                total={matching.length}
+                limit={PAGE_SIZE}
+                offset={current * PAGE_SIZE}
+                onChange={(offset) => setPage(offset / PAGE_SIZE)}
+            >
+                Rouge = stock bas (moins de {LOW_STOCK})
+            </Pagination>
             <ConfirmDelete
                 target={toDelete?.name ?? null}
                 onClose={() => setToDelete(null)}

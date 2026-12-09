@@ -1,0 +1,196 @@
+/* Pages admin et éditeur : plaques, écrans, boutons-liens (maquette Figma « Administration et éditeur », 173:444).
+   Limité à .admin-page pour ne pas toucher l'en-tête ni les autres pages. */
+
+.admin-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 8px 32px 8px;
+}
+
+.admin-page > h1 {
+    margin: 0;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.admin-subtitle {
+    margin: 10px 0 16px;
+    font-size: 14px;
+    color: var(--color-label);
+}
+
+/* Plaque rivetée avec son en-tête */
+.admin-plate {
+    box-sizing: border-box;
+    padding: 0 12px 12px;
+    border: 1px solid var(--color-border);
+    background: var(--plate-rivets), var(--color-surface);
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-plate > h2 {
+    box-sizing: border-box;
+    margin: 0 -11px 12px;
+    padding: 3px 14px;
+    font: 400 22px/26px var(--font-title);
+    color: var(--color-link);
+    text-shadow: var(--glow-link);
+    background:
+        var(--rivet) left 4px top 4px / 6px 6px no-repeat,
+        var(--rivet) right 4px top 4px / 6px 6px no-repeat,
+        var(--color-plate-header);
+}
+
+/* Écran creusé */
+.admin-screen {
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    box-shadow: var(--screen-shadow);
+}
+
+/* Étiquette de statut */
+.admin-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid var(--color-text);
+    background: var(--color-text);
+    font-size: 12px;
+    color: var(--color-bg);
+}
+
+.admin-tag-danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+/* Statuts de commande */
+.admin-status-pending {
+    border-color: var(--color-text);
+    background: none;
+    color: var(--color-text);
+}
+
+.admin-status-failed,
+.admin-status-canceled {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+.admin-tag-off {
+    border-color: var(--color-border);
+    background: none;
+    color: var(--color-dim-text);
+}
+
+/* Boutons et liens présentés en boutons */
+.admin-page .button-secondary,
+.admin-link {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: none;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-link:hover,
+.admin-link:visited {
+    color: var(--color-link);
+    text-shadow: none;
+}
+
+.admin-link:hover,
+.admin-page .button-secondary:enabled:hover {
+    border-color: var(--color-link);
+}
+
+.admin-link-primary,
+.admin-link-primary:hover,
+.admin-link-primary:visited {
+    border-color: var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+}
+
+.admin-link-primary:hover {
+    background: var(--color-button);
+}
+
+.admin-page .button-danger {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-page .button-danger:enabled:hover {
+    background: var(--color-danger);
+    border-color: var(--color-link);
+}
+
+/* Champs de l'admin : même anneau de focus que le reste du site (pas le bleu du navigateur) */
+.admin-page :is(input, select, textarea):focus {
+    outline: 2px solid var(--color-hover);
+    outline-offset: -2px;
+}
+
+@media (max-width: 1023px) {
+    .admin-page {
+        padding: 16px 16px 24px;
+    }
+
+    .admin-page > h1 {
+        font-size: 38px;
+    }
+
+    .admin-subtitle {
+        margin: 8px 0 16px;
+        font-size: 12px;
+    }
+
+    .admin-plate > h2 {
+        font-size: 20px;
+    }
+}
+
+/* Liste déroulante et champ de recherche creusés */
+.admin-page select,
+.admin-page input[type="search"] {
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    box-shadow: var(--bevel-sunken);
+}
+
+.admin-page select:disabled {
+    cursor: not-allowed;
+    color: var(--color-dim-text);
+}

@@ -1,0 +1,166 @@
+/* Créer un vote (maquette Figma « Administration et éditeur », 173:467 et 173:496). */
+
+.admin-votes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.admin-votes-form {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding-bottom: 10px;
+}
+
+.admin-votes-form > :not(h2) {
+    margin-inline: 4px;
+}
+
+.admin-votes-form textarea.field-control {
+    height: 36px;
+    min-height: 0;
+    resize: none;
+}
+
+.admin-votes-form .button {
+    min-height: 36px;
+}
+
+.admin-votes-when {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-votes-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0 4px;
+    padding: 0;
+    border: 0;
+}
+
+.admin-votes-choices legend {
+    grid-column: 1 / -1;
+    margin-bottom: 5px;
+    padding: 0;
+    color: var(--color-label);
+}
+
+/* Aperçu habitant */
+.admin-votes-preview {
+    padding-bottom: 12px;
+}
+
+.admin-votes-card {
+    display: grid;
+    gap: 8px;
+    margin: 0 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+}
+
+.admin-votes-image {
+    height: 64px;
+}
+
+.admin-votes-card h3 {
+    margin: 0;
+    font: 400 24px/1.2 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.admin-votes-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.admin-votes-description {
+    min-height: 0;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.admin-votes-choices-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-votes-card .admin-link:disabled {
+    cursor: default;
+}
+
+.admin-votes-list {
+    margin-top: 8px;
+    padding-bottom: 8px;
+}
+
+.admin-votes-list > :not(h2) {
+    margin-inline: 4px;
+}
+
+.admin-page .admin-votes-list table tbody :is(th, td) {
+    height: 34px;
+}
+
+@media (max-width: 767px) {
+    .admin-votes-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-votes-when {
+        gap: 12px;
+    }
+
+    .admin-votes-preview {
+        display: none;
+    }
+
+    /* Chaque vote devient une carte : titre et statut, fin, action. */
+    .admin-page.admin-votes table,
+    .admin-page.admin-votes tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.admin-votes thead {
+        display: none;
+    }
+
+    .admin-page.admin-votes tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+    }
+
+    .admin-page.admin-votes tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.admin-votes tbody td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .admin-page.admin-votes tbody td:nth-child(4) {
+        grid-column: 1 / -1;
+    }
+}

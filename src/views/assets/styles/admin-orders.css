@@ -1,0 +1,157 @@
+/* Commandes (maquette Figma « Administration et éditeur », 173:461 et 173:490). */
+
+/* Onglets de statut */
+.admin-tabs {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 12px;
+}
+
+.admin-tabs button {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    max-width: 124px;
+    min-height: 36px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-tabs button[aria-pressed="true"] {
+    border-color: var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+}
+
+.admin-orders .admin-toolbar-search {
+    flex: 0 1 240px;
+}
+
+/* 7 lignes + plaque sélectionnée tiennent sans défilement */
+.admin-page.admin-orders table tbody :is(th, td) {
+    height: 40px;
+}
+
+/* Plaque « Commande sélectionnée » */
+.admin-selected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 24px;
+}
+
+.admin-selected p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.admin-selected .admin-link {
+    min-width: 164px;
+    white-space: nowrap;
+}
+
+/* « Détail » : bouton secondaire qui déplie les lignes de la commande */
+.admin-orders details > summary {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-orders details > summary:hover {
+    border-color: var(--color-link);
+}
+
+.admin-orders details ul {
+    margin-top: 8px;
+}
+
+.admin-orders details p {
+    margin: 6px 0 0;
+}
+
+@media (max-width: 767px) {
+    /* Chaque commande devient une carte : numéro et statut, habitant et date, articles et total, détail. */
+    .admin-page.admin-orders table,
+    .admin-page.admin-orders tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.admin-orders thead {
+        display: none;
+    }
+
+    .admin-page.admin-orders tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .admin-page.admin-orders tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.admin-orders tbody th {
+        font: 400 24px/1 var(--font-title);
+        text-shadow: var(--glow-text);
+    }
+
+    .admin-page.admin-orders tbody td:nth-child(7) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .admin-page.admin-orders tbody td:nth-child(3),
+    .admin-page.admin-orders tbody td:nth-child(5) {
+        text-align: right;
+    }
+
+    .admin-page.admin-orders tbody td:nth-child(8) {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+    }
+
+    .admin-tabs {
+        flex-basis: 100%;
+        gap: 8px;
+        overflow-x: auto;
+    }
+
+    .admin-tabs button {
+        flex: 0 0 auto;
+        padding: 0 12px;
+    }
+
+    .admin-orders .admin-toolbar-search {
+        flex-basis: 100%;
+    }
+
+    .admin-orders details > summary {
+        display: flex;
+        min-height: 36px;
+    }
+}
