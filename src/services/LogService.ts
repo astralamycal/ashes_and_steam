@@ -19,12 +19,13 @@ interface LogDatabase {
     log: {
         create(args: { data: Prisma.LogUncheckedCreateInput }): Promise<LogRecord>;
         findMany(args: {
+            where?: { category: LogCategory };
             orderBy: { created_at: "desc" };
             skip: number;
             take: number;
             select: typeof logSelect;
         }): Promise<LogRecord[]>;
-        count(): Promise<number>;
+        count(args?: { where?: { category: LogCategory } }): Promise<number>;
     };
 }
 
@@ -52,6 +53,7 @@ export interface LogServiceContract {
     getLogs(options?: {
         offset: number;
         limit: number;
+        category?: LogCategory;
     }): Promise<{ logs: LogEntry[]; total: number }>;
 }
 
@@ -125,19 +127,24 @@ export class LogService implements LogServiceContract {
     }
 
     async getLogs(
-        options: { offset: number; limit: number } = { offset: 0, limit: 50 },
+        options: { offset: number; limit: number; category?: LogCategory } = {
+            offset: 0,
+            limit: 50,
+        },
     ): Promise<{ logs: LogEntry[]; total: number }> {
         let logs: LogRecord[];
         let total: number;
+        const where = options.category ? { category: options.category } : undefined;
         try {
             [logs, total] = await Promise.all([
                 this.db.log.findMany({
+                    ...(where ? { where } : {}),
                     orderBy: { created_at: "desc" },
                     skip: options.offset,
                     take: options.limit,
                     select: logSelect,
                 }),
-                this.db.log.count(),
+                this.db.log.count(where ? { where } : {}),
             ]);
         } catch (error) {
             throw new ApiError(

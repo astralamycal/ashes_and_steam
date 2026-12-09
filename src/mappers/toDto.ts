@@ -169,6 +169,7 @@ export function toLogDto(log: LogEntry): LogDto {
     return {
         id: log.id,
         type: log.type,
+        category: log.category,
         message: log.message,
         userId: log.userId,
         createdAt: log.createdAt.toISOString(),

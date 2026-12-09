@@ -230,6 +230,7 @@ test("domain DTO mappers convert snake_case, Decimal amounts, and dates consiste
         toLogDto({
             id: 9,
             type: "INFO",
+            category: "SURVIVOR",
             message: "Booted",
             user_id: null,
             userId: null,
@@ -238,6 +239,7 @@ test("domain DTO mappers convert snake_case, Decimal amounts, and dates consiste
         {
             id: 9,
             type: "INFO",
+            category: "SURVIVOR",
             message: "Booted",
             userId: null,
             createdAt: "2026-12-01T10:00:00.000Z",
