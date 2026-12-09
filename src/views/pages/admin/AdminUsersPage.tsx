@@ -11,7 +11,7 @@ import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
 import "../../assets/styles/admin-users.css";
 
-const LIMIT = 20;
+const LIMIT = 6;
 
 // Exporte en CSV les habitants affichés (l'export complet demanderait une route du back).
 function exportCsv(list: AdminUserDto[]) {

@@ -97,7 +97,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                 <Message variant="empty">Aucun article ne correspond.</Message>
             ) : (
                 <table>
-                    <caption>Articles du comptoir</caption>
+                    <caption className="visually-hidden">Articles du comptoir</caption>
                     <thead>
                         <tr>
                             <td />

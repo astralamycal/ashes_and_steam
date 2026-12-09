@@ -10,8 +10,8 @@
 .admin-votes-form {
     display: grid;
     align-content: start;
-    gap: 14px;
-    padding-bottom: 16px;
+    gap: 6px;
+    padding-bottom: 10px;
 }
 
 .admin-votes-form > :not(h2) {
@@ -19,8 +19,9 @@
 }
 
 .admin-votes-form textarea.field-control {
-    min-height: 72px;
-    resize: vertical;
+    height: 36px;
+    min-height: 0;
+    resize: none;
 }
 
 .admin-votes-form .button {
@@ -56,15 +57,15 @@
 
 .admin-votes-card {
     display: grid;
-    gap: 10px;
+    gap: 8px;
     margin: 0 4px;
-    padding: 12px;
+    padding: 10px 12px;
     border: 1px solid var(--color-border);
     background: var(--color-panel);
 }
 
 .admin-votes-image {
-    height: 140px;
+    height: 64px;
 }
 
 .admin-votes-card h3 {
@@ -84,7 +85,7 @@
 }
 
 .admin-votes-description {
-    min-height: 56px;
+    min-height: 0;
     margin: 0;
     font-size: 12px;
     color: var(--color-label);
@@ -101,12 +102,16 @@
 }
 
 .admin-votes-list {
-    margin-top: 16px;
-    padding-bottom: 12px;
+    margin-top: 8px;
+    padding-bottom: 8px;
 }
 
 .admin-votes-list > :not(h2) {
     margin-inline: 4px;
+}
+
+.admin-page .admin-votes-list table tbody :is(th, td) {
+    height: 34px;
 }
 
 @media (max-width: 767px) {

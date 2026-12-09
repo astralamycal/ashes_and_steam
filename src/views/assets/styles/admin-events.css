@@ -110,10 +110,10 @@
     gap: 6px;
 }
 
-.admin-event-buttons .button {
+.admin-page .admin-event-buttons .button {
     min-height: 28px;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .admin-event-all {

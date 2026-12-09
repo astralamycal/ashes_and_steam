@@ -51,7 +51,7 @@
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 8px;
-    height: 190px;
+    height: 140px;
     padding: 12px 11px 8px;
 }
 
@@ -82,10 +82,10 @@
 /* Plaque « Qualité de l'air » */
 .admin-air {
     display: grid;
-    gap: 10px;
+    gap: 3px;
     justify-items: start;
-    min-height: 190px;
-    padding: 9px 15px 15px;
+    min-height: 0;
+    padding: 4px 12px 8px;
 }
 
 .admin-air-level {
@@ -96,7 +96,7 @@
     margin: 0;
     padding-right: 24px;
     box-sizing: border-box;
-    font: 400 56px/1 var(--font-title);
+    font: 400 44px/1 var(--font-title);
     color: var(--color-text);
     text-shadow: var(--glow-text);
 }
@@ -144,14 +144,14 @@
     margin: 0 0 0;
 }
 
-.admin-dashboard table thead :is(th, td) {
+.admin-page.admin-dashboard table thead :is(th, td) {
     height: 34px;
     padding: 0 12px;
     background: var(--color-plate-header);
     font-size: 13px;
 }
 
-.admin-dashboard table tbody :is(th, td) {
+.admin-page.admin-dashboard table tbody :is(th, td) {
     height: 34px;
 }
 

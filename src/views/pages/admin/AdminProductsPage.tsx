@@ -42,7 +42,7 @@ export default function AdminProductsPage() {
             <h1>Articles</h1>
             <p className="admin-subtitle">Catalogue du comptoir · prix, stock et tendance</p>
             <details className="admin-add">
-                <summary>Ajouter un article</summary>
+                <summary>+ Ajouter un article</summary>
                 <form onSubmit={create}>
                     <Field label="Nom" name="name" required maxLength={100} />
                     <Field

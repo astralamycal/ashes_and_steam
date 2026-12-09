@@ -1,11 +1,8 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import type { AdminOrderDto, AirStatusDto, DecreeDto } from "../../shared/dto/index.ts";
-import { orderStatusLabels, useAdminAction } from "../adminApi.ts";
-import { api } from "../api.ts";
-import Button from "../components/Button.tsx";
+import { orderStatusLabels } from "../adminApi.ts";
 import Loaded from "../components/Loaded.tsx";
-import Message from "../components/Message.tsx";
 import { formatCopper, orderNumber } from "../money.ts";
 import { useApi } from "../useApi.ts";
 import "../assets/styles/admin-dashboard.css";
@@ -45,7 +42,6 @@ export default function AdminDashboardPage() {
     const users = useApi<{ total: number }>("/admin/users?limit=1");
     const decrees = useApi<DecreeDto[]>("/decrees");
     const orders = useApi<{ transactions: AdminOrderDto[] }>("/admin/transactions?limit=3");
-    const action = useAdminAction(air.retry);
     const latestOrders = orders.data?.transactions ?? [];
 
     return (
@@ -117,30 +113,6 @@ export default function AdminDashboardPage() {
                                     <p className="admin-air-note">
                                         Mesure toutes les 5 s · WebSocket
                                     </p>
-                                    <p className="admin-air-label" role="status">
-                                        {status.manualAlert
-                                            ? "Alerte Rouge déclenchée manuellement."
-                                            : status.alert
-                                              ? "Alerte Rouge active (seuil dépassé)."
-                                              : "Aucune alerte."}
-                                    </p>
-                                    <Button
-                                        className="button-danger"
-                                        onClick={() =>
-                                            action.run(
-                                                () =>
-                                                    api("/air/alert", {
-                                                        method: "POST",
-                                                        body: { active: !status.manualAlert },
-                                                    }),
-                                                "Impossible de modifier l'alerte.",
-                                            )
-                                        }
-                                    >
-                                        {status.manualAlert
-                                            ? "Lever l'Alerte Rouge"
-                                            : "Déclencher l'Alerte Rouge"}
-                                    </Button>
                                 </>
                             )}
                         </Loaded>
@@ -212,7 +184,6 @@ export default function AdminDashboardPage() {
                     </nav>
                 </section>
             </div>
-            {action.error && <Message variant="error">{action.error}</Message>}
         </section>
     );
 }

@@ -49,6 +49,7 @@
 /* Colonnes : vignette, article, catégorie, prix, stock, tendance, actions */
 .admin-products tbody td:nth-child(7) {
     display: flex;
+    align-items: center;
     gap: 8px;
 }
 

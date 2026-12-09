@@ -48,7 +48,8 @@
 }
 
 .admin-selected .admin-link {
-    width: 164px;
+    min-width: 164px;
+    white-space: nowrap;
 }
 
 /* « Détail » : bouton secondaire qui déplie les lignes de la commande */

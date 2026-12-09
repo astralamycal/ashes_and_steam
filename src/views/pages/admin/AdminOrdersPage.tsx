@@ -8,7 +8,7 @@ import { formatCopper, orderNumber } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
 import "../../assets/styles/admin-orders.css";
 
-const LIMIT = 20;
+const LIMIT = 7;
 
 const filters: [OrderStatus | "ALL", string][] = [
     ["ALL", "Toutes"],
@@ -128,8 +128,11 @@ export default function AdminOrdersPage() {
                                                     }
                                                 >
                                                     <summary>
-                                                        Lignes de la commande #
-                                                        {orderNumber(order.id)}
+                                                        Détail
+                                                        <span className="visually-hidden">
+                                                            {" "}
+                                                            de la commande #{orderNumber(order.id)}
+                                                        </span>
                                                     </summary>
                                                     <ul>
                                                         {order.products.map((line) => (

@@ -10,6 +10,13 @@ import { useApi } from "../../useApi.ts";
 import "../../assets/styles/admin-votes.css";
 
 const DAY = 86_400_000;
+const SHOWN = 2;
+
+// Votes ouverts d'abord, puis les plus récents : la page tient sans défilement.
+const recent = (list: DecreeDto[]) =>
+    [...list]
+        .sort((a, b) => Number(b.open) - Number(a.open) || b.expiration.localeCompare(a.expiration))
+        .slice(0, SHOWN);
 
 export default function AdminVotesPage() {
     const decrees = useApi<DecreeDto[]>("/decrees");
@@ -123,7 +130,7 @@ export default function AdminVotesPage() {
                             <Message variant="empty">Aucun vote.</Message>
                         ) : (
                             <table>
-                                <caption>Votes de la colonie</caption>
+                                <caption className="visually-hidden">Votes de la colonie</caption>
                                 <thead>
                                     <tr>
                                         <th scope="col">Titre</th>
@@ -133,7 +140,7 @@ export default function AdminVotesPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {list.map((decree) => (
+                                    {recent(list).map((decree) => (
                                         <tr key={decree.id}>
                                             <th scope="row">{decree.title}</th>
                                             <td>
