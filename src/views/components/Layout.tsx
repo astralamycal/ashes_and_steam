@@ -78,10 +78,10 @@ export default function Layout() {
 
     return (
         <div className="layout">
-            <Sidebar role={role} />
             <a className="skip-link" href="#content">
                 Aller au contenu
             </a>
+            <Sidebar role={role} />
             {air && <RedAlertBanner alert={air.alert} level={air.level} />}
             <div className="layout-row">
                 <div className="layout-body">
