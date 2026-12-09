@@ -100,6 +100,16 @@ Une fois le script terminé, ouvrez [http://localhost:8080](http://localhost:808
 
 Pour afficher les journaux ou arrêter les conteneurs, utilisez les commandes Docker Compose affichées à la fin de `init.sh`. Pour relancer la configuration après avoir modifié `.env`, exécutez de nouveau `./init.sh`.
 
+### Windows
+
+Installez et démarrez Docker Desktop avec le moteur Linux et Compose, puis ouvrez PowerShell dans le dossier du dépôt et lancez :
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Vous pouvez aussi lancer `install.bat` depuis l'Explorateur de fichiers ou un terminal. Le script crée `.env`, démarre les conteneurs et charge les données de développement comme `init.sh`. L'installation ne nécessite pas Node.js ni OpenSSL sur Windows; Docker Desktop doit être en cours d'exécution.
+
 ## Architecture et rôle des dossiers
 
 ### Racine du projet

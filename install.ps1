@@ -149,8 +149,15 @@ function Read-EnvPrompt([string]$Key, [string]$Label, [string]$Default = '', [sw
     }
 }
 
-# Windows equivalent of chmod 600: only the current user can read .env.
+# Match init.sh's chmod 600 on Unix; restrict the ACL on Windows.
 function Protect-EnvFile {
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
+        if (-not (Test-Native 'chmod' @('600', $EnvFile))) {
+            Write-Warning "Could not restrict permissions on $EnvFile."
+        }
+        return
+    }
+
     $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
     if (-not (Test-Native 'icacls.exe' @($EnvFile, '/inheritance:r', '/grant:r', "${user}:(F)"))) {
         Write-Warning "Could not restrict permissions on $EnvFile."
