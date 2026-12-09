@@ -145,6 +145,10 @@ export class API {
                 defaultRegisterService ??= new RegisterService();
                 return defaultRegisterService.saveUserToDb(input);
             },
+            deleteUser: (id: number) => {
+                defaultRegisterService ??= new RegisterService();
+                return defaultRegisterService.deleteUser(id);
+            },
         };
         let defaultLoginService: LoginService | undefined;
         const loginService = services.login ?? {

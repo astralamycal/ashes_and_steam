@@ -21,9 +21,23 @@ interface Account {
 
 const REMEMBER_ME_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+export class TwoFactorDeliveryError extends ApiError {
+    constructor(cause?: unknown) {
+        super(
+            503,
+            "TWO_FACTOR_DELIVERY_FAILED",
+            "Le code de vérification n'a pas pu être envoyé",
+            undefined,
+            cause,
+        );
+        this.name = "TwoFactorDeliveryError";
+    }
+}
+
 export interface AuthControllerServices {
     register?: {
         saveUserToDb(input: UserInput): Promise<Account>;
+        deleteUser?(id: number): Promise<void>;
     };
     login?: {
         validateUser(input: LoginInput, options?: { recordSuccess?: boolean }): Promise<Account>;
@@ -51,9 +65,25 @@ export class AuthController {
                     "Registration service is unavailable",
                 );
             const account = await register.saveUserToDb(req.body);
-            const twoFactor = await this.startTwoFactorAuthentication(req, account, false);
-
-            res.status(201).json({ data: twoFactor });
+            try {
+                await this.sendTwoFactorCode(account.email);
+            } catch (error) {
+                if (register.deleteUser) {
+                    try {
+                        await register.deleteUser(account.id);
+                    } catch (rollbackError) {
+                        console.error(
+                            "Failed to roll back account after 2FA delivery failure",
+                            rollbackError,
+                        );
+                    }
+                }
+                throw error;
+            }
+            await this.startPendingTwoFactorSession(req, account, false);
+            res.status(201).json({
+                data: { requiresTwoFactor: true, maskedEmail: this.maskEmail(account.email) },
+            });
         } catch (error) {
             next(error);
         }
@@ -72,13 +102,12 @@ export class AuthController {
                 },
                 { recordSuccess: false },
             );
-            const twoFactor = await this.startTwoFactorAuthentication(
-                req,
-                account,
-                Boolean(body.remember),
-            );
+            await this.sendTwoFactorCode(account.email);
+            await this.startPendingTwoFactorSession(req, account, Boolean(body.remember));
 
-            res.status(200).json({ data: twoFactor });
+            res.status(200).json({
+                data: { requiresTwoFactor: true, maskedEmail: this.maskEmail(account.email) },
+            });
         } catch (error) {
             next(error);
         }
@@ -168,7 +197,7 @@ export class AuthController {
                 return;
             }
 
-            await this.getTwoFactorSender().sendTwoFactorCode(pending.email);
+            await this.sendTwoFactorCode(pending.email);
             res.status(200).json({
                 data: {
                     message: "Verification code resent",
@@ -258,14 +287,15 @@ export class AuthController {
         return this.services.twoFactor ?? new TwoFactorService();
     }
 
-    private async startTwoFactorAuthentication(
-        req: Parameters<RequestHandler>[0],
-        account: Account,
-        remember: boolean,
-    ): Promise<{ requiresTwoFactor: true; maskedEmail: string }> {
-        await this.getTwoFactorSender().sendTwoFactorCode(account.email);
-        await this.startPendingTwoFactorSession(req, account, remember);
-        return { requiresTwoFactor: true, maskedEmail: this.maskEmail(account.email) };
+    private async sendTwoFactorCode(email: string): Promise<void> {
+        try {
+            await this.getTwoFactorSender().sendTwoFactorCode(email);
+        } catch (error) {
+            if (error instanceof TwoFactorDeliveryError) {
+                throw error;
+            }
+            throw new TwoFactorDeliveryError(error);
+        }
     }
 
     private async verifyTwoFactorCode(email: string, code: string): Promise<boolean> {
