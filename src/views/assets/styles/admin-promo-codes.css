@@ -22,12 +22,6 @@
     margin-top: 4px;
 }
 
-.admin-tag-off {
-    border-color: var(--color-border);
-    background: none;
-    color: var(--color-dim-text);
-}
-
 @media (max-width: 767px) {
     .admin-promo-grid {
         grid-template-columns: minmax(0, 1fr);

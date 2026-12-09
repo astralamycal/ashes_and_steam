@@ -1,0 +1,80 @@
+/* Créer un vote (maquette Figma « Administration et éditeur », 173:467 et 173:496). */
+
+.admin-votes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.admin-votes-form {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 16px;
+}
+
+.admin-votes-form > :not(h2) {
+    margin-inline: 4px;
+}
+
+.admin-votes-form textarea.field-control {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.admin-votes-form .button {
+    margin-top: 4px;
+}
+
+.admin-votes-grid > section {
+    padding-bottom: 12px;
+}
+
+.admin-votes-grid > section > :not(h2) {
+    margin-inline: 4px;
+}
+
+@media (max-width: 767px) {
+    .admin-votes-grid {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 16px;
+    }
+
+    /* Chaque vote devient une carte : titre et statut, fin, action. */
+    .admin-page.admin-votes table,
+    .admin-page.admin-votes tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.admin-votes thead {
+        display: none;
+    }
+
+    .admin-page.admin-votes tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+    }
+
+    .admin-page.admin-votes tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.admin-votes tbody td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .admin-page.admin-votes tbody td:nth-child(4) {
+        grid-column: 1 / -1;
+    }
+}

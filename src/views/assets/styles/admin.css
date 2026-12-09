@@ -68,6 +68,12 @@
     color: var(--color-on-danger);
 }
 
+.admin-tag-off {
+    border-color: var(--color-border);
+    background: none;
+    color: var(--color-dim-text);
+}
+
 /* Boutons et liens présentés en boutons */
 .admin-page .button-secondary,
 .admin-link {
