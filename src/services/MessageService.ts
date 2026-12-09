@@ -18,7 +18,8 @@ type MessageRecord = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
 interface MessageDatabase {
     message: {
         findMany(args: {
-            orderBy: { created_at: "desc" };
+            where?: { id: { lt: number } };
+            orderBy: { id: "desc" };
             skip: number;
             take: number;
             select: typeof messageSelect;
@@ -45,6 +46,7 @@ export interface MessageServiceContract {
     getMessages(options?: {
         offset: number;
         limit: number;
+        before?: number;
     }): Promise<{ messages: MessageRecord[]; total: number }>;
     createMessage(senderId: number, input: CreateMessageInput): Promise<MessageRecord>;
 }
@@ -55,11 +57,13 @@ export class MessageService implements MessageServiceContract {
     constructor(private readonly db: MessageDatabase = getPrismaClient()) {}
 
     async getMessages(
-        options: { offset: number; limit: number } = { offset: 0, limit: 50 },
+        options: { offset: number; limit: number; before?: number } = { offset: 0, limit: 50 },
     ): Promise<{ messages: MessageRecord[]; total: number }> {
+        const where = options.before === undefined ? undefined : { id: { lt: options.before } };
         const [messages, total] = await Promise.all([
             this.db.message.findMany({
-                orderBy: { created_at: "desc" },
+                ...(where ? { where } : {}),
+                orderBy: { id: "desc" },
                 skip: options.offset,
                 take: options.limit,
                 select: messageSelect,
