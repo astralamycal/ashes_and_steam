@@ -1,0 +1,103 @@
+/* Créer un événement (maquette Figma « Administration et éditeur », 173:471 et 173:499). */
+
+.admin-events-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.admin-events-form {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 16px;
+}
+
+.admin-events-form > :not(h2) {
+    margin-inline: 4px;
+}
+
+.admin-events-form .button {
+    margin-top: 4px;
+}
+
+.admin-events-grid > section {
+    padding-bottom: 12px;
+}
+
+.admin-events-grid > section > :not(h2) {
+    margin-inline: 4px;
+}
+
+/* Étiquettes de type */
+.admin-events .admin-event-maintenance {
+    border-color: var(--color-hover);
+    background: var(--color-hover);
+}
+
+.admin-events .admin-event-couvre_feu {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+/* Ligne en cours de modification */
+.admin-page.admin-events td[colspan] form {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.admin-page.admin-events td[colspan] form .button {
+    justify-self: start;
+}
+
+@media (max-width: 767px) {
+    .admin-events-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Chaque événement devient une carte : titre et type, date, actions. */
+    .admin-page.admin-events table,
+    .admin-page.admin-events tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.admin-events thead {
+        display: none;
+    }
+
+    .admin-page.admin-events tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+    }
+
+    .admin-page.admin-events tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.admin-events tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .admin-page.admin-events tbody td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .admin-page.admin-events tbody td:nth-child(4) {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+}
