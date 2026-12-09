@@ -67,17 +67,17 @@ export default function VotesPage() {
 
     return (
         <section className="votes">
-            <h1>Votes</h1>
+            <h1>Les votes</h1>
             <Loaded state={decrees}>
                 {(list) => (
                     <>
                         <DecreeList
-                            title="Ouverts"
+                            title="En cours"
                             items={list.filter(isOpen)}
                             votedIds={votedIds}
                         />
                         <DecreeList
-                            title="Clos"
+                            title="Terminés"
                             items={list.filter((decree) => !isOpen(decree))}
                             votedIds={votedIds}
                         />

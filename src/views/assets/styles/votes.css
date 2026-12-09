@@ -1,27 +1,36 @@
-/* Votes (maquette Figma « Votes », 162:448 à 162:462). */
+/* Votes. Maquette Figma « Votes » : liste (162:448), bulletin (162:452), déjà voté (162:456),
+   résultats (162:460), mobile (162:462). Mesures reprises de la maquette (contenu de 1008 px). */
 
 .votes,
 .vote {
-    padding: 18px 32px 32px;
+    box-sizing: border-box;
+    max-width: 1008px;
+    padding: 28px 0 32px;
 }
 
 .votes > h1,
 .vote > h1 {
     margin: 0;
-    font-size: 48px;
+    font-size: 58px;
     font-weight: 400;
+    line-height: 1.25;
     color: var(--color-text);
     text-shadow: var(--glow-text);
 }
 
-/* Liste : « Ouverts » puis « Clos », cartes sur deux colonnes. */
+/* Liste : « En cours » puis « Terminés », deux cartes par ligne (trois sur grand écran). */
 .vote-group {
-    margin-top: 24px;
+    margin-top: 10px;
+}
+
+.vote-group + .vote-group {
+    margin-top: 50px;
 }
 
 .vote-group > h2 {
-    margin: 0 0 12px;
-    font: 18px var(--font-content);
+    margin: 0 0 17px;
+    font: 20px var(--font-content);
+    line-height: 1.25;
     color: var(--color-text);
 }
 
@@ -31,29 +40,28 @@
 
 .vote-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
 }
 
+/* Carte de 492 × 184 : vignette de 128 px, titre, bouton de 44 px en bas. */
 .vote-list .store-card {
     flex-direction: row;
-    align-items: stretch;
+    align-items: center;
     gap: 24px;
     box-sizing: border-box;
     width: auto;
-    height: 100%;
-    min-height: 180px;
-    padding: 16px;
-    border: 1px solid var(--color-border);
-    box-shadow: var(--bevel-raised);
+    height: 184px;
+    padding: 18px 26px 22px 12px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: none;
 }
 
-/* Vignette : un rouage dans un écran sombre, comme sur la maquette. */
 .vote-list .card-image-container {
     flex: none;
     width: 128px;
-    height: auto;
-    min-height: 128px;
+    height: 128px;
     margin: 0;
     border: 1px solid var(--color-plate-header);
     background: var(--color-bg);
@@ -65,7 +73,7 @@
     position: absolute;
     inset: 0;
     background: var(--color-surface-screen);
-    mask: url("../icons/nav-logo-gear.svg") center / 56px no-repeat;
+    mask: url("../icons/nav-logo-gear.svg") center / 64px no-repeat;
 }
 
 .vote-list .card-content {
@@ -73,68 +81,118 @@
     flex: 1;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
+    align-self: stretch;
     min-width: 0;
-    padding: 4px 0 0;
+    padding: 0;
 }
 
 .vote-list .card-title {
-    font: 20px var(--font-content);
-    line-height: 1.3;
+    font: 21px var(--font-content);
+    line-height: 1.25;
     color: var(--color-text);
     overflow-wrap: anywhere;
 }
 
-.vote-list .card-actions a,
-.vote-login a,
-.vote-back a {
+/* « Résultats » et « Déjà voté » : plaque sombre, texte vert. */
+.vote-list .card-actions a {
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--color-border);
-    background: var(--color-plate-header);
-    color: var(--color-link);
-    font-size: 16px;
+    height: 44px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: 20px var(--font-content);
     text-decoration: none;
+    text-shadow: none;
     box-shadow: var(--bevel-raised);
 }
 
-.vote-list .card-actions a:hover,
-.vote-login a:hover,
-.vote-back a:hover {
+/* « Voter » : plaque plus claire, texte laiton. */
+.vote-list .card-actions a[aria-label^="Voter "] {
+    background: var(--color-surface-screen);
+    color: var(--color-button);
+}
+
+.vote-list .card-actions a:hover {
     border-color: var(--color-link);
 }
 
-/* Fiche d'un vote : titre en grand, plaque du bulletin et des résultats. */
+/* Fiche d'un vote : titre sur deux lignes, illustration 424 × 424 à gauche, bulletin à droite. */
+.vote {
+    display: grid;
+    grid-template-columns: 424px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 32px;
+}
+
+.vote > * {
+    grid-column: 1 / -1;
+}
+
 .vote > h1 {
-    max-width: 22ch;
-    line-height: 1.25;
+    font-size: 53px;
 }
 
 .vote-description {
-    max-width: 70ch;
-    margin: 12px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
+    margin: 8px 0 0;
+    font-size: 16px;
+    line-height: 1.4;
     color: var(--color-text);
 }
 
+.vote > .vote-illustration {
+    grid-column: 1;
+}
+
+.vote > .vote-panel {
+    grid-column: 2;
+}
+
+/* Illustration décorative : un rouage laiton dans un cercle, sur une plaque. */
+.vote-illustration {
+    position: relative;
+    aspect-ratio: 1;
+    margin-top: 28px;
+    background: var(--color-surface);
+}
+
+.vote-illustration::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 52%;
+    aspect-ratio: 1;
+    margin: auto;
+    box-sizing: border-box;
+    border: 3px solid var(--color-hover);
+    border-radius: 50%;
+    background: var(--color-bg);
+}
+
+.vote-illustration::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-hover);
+    mask: url("../icons/nav-logo-gear.svg") center / 27% no-repeat;
+}
+
+/* Bloc de décision : 552 px de large, au moins la hauteur de l'illustration. */
 .vote-panel {
     box-sizing: border-box;
-    max-width: 560px;
-    margin-top: 24px;
-    padding: 24px;
-    border: 1px solid var(--color-border);
+    min-height: 424px;
+    margin-top: 28px;
+    padding: 20px 20px 24px;
+    border: 2px solid var(--color-border);
     background: var(--color-surface);
-    box-shadow: var(--bevel-raised);
 }
 
 .vote-panel h2 {
-    margin: 0 0 20px;
-    font: 22px var(--font-content);
+    margin: 0 0 34px;
+    font: 24px var(--font-content);
+    line-height: 1.25;
     color: var(--color-text);
 }
 
@@ -149,35 +207,36 @@
 }
 
 .vote-form legend {
-    margin-bottom: 20px;
+    margin-bottom: 45px;
     padding: 0;
-    font-size: 18px;
+    font-size: 23px;
+    line-height: 1.25;
     color: var(--color-text);
 }
 
-/* « Pour » et « Contre » : grandes cases cliquables, rond radio dans la case. */
+/* « Pour » et « Contre » : cases de 92 px, rond radio de 40 px. */
 .vote-form fieldset label {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 72px;
-    padding: 0 16px;
-    border: 1px solid var(--color-border);
+    gap: 20px;
+    height: 92px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 2px solid var(--color-border);
     background: var(--color-panel);
-    font-size: 20px;
+    font-size: 23px;
     color: var(--color-text);
     cursor: pointer;
 }
 
 .vote-form fieldset label:has(:checked) {
     border-color: var(--color-text);
-    box-shadow: inset 0 0 0 1px var(--color-text);
 }
 
 .vote-form input[type="radio"] {
     flex: none;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     margin: 0;
     border: 2px solid var(--color-border);
     border-radius: 50%;
@@ -187,7 +246,7 @@
 }
 
 .vote-form input[type="radio"]:checked {
-    background: radial-gradient(circle, var(--color-text) 0 45%, transparent 50%);
+    background: radial-gradient(circle, var(--color-text) 0 11px, transparent 12px);
 }
 
 .vote-form fieldset:disabled label {
@@ -195,11 +254,20 @@
     cursor: not-allowed;
 }
 
+/* « Valider » : 64 px, plaque claire au texte laiton. */
 .vote-form .button {
     width: 100%;
-    min-height: 56px;
-    margin-top: 24px;
-    font-size: 16px;
+    height: 64px;
+    margin-top: 54px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-button);
+    font: 20px var(--font-content);
+}
+
+.vote-form .button:enabled:hover {
+    border-color: var(--color-link);
+    background: var(--color-surface-screen);
 }
 
 .vote-form .button:disabled {
@@ -208,26 +276,49 @@
     color: var(--color-dim-text);
 }
 
+/* Déjà voté : le bulletin laisse la place à un voyant et à la phrase. */
+.vote-panel:has([role="status"]:not(:empty)) .vote-form {
+    display: none;
+}
+
+/* Toujours présent (zone annoncée par les lecteurs d'écran) : vide, il ne prend pas de place. */
+.vote-panel [role="status"]:empty {
+    margin: 0;
+}
+
 .vote-panel [role="status"]:not(:empty) {
-    margin: 16px 0 0;
-    font-size: 18px;
+    display: grid;
+    justify-items: center;
+    gap: 40px;
+    margin: 0;
+    font-size: 23px;
     text-align: center;
     color: var(--color-text);
+}
+
+.vote-panel [role="status"]:not(:empty)::before {
+    content: "";
+    width: 100px;
+    height: 100px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-text) 0 20px, transparent 21px);
 }
 
 .vote-panel .message {
     margin-top: 12px;
 }
 
-/* Résultats : pourcentage écrit au-dessus d'une barre (vert pour, laiton contre). */
+/* Résultats : « Pour · 74 % » au-dessus d'une barre de 40 px (vert pour, laiton contre). */
 .vote-result {
-    margin: 20px 0 0;
+    margin: 30px 0 0;
 }
 
 .vote-result label {
     display: grid;
-    gap: 10px;
-    font-size: 16px;
+    gap: 14px;
+    font-size: 20px;
     color: var(--color-text);
 }
 
@@ -268,64 +359,174 @@
     background: var(--color-hover);
 }
 
+.vote-panel h2 + .vote-result {
+    margin-top: 0;
+}
+
 .vote-outcome {
-    margin: 24px 0 0;
-    font-size: 18px;
+    margin: 30px 0 0;
+    font-size: 20px;
     color: var(--color-text);
 }
 
-.vote-login,
-.vote-back {
-    max-width: 560px;
-    margin: 0 0 8px;
-}
-
-.vote-back {
-    margin-top: 24px;
-}
-
 .vote-note {
-    margin: 16px 0 0;
-    font-size: 13px;
-    color: var(--color-label);
+    margin: 28px 0 0;
+    font-size: 16px;
+    color: var(--color-text);
 }
 
+.vote-login {
+    margin: 0 0 24px;
+}
+
+.vote-back {
+    max-width: 424px;
+    margin: 24px 0 0;
+}
+
+.vote-login a,
+.vote-back a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 0 16px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: 18px var(--font-content);
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow: var(--bevel-raised);
+}
+
+.vote-login a:hover,
+.vote-back a:hover {
+    border-color: var(--color-link);
+}
+
+/* Écrans plus larges que la maquette (1248 px) : la liste prend toute la largeur et passe
+   à trois cartes par ligne dès 1600 px. La fiche s'élargit jusqu'à 1400 px en gardant les
+   largeurs illustration / bulletin (424 / 552) ; le texte reste limité pour la lecture. */
+@media (min-width: 1249px) {
+    .votes {
+        max-width: none;
+    }
+
+    .vote {
+        max-width: 1400px;
+        grid-template-columns: minmax(424px, 424fr) minmax(0, 552fr);
+    }
+
+    /* L'illustration s'élargit mais prend la hauteur du bulletin au lieu de rester carrée :
+       sinon elle allonge la page et fait apparaître le défilement sur les grands écrans. */
+    .vote > .vote-illustration {
+        aspect-ratio: auto;
+        align-self: stretch;
+        min-height: 424px;
+    }
+
+    .vote-description {
+        max-width: 110ch;
+    }
+
+    .vote > .vote-back {
+        grid-column: 1;
+        max-width: none;
+    }
+}
+
+@media (min-width: 1600px) {
+    .vote-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Tablette : une colonne, l'illustration devient un bandeau. */
 @media (max-width: 1023px) {
     .votes,
     .vote {
-        padding: 16px 16px 24px;
+        padding: 16px 0 24px;
     }
 
-    .votes > h1,
-    .vote > h1 {
-        font-size: 40px;
+    .vote {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vote > .vote-illustration,
+    .vote > .vote-panel {
+        grid-column: 1;
+    }
+
+    .vote-illustration {
+        aspect-ratio: auto;
+        height: 184px;
+    }
+
+    .vote-illustration::before {
+        width: 128px;
+    }
+
+    .vote-illustration::after {
+        mask-size: 64px;
+    }
+
+    .vote-panel {
+        min-height: 0;
     }
 }
 
+/* Mobile (maquette 162:462) : une carte par ligne. */
 @media (max-width: 767px) {
-    .votes > h1,
+    .votes > h1 {
+        font-size: 40px;
+    }
+
     .vote > h1 {
         font-size: 32px;
     }
 
+    .vote-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
     .vote-list .store-card {
         gap: 16px;
-        min-height: 0;
+        height: auto;
+        min-height: 128px;
         padding: 12px;
     }
 
     .vote-list .card-image-container {
         width: 88px;
-        min-height: 88px;
+        height: 88px;
     }
 
     .vote-list .card-image-container::before {
-        mask-size: 40px;
+        mask-size: 44px;
+    }
+
+    .vote-list .card-title {
+        font-size: 18px;
+    }
+
+    .vote-list .card-content {
+        gap: 12px;
     }
 
     .vote-panel {
-        max-width: none;
         padding: 16px;
+    }
+
+    .vote-panel h2 {
+        margin-bottom: 20px;
+    }
+
+    .vote-form legend {
+        margin-bottom: 20px;
+        font-size: 20px;
     }
 
     .vote-form fieldset {
@@ -334,13 +535,29 @@
 
     .vote-form fieldset label {
         gap: 10px;
-        min-height: 60px;
-        padding: 0 12px;
-        font-size: 17px;
+        height: 64px;
+        padding: 0 10px;
+        font-size: 18px;
     }
 
     .vote-form input[type="radio"] {
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
+    }
+
+    .vote-form input[type="radio"]:checked {
+        background: radial-gradient(circle, var(--color-text) 0 7px, transparent 8px);
+    }
+
+    .vote-form .button {
+        margin-top: 28px;
+    }
+
+    .vote-result label {
+        font-size: 17px;
+    }
+
+    .vote-back {
+        max-width: none;
     }
 }

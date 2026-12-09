@@ -108,7 +108,7 @@ function Ballot({
                     </label>
                 </fieldset>
                 <Button type="submit" disabled={voted || pending}>
-                    Confirmer
+                    Valider
                 </Button>
             </form>
             {/* Toujours présent, pour que le lecteur d'écran annonce le vote. */}
@@ -126,6 +126,7 @@ export function VoteView(props: ViewProps) {
         <article className="vote">
             <h1>{decree.title}</h1>
             <p className="vote-description">{decree.description}</p>
+            <div className="vote-illustration" aria-hidden="true" />
             <div className="vote-panel">
                 {open ? <Ballot {...props} /> : <h2>Vote clos</h2>}
                 <Results yes={summary.yes} no={summary.no} closed={!open} />
