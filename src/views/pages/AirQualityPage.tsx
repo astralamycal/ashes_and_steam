@@ -1,17 +1,18 @@
 import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
 import type { AirStatusDto } from "../../shared/dto/index.ts";
 import { useAirStatus } from "../useAirStatus.ts";
+import "../assets/styles/air-quality.css";
 
 export function AirQualityView({ status }: { status?: AirStatusDto }) {
-    if (!status) return <p>Chargement de la qualité de l'air…</p>;
+    if (!status) return <p className="air-quality-loading">Chargement de la qualité de l'air…</p>;
 
     return (
-        <section className="air-quality">
+        <section className={status.alert ? "air-quality air-quality-alert" : "air-quality"}>
             <h1>Qualité de l'air</h1>
-            <p>État : {status.alert ? "Alerte Rouge" : "Normal"}</p>
+            <p className="air-quality-state">État : {status.alert ? "Alerte Rouge" : "Normal"}</p>
             <ToxicityIndicator level={status.level} threshold={status.threshold} />
             {status.alert && (
-                <section>
+                <section className="air-quality-instructions">
                     <h2>Consignes</h2>
                     <p>
                         Fermez les vannes, portez un masque et suivez le journal des survivants.

@@ -7,8 +7,9 @@ export default function ToxicityIndicator({
 }) {
     return (
         <div className="toxicity">
-            <p>Taux de soufre : {level} %</p>
+            <p className="toxicity-level">Taux de soufre : {level} %</p>
             <meter
+                className="toxicity-meter"
                 aria-label="Taux de soufre"
                 min={0}
                 max={100}
@@ -16,7 +17,7 @@ export default function ToxicityIndicator({
                 optimum={0}
                 value={level}
             />
-            <p>Seuil d'alerte : {threshold} %</p>
+            <p className="toxicity-threshold">Seuil d'alerte : {threshold} %</p>
         </div>
     );
 }
