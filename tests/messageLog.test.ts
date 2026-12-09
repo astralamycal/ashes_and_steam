@@ -36,6 +36,49 @@ test("message creation uses the supplied session user as sender", async () => {
     });
 });
 
+test("a new message is broadcast to the staff room as a camelCase DTO", async () => {
+    const broadcasts: { room: string; type: string; data: unknown }[] = [];
+    const service = new MessageService(
+        {
+            message: {
+                findMany: async () => [],
+                count: async () => 0,
+                create: async ({ data }) => ({
+                    id: 8,
+                    content: data.content,
+                    sender_id: data.sender_id,
+                    receiver_id: null,
+                    created_at: new Date("2026-01-01T00:00:00Z"),
+                    sender: { id: data.sender_id, username: "editor" },
+                    receiver: null,
+                }),
+            },
+            user: { findUnique: async ({ where }) => ({ id: where.id }) },
+        },
+        (room, type, data) => {
+            broadcasts.push({ room, type, data });
+        },
+    );
+
+    await service.createMessage(12, { content: "Announcement" });
+
+    assert.deepEqual(broadcasts, [
+        {
+            room: "staff",
+            type: "message",
+            data: {
+                id: 8,
+                content: "Announcement",
+                senderId: 12,
+                receiverId: null,
+                createdAt: "2026-01-01T00:00:00.000Z",
+                sender: { id: 12, username: "editor" },
+                receiver: null,
+            },
+        },
+    ]);
+});
+
 test("message creation rejects an unknown recipient", async () => {
     const service = new MessageService({
         message: {

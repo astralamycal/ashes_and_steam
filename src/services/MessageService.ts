@@ -2,6 +2,7 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
 import { ApiError } from "../middlewares/errors.ts";
+import { toMessageDto } from "../mappers/toDto.ts";
 import { broadcast } from "./ws/Connection.ts";
 
 const messageSelect = {
@@ -100,7 +101,7 @@ export class MessageService implements MessageServiceContract {
         });
 
         try {
-            this.notify("staff", "message", message);
+            this.notify("staff", "message", toMessageDto(message));
         } catch (error) {
             console.error("Failed to broadcast staff message", error);
         }

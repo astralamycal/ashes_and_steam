@@ -581,6 +581,7 @@ test("editors can read and create messages with their session identity", async (
         body: JSON.stringify({ content: "Editor announcement" }),
     });
     assert.equal(created.status, 201);
+    assert.equal((await created.json()).data.createdAt, "2026-01-01T00:00:00.000Z");
     assert.equal(createdMessageSenderId, 2);
 
     const spoofedSender = await fetch(`${baseUrl}/api/messages`, {
