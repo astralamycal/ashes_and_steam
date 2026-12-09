@@ -102,7 +102,7 @@ export default function ShiftNotePage() {
                 method: entryId ? "PATCH" : "POST",
                 body: values,
             });
-            navigate(`/rotation-calendar?date=${values.date}`);
+            navigate(`/rotation-calendar?day=${values.date}`);
         } catch (caught) {
             setError(noteErrorMessage(caught));
             setPending(false);

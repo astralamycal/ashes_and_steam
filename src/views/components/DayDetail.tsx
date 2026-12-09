@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { eventTypes } from "../adminApi.ts";
 import {
@@ -25,6 +26,8 @@ type DayDetailProps = {
     // Notes du compte pour ce jour ; `undefined` tant qu'elles se chargent.
     notes?: ShiftNote[];
     onDelete: (note: ShiftNote) => void;
+    // Lien « Retour au calendrier », placé sous les événements.
+    back?: ReactNode;
 };
 
 function ShiftCard({
@@ -61,7 +64,14 @@ function ShiftCard({
     );
 }
 
-export default function DayDetail({ day, events, connected, notes, onDelete }: DayDetailProps) {
+export default function DayDetail({
+    day,
+    events,
+    connected,
+    notes,
+    onDelete,
+    back,
+}: DayDetailProps) {
     return (
         <section className="day-detail" aria-labelledby="day-title">
             <h2 id="day-title">{longDay(day)}</h2>
@@ -69,44 +79,46 @@ export default function DayDetail({ day, events, connected, notes, onDelete }: D
                 {loadLabels[loadLevel(events.length)]} · {countLabel(events.length)}
             </p>
 
-            <h3>Événements</h3>
-            {events.length === 0 ? (
-                <Message variant="empty">Aucun événement ce jour-là.</Message>
-            ) : (
-                <ul className="day-events">
-                    {events.map((event) => (
-                        <li key={event.id}>
-                            <Card title={event.title}>
-                                <p>
-                                    <time dateTime={event.date}>{time(event.date)}</time> ·{" "}
-                                    {eventTypes[event.type]}
-                                </p>
-                            </Card>
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            <h3>Notes de quart</h3>
-            {!connected ? (
-                <p className="day-detail-login">
-                    <Link to="/login">Se connecter pour voir vos notes de quart</Link>
-                </p>
-            ) : (
-                notes && (
-                    <>
-                        {(Object.keys(shifts) as Shift[]).map((shift) => (
-                            <ShiftCard
-                                key={shift}
-                                day={day}
-                                shift={shift}
-                                note={notes.find((note) => note.shift === shift)}
-                                onDelete={onDelete}
-                            />
+            <div className="day-detail-events">
+                <h3>Événements</h3>
+                {events.length === 0 ? (
+                    <Message variant="empty">Aucun événement ce jour-là.</Message>
+                ) : (
+                    <ul className="day-events">
+                        {events.map((event) => (
+                            <li key={event.id}>
+                                <Card title={event.title}>
+                                    <p>
+                                        <time dateTime={event.date}>{time(event.date)}</time> ·{" "}
+                                        {eventTypes[event.type]}
+                                    </p>
+                                </Card>
+                            </li>
                         ))}
-                    </>
-                )
-            )}
+                    </ul>
+                )}
+                {back && <p className="day-detail-back">{back}</p>}
+            </div>
+
+            <div className="day-detail-notes">
+                <h3>Notes de quart</h3>
+                {!connected ? (
+                    <p className="day-detail-login">
+                        <Link to="/login">Se connecter pour voir vos notes de quart</Link>
+                    </p>
+                ) : (
+                    notes &&
+                    (Object.keys(shifts) as Shift[]).map((shift) => (
+                        <ShiftCard
+                            key={shift}
+                            day={day}
+                            shift={shift}
+                            note={notes.find((note) => note.shift === shift)}
+                            onDelete={onDelete}
+                        />
+                    ))
+                )}
+            </div>
         </section>
     );
 }
