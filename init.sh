@@ -21,11 +21,22 @@ fi
 set_env_value() {
     local key=$1
     local value=$2
-    if grep -q "^${key}=" "$ENV_FILE"; then
-        sed -i "s|^${key}=.*|${key}=\"${value}\"|" "$ENV_FILE"
-    else
-        printf '%s="%s"\n' "$key" "$value" >> "$ENV_FILE"
+    local escaped tmp_file found=false line
+    escaped=${value//\\/\\\\}
+    escaped=${escaped//\"/\\\"}
+    tmp_file="${ENV_FILE}.tmp"
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$line" == "$key="* ]]; then
+            printf '%s="%s"\n' "$key" "$escaped" >> "$tmp_file"
+            found=true
+        else
+            printf '%s\n' "$line" >> "$tmp_file"
+        fi
+    done < "$ENV_FILE"
+    if [[ "$found" == false ]]; then
+        printf '%s="%s"\n' "$key" "$escaped" >> "$tmp_file"
     fi
+    mv "$tmp_file" "$ENV_FILE"
 }
 
 get_env_value() {
@@ -39,9 +50,37 @@ get_env_value() {
     printf '%s' "$value"
 }
 
+prompt_env_value() {
+    local key=$1 label=$2 default=${3-} secret=${4:-false} answer
+    if [[ ! -t 0 ]]; then
+        return
+    fi
+    if [[ "$secret" == true ]]; then
+        read -r -s -p "$label [leave blank to keep current]: " answer
+        printf '\n'
+    else
+        read -r -p "$label [${default}]: " answer
+    fi
+    if [[ "$answer" == "-" ]]; then
+        set_env_value "$key" ""
+    elif [[ -n "$answer" ]]; then
+        set_env_value "$key" "$answer"
+    elif [[ -n "$default" ]]; then
+        set_env_value "$key" "$default"
+    fi
+}
+
 has_db_volume=false
 if docker volume inspect "$DB_VOLUME" >/dev/null 2>&1; then
     has_db_volume=true
+fi
+
+# Clear example-only payment credentials in an existing .env as well.
+if [[ "$(get_env_value STRIPE_SECRET_KEY)" == "sk_test_replace_me" ]]; then
+    set_env_value STRIPE_SECRET_KEY ""
+fi
+if [[ "$(get_env_value STRIPE_WEBHOOK_SECRET)" == "whsec_replace_me" ]]; then
+    set_env_value STRIPE_WEBHOOK_SECRET ""
 fi
 
 if [[ ! -f "$ENV_FILE" ]]; then
@@ -60,6 +99,10 @@ if [[ ! -f "$ENV_FILE" ]]; then
     set_env_value SESSION_SECRET "$(openssl rand -hex 48)"
     set_env_value TWO_FACTOR_HMAC_SECRET "$(openssl rand -hex 32)"
     set_env_value SEED_PASSWORD "$(openssl rand -hex 16)"
+    # Remove example credentials so users can opt in to SMTP and Stripe below.
+    for key in SMTP_HOST SMTP_USER SMTP_PASS SMTP_FROM CONTACT_EMAIL STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET; do
+        set_env_value "$key" ""
+    done
     echo "Created $ENV_FILE from .env.example with generated local secrets."
 else
     echo "Keeping existing $ENV_FILE."
@@ -103,6 +146,35 @@ fi
 
 grep -qE '^FRONTEND_PORT=.+$' "$ENV_FILE" || set_env_value FRONTEND_PORT "8080"
 grep -qE '^PUBLIC_APP_ORIGIN=.+$' "$ENV_FILE" || set_env_value PUBLIC_APP_ORIGIN "http://localhost:8080"
+
+if [[ -t 0 ]]; then
+    echo
+    echo "Configure the values for this local Docker setup. Press Enter to keep the shown value; enter - to clear an optional value."
+    if [[ "$has_db_volume" == false ]]; then
+        prompt_env_value POSTGRES_DB "PostgreSQL database name" "$(get_env_value POSTGRES_DB)"
+        prompt_env_value POSTGRES_USER "PostgreSQL user" "$(get_env_value POSTGRES_USER)"
+        prompt_env_value POSTGRES_PASSWORD "PostgreSQL password" "$(get_env_value POSTGRES_PASSWORD)" true
+    else
+        echo "Keeping PostgreSQL credentials because database volume $DB_VOLUME already exists."
+    fi
+    prompt_env_value FRONTEND_PORT "App port on this computer" "$(get_env_value FRONTEND_PORT)"
+    prompt_env_value PUBLIC_APP_ORIGIN "Public app origin (for example http://localhost:8080)" "$(get_env_value PUBLIC_APP_ORIGIN)"
+
+    echo
+    echo "Stripe is optional. Enter Stripe test keys to enable test payments; leave blank to keep the current value."
+    prompt_env_value STRIPE_SECRET_KEY "Stripe secret key (sk_test_...)" "$(get_env_value STRIPE_SECRET_KEY)" true
+    prompt_env_value STRIPE_WEBHOOK_SECRET "Stripe webhook signing secret (whsec_...)" "$(get_env_value STRIPE_WEBHOOK_SECRET)" true
+    prompt_env_value STRIPE_CURRENCY "Stripe currency" "$(get_env_value STRIPE_CURRENCY)"
+
+    echo
+    echo "SMTP is optional. Enter your mail server settings to enable e-mail and 2FA delivery."
+    prompt_env_value SMTP_HOST "SMTP host" "$(get_env_value SMTP_HOST)"
+    prompt_env_value SMTP_PORT "SMTP port" "$(get_env_value SMTP_PORT)"
+    prompt_env_value SMTP_USER "SMTP username" "$(get_env_value SMTP_USER)"
+    prompt_env_value SMTP_PASS "SMTP password / app password" "$(get_env_value SMTP_PASS)" true
+    prompt_env_value SMTP_FROM "Sender e-mail address" "$(get_env_value SMTP_FROM)"
+    prompt_env_value CONTACT_EMAIL "Contact form recipient e-mail" "$(get_env_value CONTACT_EMAIL)"
+fi
 
 seed_password="$(get_env_value SEED_PASSWORD)"
 if [[ ${#seed_password} -lt 12 ]]; then
