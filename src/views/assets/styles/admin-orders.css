@@ -1,5 +1,56 @@
 /* Commandes (maquette Figma « Administration et éditeur », 173:461 et 173:490). */
 
+/* Onglets de statut */
+.admin-tabs {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 12px;
+}
+
+.admin-tabs button {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    max-width: 124px;
+    min-height: 36px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-tabs button[aria-pressed="true"] {
+    border-color: var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+}
+
+.admin-orders .admin-toolbar-search {
+    flex: 0 1 240px;
+}
+
+/* Plaque « Commande sélectionnée » */
+.admin-selected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 24px;
+}
+
+.admin-selected p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.admin-selected .admin-link {
+    width: 164px;
+}
+
 /* « Détail » : bouton secondaire qui déplie les lignes de la commande */
 .admin-orders details > summary {
     box-sizing: border-box;
@@ -63,7 +114,7 @@
         text-shadow: var(--glow-text);
     }
 
-    .admin-page.admin-orders tbody td:nth-child(6) {
+    .admin-page.admin-orders tbody td:nth-child(7) {
         grid-column: 2;
         grid-row: 1;
     }
@@ -73,9 +124,24 @@
         text-align: right;
     }
 
-    .admin-page.admin-orders tbody td:nth-child(7) {
+    .admin-page.admin-orders tbody td:nth-child(8) {
         grid-column: 1 / -1;
         margin-top: 4px;
+    }
+
+    .admin-tabs {
+        flex-basis: 100%;
+        gap: 8px;
+        overflow-x: auto;
+    }
+
+    .admin-tabs button {
+        flex: 0 0 auto;
+        padding: 0 12px;
+    }
+
+    .admin-orders .admin-toolbar-search {
+        flex-basis: 100%;
     }
 
     .admin-orders details > summary {
