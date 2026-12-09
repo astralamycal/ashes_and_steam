@@ -1,0 +1,98 @@
+/* Commandes (maquette Figma « Administration et éditeur », 173:461 et 173:490). */
+
+.admin-orders .admin-status-pending {
+    border-color: var(--color-text);
+    background: none;
+    color: var(--color-text);
+}
+
+.admin-orders .admin-status-failed,
+.admin-orders .admin-status-canceled {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+/* « Détail » : bouton secondaire qui déplie les lignes de la commande */
+.admin-orders details > summary {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-screen);
+    color: var(--color-link);
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-orders details > summary:hover {
+    border-color: var(--color-link);
+}
+
+.admin-orders details ul {
+    margin-top: 8px;
+}
+
+.admin-orders details p {
+    margin: 6px 0 0;
+}
+
+@media (max-width: 767px) {
+    /* Chaque commande devient une carte : numéro et statut, habitant et date, articles et total, détail. */
+    .admin-page.admin-orders table,
+    .admin-page.admin-orders tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.admin-orders thead {
+        display: none;
+    }
+
+    .admin-page.admin-orders tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .admin-page.admin-orders tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.admin-orders tbody th {
+        font: 400 24px/1 var(--font-title);
+        text-shadow: var(--glow-text);
+    }
+
+    .admin-page.admin-orders tbody td:nth-child(6) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .admin-page.admin-orders tbody td:nth-child(3),
+    .admin-page.admin-orders tbody td:nth-child(5) {
+        text-align: right;
+    }
+
+    .admin-page.admin-orders tbody td:nth-child(7) {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+    }
+
+    .admin-orders details > summary {
+        display: flex;
+        min-height: 36px;
+    }
+}

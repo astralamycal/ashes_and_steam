@@ -5,6 +5,7 @@ import Loaded from "../../components/Loaded.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper, orderNumber } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import "../../assets/styles/admin-orders.css";
 
 const LIMIT = 20;
 
@@ -15,9 +16,11 @@ export default function AdminOrdersPage() {
     );
 
     return (
-        <section>
+        <section className="admin-page admin-orders">
             <h1>Commandes</h1>
-            <p>Suivi des commandes des habitants, de la plus récente à la plus ancienne.</p>
+            <p className="admin-subtitle">
+                Suivi des commandes des habitants, de la plus récente à la plus ancienne.
+            </p>
             <Loaded state={orders}>
                 {({ transactions, total }) => (
                     <>
@@ -51,7 +54,13 @@ export default function AdminOrdersPage() {
                                             )}
                                         </td>
                                         <td>{formatCopper(order.totalPrice)}</td>
-                                        <td>{orderStatusLabels[order.status]}</td>
+                                        <td>
+                                            <span
+                                                className={`admin-tag admin-status-${order.status.toLowerCase()}`}
+                                            >
+                                                {orderStatusLabels[order.status]}
+                                            </span>
+                                        </td>
                                         <td>
                                             <details>
                                                 <summary>
