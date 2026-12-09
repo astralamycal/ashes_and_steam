@@ -1,39 +1,50 @@
 /* Mentions légales (maquette Figma « Pages système », 265:3545). */
 
 .legal {
-    padding: 18px 32px 32px;
+    /* Toute la largeur au-delà de la maquette ; les paragraphes restent à 110 caractères. */
+    max-width: none;
+    padding: 28px 0 32px;
 }
 
 .legal > h1 {
     margin: 0;
-    font-size: 48px;
+    font-size: 58px;
     font-weight: 400;
     color: var(--color-text);
     text-shadow: var(--glow-text);
 }
 
-/* Le texte dans un écran sombre, bordé comme une plaque. */
+/* Le texte dans un écran sombre serti dans une plaque rivetée, sections numérotées. */
 .legal-content {
     box-sizing: border-box;
-    max-width: 960px;
+    max-width: none;
     margin-top: 24px;
-    padding: 8px 28px 28px;
+    padding: 18px 34px 34px;
     border: 1px solid var(--color-border);
-    background: var(--color-bg);
-    box-shadow:
-        var(--screen-shadow),
-        0 0 0 6px var(--color-surface),
-        0 0 0 7px var(--color-border);
+    background:
+        var(--plate-rivets),
+        linear-gradient(var(--color-bg), var(--color-bg)) 14px 14px / calc(100% - 28px)
+            calc(100% - 28px) no-repeat,
+        var(--color-surface);
+    box-shadow: var(--bevel-raised);
+    counter-reset: legal-section;
 }
 
 .legal-content h2 {
-    margin: 24px 0 8px;
-    font: 26px var(--font-title);
+    margin-top: 24px;
+    margin-bottom: 8px;
+    font: 28px var(--font-title);
     color: var(--color-button);
+    text-shadow: var(--glow-link);
+}
+
+.legal-content h2::before {
+    counter-increment: legal-section;
+    content: counter(legal-section) ". ";
 }
 
 .legal-content p {
-    max-width: 80ch;
+    max-width: 110ch;
     margin: 0 0 10px;
     font-size: 14px;
     line-height: 1.6;
@@ -50,7 +61,7 @@
 
 @media (max-width: 1023px) {
     .legal {
-        padding: 16px 16px 24px;
+        padding: 16px 0 24px;
     }
 
     .legal > h1 {
@@ -64,8 +75,7 @@
     }
 
     .legal-content {
-        margin: 24px 7px 7px;
-        padding: 4px 16px 20px;
+        padding: 10px 24px 24px;
     }
 
     .legal-content h2 {
