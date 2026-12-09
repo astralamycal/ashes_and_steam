@@ -107,6 +107,7 @@ test("an emptied cart shows a message", () => {
     const html = view({ cart: { items: [], total: "0.00" } });
 
     assert.match(html, /Votre panier prend la poussière/);
+    assert.match(html, /<a class="button button-secondary" href="\/"[^>]*>Aller au comptoir<\/a>/);
     assert.doesNotMatch(html, /<table/);
 });
 

@@ -1,0 +1,127 @@
+/* Mon panier, mobile (maquette Figma 265:3031) : tableau en cartes empilées, récapitulatif sous la liste. */
+@media (max-width: 768px) {
+    .cart {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        padding: 16px;
+    }
+
+    .cart > h1 {
+        font-size: 38px;
+    }
+
+    .cart-summary {
+        grid-column: 1;
+        grid-row: auto;
+        margin-top: 16px;
+    }
+
+    /* L'en-tête de colonne disparaît, gardé pour les lecteurs d'écran. */
+    .cart-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* Tableau en cartes empilées : vignette, nom et retrait, prix unitaire, quantité et sous-total */
+    .cart-table,
+    .cart-table tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .cart-table tbody tr {
+        display: grid;
+        grid-template-columns: 52px auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 10px;
+        padding: 10px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .cart-table tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .cart-table .cart-thumb {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+    }
+
+    .cart-table tbody th,
+    .cart-table .cart-price {
+        grid-column: 2 / 4;
+    }
+
+    .cart-table .cart-quantity {
+        grid-column: 2;
+    }
+
+    .cart-table .cart-subtotal {
+        grid-column: 3;
+    }
+
+    .cart-table .cart-remove {
+        grid-column: 4;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    /* Valeurs de la maquette mobile 265:3031 : vignette 56 px, quantité 24 / 48 / 24 px */
+    .cart-table .cart-thumb {
+        width: 56px;
+    }
+
+    .cart-thumb :is(img, .thumb-placeholder) {
+        width: 56px;
+        height: 56px;
+    }
+
+    .cart-table .quantity {
+        grid-template-columns: 24px 48px 24px;
+    }
+
+    .cart-table .quantity .button {
+        min-height: 24px;
+        font-size: 13px;
+    }
+
+    .cart-table .quantity .field-control {
+        min-height: 26px;
+        font-size: 15px;
+    }
+
+    .cart-empty {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 120px 16px 20px;
+        background-position: center 16px;
+        background-size: 90px;
+    }
+
+    .cart-empty > * {
+        grid-column: 1;
+    }
+
+    .cart-summary > h2 {
+        font-size: 20px;
+        line-height: 24px;
+    }
+
+    .cart-summary .cart-total {
+        font-size: 44px;
+    }
+
+    .cart-summary p[role="status"]:not(:empty) {
+        padding: 0 15px;
+        font-size: 11px;
+        line-height: 18px;
+    }
+}
