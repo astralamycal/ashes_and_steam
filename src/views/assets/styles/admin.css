@@ -148,7 +148,14 @@
 }
 
 .admin-page .button-danger:enabled:hover {
-    filter: brightness(1.15);
+    background: var(--color-danger);
+    border-color: var(--color-link);
+}
+
+/* Champs de l'admin : même anneau de focus que le reste du site (pas le bleu du navigateur) */
+.admin-page :is(input, select, textarea):focus {
+    outline: 2px solid var(--color-hover);
+    outline-offset: -2px;
 }
 
 @media (max-width: 1023px) {
