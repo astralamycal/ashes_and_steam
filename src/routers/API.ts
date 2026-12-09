@@ -26,6 +26,7 @@ import { TwoFactorGenerator } from "../services/auth/TwoFactorGenerator.ts";
 import { TwoFactorService } from "../services/auth/TwoFactorService.ts";
 import { MailService } from "../services/mailer/MailService.ts";
 import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
+import { blockUserWritesDuringRedAlert } from "../middlewares/redAlertReadOnly.ts";
 import { addCartItemSchema, updateCartItemSchema } from "../shared/schemas/cart.schema.ts";
 import {
     createAdminUserSchema,
@@ -197,6 +198,7 @@ export class API {
         const productLikes = new ProductLikeController(services.productLikes);
         const stripe = new StripeController(services.stripe);
         const transactions = new TransactionController(services.transactions);
+        const userWriteDuringAlert = blockUserWritesDuringRedAlert(() => air.isRedAlertActive());
 
         router.get("/health", (_req, res) => {
             res.status(200).json({ data: { status: "ok" } });
@@ -219,10 +221,22 @@ export class API {
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
         router.get("/me", requireAuthenticated, me.get);
-        router.post("/me/2fa", requireAuthenticated, me.sendCode);
-        router.patch("/me", requireAuthenticated, validateBody(updateMeSchema), me.update);
+        router.post("/me/2fa", requireAuthenticated, userWriteDuringAlert, me.sendCode);
+        router.patch(
+            "/me",
+            requireAuthenticated,
+            userWriteDuringAlert,
+            validateBody(updateMeSchema),
+            me.update,
+        );
         router.get("/me/export", requireAuthenticated, me.exportData);
-        router.delete("/me", requireAuthenticated, validateBody(deleteMeSchema), me.remove);
+        router.delete(
+            "/me",
+            requireAuthenticated,
+            userWriteDuringAlert,
+            validateBody(deleteMeSchema),
+            me.remove,
+        );
 
         if (process.env.NODE_ENV !== "production") {
             const testMailer: ValidatedBodyHandler<z.infer<typeof mailTestBody>> = async (
@@ -244,16 +258,23 @@ export class API {
         router.post(
             "/cart/items",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(addCartItemSchema),
             cart.addItem,
         );
         router.patch(
             "/cart/items/:productId",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(updateCartItemSchema),
             cart.updateItem,
         );
-        router.delete("/cart/items/:productId", requireAuthenticated, cart.removeItem);
+        router.delete(
+            "/cart/items/:productId",
+            requireAuthenticated,
+            userWriteDuringAlert,
+            cart.removeItem,
+        );
 
         router.get("/products", products.list);
         router.get("/products/liked", requireAuthenticated, products.listLiked);
@@ -272,8 +293,18 @@ export class API {
             products.update,
         );
         router.delete("/products/:productId", requireRole("Editor", "Admin"), products.delete);
-        router.post("/products/:productId/likes", requireAuthenticated, productLikes.like);
-        router.delete("/products/:productId/likes", requireAuthenticated, productLikes.unlike);
+        router.post(
+            "/products/:productId/likes",
+            requireAuthenticated,
+            userWriteDuringAlert,
+            productLikes.like,
+        );
+        router.delete(
+            "/products/:productId/likes",
+            requireAuthenticated,
+            userWriteDuringAlert,
+            productLikes.unlike,
+        );
 
         router.get("/categories", categories.list);
         router.post(
@@ -308,16 +339,23 @@ export class API {
         router.post(
             "/entries",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(shiftNoteSchema),
             entries.create,
         );
         router.patch(
             "/entries/:entryId",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(updateShiftNoteSchema),
             entries.update,
         );
-        router.delete("/entries/:entryId", requireAuthenticated, entries.delete);
+        router.delete(
+            "/entries/:entryId",
+            requireAuthenticated,
+            userWriteDuringAlert,
+            entries.delete,
+        );
 
         router.get("/admin/promo-codes", requireRole("Admin"), promoCodes.list);
         router.post(
@@ -366,18 +404,21 @@ export class API {
         router.post(
             "/transactions",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(checkoutSchema),
             transactions.checkout,
         );
         router.post(
             "/stripe/checkout",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(stripeCheckoutSchema),
             stripe.createCheckout,
         );
         router.post(
             "/checkout/stripe",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(stripeCheckoutSchema),
             stripe.createCheckout,
         );
@@ -389,6 +430,7 @@ export class API {
         router.post(
             "/decrees/:decreeId/votes",
             requireAuthenticated,
+            userWriteDuringAlert,
             validateBody(castVoteSchema),
             votes.create,
         );

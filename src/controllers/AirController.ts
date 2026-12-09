@@ -12,6 +12,10 @@ export class AirController {
         this.service = service;
     }
 
+    isRedAlertActive(): boolean {
+        return this.getService().getStatus().alert;
+    }
+
     get: RequestHandler = (_req, res, next) => {
         try {
             res.status(200).json({ data: toAirStatusDto(this.getService().getStatus()) });
