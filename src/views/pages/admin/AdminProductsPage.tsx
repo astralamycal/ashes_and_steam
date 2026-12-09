@@ -8,6 +8,7 @@ import Message from "../../components/Message.tsx";
 import ProductTable from "../../components/ProductTable.tsx";
 import type { Category, Product } from "../../shopTypes.ts";
 import { useApi } from "../../useApi.ts";
+import "../../assets/styles/admin-products.css";
 
 export default function AdminProductsPage() {
     const products = useApi<Product[]>("/products");
@@ -37,13 +38,13 @@ export default function AdminProductsPage() {
     }
 
     return (
-        <section>
+        <section className="admin-page admin-products">
             <h1>Articles</h1>
-            <p>
+            <p className="admin-subtitle">
                 Catalogue du comptoir : prix, stock, vues. Ajouter, modifier ou supprimer un
                 article.
             </p>
-            <details>
+            <details className="admin-add">
                 <summary>Ajouter un article</summary>
                 <form onSubmit={create}>
                     <Field label="Nom" name="name" required maxLength={100} />

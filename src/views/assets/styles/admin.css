@@ -148,7 +148,8 @@
 }
 
 /* Liste déroulante et champ de recherche creusés */
-.admin-page select {
+.admin-page select,
+.admin-page input[type="search"] {
     box-sizing: border-box;
     min-height: 36px;
     padding: 0 8px;
@@ -165,14 +166,14 @@
 }
 
 /* Tableau d'administration : en-tête plaque, lignes alternées */
-.admin-table {
+.admin-page table {
     width: 100%;
     border: 1px solid var(--color-border);
     border-collapse: collapse;
     background: var(--color-panel);
 }
 
-.admin-table thead th {
+.admin-page table thead th {
     padding: 9px 12px;
     background: var(--color-plate-header);
     font-size: 13px;
@@ -181,11 +182,11 @@
     color: var(--color-link);
 }
 
-.admin-table tbody tr:nth-child(odd) {
+.admin-page table tbody tr:nth-child(odd) {
     background: var(--color-surface);
 }
 
-.admin-table tbody :is(th, td) {
+.admin-page table tbody :is(th, td) {
     height: 48px;
     padding: 0 12px;
     font-size: 14px;
@@ -194,11 +195,11 @@
     color: var(--color-label);
 }
 
-.admin-table tbody th {
+.admin-page table tbody th {
     color: var(--color-text);
 }
 
-.admin-table .button {
+.admin-page table .button {
     min-height: 28px;
     padding: 0 10px;
     font-size: 14px;
@@ -255,4 +256,39 @@
 
 .admin-page .message-error {
     margin-block: 12px;
+}
+
+/* Barre de recherche et de filtre (composant ProductTable) */
+.admin-page p:has(input[type="search"]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.admin-page p:has(input[type="search"]) label {
+    display: grid;
+    gap: 4px;
+    min-width: 220px;
+    color: var(--color-label);
+}
+
+.admin-page p:has(input[type="search"]) label:first-child {
+    flex: 1 1 320px;
+}
+
+/* Note sous un tableau */
+.admin-page table ~ p {
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+/* Étiquette de stock bas */
+.admin-page td strong {
+    margin-left: 6px;
+    padding: 1px 8px;
+    background: var(--color-danger);
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--color-on-danger);
 }

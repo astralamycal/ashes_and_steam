@@ -1,0 +1,117 @@
+/* Articles (maquette Figma « Administration et éditeur », 173:457 et 173:487). */
+
+.admin-add {
+    margin-bottom: 16px;
+}
+
+/* « Ajouter un article » : bouton principal aligné à droite */
+.admin-add > summary {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: 220px;
+    min-height: 40px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: 1px solid var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+    font-size: 14px;
+    list-style: none;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-add > summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-add > summary:hover {
+    background: var(--color-button);
+}
+
+.admin-add > form {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    background: var(--plate-rivets), var(--color-surface);
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-add > form .button {
+    justify-self: start;
+}
+
+/* Ligne en cours de modification */
+.admin-page.admin-products td[colspan] form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.admin-page.admin-products td[colspan] form > p {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--color-text);
+}
+
+@media (max-width: 767px) {
+    .admin-add > summary {
+        width: 100%;
+    }
+
+    /* Chaque article devient une carte : nom, catégorie et prix, stock, actions. */
+    .admin-page.admin-products table,
+    .admin-page.admin-products tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.admin-products thead {
+        display: none;
+    }
+
+    .admin-page.admin-products tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .admin-page.admin-products tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.admin-products tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .admin-page.admin-products tbody th {
+        grid-column: 1 / -1;
+        font-size: 15px;
+    }
+
+    .admin-page.admin-products tbody td:nth-child(3) {
+        text-align: right;
+    }
+
+    .admin-page.admin-products tbody td:nth-child(5) {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+}
