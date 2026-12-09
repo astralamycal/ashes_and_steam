@@ -4,11 +4,12 @@
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
 }
 
 /* Plaque « Nouveau code » */
 .admin-promo-form {
+    align-content: start;
     display: grid;
     gap: 14px;
     padding-bottom: 16px;
@@ -19,7 +20,112 @@
 }
 
 .admin-promo-form .button {
-    margin-top: 4px;
+    min-height: 42px;
+}
+
+.admin-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.admin-promo-side {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+}
+
+.admin-promo-side table thead td {
+    background: var(--color-plate-header);
+}
+
+/* Colonne « Utilisés » et boutons de la ligne */
+.admin-promo-side tbody td:last-child {
+    text-align: right;
+}
+
+/* Interrupteur : case à cocher du formulaire et bouton de la liste */
+.admin-switch-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text);
+}
+
+.admin-switch,
+.admin-switch-button {
+    appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: 34px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-bg);
+    cursor: pointer;
+}
+
+.admin-switch::after,
+.admin-switch-button::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-dim);
+}
+
+.admin-switch:checked,
+.admin-switch-button[aria-checked="true"] {
+    border-color: var(--color-text);
+    background: var(--color-text);
+}
+
+.admin-switch:checked::after,
+.admin-switch-button[aria-checked="true"]::after {
+    left: 17px;
+    background: var(--color-bg);
+}
+
+.admin-switch:focus-visible,
+.admin-switch-button:focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+}
+
+/* Plaque « Utilisation — 30 jours » */
+.admin-promo-chart {
+    display: grid;
+    gap: 8px;
+    height: 150px;
+    padding: 12px;
+}
+
+.admin-promo-chart p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--color-screen-text);
+}
+
+.admin-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: 6px;
+    min-height: 0;
+}
+
+.admin-bars .admin-chart-bar {
+    height: 0;
+}
+
+.admin-bars .admin-chart-bar:last-child {
+    background: var(--color-text);
 }
 
 @media (max-width: 767px) {
@@ -62,13 +168,18 @@
         text-shadow: var(--glow-text);
     }
 
-    .admin-page.admin-promo tbody td:nth-child(4) {
+    .admin-page.admin-promo tbody td:nth-child(5) {
         grid-column: 3;
         grid-row: 1;
         justify-self: end;
     }
 
-    .admin-page.admin-promo tbody td:nth-child(5) {
+    .admin-promo-side > section {
+        display: none;
+    }
+
+    .admin-page.admin-promo tbody td:nth-child(6) {
         grid-column: 1 / -1;
+        text-align: left;
     }
 }
