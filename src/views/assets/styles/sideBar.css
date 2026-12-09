@@ -108,12 +108,13 @@
     white-space: nowrap;
 }
 
+/* Survol : voile de laiton clair (#E9CF8A) et texte laiton, comme les liens de la charte. */
 .sidebar-link:hover {
-    text-decoration: underline;
-    color: var(--color-text);
+    background: rgb(233 207 138 / 15%);
+    color: var(--color-link);
 }
 
-/* Repère de la page en cours : fond #8B4F2C de la maquette. */
+/* Page en cours : fond #2F3A2E, celui du lien actif dessiné dans la maquette (menu mobile ouvert). */
 .sidebar-link.is-active,
 .sidebar-link[aria-current="page"] {
     background: var(--color-active);

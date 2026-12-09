@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useMatches } from "react-router";
+import { Link, useMatches, useSearchParams } from "react-router";
 import { api } from "../api.ts";
 import { formatCopper } from "../money.ts";
 import type { Me } from "../shopTypes.ts";
@@ -32,6 +32,13 @@ export default function Header({
             ? handle.title
             : undefined;
     const pageTitle = routeTitle ?? defaultTitle;
+    // La recherche n'apparaît que sur les pages qui la lisent (route avec `search: true`).
+    const hasSearch =
+        typeof handle === "object" &&
+        handle !== null &&
+        "search" in handle &&
+        handle.search === true;
+    const [params, setParams] = useSearchParams();
     const isConnected = role !== "Guest";
     const me = useApi<Me>(isConnected ? "/me" : null);
     const [logoutState, setLogoutState] = useState(false);
@@ -89,6 +96,31 @@ export default function Header({
                 <Link className="header-engine-room" to="/admin" aria-label="Salle des machines" />
             )}
             <span className="header-spacer" />
+            {hasSearch && (
+                <form className="header-search" role="search" onSubmit={(e) => e.preventDefault()}>
+                    <input
+                        type="search"
+                        name="q"
+                        aria-label="Rechercher un article"
+                        placeholder="Rechercher un article…"
+                        value={params.get("q") ?? ""}
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            setParams(
+                                (current) => {
+                                    const next = new URLSearchParams(current);
+                                    if (value) next.set("q", value);
+                                    else next.delete("q");
+                                    // Une nouvelle recherche ramène à la première page.
+                                    next.delete("page");
+                                    return next;
+                                },
+                                { replace: true },
+                            );
+                        }}
+                    />
+                </form>
+            )}
             <span className="header-separator" />
             {isConnected ? (
                 <>
