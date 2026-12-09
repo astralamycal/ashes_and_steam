@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { type CalendarEvent, eventTypes, formatDate, useAdminAction } from "../../adminApi.ts";
+import type { EventDto } from "../../../shared/dto/index.ts";
+import { eventTypes, formatDate, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import ConfirmDelete from "../../components/ConfirmDelete.tsx";
@@ -15,9 +16,9 @@ const toLocalInput = (iso: string) => {
 };
 
 export default function AdminEventsPage() {
-    const events = useApi<CalendarEvent[]>("/events");
+    const events = useApi<EventDto[]>("/events");
     const action = useAdminAction(events.retry);
-    const [toDelete, setToDelete] = useState<CalendarEvent | null>(null);
+    const [toDelete, setToDelete] = useState<EventDto | null>(null);
     const [editing, setEditing] = useState<number | null>(null);
 
     async function save(event: FormEvent<HTMLFormElement>, id: number) {
@@ -25,7 +26,7 @@ export default function AdminEventsPage() {
         const data = new FormData(event.currentTarget);
         const saved = await action.run(
             () =>
-                api(`/events/${id}`, {
+                api(`/admin/events/${id}`, {
                     method: "PATCH",
                     body: {
                         title: data.get("title"),
@@ -44,7 +45,7 @@ export default function AdminEventsPage() {
         const data = new FormData(form);
         const created = await action.run(
             () =>
-                api("/events", {
+                api("/admin/events", {
                     method: "POST",
                     body: {
                         title: data.get("title"),
@@ -187,7 +188,7 @@ export default function AdminEventsPage() {
                 onConfirm={() =>
                     toDelete &&
                     action.run(
-                        () => api(`/events/${toDelete.id}`, { method: "DELETE" }),
+                        () => api(`/admin/events/${toDelete.id}`, { method: "DELETE" }),
                         "Impossible de supprimer cet événement.",
                     )
                 }

@@ -1,5 +1,7 @@
 import type { Request, RequestHandler } from "express";
-import type { ShiftNoteInput, UpdateShiftNoteInput } from "../models/entry.schema.ts";
+import type { ShiftNoteInput, UpdateShiftNoteInput } from "../shared/schemas/entry.schema.ts";
+import { toEntryDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { EntryService, type EntryServiceContract } from "../services/EntryService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
@@ -13,32 +15,30 @@ export class EntryController {
 
     list: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listEntries(this.userId(req)) });
+            const entries = await this.getService().listEntries(this.userId(req));
+            res.status(200).json({ data: entries.map(toEntryDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<ShiftNoteInput> = async (req, res, next) => {
         try {
-            const entry = await this.getService().createEntry(
-                this.userId(req),
-                req.body as ShiftNoteInput,
-            );
-            res.status(201).json({ data: entry });
+            const entry = await this.getService().createEntry(this.userId(req), req.body);
+            res.status(201).json({ data: toEntryDto(entry) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdateShiftNoteInput> = async (req, res, next) => {
         try {
             const entry = await this.getService().updateEntry(
                 parseIdParam(req.params.entryId, "Entry ID"),
                 this.userId(req),
-                req.body as UpdateShiftNoteInput,
+                req.body,
             );
-            res.status(200).json({ data: entry });
+            res.status(200).json({ data: toEntryDto(entry) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -50,7 +50,7 @@ export class EntryController {
                 parseIdParam(req.params.entryId, "Entry ID"),
                 this.userId(req),
             );
-            res.status(200).json({ data: entry });
+            res.status(200).json({ data: toEntryDto(entry) });
         } catch (error) {
             next(mapServiceError(error));
         }

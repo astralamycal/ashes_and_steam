@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LogCategory, Type } from "../generated/prisma/enums.ts";
-import { InvalidCredentialsError, Login } from "../src/services/auth/LoginService.ts";
-import { hashPassword } from "../src/utils/SecurityConfig.ts";
+import { InvalidCredentialsError, LoginService } from "../src/services/auth/LoginService.ts";
+import { ApiError } from "../src/middlewares/errors.ts";
+import { hashPassword } from "../src/utils/password.ts";
 
 const email = "person@example.test";
 const password = "correct horse battery staple";
@@ -32,7 +33,7 @@ async function createLogin(logEntries: unknown[], userExists = true) {
         },
     };
 
-    return new Login(db as never, accessLogs as never);
+    return new LoginService(db as never, accessLogs as never);
 }
 
 test("successful login records an INFO access log", async () => {
@@ -92,7 +93,7 @@ test("failed login records a WARNING access log without credentials", async () =
     const login = await createLogin(logEntries);
 
     await assert.rejects(login.validateUser({ email, password: "wrong password" }), {
-        constructor: InvalidCredentialsError,
+        constructor: ApiError,
     });
 
     assert.deepEqual(logEntries, [

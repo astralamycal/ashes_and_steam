@@ -1,12 +1,12 @@
 import type { Request, RequestHandler } from "express";
-import { paginationQuerySchema } from "../models/common.schema.ts";
-import type { CreateMessageInput } from "../models/message.schema.ts";
-import { ApiError } from "../middlewares/errors.ts";
 import {
-    MessageService,
-    MessageServiceError,
-    type MessageServiceContract,
-} from "../services/MessageService.ts";
+    listMessagesQuerySchema,
+    type CreateMessageInput,
+} from "../shared/schemas/message.schema.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { ApiError } from "../middlewares/errors.ts";
+import { MessageService, type MessageServiceContract } from "../services/MessageService.ts";
+import { toMessageDto } from "../mappers/toDto.ts";
 import { parseQuery } from "./HelperController.ts";
 
 export class MessageController {
@@ -18,22 +18,22 @@ export class MessageController {
 
     get: RequestHandler = async (req, res, next) => {
         try {
-            const query = parseQuery(paginationQuerySchema, req.query);
-            res.status(200).json({ data: await this.getService().getMessages(query) });
+            const query = parseQuery(listMessagesQuerySchema, req.query);
+            const result = await this.getService().getMessages(query);
+            res.status(200).json({
+                data: { messages: result.messages.map(toMessageDto), total: result.total },
+            });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateMessageInput> = async (req, res, next) => {
         try {
-            const message = await this.getService().createMessage(
-                this.userId(req),
-                req.body as CreateMessageInput,
-            );
-            res.status(201).json({ data: message });
+            const message = await this.getService().createMessage(this.userId(req), req.body);
+            res.status(201).json({ data: toMessageDto(message) });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
@@ -48,12 +48,5 @@ export class MessageController {
     private getService(): MessageServiceContract {
         this.service ??= new MessageService();
         return this.service;
-    }
-
-    private mapError(error: unknown): unknown {
-        if (error instanceof MessageServiceError) {
-            return new ApiError(error.status, error.code, error.message);
-        }
-        return error;
     }
 }

@@ -2,12 +2,14 @@ import type { RequestHandler } from "express";
 import {
     copperValueQuerySchema,
     type CreateCopperValueInput,
-} from "../models/copperValue.schema.ts";
+} from "../shared/schemas/copperValue.schema.ts";
 import {
     CopperValueService,
     type CopperValueServiceContract,
 } from "../services/CopperValueService.ts";
+import { toCopperValueDto } from "../mappers/toDto.ts";
 import { mapServiceError, parseQuery } from "./HelperController.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 
 export class CopperValueController {
     private service?: CopperValueServiceContract;
@@ -31,16 +33,16 @@ export class CopperValueController {
 
     latest: RequestHandler = async (_req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().latestValue() });
+            res.status(200).json({ data: toCopperValueDto(await this.getService().latestValue()) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateCopperValueInput> = async (req, res, next) => {
         try {
-            const created = await this.getService().createValue(req.body as CreateCopperValueInput);
-            res.status(201).json({ data: created });
+            const created = await this.getService().createValue(req.body);
+            res.status(201).json({ data: toCopperValueDto(created) });
         } catch (error) {
             next(mapServiceError(error));
         }

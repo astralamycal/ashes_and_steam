@@ -1,10 +1,11 @@
 import Stripe from "stripe";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { StripeCheckoutInput } from "../models/stripe.schema.ts";
+import type { StripeCheckoutInput } from "../shared/schemas/stripe.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { fromCents, prepareCartCheckout, reserveProductStock, toCents } from "./checkoutHelpers.ts";
 import { logEvent } from "./LogService.ts";
+import { signalPriceChange } from "./pricing.ts";
 
 export interface StripeClientContract {
     checkout: {
@@ -338,6 +339,7 @@ export class StripeService implements StripeServiceContract {
             await logEvent(Type.INFO, "Stripe purchase completed", LogCategory.MARKET, {
                 userId: existing.user_id,
             });
+            await signalPriceChange(existing.products.map((item) => item.product_id));
         } catch (error) {
             if (
                 error instanceof ApiServiceError &&

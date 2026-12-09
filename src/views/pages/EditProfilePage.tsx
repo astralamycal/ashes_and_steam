@@ -8,8 +8,8 @@ import Message from "../components/Message.tsx";
 import Modal from "../components/Modal.tsx";
 
 const confirmations = {
-    export: { title: "Download my data", button: "Confirm download" },
-    delete: { title: "Delete my account", button: "Delete permanently" },
+    export: { title: "Télécharger mes données", button: "Confirmer le téléchargement" },
+    delete: { title: "Supprimer mon compte", button: "Supprimer définitivement" },
 };
 
 type EditableProfile = {
@@ -353,7 +353,7 @@ export default function EditProfilePage() {
             </Modal>
 
             <p>
-                <Link to="/profile">Back to my profile</Link>
+                <Link to="/profile">Retour à mon profil</Link>
             </p>
         </section>
     );

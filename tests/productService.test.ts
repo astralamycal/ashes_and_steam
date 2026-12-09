@@ -33,6 +33,136 @@ test("an editor cannot update product fields other than price or stock", async (
     assert.equal(databaseCalled, false);
 });
 
+test("product creation maps camelCase input to Prisma fields", async () => {
+    let categoryFilter: unknown;
+    let productData: unknown;
+    let priceData: unknown;
+    const product = {
+        id: 1,
+        name: "Water",
+        description: "Bottled water",
+        category_id: 5,
+        unit_price: new Prisma.Decimal("12.50"),
+        stock: 2,
+        image_url: "https://example.test/water.png",
+        like: 0,
+        vue: 0,
+        category: { id: 5, name: "Supplies" },
+    };
+    const productOperations = {
+        findMany: async () => [],
+        findUnique: async () => product,
+        create: async (args: { data: unknown }) => {
+            productData = args.data;
+            return product;
+        },
+        update: async () => product,
+        delete: async () => product,
+    };
+    const productPriceOperations = {
+        create: async (args: { data: unknown }) => {
+            priceData = args.data;
+            return {};
+        },
+        findMany: async () => [],
+    };
+    const service = new ProductService({
+        category: {
+            findUnique: async ({ where }) => {
+                categoryFilter = where;
+                return { id: 5 };
+            },
+        },
+        product: productOperations,
+        productPrice: productPriceOperations,
+        $transaction: async (callback) =>
+            callback({ product: productOperations, productPrice: productPriceOperations }),
+    });
+
+    await service.createProduct({
+        name: "Water",
+        description: "Bottled water",
+        categoryId: 5,
+        unitPrice: "12.50",
+        stock: 2,
+        imageUrl: "https://example.test/water.png",
+    });
+
+    assert.deepEqual(categoryFilter, { id: 5 });
+    assert.deepEqual(productData, {
+        name: "Water",
+        description: "Bottled water",
+        category_id: 5,
+        unit_price: "12.50",
+        stock: 2,
+        image_url: "https://example.test/water.png",
+        base_price: "12.50",
+    });
+    assert.deepEqual(priceData, { product_id: 1, price: "12.50" });
+});
+
+test("product updates map camelCase input to Prisma fields", async () => {
+    let updateData: unknown;
+    const product = {
+        id: 1,
+        name: "Water",
+        description: "Bottled water",
+        category_id: 5,
+        unit_price: new Prisma.Decimal("12.50"),
+        stock: 3,
+        image_url: "https://example.test/updated-water.png",
+        like: 0,
+        vue: 0,
+        category: { id: 5, name: "Supplies" },
+    };
+    const rejectIfCalled = async () => {
+        throw new Error("Unexpected database operation");
+    };
+    const transactionProduct = {
+        findMany: rejectIfCalled,
+        findUnique: rejectIfCalled,
+        create: rejectIfCalled,
+        update: async (args: { data: unknown }) => {
+            updateData = args.data;
+            return product;
+        },
+        delete: rejectIfCalled,
+    };
+    const transactionProductPrice = {
+        create: rejectIfCalled,
+        findMany: rejectIfCalled,
+    };
+    const service = new ProductService({
+        category: { findUnique: async () => ({ id: 5 }) },
+        product: {
+            findMany: rejectIfCalled,
+            findUnique: rejectIfCalled,
+            create: rejectIfCalled,
+            update: rejectIfCalled,
+            delete: rejectIfCalled,
+        },
+        productPrice: transactionProductPrice,
+        $transaction: async (callback) =>
+            callback({ product: transactionProduct, productPrice: transactionProductPrice }),
+    });
+
+    await service.updateProduct(
+        1,
+        {
+            categoryId: 5,
+            stock: 3,
+            imageUrl: "https://example.test/updated-water.png",
+        },
+        "Admin",
+    );
+
+    assert.deepEqual(updateData, {
+        category_id: 5,
+        stock: 3,
+        image_url: "https://example.test/updated-water.png",
+    });
+});
+
 test("liked product queries are scoped to the requesting user", async () => {
     let queryFilter: unknown;
     const rejectIfCalled = async () => {

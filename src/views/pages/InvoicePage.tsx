@@ -1,10 +1,10 @@
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
-import "../assets/styles/invoice.css";
+import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../money.ts";
-import type { Me, Purchase } from "../shopTypes.ts";
+import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
@@ -93,8 +93,8 @@ export function Invoice({ order, customer }: InvoiceProps) {
 export default function InvoicePage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
-    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/me" : null);
+    const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <p role="status">Chargement de la facture…</p>;

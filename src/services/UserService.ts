@@ -1,4 +1,4 @@
-import { hashPassword } from "../utils/SecurityConfig.ts";
+import { hashPassword } from "../utils/password.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { Prisma, type User } from "../../generated/prisma/client.ts";
 

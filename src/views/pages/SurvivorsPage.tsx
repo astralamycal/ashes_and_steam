@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
+import type { PublicLogDto } from "../../shared/dto/index.ts";
 
 const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
 const categories = ["All", "Events", "Market", "Votes"] as const;
 
-export type SurvivorLog = {
-    id: number;
-    type: (typeof logTypes)[number];
-    message: string;
-    createdAt: string;
+const categoryLabels: Record<LogCategory, string> = {
+    All: "Tout",
+    Events: "Événements",
+    Market: "Marché",
+    Votes: "Votes",
 };
 
 export type LogCategory = (typeof categories)[number];
 
 type LogResponse = {
-    logs: SurvivorLog[];
+    logs: PublicLogDto[];
     total: number;
     count: number;
 };
@@ -24,12 +25,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
 }
 
-export function parseLog(value: unknown): SurvivorLog | null {
+export function parseLog(value: unknown): PublicLogDto | null {
     if (
         !isRecord(value) ||
         typeof value.id !== "number" ||
         !Number.isSafeInteger(value.id) ||
-        !logTypes.includes(value.type as SurvivorLog["type"]) ||
+        !logTypes.includes(value.type as PublicLogDto["type"]) ||
         typeof value.message !== "string"
     ) {
         return null;
@@ -42,13 +43,13 @@ export function parseLog(value: unknown): SurvivorLog | null {
 
     return {
         id: value.id,
-        type: value.type as SurvivorLog["type"],
+        type: value.type as PublicLogDto["type"],
         message: value.message,
         createdAt: new Date(timestamp).toISOString(),
     };
 }
 
-export function mergeLogs(current: SurvivorLog[], incoming: SurvivorLog[]): SurvivorLog[] {
+export function mergeLogs(current: PublicLogDto[], incoming: PublicLogDto[]): PublicLogDto[] {
     const byId = new Map(current.map((log) => [log.id, log]));
     for (const log of incoming) {
         byId.set(log.id, log);
@@ -60,7 +61,7 @@ export function mergeLogs(current: SurvivorLog[], incoming: SurvivorLog[]): Surv
     );
 }
 
-function matchesCategory(log: SurvivorLog, category: LogCategory): boolean {
+function matchesCategory(log: PublicLogDto, category: LogCategory): boolean {
     if (category === "All") {
         return true;
     }
@@ -76,10 +77,10 @@ function matchesCategory(log: SurvivorLog, category: LogCategory): boolean {
 }
 
 export function filterLogs(
-    logs: SurvivorLog[],
+    logs: PublicLogDto[],
     query: string,
     category: LogCategory,
-): SurvivorLog[] {
+): PublicLogDto[] {
     const normalizedQuery = query.trim().toLowerCase();
 
     return logs.filter(
@@ -99,11 +100,11 @@ export async function loadLogs(offset: number): Promise<LogResponse> {
         !Number.isSafeInteger(response.total) ||
         response.total < 0
     ) {
-        throw new Error("The log response is invalid.");
+        throw new Error("La réponse du journal est invalide.");
     }
 
     return {
-        logs: response.logs.map(parseLog).filter((log): log is SurvivorLog => log !== null),
+        logs: response.logs.map(parseLog).filter((log): log is PublicLogDto => log !== null),
         total: response.total,
         count: response.logs.length,
     };
@@ -116,7 +117,7 @@ function getWebSocketUrl(): string {
 }
 
 export function LiveStatus({ announcement }: { announcement: string }) {
-    return <p aria-live="polite">Live - updated automatically. {announcement}</p>;
+    return <p aria-live="polite">En direct - mise à jour automatique. {announcement}</p>;
 }
 
 export function SurvivorLogList({
@@ -126,7 +127,7 @@ export function SurvivorLogList({
     isLoadingMore,
     onLoadMore,
 }: {
-    logs: SurvivorLog[];
+    logs: PublicLogDto[];
     announcement: string;
     hasMore: boolean;
     isLoadingMore: boolean;
@@ -136,14 +137,14 @@ export function SurvivorLogList({
         <>
             <LiveStatus announcement={announcement} />
             {logs.length === 0 ? (
-                <p>No log entries found.</p>
+                <p>Aucune entrée de journal trouvée.</p>
             ) : (
                 <ul>
                     {logs.map((log) => (
                         <li key={log.id}>
                             <article>
                                 <time dateTime={log.createdAt}>
-                                    {new Date(log.createdAt).toLocaleString()}
+                                    {new Date(log.createdAt).toLocaleString("fr-FR")}
                                 </time>
                                 <p>
                                     <strong>{log.type}</strong>
@@ -157,7 +158,7 @@ export function SurvivorLogList({
             )}
             {hasMore && (
                 <button type="button" onClick={onLoadMore} disabled={isLoadingMore}>
-                    {isLoadingMore ? "Loading..." : "Load more"}
+                    {isLoadingMore ? "Chargement..." : "Charger plus"}
                 </button>
             )}
         </>
@@ -165,7 +166,7 @@ export function SurvivorLogList({
 }
 
 export default function SurvivorsPage() {
-    const [logs, setLogs] = useState<SurvivorLog[]>([]);
+    const [logs, setLogs] = useState<PublicLogDto[]>([]);
     const [offset, setOffset] = useState(0);
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState("");
@@ -226,7 +227,7 @@ export default function SurvivorsPage() {
 
             knownLogIds.current.add(log.id);
             setTotal((currentTotal) => currentTotal + 1);
-            setAnnouncement(`New ${log.type} log: ${log.message}`);
+            setAnnouncement(`Nouveau journal ${log.type} : ${log.message}`);
             setLogs((current) => mergeLogs(current, [log]));
         });
 
@@ -236,9 +237,9 @@ export default function SurvivorsPage() {
     if (isLoading) {
         return (
             <section>
-                <h1>Survivor log</h1>
+                <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
-                <p role="status">Loading...</p>
+                <p role="status">Chargement...</p>
             </section>
         );
     }
@@ -246,9 +247,9 @@ export default function SurvivorsPage() {
     if (error && logs.length === 0) {
         return (
             <section>
-                <h1>Survivor log</h1>
+                <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
-                <p role="alert">Failed to load logs.</p>
+                <p role="alert">Impossible de charger le journal.</p>
             </section>
         );
     }
@@ -257,18 +258,18 @@ export default function SurvivorsPage() {
 
     return (
         <section>
-            <h1>Survivor log</h1>
+            <h1>Journal des survivants</h1>
             <label>
-                Search the log...
+                Rechercher dans le journal...
                 <input
                     type="search"
-                    placeholder="Search the log..."
+                    placeholder="Rechercher dans le journal..."
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                 />
             </label>
             <fieldset>
-                <legend>Filter log entries</legend>
+                <legend>Filtrer les entrées du journal</legend>
                 {categories.map((filter) => (
                     <button
                         key={filter}
@@ -276,11 +277,11 @@ export default function SurvivorsPage() {
                         aria-pressed={category === filter}
                         onClick={() => setCategory(filter)}
                     >
-                        {filter}
+                        {categoryLabels[filter]}
                     </button>
                 ))}
             </fieldset>
-            {error && <p role="alert">Failed to load logs.</p>}
+            {error && <p role="alert">Impossible de charger le journal.</p>}
             <SurvivorLogList
                 logs={visibleLogs}
                 announcement={announcement}

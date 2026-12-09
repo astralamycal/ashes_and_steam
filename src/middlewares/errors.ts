@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
-export type ApiErrorStatus = 400 | 401 | 403 | 404 | 409 | 500;
+export type ApiErrorStatus = 400 | 401 | 403 | 404 | 409 | 500 | 503;
 
 export interface ApiFieldError {
     field: string;
@@ -13,8 +13,9 @@ export class ApiError extends Error {
         public readonly code: string,
         message: string,
         public readonly details?: ApiFieldError[],
+        public readonly cause?: unknown,
     ) {
-        super(message);
+        super(message, { cause });
         this.name = "ApiError";
     }
 }

@@ -270,9 +270,9 @@ test("each order adds up its item quantities", () => {
     ];
     const html = render(createElement(PurchaseList, { purchases }));
 
-    assert.match(html, /Order no\. 0012/);
-    assert.match(html, /3 items/);
-    assert.match(html, /1 item /);
+    assert.match(html, /Commande n° 0012/);
+    assert.match(html, /3 articles/);
+    assert.match(html, /1 article /);
 });
 
 test("purchases show a loading message before the API response is available", () => {
@@ -284,7 +284,7 @@ test("purchases show a loading message before the API response is available", ()
 test("an account without purchases gets an empty message", () => {
     const html = render(createElement(PurchaseList, { purchases: [] }));
 
-    assert.match(html, /No purchases yet/);
+    assert.match(html, /Aucun achat pour le moment/);
     assert.doesNotMatch(html, /<ul/);
 });
 

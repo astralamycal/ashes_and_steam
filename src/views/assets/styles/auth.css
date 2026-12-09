@@ -1,0 +1,180 @@
+/* Pages d'authentification : partie commune (maquette Figma, charte A « Écran de l'abri »).
+   Chaque page a ensuite son fichier : auth-login.css, auth-register.css, auth-verify.css. */
+
+/* shortcut: .layout-body ne s'étire pas encore (carte CSS 2/6), à retirer quand layout.css le fera. */
+.layout-body:has(.auth-page) {
+    flex: 1;
+    min-width: 0;
+}
+
+.auth-page {
+    display: grid;
+    /* Rapport 560/432 de la maquette, étiré sur toute la largeur disponible. */
+    grid-template-columns: minmax(0, 560fr) minmax(0, 432fr);
+    gap: 16px;
+    align-content: start;
+    padding: 18px 32px 32px;
+}
+
+.auth-page > h1 {
+    grid-column: 1 / -1;
+    margin: 0 0 -8px;
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--color-text);
+    text-shadow: 0 0 5px rgb(155 229 138 / 50%);
+}
+
+.auth-page .auth-subtitle {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: var(--color-label);
+}
+
+/* Plaques : formulaire et panneau latéral */
+.auth-page .auth-form,
+.auth-page .auth-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 0 19px 18px;
+    border: 1px solid var(--color-border);
+    background:
+        var(--rivet) left 4px bottom 6px / 6px 6px no-repeat,
+        var(--rivet) right 4px bottom 6px / 6px 6px no-repeat,
+        var(--color-surface);
+    box-shadow:
+        inset -2px -2px 0 var(--bevel-dark),
+        inset 2px 2px 0 var(--bevel-light);
+}
+
+.auth-page .auth-form {
+    grid-column: 1;
+}
+
+.auth-page .auth-aside {
+    grid-column: 2;
+    grid-row: 3;
+    padding-inline: 15px;
+}
+
+.auth-page .auth-form > h2,
+.auth-page .auth-aside > h2 {
+    margin: 0 -18px 5px;
+    padding: 3px 14px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 26px;
+    color: var(--color-link);
+    text-shadow: 0 0 5px rgb(233 207 138 / 50%);
+    background:
+        var(--rivet) left 4px top 4px / 6px 6px no-repeat,
+        var(--rivet) right 4px top 4px / 6px 6px no-repeat,
+        var(--color-plate-header);
+}
+
+.auth-page .auth-aside > h2 {
+    margin-inline: -14px;
+}
+
+.auth-page .auth-form p,
+.auth-page .message {
+    margin: 0;
+}
+
+.auth-page .auth-form p {
+    color: var(--color-label);
+}
+
+/* Interrupteur « Rester connecté » et case RGPD : tout le libellé est cliquable */
+.auth-page .auth-remember,
+.auth-page .auth-consent {
+    position: relative;
+    display: block;
+    color: var(--color-label);
+    cursor: pointer;
+}
+
+.auth-page .auth-remember input,
+.auth-page .auth-consent input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    appearance: none;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    cursor: pointer;
+}
+
+/* Étapes (composant Steps nommé « auth ») */
+.auth-page .auth-steps {
+    grid-column: 1;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 0;
+    list-style: none;
+    color: var(--color-text);
+    counter-reset: auth-step;
+}
+
+.auth-page .auth-step {
+    counter-increment: auth-step;
+}
+
+.auth-page .auth-step::before {
+    content: counter(auth-step) " ";
+}
+
+.auth-page .auth-step-done::before {
+    content: "✓ " counter(auth-step) " ";
+}
+
+.auth-page .auth-step-next {
+    color: var(--color-dim-text);
+}
+
+/* Mobile : une seule colonne, dans l'ordre du document */
+@media (max-width: 768px) {
+    .auth-page {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+    }
+
+    .auth-page > h1 {
+        font-size: 38px;
+    }
+
+    .auth-page .auth-subtitle {
+        font-size: 12px;
+    }
+
+    .auth-page .auth-form,
+    .auth-page .auth-aside,
+    .auth-page .auth-steps {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .auth-page .auth-form {
+        min-height: 0;
+        padding: 11px;
+    }
+
+    /* En-têtes de plaque absents de la maquette mobile, gardés pour les lecteurs d'écran. */
+    .auth-page .auth-form > h2,
+    .auth-page .auth-aside > h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

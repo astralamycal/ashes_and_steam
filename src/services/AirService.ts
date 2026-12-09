@@ -1,5 +1,6 @@
+import { toAirStatusDto } from "../mappers/toDto.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { AirAlertInput } from "../models/air.schema.ts";
+import type { AirAlertInput } from "../shared/schemas/air.schema.ts";
 import { logEvent, type LogService } from "./LogService.ts";
 import { broadcast } from "./ws/Connection.ts";
 import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
@@ -112,7 +113,7 @@ export class AirService implements AirServiceContract {
 
     private broadcastStatus(status: AirStatus): void {
         try {
-            this.notify("public", "air_quality", status);
+            this.notify("public", "air_quality", toAirStatusDto(status));
         } catch (error) {
             console.error("Failed to broadcast air quality status", error);
         }

@@ -1,34 +1,14 @@
 import { Link, useMatches } from "react-router";
 import { api } from "../api.ts";
+import { formatCopper } from "../money.ts";
+import type { Me } from "../shopTypes.ts";
+import { useApi } from "../useApi.ts";
 import Button from "./Button.tsx";
+import { LogoutIcon } from "./Icons.tsx";
 import type { Role } from "./sidebarItems.ts";
+import { useState } from "react";
 
 const defaultTitle = "Ashes & Steam";
-
-const routeTitles: Record<string, string> = {
-    Comptoir: "Shop",
-    Shop: "Shop",
-    Item: "Item",
-    Connexion: "Log in",
-    Inscription: "Sign up",
-    Vérification: "Verification",
-    "My cart": "Cart",
-    Payment: "Payment",
-    "Order confirmed": "Order confirmed",
-    Invoice: "Invoice",
-    "Calendrier de rotation": "Rotation calendar",
-    Télégraphe: "Telegraph",
-    Journal: "Survivor log",
-    "Nous écrire": "Contact us",
-    "Mon profil": "My profile",
-    "Modifier le profil": "Edit profile",
-    "Mes achats": "My purchases",
-    Votes: "Votes",
-    "Détail du vote": "Vote details",
-    "Qualité de l'air": "Air quality",
-    Éditeur: "Editor",
-    Administration: "Administration",
-};
 
 export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?: number }) {
     const handle = useMatches().at(-1)?.handle;
@@ -39,43 +19,60 @@ export default function Header({ role, cartCount = 0 }: { role: Role; cartCount?
         typeof handle.title === "string"
             ? handle.title
             : undefined;
-    const pageTitle = routeTitle ? (routeTitles[routeTitle] ?? routeTitle) : defaultTitle;
-    const canUseCart = role === "User" || role === "Editor";
+    const pageTitle = routeTitle ?? defaultTitle;
     const isConnected = role !== "Guest";
+    const me = useApi<Me>(isConnected ? "/me" : null);
+    const [logoutState, setLogoutState] = useState(false);
+    const [logoutError, setLogoutError] = useState(false);
+
+    const handleLogout = async () => {
+        setLogoutState(true);
+        setLogoutError(false);
+        try {
+            await api("/auth/logout", { method: "POST" });
+            window.location.assign("/login");
+        } catch {
+            setLogoutError(true);
+        } finally {
+            setLogoutState(false);
+        }
+    };
 
     return (
-        <header className="layout-header" style={{ display: "flex" }}>
+        <header className="layout-header">
             <p className="header-title">{pageTitle}</p>
-            <nav className="header-shortcuts" aria-label="Quick links">
-                <Link to="/">Home</Link>
-                {canUseCart && (
+            <nav className="header-shortcuts" aria-label="Liens rapides">
+                <Link to="/">Accueil</Link>
+                {isConnected && (
                     <Link
                         to="/cart"
-                        aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+                        aria-label={`Panier, ${cartCount} ${cartCount > 1 ? "articles" : "article"}`}
                     >
-                        Cart <span aria-hidden="true">{cartCount}</span>
+                        Panier <span aria-hidden="true">{cartCount}</span>
                     </Link>
                 )}
             </nav>
-            <nav className="header-account" aria-label="Account">
+            <nav className="header-account" aria-label="Compte">
                 {isConnected ? (
                     <>
-                        <span className="header-wallet">128 Cu</span>
-                        <Link to="/profile">My profile</Link>
+                        {me.data && (
+                            <span className="header-wallet">{formatCopper(me.data.wallet)}</span>
+                        )}
+                        <Link to="/profile">Mon profil</Link>
                         <Button
                             variant="secondary"
-                            // Rechargement complet : la session et le panier repartent de zéro.
-                            onClick={() =>
-                                api("/auth/logout", { method: "POST" })
-                                    .catch(() => {})
-                                    .finally(() => window.location.assign("/login"))
-                            }
+                            aria-label="Se déconnecter"
+                            onClick={handleLogout}
+                            disabled={logoutState}
                         >
-                            Log out
+                            <LogoutIcon />
                         </Button>
+                        {logoutError && (
+                            <p className="error-message">Erreur lors de la déconnexion.</p>
+                        )}
                     </>
                 ) : (
-                    <Link to="/login">Log in</Link>
+                    <Link to="/login">Connexion</Link>
                 )}
             </nav>
         </header>

@@ -8,7 +8,7 @@ import { fromCents, orderNumber, toCents } from "../money.ts";
 import type { Purchase } from "../shopTypes.ts";
 
 const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+    new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
 
 const formatPurchaseTotal = (amount: string) => `${fromCents(toCents(amount))} Cu`;
 
@@ -33,7 +33,7 @@ export async function loadPurchases(redirectTo: (path: string) => void) {
 
 export function PurchaseList({ purchases }: { purchases: Purchase[] }) {
     if (purchases.length === 0) {
-        return <Message variant="empty">No purchases yet.</Message>;
+        return <Message variant="empty">Aucun achat pour le moment.</Message>;
     }
 
     return (
@@ -45,18 +45,18 @@ export function PurchaseList({ purchases }: { purchases: Purchase[] }) {
                 return (
                     <li key={order.id}>
                         <Card
-                            title={`Order no. ${number}`}
+                            title={`Commande n° ${number}`}
                             actions={
                                 <Link
                                     to={`/orders/${order.id}/invoice`}
-                                    aria-label={`Invoice, order ${number}`}
+                                    aria-label={`Facture, commande ${number}`}
                                 >
-                                    Invoice
+                                    Facture
                                 </Link>
                             }
                         >
                             <p>
-                                {count} {count === 1 ? "item" : "items"} ·{" "}
+                                {count} {count === 1 ? "article" : "articles"} ·{" "}
                                 <time dateTime={order.date}>{formatDate(order.date)}</time>
                             </p>
                             <p className="purchase-total">
@@ -111,7 +111,7 @@ export default function PurchasesPage() {
             )}
             {purchases !== null && <PurchaseList purchases={purchases} />}
             <p>
-                <Link to="/profile">Back to my profile</Link>
+                <Link to="/profile">Retour à mon profil</Link>
             </p>
         </section>
     );

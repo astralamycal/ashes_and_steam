@@ -75,31 +75,31 @@ test("the cart lists its lines and totals", () => {
 
     assert.match(html, /aria-label="Retirer Gas mask"/);
     assert.match(html, /Food/);
-    assert.match(html, /Total<\/dt><dd class="cart-total">102 CPR/);
+    assert.match(html, /Total<\/dt><dd class="cart-total">102 Cu/);
     assert.match(html, /href="\/checkout"/);
 });
 
 test("a promo code is a fixed discount that never goes below zero", () => {
     const promo = { id: 1, code: "STEAM10", discount: "10.00", expiration: "2027-01-01" };
 
-    assert.match(view({ promo }), /STEAM10 appliqué : −10 CPR/);
-    assert.match(view({ promo }), /Total<\/dt><dd class="cart-total">92 CPR/);
+    assert.match(view({ promo }), /STEAM10 appliqué : −10 Cu/);
+    assert.match(view({ promo }), /Total<\/dt><dd class="cart-total">92 Cu/);
     assert.match(
         view({ promo: { ...promo, discount: "500.00" } }),
-        /Total<\/dt><dd class="cart-total">0 CPR/,
+        /Total<\/dt><dd class="cart-total">0 Cu/,
     );
     assert.match(view({ promoError: "Code promo invalide ou expiré." }), /Code promo invalide/);
 });
 
 test("the balance only shows once the API sends it", () => {
     assert.doesNotMatch(view(), /Solde actuel/);
-    assert.match(view({ wallet: "128.00" }), /Solde après achat<\/dt><dd>26 CPR/);
+    assert.match(view({ wallet: "128.00" }), /Solde après achat<\/dt><dd>26 Cu/);
 });
 
 test("a total above the balance blocks the payment", () => {
     const html = view({ wallet: "36.00" });
 
-    assert.match(html, /Solde insuffisant : il manque 66 CPR/);
+    assert.match(html, /Solde insuffisant : il manque 66 Cu/);
     assert.doesNotMatch(html, /href="\/checkout"/);
 });
 

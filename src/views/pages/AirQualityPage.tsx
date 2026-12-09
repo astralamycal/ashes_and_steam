@@ -1,7 +1,8 @@
 import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
-import { type AirStatus, useAirStatus } from "../useAirStatus.ts";
+import type { AirStatusDto } from "../../shared/dto/index.ts";
+import { useAirStatus } from "../useAirStatus.ts";
 
-export function AirQualityView({ status }: { status?: AirStatus }) {
+export function AirQualityView({ status }: { status?: AirStatusDto }) {
     if (!status) return <p>Chargement de la qualité de l'air…</p>;
 
     return (

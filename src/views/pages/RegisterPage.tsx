@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { registerSchema } from "../../models/auth.schema.ts";
 import { ApiClientError, api } from "../api.ts";
 import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
+import "../assets/styles/auth-register.css";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import PasswordField from "../components/PasswordField.tsx";
 import { authFailure, fieldErrors, validate } from "../formErrors.ts";
 import { passwordStrength } from "../passwordStrength.ts";
+import { registerSchema } from "../../shared/schemas/auth.schema.ts";
 
 const benefits = [
     "Acheter au comptoir avec votre cuivre",
     "Voter pour les projets de la colonie",
-    "Écrire dans le journal des survivants",
+    "Suivre le journal des survivants",
     "Recevoir les alertes de qualité de l'air",
 ];
 
@@ -86,7 +87,11 @@ export default function RegisterPage() {
                             <meter aria-hidden="true" min={0} max={4} value={strength.score} />
                             <p>Robustesse : {strength.label} · 8 caractères minimum</p>
                         </div>
-                        <Field label="Promo code (optional)" name="promoCode" autoComplete="off" />
+                        <Field
+                            label="Code promo (facultatif)"
+                            name="promoCode"
+                            autoComplete="off"
+                        />
                         <label className="auth-consent">
                             <input
                                 type="checkbox"

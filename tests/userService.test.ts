@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma, type User } from "../generated/prisma/client.ts";
-import { verifyPassword } from "../src/utils/SecurityConfig.ts";
+import { verifyPassword } from "../src/utils/password.ts";
 import {
     UserService,
     type CreateUserInput,

@@ -4,7 +4,9 @@ import {
     exportMeQuerySchema,
     type DeleteMeInput,
     type UpdateMeInput,
-} from "../models/me.schema.ts";
+} from "../shared/schemas/me.schema.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { toMeProfileDto } from "../mappers/toDto.ts";
 import { MeService, type MeServiceContract } from "../services/MeService.ts";
 import { mapServiceError } from "./HelperController.ts";
 
@@ -18,7 +20,7 @@ export class MeController {
     get: RequestHandler = async (req, res, next) => {
         try {
             const profile = await this.getService().getProfile(this.userId(req));
-            res.status(200).json({ data: profile });
+            res.status(200).json({ data: toMeProfileDto(profile) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -33,13 +35,10 @@ export class MeController {
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdateMeInput> = async (req, res, next) => {
         try {
-            const profile = await this.getService().updateProfile(
-                this.userId(req),
-                req.body as UpdateMeInput,
-            );
-            res.status(200).json({ data: profile });
+            const profile = await this.getService().updateProfile(this.userId(req), req.body);
+            res.status(200).json({ data: toMeProfileDto(profile) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -76,9 +75,9 @@ export class MeController {
         }
     };
 
-    remove: RequestHandler = async (req, res, next) => {
+    remove: ValidatedBodyHandler<DeleteMeInput> = async (req, res, next) => {
         try {
-            const { code } = req.body as DeleteMeInput;
+            const { code } = req.body;
             const result = await this.getService().deleteAccount(this.userId(req), code);
 
             await new Promise<void>((resolve, reject) => {

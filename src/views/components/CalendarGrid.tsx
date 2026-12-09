@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import type { CalendarEvent } from "../adminApi.ts";
 import { dayKey, dayLabel, loadLevel, loadLabels, monthDays } from "../calendar.ts";
+import type { EventDto } from "../../shared/dto/index.ts";
 
 const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
@@ -14,7 +14,7 @@ const moves: Record<string, (date: Date) => Date> = {
 
 type CalendarGridProps = {
     selected: Date;
-    days: Map<string, CalendarEvent[]>;
+    days: Map<string, EventDto[]>;
     onSelect: (date: Date) => void;
 };
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { formatCopper, lineTotal, orderNumber } from "../money.ts";
-import type { Me, Purchase } from "../shopTypes.ts";
+import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 
@@ -16,12 +17,11 @@ const statuses = { PENDING: "En attente", PAID: "Payée", FAILED: "Échouée", C
 
 type OrderConfirmedProps = {
     order: Purchase;
-    // Absents tant que l'API ne renvoie pas le solde ni l'e-mail.
+    // Absent tant que l'API ne renvoie pas le solde.
     wallet?: string;
-    email?: string;
 };
 
-export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
+export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
     const title = useRef<HTMLHeadingElement>(null);
@@ -35,7 +35,7 @@ export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
                 Commande n° {number} acceptée
             </h1>
             <CheckoutSteps current={4} />
-            <p>Merci.{email && ` Un e-mail de confirmation est envoyé à ${email}.`}</p>
+            <p>Merci.</p>
 
             <h2>Récapitulatif</h2>
             <dl>
@@ -86,8 +86,8 @@ export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
 export default function OrderConfirmedPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
-    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/me" : null);
+    const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <p role="status">Chargement de la commande…</p>;
@@ -104,5 +104,5 @@ export default function OrderConfirmedPage() {
         );
     }
 
-    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} email={me.data?.email} />;
+    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} />;
 }

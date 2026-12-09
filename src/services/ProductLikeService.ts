@@ -1,6 +1,7 @@
-import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
+import { signalPriceChange } from "./pricing.ts";
 
 interface ProductLikeOperations {
     product: {
@@ -47,8 +48,8 @@ export interface ProductLikeServiceContract {
 export class ProductLikeService implements ProductLikeServiceContract {
     constructor(private readonly db: ProductLikeDatabase = getPrismaClient()) {}
 
-    likeProduct(productId: number, userId: number): Promise<ProductLikeState> {
-        return this.db
+    async likeProduct(productId: number, userId: number): Promise<ProductLikeState> {
+        const state = await this.db
             .$transaction(
                 async (transaction) => {
                     await this.requireProduct(transaction, productId);
@@ -72,18 +73,17 @@ export class ProductLikeService implements ProductLikeServiceContract {
                 { isolationLevel: "Serializable" },
             )
             .catch((error: unknown) => {
-                if (
-                    error instanceof Prisma.PrismaClientKnownRequestError &&
-                    error.code === "P2002"
-                ) {
+                if (isPrismaErrorCode(error, "P2002")) {
                     throw new ApiServiceError(409, "ALREADY_LIKED", "Product is already liked");
                 }
                 throw error;
             });
+        await signalPriceChange([productId]);
+        return state;
     }
 
-    unlikeProduct(productId: number, userId: number): Promise<ProductLikeState> {
-        return this.db.$transaction(
+    async unlikeProduct(productId: number, userId: number): Promise<ProductLikeState> {
+        const state = await this.db.$transaction(
             async (transaction) => {
                 await this.requireProduct(transaction, productId);
                 const key = { product_id: productId, user_id: userId };
@@ -106,6 +106,8 @@ export class ProductLikeService implements ProductLikeServiceContract {
             },
             { isolationLevel: "Serializable" },
         );
+        await signalPriceChange([productId]);
+        return state;
     }
 
     private async requireProduct(

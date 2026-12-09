@@ -5,7 +5,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import RedAlertBanner from "../src/views/components/RedAlertBanner.tsx";
 import { AirQualityView } from "../src/views/pages/AirQualityPage.tsx";
 
-const status = (level: number, alert: boolean) => ({ level, threshold: 80, alert });
+const status = (level: number, alert: boolean) => ({
+    level,
+    threshold: 80,
+    alert,
+    manualAlert: false,
+    updatedAt: "2026-12-08T00:00:00.000Z",
+});
 const page = (level: number, alert: boolean) =>
     renderToStaticMarkup(createElement(AirQualityView, { status: status(level, alert) }));
 const banner = (level: number, alert: boolean) =>

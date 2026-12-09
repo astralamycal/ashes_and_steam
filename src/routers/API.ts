@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
+import { LoginService } from "../services/auth/LoginService.ts";
+import { RegisterService } from "../services/auth/RegisterService.ts";
 import { AdminUserController } from "../controllers/AdminUserController.ts";
 import { AdminTransactionController } from "../controllers/AdminTransactionController.ts";
 import { AirController } from "../controllers/AirController.ts";
@@ -24,27 +26,43 @@ import { TwoFactorGenerator } from "../services/auth/TwoFactorGenerator.ts";
 import { TwoFactorService } from "../services/auth/TwoFactorService.ts";
 import { MailService } from "../services/mailer/MailService.ts";
 import { requireAuthenticated, requireRole } from "../middlewares/auth.ts";
-import { createAdminUserSchema, updateAdminUserSchema } from "../models/adminUser.schema.ts";
-import { airAlertSchema } from "../models/air.schema.ts";
-import { createCategorySchema, updateCategorySchema } from "../models/category.schema.ts";
-import { contactSchema } from "../models/contact.schema.ts";
-import { createCopperValueSchema } from "../models/copperValue.schema.ts";
-import { createDecreeSchema, updateDecreeStatusSchema } from "../models/decree.schema.ts";
-import { shiftNoteSchema, updateShiftNoteSchema } from "../models/entry.schema.ts";
-import { createEventSchema, updateEventSchema } from "../models/event.schema.ts";
-import { deleteMeSchema, updateMeSchema } from "../models/me.schema.ts";
-import { createMessageSchema } from "../models/message.schema.ts";
-import { createProductSchema, updateProductSchema } from "../models/product.schema.ts";
+import { addCartItemSchema, updateCartItemSchema } from "../shared/schemas/cart.schema.ts";
+import {
+    createAdminUserSchema,
+    updateAdminUserSchema,
+} from "../shared/schemas/adminUser.schema.ts";
+import { airAlertSchema } from "../shared/schemas/air.schema.ts";
+import { createCategorySchema, updateCategorySchema } from "../shared/schemas/category.schema.ts";
+import { contactSchema } from "../shared/schemas/contact.schema.ts";
+import { createCopperValueSchema } from "../shared/schemas/copperValue.schema.ts";
+import { createDecreeSchema, updateDecreeStatusSchema } from "../shared/schemas/decree.schema.ts";
+import { shiftNoteSchema, updateShiftNoteSchema } from "../shared/schemas/entry.schema.ts";
+import { createEventSchema, updateEventSchema } from "../shared/schemas/event.schema.ts";
+import { deleteMeSchema, updateMeSchema } from "../shared/schemas/me.schema.ts";
+import { createMessageSchema } from "../shared/schemas/message.schema.ts";
+import { createProductSchema, updateProductSchema } from "../shared/schemas/product.schema.ts";
+import {
+    contactRateLimit,
+    loginRateLimit,
+    registerRateLimit,
+    resendRateLimit,
+    verifyRateLimit,
+} from "../middlewares/rateLimit.ts";
+
 import {
     createPromoCodeSchema,
     updatePromoCodeSchema,
     validatePromoCodeSchema,
-} from "../models/promoCode.schema.ts";
-import { stripeCheckoutSchema } from "../models/stripe.schema.ts";
-import { checkoutSchema } from "../models/transaction.schema.ts";
-import { castVoteSchema } from "../models/vote.schema.ts";
-import { validateBody } from "../middlewares/validateBody.ts";
-import { loginSchema, registerSchema, verifyTwoFactorSchema } from "../models/auth.schema.ts";
+} from "../shared/schemas/promoCode.schema.ts";
+import { stripeCheckoutSchema } from "../shared/schemas/stripe.schema.ts";
+import { checkoutSchema } from "../shared/schemas/transaction.schema.ts";
+import { castVoteSchema } from "../shared/schemas/vote.schema.ts";
+import { validateBody, type ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import {
+    loginSchema,
+    registerSchema,
+    verifyTwoFactorSchema,
+} from "../shared/schemas/auth.schema.ts";
 import type { AdminUserServiceContract } from "../services/AdminUserService.ts";
 import type { AdminTransactionServiceContract } from "../services/AdminTransactionService.ts";
 import type { AirServiceContract } from "../services/AirService.ts";
@@ -69,6 +87,7 @@ export interface ApiServices extends AuthControllerServices, CartControllerServi
     twoFactor?: {
         sendTwoFactorCode(email: string): Promise<void>;
         verifyTwoFactorCode?(email: string, value: string): Promise<boolean>;
+        isVerificationLocked?(email: string): boolean;
     };
     messages?: MessageServiceContract;
     logs?: LogServiceContract;
@@ -90,19 +109,6 @@ export interface ApiServices extends AuthControllerServices, CartControllerServi
     transactions?: TransactionServiceContract;
 }
 
-const addCartItemBody = z
-    .object({
-        productId: z.number().int().positive().max(2_147_483_647),
-        quantity: z.number().int().positive().max(2_147_483_647),
-    })
-    .strict();
-
-const updateCartItemBody = z
-    .object({
-        quantity: z.number().int().positive().max(2_147_483_647),
-    })
-    .strict();
-
 const mailTestBody = z
     .object({
         to: z.string().trim().email(),
@@ -115,11 +121,13 @@ export class API {
     constructor(services: ApiServices = {}) {
         const router = Router();
         const mailer = services.mailer ?? new MailService();
-        const twoFactorGenerator = new TwoFactorGenerator(mailer);
         let defaultTwoFactorService: TwoFactorService | undefined;
         const getDefaultTwoFactorService = (): TwoFactorService => {
             if (!defaultTwoFactorService) {
-                defaultTwoFactorService = new TwoFactorService(undefined, twoFactorGenerator);
+                defaultTwoFactorService = new TwoFactorService(
+                    undefined,
+                    new TwoFactorGenerator(mailer),
+                );
             }
             return defaultTwoFactorService;
         };
@@ -128,8 +136,48 @@ export class API {
                 getDefaultTwoFactorService().sendTwoFactorCode(email),
             verifyTwoFactorCode: (email: string, value: string) =>
                 getDefaultTwoFactorService().verifyTwoFactorCode(email, value),
+            isVerificationLocked: (email: string) =>
+                getDefaultTwoFactorService().isVerificationLocked(email),
         };
-        const auth = new AuthController({ ...services, twoFactor: twoFactorService });
+        let defaultRegisterService: RegisterService | undefined;
+        const registerService = services.register ?? {
+            saveUserToDb: (input: Parameters<RegisterService["saveUserToDb"]>[0]) => {
+                defaultRegisterService ??= new RegisterService();
+                return defaultRegisterService.saveUserToDb(input);
+            },
+            deleteUser: (id: number) => {
+                defaultRegisterService ??= new RegisterService();
+                return defaultRegisterService.deleteUser(id);
+            },
+        };
+        let defaultLoginService: LoginService | undefined;
+        const loginService = services.login ?? {
+            validateUser: (
+                input: Parameters<LoginService["validateUser"]>[0],
+                options?: Parameters<LoginService["validateUser"]>[1],
+            ) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.validateUser(input, options);
+            },
+            findUserById: (id: number) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.findUserById(id);
+            },
+            recordSuccessfulLogin: (userId: number) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.recordSuccessfulLogin(userId);
+            },
+            recordRejectedTwoFactorCode: (userId: number) => {
+                defaultLoginService ??= new LoginService();
+                return defaultLoginService.recordRejectedTwoFactorCode(userId);
+            },
+        };
+        const auth = new AuthController({
+            ...services,
+            register: registerService,
+            login: loginService,
+            twoFactor: twoFactorService,
+        });
         const cart = new CartController(services.cart);
         const messages = new MessageController(services.messages);
         const logs = new LogController(services.logs);
@@ -154,10 +202,20 @@ export class API {
             res.status(200).json({ data: { status: "ok" } });
         });
 
-        router.post("/auth/register", validateBody(registerSchema), auth.register);
-        router.post("/auth/login", validateBody(loginSchema), auth.login);
-        router.post("/auth/verify", validateBody(verifyTwoFactorSchema), auth.verify);
-        router.post("/auth/resend", auth.resend);
+        router.post(
+            "/auth/register",
+            registerRateLimit,
+            validateBody(registerSchema),
+            auth.register,
+        );
+        router.post("/auth/login", loginRateLimit, validateBody(loginSchema), auth.login);
+        router.post(
+            "/auth/verify",
+            verifyRateLimit,
+            validateBody(verifyTwoFactorSchema),
+            auth.verify,
+        );
+        router.post("/auth/resend", resendRateLimit, auth.resend);
         router.post("/auth/logout", auth.logout);
         router.get("/auth/me", requireAuthenticated, auth.currentUser);
         router.get("/me", requireAuthenticated, me.get);
@@ -167,27 +225,32 @@ export class API {
         router.delete("/me", requireAuthenticated, validateBody(deleteMeSchema), me.remove);
 
         if (process.env.NODE_ENV !== "production") {
-            router.post("/test/mailer", validateBody(mailTestBody), async (req, res) => {
-                const { to } = req.body as z.infer<typeof mailTestBody>;
+            const testMailer: ValidatedBodyHandler<z.infer<typeof mailTestBody>> = async (
+                req,
+                res,
+            ) => {
+                const { to } = req.body;
                 await mailer.testConnection();
                 const twoFactor =
-                    services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
+                    services.twoFactor ??
+                    new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
                 await twoFactor.sendTwoFactorCode(to);
                 res.status(200).json({ data: { message: "2FA code sent" } });
-            });
+            };
+            router.post("/test/mailer", validateBody(mailTestBody), testMailer);
         }
 
         router.get("/cart", requireAuthenticated, cart.get);
         router.post(
             "/cart/items",
             requireAuthenticated,
-            validateBody(addCartItemBody),
+            validateBody(addCartItemSchema),
             cart.addItem,
         );
         router.patch(
             "/cart/items/:productId",
             requireAuthenticated,
-            validateBody(updateCartItemBody),
+            validateBody(updateCartItemSchema),
             cart.updateItem,
         );
         router.delete("/cart/items/:productId", requireAuthenticated, cart.removeItem);
@@ -229,18 +292,18 @@ export class API {
 
         router.get("/events", events.list);
         router.post(
-            "/events",
+            "/admin/events",
             requireRole("Admin"),
             validateBody(createEventSchema),
             events.create,
         );
         router.patch(
-            "/events/:eventId",
+            "/admin/events/:eventId",
             requireRole("Admin"),
             validateBody(updateEventSchema),
             events.update,
         );
-        router.delete("/events/:eventId", requireRole("Admin"), events.delete);
+        router.delete("/admin/events/:eventId", requireRole("Admin"), events.delete);
         router.get("/entries", requireAuthenticated, entries.list);
         router.post(
             "/entries",
@@ -352,7 +415,7 @@ export class API {
         router.get("/logs", logs.get);
         router.get("/air", air.get);
         router.post("/air/alert", requireRole("Admin"), validateBody(airAlertSchema), air.setAlert);
-        router.post("/contact", validateBody(contactSchema), contact.send);
+        router.post("/contact", contactRateLimit, validateBody(contactSchema), contact.send);
         router.get("/copper-values", copperValues.list);
         router.get("/copper-values/latest", copperValues.latest);
         router.post(

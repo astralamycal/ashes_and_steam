@@ -36,7 +36,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                 api(`/products/${product.id}`, {
                     method: "PATCH",
                     body: {
-                        unit_price: Number(form.get("unit_price")),
+                        unitPrice: Number(form.get("unit_price")).toFixed(2),
                         stock: Number(form.get("stock")),
                     },
                 }),
@@ -80,7 +80,6 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                             <th scope="col">Catégorie</th>
                             <th scope="col">Prix</th>
                             <th scope="col">Stock</th>
-                            <th scope="col">Vues</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -88,16 +87,16 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                         {shown.map((product) =>
                             editing === product.id ? (
                                 <tr key={product.id}>
-                                    <td colSpan={6}>
+                                    <td colSpan={5}>
                                         <form onSubmit={(event) => save(event, product)}>
                                             <p>Modifier « {product.name} »</p>
                                             <Field
-                                                label="Prix (CPR)"
+                                                label="Prix (Cu)"
                                                 name="unit_price"
                                                 type="number"
                                                 min="0"
                                                 step="0.01"
-                                                defaultValue={product.unit_price}
+                                                defaultValue={product.unitPrice}
                                                 required
                                             />
                                             <Field
@@ -123,12 +122,11 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                 <tr key={product.id}>
                                     <th scope="row">{product.name}</th>
                                     <td>{product.category.name}</td>
-                                    <td>{formatCopper(product.unit_price)}</td>
+                                    <td>{formatCopper(product.unitPrice)}</td>
                                     <td>
                                         {product.stock}
                                         {product.stock < LOW_STOCK && <strong> (stock bas)</strong>}
                                     </td>
-                                    <td>{product.vue}</td>
                                     <td>
                                         <Button
                                             variant="secondary"

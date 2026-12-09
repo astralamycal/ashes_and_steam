@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useApi } from "./useApi.ts";
 import { useSocket } from "./useSocket.ts";
-
-export type AirStatus = { level: number; threshold: number; alert: boolean };
+import type { AirStatusDto } from "../shared/dto/index.ts";
 
 // État courant de l'air : valeur à l'ouverture (GET /api/air), puis mises à jour en direct.
-export function useAirStatus(): AirStatus | undefined {
-    const { data } = useApi<AirStatus>("/air");
-    const [live, setLive] = useState<AirStatus>();
-    useSocket<AirStatus>("air_quality", setLive);
+export function useAirStatus(): AirStatusDto | undefined {
+    const { data } = useApi<AirStatusDto>("/air");
+    const [live, setLive] = useState<AirStatusDto>();
+    useSocket<AirStatusDto>("air_quality", setLive);
 
     return live ?? data;
 }

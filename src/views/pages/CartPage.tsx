@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useOutletContext } from "react-router";
+import type { CartDto, MeProfileDto, ValidatedPromoCodeDto } from "../../shared/dto/index.ts";
+import type { UpdateCartItemInput } from "../../shared/schemas/cart.schema.ts";
+import type { ValidatePromoCodeInput } from "../../shared/schemas/promoCode.schema.ts";
 import { api } from "../api.ts";
 import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
@@ -8,7 +11,7 @@ import Message from "../components/Message.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
-import type { Cart, CartLine, Me, Promo } from "../shopTypes.ts";
+import type { Cart, CartLine, Promo } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 
 type LineProps = {
@@ -236,11 +239,11 @@ export function CartView({
 
 export default function CartPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const loaded = useApi<Cart>(connected ? "/cart" : null);
-    const me = useApi<Me>(connected ? "/me" : null);
+    const loaded = useApi<CartDto>(connected ? "/cart" : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
     // Chaque modification renvoie le panier à jour : il remplace le premier chargement.
-    const [updated, setUpdated] = useState<Cart>();
-    const [promo, setPromo] = useState<Promo>();
+    const [updated, setUpdated] = useState<CartDto>();
+    const [promo, setPromo] = useState<ValidatedPromoCodeDto>();
     const [promoError, setPromoError] = useState<string>();
     const [status, setStatus] = useState("");
     const [editError, setEditError] = useState<string>();
@@ -260,7 +263,7 @@ export default function CartPage() {
         );
     }
 
-    function edit(request: Promise<Cart>, success: string) {
+    function edit(request: Promise<CartDto>, success: string) {
         request
             .then((next) => {
                 setUpdated(next);
@@ -275,7 +278,10 @@ export default function CartPage() {
     }
 
     function applyPromo(code: string) {
-        api<Promo>("/promo-codes/validate", { method: "POST", body: { code } })
+        api<ValidatedPromoCodeDto>("/promo-codes/validate", {
+            method: "POST",
+            body: { code } satisfies ValidatePromoCodeInput,
+        })
             .then((valid) => {
                 setPromo(valid);
                 setPromoError(undefined);
@@ -295,13 +301,16 @@ export default function CartPage() {
             editError={editError}
             onQuantity={({ productId, name }, quantity) =>
                 edit(
-                    api<Cart>(`/cart/items/${productId}`, { method: "PATCH", body: { quantity } }),
+                    api<CartDto>(`/cart/items/${productId}`, {
+                        method: "PATCH",
+                        body: { quantity } satisfies UpdateCartItemInput,
+                    }),
                     `Quantité de ${name} mise à jour.`,
                 )
             }
             onRemove={({ productId, name }) =>
                 edit(
-                    api<Cart>(`/cart/items/${productId}`, { method: "DELETE" }),
+                    api<CartDto>(`/cart/items/${productId}`, { method: "DELETE" }),
                     `${name} retiré de votre panier.`,
                 )
             }

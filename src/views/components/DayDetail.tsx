@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { eventTypes, type CalendarEvent } from "../adminApi.ts";
+import { eventTypes } from "../adminApi.ts";
 import {
     countLabel,
     dayKey,
@@ -13,13 +13,14 @@ import {
 import Button from "./Button.tsx";
 import Card from "./Card.tsx";
 import Message from "./Message.tsx";
+import type { EventDto } from "../../shared/dto/index.ts";
 
 const time = (iso: string) =>
     new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
 type DayDetailProps = {
     day: Date;
-    events: CalendarEvent[];
+    events: EventDto[];
     connected: boolean;
     // Notes du compte pour ce jour ; `undefined` tant qu'elles se chargent.
     notes?: ShiftNote[];

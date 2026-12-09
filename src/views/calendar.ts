@@ -1,16 +1,7 @@
-import type { CalendarEvent } from "./adminApi.ts";
+import type { EntryDto, EventDto, ShiftDto } from "../shared/dto/index.ts";
 
-export type Shift = "MATIN" | "SOIR";
-
-export type ShiftNote = {
-    id: number;
-    eventId: number | null;
-    userId: number;
-    notes: string;
-    date: string;
-    shift: Shift;
-    event: { id: number; title: string } | null;
-};
+export type Shift = ShiftDto;
+export type ShiftNote = EntryDto;
 
 export const shifts = { MATIN: "Quart du matin", SOIR: "Quart du soir" } as const;
 
@@ -43,8 +34,8 @@ export function parseDay(value: string | null, fallback: Date) {
 export const loadLevel = (count: number): LoadLevel =>
     count >= 3 ? "busy" : count === 2 ? "medium" : "calm";
 
-export function groupByDay(events: CalendarEvent[]) {
-    const days = new Map<string, CalendarEvent[]>();
+export function groupByDay(events: EventDto[]) {
+    const days = new Map<string, EventDto[]>();
     for (const event of events) {
         const key = dayKey(new Date(event.date));
         days.set(key, [...(days.get(key) ?? []), event]);

@@ -1,10 +1,18 @@
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
-import { after, before, test } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
 import session from "express-session";
 import { Prisma } from "../generated/prisma/client.ts";
 import { createApp } from "../src/app.ts";
-import { InvalidCredentialsError, type LoginInput } from "../src/services/auth/LoginService.ts";
+import {
+    contactRateLimit,
+    loginRateLimit,
+    registerRateLimit,
+    resendRateLimit,
+    verifyRateLimit,
+} from "../src/middlewares/rateLimit.ts";
+import { type LoginInput } from "../src/services/auth/LoginService.ts";
+import { ApiError } from "../src/middlewares/errors.ts";
 import type { UserInput } from "../src/services/auth/RegisterService.ts";
 
 let server: Server;
@@ -36,6 +44,7 @@ let requestedCopperList: { days?: number; limit: number; offset: number } | unde
 let stripeWebhookReceivedRawBody = false;
 const sentTwoFactorEmails: string[] = [];
 let twoFactorAcceptCode = true;
+let twoFactorFailedAttempts = 0;
 const authLogEntries: {
     type: "INFO" | "WARNING";
     message: string;
@@ -55,7 +64,7 @@ const app = createApp({
     secureCookie: false,
     apiServices: {
         register: {
-            saveUsertoDB: async (input: UserInput) => {
+            saveUserToDb: async (input: UserInput) => {
                 registeredInput = input;
                 registeredAccount = {
                     ...account,
@@ -91,7 +100,11 @@ const app = createApp({
                     };
                 }
                 if (input.email !== account.email || input.password !== "correct-password") {
-                    throw new InvalidCredentialsError();
+                    throw new ApiError(
+                        401,
+                        "INVALID_CREDENTIALS",
+                        "Email or password is incorrect",
+                    );
                 }
                 return account;
             },
@@ -129,9 +142,16 @@ const app = createApp({
         twoFactor: {
             sendTwoFactorCode: async (email: string) => {
                 sentTwoFactorEmails.push(email);
+                twoFactorFailedAttempts = 0;
             },
-            verifyTwoFactorCode: async (_email: string, value: string) =>
-                twoFactorAcceptCode && value === "123456",
+            verifyTwoFactorCode: async (_email: string, value: string) => {
+                if (!twoFactorAcceptCode || value !== "123456") {
+                    twoFactorFailedAttempts += 1;
+                    return false;
+                }
+                return true;
+            },
+            isVerificationLocked: () => twoFactorFailedAttempts >= 5,
         },
         cart: {
             getCart: async () => emptyCart,
@@ -147,7 +167,7 @@ const app = createApp({
                 {
                     id: 1,
                     price: "2.50",
-                    createdAt: new Date("2026-01-01T00:00:00Z"),
+                    createdAt: new Date("2026-01-01T00:00:00.000Z"),
                 },
             ],
             createProduct: async () => testProduct,
@@ -206,8 +226,8 @@ const app = createApp({
             }),
             createValue: async (input) => ({
                 id: 2,
-                value: input.value.toFixed(2),
-                trend: (input.value - 18.5).toFixed(2),
+                value: input.value,
+                trend: (Number(input.value) - 18.5).toFixed(2),
                 date: new Date("2026-01-02T00:00:00Z"),
             }),
         },
@@ -314,6 +334,21 @@ const app = createApp({
             }),
         },
     },
+});
+
+beforeEach(() => {
+    const rateLimiters = [
+        contactRateLimit,
+        loginRateLimit,
+        registerRateLimit,
+        resendRateLimit,
+        verifyRateLimit,
+    ];
+    for (const limiter of rateLimiters) {
+        limiter.resetKey("127.0.0.1");
+        limiter.resetKey("::/56");
+    }
+    twoFactorFailedAttempts = 0;
 });
 
 function sessionCookie(response: Response): string {
@@ -465,6 +500,22 @@ test("liked products require authentication and product price history is public"
     const guestLikedProducts = await fetch(`${baseUrl}/api/products/liked`);
     assert.equal(guestLikedProducts.status, 401);
 
+    const productsResponse = await fetch(`${baseUrl}/api/products`);
+    assert.equal(productsResponse.status, 200);
+    const product = (await productsResponse.json()).data[0];
+    assert.deepEqual(product, {
+        id: 1,
+        name: "Water",
+        description: "Bottled water",
+        categoryId: 1,
+        category: { id: 1, name: "Supplies" },
+        unitPrice: "2.50",
+        stock: 10,
+        imageUrl: "https://example.test/water.png",
+        likeCount: 0,
+        viewCount: 0,
+    });
+
     const priceHistoryResponse = await fetch(`${baseUrl}/api/products/1/prices`);
     assert.equal(priceHistoryResponse.status, 200);
     assert.deepEqual((await priceHistoryResponse.json()).data, [
@@ -497,7 +548,14 @@ test("logs are readable by guests while message routes require Editor or Admin",
 
     assert.equal(logs.status, 200);
     const logsPayload = await logs.json();
-    assert.equal(logsPayload.data.logs[0].message, "System started");
+    assert.deepEqual(logsPayload.data.logs[0], {
+        id: 1,
+        type: "INFO",
+        category: "SURVIVOR",
+        message: "System started",
+        userId: null,
+        createdAt: "2026-01-01T00:00:00.000Z",
+    });
     assert.equal(logsPayload.data.total, 1);
     assert.equal(guestMessages.status, 401);
     assert.equal(guestCreate.status, 401);
@@ -524,6 +582,7 @@ test("editors can read and create messages with their session identity", async (
         body: JSON.stringify({ content: "Editor announcement" }),
     });
     assert.equal(created.status, 201);
+    assert.equal((await created.json()).data.createdAt, "2026-01-01T00:00:00.000Z");
     assert.equal(createdMessageSenderId, 2);
 
     const spoofedSender = await fetch(`${baseUrl}/api/messages`, {
@@ -539,7 +598,7 @@ test("editors can update product price but cannot create decrees", async () => {
     const priceUpdate = await fetch(`${baseUrl}/api/products/1`, {
         method: "PATCH",
         headers: { "content-type": "application/json", cookie },
-        body: JSON.stringify({ unit_price: 12.5 }),
+        body: JSON.stringify({ unitPrice: "12.50" }),
     });
     const decreeCreation = await fetch(`${baseUrl}/api/decrees`, {
         method: "POST",
@@ -553,6 +612,20 @@ test("editors can update product price but cannot create decrees", async () => {
 
     assert.equal(priceUpdate.status, 200);
     assert.equal(decreeCreation.status, 403);
+
+    const numericPriceUpdate = await fetch(`${baseUrl}/api/products/1`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ unitPrice: 12.5 }),
+    });
+    assert.equal(numericPriceUpdate.status, 400);
+
+    const snakeCasePriceUpdate = await fetch(`${baseUrl}/api/products/1`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ unit_price: "12.50" }),
+    });
+    assert.equal(snakeCasePriceUpdate.status, 400);
 });
 
 test("admin management routes reject regular users and keep passwords private", async () => {
@@ -570,14 +643,14 @@ test("admin management routes reject regular users and keep passwords private", 
         fetch(`${baseUrl}/api/products/1`, {
             method: "PATCH",
             headers: { "content-type": "application/json", cookie: userCookie },
-            body: JSON.stringify({ unit_price: 12.5 }),
+            body: JSON.stringify({ unitPrice: "12.50" }),
         }),
         fetch(`${baseUrl}/api/admin/categories`, {
             method: "POST",
             headers: { "content-type": "application/json", cookie: userCookie },
             body: JSON.stringify({}),
         }),
-        fetch(`${baseUrl}/api/events`, {
+        fetch(`${baseUrl}/api/admin/events`, {
             method: "POST",
             headers: { "content-type": "application/json", cookie: userCookie },
             body: JSON.stringify({}),
@@ -606,7 +679,17 @@ test("admin management routes reject regular users and keep passwords private", 
         headers: { cookie: adminCookie },
     });
     assert.equal(users.status, 200);
-    assert.equal((await users.json()).data.total, 1);
+    const usersBody = await users.json();
+    assert.equal(usersBody.data.total, 1);
+    assert.deepEqual(usersBody.data.users[0], {
+        id: 3,
+        username: "admin",
+        email: "admin@example.test",
+        role: "Admin",
+        wallet: "10.00",
+    });
+    assert.equal(JSON.stringify(usersBody).includes("password"), false);
+    assert.equal(JSON.stringify(usersBody).includes("code_hash"), false);
 
     const created = await fetch(`${baseUrl}/api/admin/users`, {
         method: "POST",
@@ -621,6 +704,7 @@ test("admin management routes reject regular users and keep passwords private", 
     assert.equal(created.status, 201);
     assert.equal(createdBody.data.username, "new-admin-user");
     assert.equal("password" in createdBody.data, false);
+    assert.equal("code_hash" in createdBody.data, false);
 });
 
 test("authenticated cart routes return a cart and reject client-supplied prices", async () => {
@@ -652,6 +736,14 @@ test("authenticated cart routes return a cart and reject client-supplied prices"
     assert.equal(add.status, 200);
     assert.equal(update.status, 200);
     assert.equal(remove.status, 200);
+
+    const invalidProductId = await fetch(`${baseUrl}/api/cart/items/not-a-number`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ quantity: 2 }),
+    });
+    assert.equal(invalidProductId.status, 400);
+    assert.equal((await invalidProductId.json()).error.code, "VALIDATION_ERROR");
 
     const addWithClientPrice = await fetch(`${baseUrl}/api/cart/items`, {
         method: "POST",
@@ -703,7 +795,7 @@ test("registration creates a pending 2FA session and requires verification befor
     });
 });
 
-test("registration accepts promo_code_id and rejects the camelCase alias", async () => {
+test("registration accepts promoCodeId and rejects promo_code_id", async () => {
     const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -711,12 +803,12 @@ test("registration accepts promo_code_id and rejects the camelCase alias", async
             username: "promo-user",
             email: "promo-user@example.test",
             password: "long-enough-password",
-            promo_code_id: 7,
+            promoCodeId: 7,
         }),
     });
 
     assert.equal(response.status, 201);
-    assert.equal(registeredInput?.promo_code_id, 7);
+    assert.equal(registeredInput?.promoCodeId, 7);
 
     const invalidResponse = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
@@ -725,7 +817,7 @@ test("registration accepts promo_code_id and rejects the camelCase alias", async
             username: "promo-user-alias",
             email: "promo-user-alias@example.test",
             password: "long-enough-password",
-            promoCodeId: 7,
+            promo_code_id: 7,
         }),
     });
 
@@ -886,6 +978,25 @@ test("invalid login credentials return a JSON 401", async () => {
     });
 });
 
+test("login rate limit returns a JSON 429 after ten requests from one IP", async () => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+        const response = await fetch(`${baseUrl}/api/auth/login`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({}),
+        });
+        assert.equal(response.status, 400);
+    }
+
+    const limited = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({}),
+    });
+    assert.equal(limited.status, 429);
+    assert.equal((await limited.json()).error.code, "RATE_LIMITED");
+});
+
 test("invalid request data returns a field-specific JSON validation error", async () => {
     const response = await fetch(`${baseUrl}/api/auth/register`, {
         method: "POST",
@@ -946,7 +1057,7 @@ test("copper values can be created by Editors and Admins", async () => {
             await fetch(`${baseUrl}/api/copper-values`, {
                 method: "POST",
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify({ value: 20 }),
+                body: JSON.stringify({ value: "20.00" }),
             })
         ).status,
         401,
@@ -956,7 +1067,7 @@ test("copper values can be created by Editors and Admins", async () => {
             await fetch(`${baseUrl}/api/copper-values`, {
                 method: "POST",
                 headers: { "content-type": "application/json", cookie: userCookie },
-                body: JSON.stringify({ value: 20 }),
+                body: JSON.stringify({ value: "20.00" }),
             })
         ).status,
         403,
@@ -965,16 +1076,29 @@ test("copper values can be created by Editors and Admins", async () => {
     const editorRes = await fetch(`${baseUrl}/api/copper-values`, {
         method: "POST",
         headers: { "content-type": "application/json", cookie: editorCookie },
-        body: JSON.stringify({ value: 20.5 }),
+        body: JSON.stringify({ value: "20.50" }),
     });
     assert.equal(editorRes.status, 201);
 
-    const adminRes = await fetch(`${baseUrl}/api/copper-values`, {
+    const numericCopperRes = await fetch(`${baseUrl}/api/copper-values`, {
         method: "POST",
         headers: { "content-type": "application/json", cookie: adminCookie },
         body: JSON.stringify({ value: 19 }),
     });
+    assert.equal(numericCopperRes.status, 400);
+
+    const adminRes = await fetch(`${baseUrl}/api/copper-values`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({ value: "19.00" }),
+    });
     assert.equal(adminRes.status, 201);
+    assert.deepEqual((await adminRes.json()).data, {
+        id: 2,
+        value: "19.00",
+        trend: "0.50",
+        date: "2026-01-02T00:00:00.000Z",
+    });
 });
 
 test("copper value history supports days and pagination", async () => {

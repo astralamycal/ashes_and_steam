@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
-import { adminErrorMessage, type Decree, type VoteSummary } from "../adminApi.ts";
+import { adminErrorMessage } from "../adminApi.ts";
 import { api, ApiClientError } from "../api.ts";
 import Button from "../components/Button.tsx";
 import Loaded from "../components/Loaded.tsx";
@@ -9,6 +9,7 @@ import type { Role } from "../components/sidebarItems.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import { isOpen } from "./VotesPage.tsx";
+import type { DecreeDto, VoteSummaryDto } from "../../shared/dto/index.ts";
 
 // Le serveur répond en anglais : on affiche un message français selon le code d'erreur.
 export function voteErrorMessage(error: unknown) {
@@ -45,8 +46,8 @@ export function Results({ yes, no, closed }: { yes: number; no: number; closed: 
 }
 
 type ViewProps = {
-    decree: Decree;
-    summary: VoteSummary;
+    decree: DecreeDto;
+    summary: VoteSummaryDto;
     connected: boolean;
     myVote: boolean | null;
     error?: string;
@@ -133,10 +134,10 @@ export function VoteView(props: ViewProps) {
 export default function VotePage() {
     const { id } = useParams();
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const decree = useApi<Decree>(`/decrees/${id}`);
-    const summary = useApi<VoteSummary>(`/decrees/${id}/votes`);
+    const decree = useApi<DecreeDto>(`/decrees/${id}`);
+    const summary = useApi<VoteSummaryDto>(`/decrees/${id}/votes`);
     const me = useApi<{ votes: { decree_id: number; vote: boolean }[] }>(connected ? "/me" : null);
-    const [cast, setCast] = useState<{ summary: VoteSummary; vote: boolean }>();
+    const [cast, setCast] = useState<{ summary: VoteSummaryDto; vote: boolean }>();
     const [error, setError] = useState<string>();
     const [pending, setPending] = useState(false);
 
@@ -147,7 +148,7 @@ export default function VotePage() {
         setPending(true);
         try {
             setCast({
-                summary: await api<VoteSummary>(`/decrees/${id}/votes`, {
+                summary: await api<VoteSummaryDto>(`/decrees/${id}/votes`, {
                     method: "POST",
                     body: { vote },
                 }),

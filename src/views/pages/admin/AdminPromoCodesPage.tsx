@@ -1,15 +1,15 @@
 import type { FormEvent } from "react";
-import { type PromoCode, formatDate, useAdminAction } from "../../adminApi.ts";
+import type { PromoCodeDto } from "../../../shared/dto/index.ts";
+import { formatDate, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import Field from "../../components/Field.tsx";
-import Loaded from "../../components/Loaded.tsx";
 import Message from "../../components/Message.tsx";
 import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
 
 export default function AdminPromoCodesPage() {
-    const codes = useApi<PromoCode[]>("/admin/promo-codes");
+    const codes = useApi<PromoCodeDto[]>("/admin/promo-codes");
     const action = useAdminAction(codes.retry);
 
     async function create(event: FormEvent<HTMLFormElement>) {
@@ -22,7 +22,7 @@ export default function AdminPromoCodesPage() {
                     method: "POST",
                     body: {
                         code: data.get("code"),
-                        discount: Number(data.get("discount")),
+                        discount: Number(data.get("discount")).toFixed(2),
                         expiration: new Date(String(data.get("expiration"))).toISOString(),
                     },
                 }),
@@ -31,6 +31,11 @@ export default function AdminPromoCodesPage() {
         if (created) form.reset();
     }
 
+    if (codes.loading) return <p>Chargement...</p>;
+    if (codes.error) return <Message variant="error">{codes.error.message}</Message>;
+
+    const promoCodes = codes.data ?? [];
+
     return (
         <section>
             <h1>Codes de réduction</h1>
@@ -38,7 +43,7 @@ export default function AdminPromoCodesPage() {
             <form onSubmit={create}>
                 <Field label="Code" name="code" required maxLength={255} />
                 <Field
-                    label="Réduction (CPR)"
+                    label="Montant (Cu)"
                     name="discount"
                     type="number"
                     min="0"
@@ -49,58 +54,54 @@ export default function AdminPromoCodesPage() {
                 <Button type="submit">Créer le code</Button>
             </form>
             {action.error && <Message variant="error">{action.error}</Message>}
-            <Loaded state={codes}>
-                {(list) =>
-                    list.length === 0 ? (
-                        <Message variant="empty">Aucun code de réduction.</Message>
-                    ) : (
-                        <table>
-                            <caption>Codes de réduction</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Code</th>
-                                    <th scope="col">Réduction</th>
-                                    <th scope="col">Expiration</th>
-                                    <th scope="col">Statut</th>
-                                    <th scope="col">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {list.map((promo) => (
-                                    <tr key={promo.id}>
-                                        <th scope="row">{promo.code}</th>
-                                        <td>{formatCopper(promo.discount)}</td>
-                                        <td>
-                                            <time dateTime={promo.expiration}>
-                                                {formatDate(promo.expiration)}
-                                            </time>
-                                        </td>
-                                        <td>{promo.active ? "Actif" : "Désactivé"}</td>
-                                        <td>
-                                            <Button
-                                                variant="secondary"
-                                                aria-label={`${promo.active ? "Désactiver" : "Activer"} ${promo.code}`}
-                                                onClick={() =>
-                                                    action.run(
-                                                        () =>
-                                                            api(`/admin/promo-codes/${promo.id}`, {
-                                                                method: "PATCH",
-                                                                body: { active: !promo.active },
-                                                            }),
-                                                        "Impossible de modifier ce code.",
-                                                    )
-                                                }
-                                            >
-                                                {promo.active ? "Désactiver" : "Activer"}
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )
-                }
-            </Loaded>
+            {promoCodes.length === 0 ? (
+                <Message variant="empty">Aucun code de réduction.</Message>
+            ) : (
+                <table>
+                    <caption>Codes de réduction</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Réduction</th>
+                            <th scope="col">Expiration</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {promoCodes.map((promo) => (
+                            <tr key={promo.id}>
+                                <th scope="row">{promo.code}</th>
+                                <td>{formatCopper(promo.discount)}</td>
+                                <td>
+                                    <time dateTime={promo.expiration}>
+                                        {formatDate(promo.expiration)}
+                                    </time>
+                                </td>
+                                <td>{promo.active ? "Actif" : "Désactivé"}</td>
+                                <td>
+                                    <Button
+                                        variant="secondary"
+                                        aria-label={`${promo.active ? "Désactiver" : "Activer"} ${promo.code}`}
+                                        onClick={() =>
+                                            action.run(
+                                                () =>
+                                                    api(`/admin/promo-codes/${promo.id}`, {
+                                                        method: "PATCH",
+                                                        body: { active: !promo.active },
+                                                    }),
+                                                "Impossible de modifier ce code.",
+                                            )
+                                        }
+                                    >
+                                        {promo.active ? "Désactiver" : "Activer"}
+                                    </Button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
         </section>
     );
 }

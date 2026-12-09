@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { CheckoutInput } from "../models/transaction.schema.ts";
+import type { CheckoutInput } from "../shared/schemas/transaction.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import {
@@ -10,7 +10,9 @@ import {
     toCents,
     type SharedCheckoutOperations,
 } from "./checkoutHelpers.ts";
+import { alertPriceService } from "./AlertPriceService.ts";
 import { logEvent } from "./LogService.ts";
+import { signalPriceChange } from "./pricing.ts";
 
 const transactionSelect = {
     id: true,
@@ -188,7 +190,10 @@ export class TransactionService implements TransactionServiceContract {
                             create: cart.products.map((item) => ({
                                 product_id: item.product_id,
                                 quantity: item.quantity,
-                                unitPrice: item.product.unit_price.toFixed(2),
+                                unitPrice: alertPriceService.getEffectivePrice(
+                                    item.product_id,
+                                    item.product.unit_price,
+                                ),
                             })),
                         },
                     },
@@ -200,6 +205,7 @@ export class TransactionService implements TransactionServiceContract {
             { isolationLevel: "Serializable" },
         );
         await logEvent(Type.INFO, "Purchase completed", LogCategory.MARKET, { userId });
+        await signalPriceChange(purchase.products.map((item) => item.productId));
         return purchase;
     }
 

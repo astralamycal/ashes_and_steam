@@ -1,3 +1,5 @@
+import type { CartDto } from "../shared/dto/index.ts";
+import type { AddCartItemInput } from "../shared/schemas/cart.schema.ts";
 import { ApiClientError, api } from "./api.ts";
 
 // Le compteur du panier dans l'en-tête se met à jour quand une page modifie le panier.
@@ -5,7 +7,10 @@ export const CART_CHANGED = "cart-changed";
 export const notifyCartChanged = () => window.dispatchEvent(new Event(CART_CHANGED));
 
 export const addCartItem = (productId: number, quantity: number) =>
-    api("/cart/items", { method: "POST", body: { productId, quantity } }).then((cart) => {
+    api<CartDto>("/cart/items", {
+        method: "POST",
+        body: { productId, quantity } satisfies AddCartItemInput,
+    }).then((cart) => {
         notifyCartChanged();
         return cart;
     });

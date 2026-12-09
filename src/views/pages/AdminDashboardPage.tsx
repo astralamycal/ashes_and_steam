@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import { type AirStatus, useAdminAction } from "../adminApi.ts";
+import type { AirStatusDto } from "../../shared/dto/index.ts";
+import { useAdminAction } from "../adminApi.ts";
 import { api } from "../api.ts";
 import Button from "../components/Button.tsx";
 import Loaded from "../components/Loaded.tsx";
@@ -17,7 +18,7 @@ const sections = [
 ] as const;
 
 export default function AdminDashboardPage() {
-    const air = useApi<AirStatus>("/air");
+    const air = useApi<AirStatusDto>("/air");
     const action = useAdminAction(air.retry);
 
     return (

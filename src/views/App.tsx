@@ -49,7 +49,7 @@ const router = createBrowserRouter([
                         handle: { title: "Inscription" },
                         element: <RegisterPage />,
                     },
-                    { index: true, handle: { title: "Shop" }, element: <StorefrontPage /> },
+                    { index: true, handle: { title: "Comptoir" }, element: <StorefrontPage /> },
                     {
                         path: "products/:id",
                         handle: { title: "Article" },
@@ -60,16 +60,16 @@ const router = createBrowserRouter([
                         handle: { title: "Vérification" },
                         element: <TwoFactorPage />,
                     },
-                    { path: "cart", handle: { title: "My cart" }, element: <CartPage /> },
-                    { path: "checkout", handle: { title: "Payment" }, element: <CheckoutPage /> },
+                    { path: "cart", handle: { title: "Mon panier" }, element: <CartPage /> },
+                    { path: "checkout", handle: { title: "Paiement" }, element: <CheckoutPage /> },
                     {
                         path: "orders/:id/confirmed",
-                        handle: { title: "Order confirmed" },
+                        handle: { title: "Commande confirmée" },
                         element: <OrderConfirmedPage />,
                     },
                     {
                         path: "orders/:id/invoice",
-                        handle: { title: "Invoice" },
+                        handle: { title: "Facture" },
                         element: <InvoicePage />,
                     },
                     {
@@ -89,8 +89,14 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "shadow-telegraph",
-                        handle: { title: "Télégraphe" },
-                        element: <ShadowTelegraphPage />,
+                        element: <RoleGate roles={["Editor", "Admin"]} />,
+                        children: [
+                            {
+                                index: true,
+                                handle: { title: "Télégraphe" },
+                                element: <ShadowTelegraphPage />,
+                            },
+                        ],
                     },
                     {
                         path: "survivors",

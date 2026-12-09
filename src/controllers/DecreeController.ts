@@ -1,5 +1,10 @@
 import type { Request, RequestHandler } from "express";
-import type { CreateDecreeInput, UpdateDecreeStatusInput } from "../models/decree.schema.ts";
+import type {
+    CreateDecreeInput,
+    UpdateDecreeStatusInput,
+} from "../shared/schemas/decree.schema.ts";
+import { toDecreeDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import { DecreeService, type DecreeServiceContract } from "../services/DecreeService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
@@ -13,7 +18,8 @@ export class DecreeController {
 
     list: RequestHandler = async (_req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listDecrees() });
+            const decrees = await this.getService().listDecrees();
+            res.status(200).json({ data: decrees.map(toDecreeDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -24,31 +30,28 @@ export class DecreeController {
             const decree = await this.getService().getDecree(
                 parseIdParam(req.params.decreeId, "Decree ID"),
             );
-            res.status(200).json({ data: decree });
+            res.status(200).json({ data: toDecreeDto(decree) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateDecreeInput> = async (req, res, next) => {
         try {
-            const decree = await this.getService().createDecree(
-                this.userId(req),
-                req.body as CreateDecreeInput,
-            );
-            res.status(201).json({ data: decree });
+            const decree = await this.getService().createDecree(this.userId(req), req.body);
+            res.status(201).json({ data: toDecreeDto(decree) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    updateStatus: RequestHandler = async (req, res, next) => {
+    updateStatus: ValidatedBodyHandler<UpdateDecreeStatusInput> = async (req, res, next) => {
         try {
             const decree = await this.getService().updateDecreeStatus(
                 parseIdParam(req.params.decreeId, "Decree ID"),
-                req.body as UpdateDecreeStatusInput,
+                req.body,
             );
-            res.status(200).json({ data: decree });
+            res.status(200).json({ data: toDecreeDto(decree) });
         } catch (error) {
             next(mapServiceError(error));
         }

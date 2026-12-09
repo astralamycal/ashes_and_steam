@@ -13,12 +13,22 @@ import type { Product } from "../src/views/shopTypes.ts";
 import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
 import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
-const shop = (connected: boolean, url = "/", list: Product[] = products, likedIds: number[] = []) =>
+const shop = (
+    connected: boolean,
+    url = "/",
+    list: typeof products = products,
+    likedIds: number[] = [],
+) =>
     renderToStaticMarkup(
         createElement(
             MemoryRouter,
             { initialEntries: [url] },
-            createElement(Storefront, { products: list, categories, connected, likedIds }),
+            createElement(Storefront, {
+                products: list as unknown as Product[],
+                categories,
+                connected,
+                likedIds,
+            }),
         ),
     );
 
@@ -66,8 +76,14 @@ test("an empty list explains why", () => {
 test("the trend arrow only shows when the API sends it", () => {
     const { trend: _trend, ...withoutTrend } = products[0];
 
-    assert.doesNotMatch(shop(false, "/", [withoutTrend]), /class="trend/);
-    assert.match(shop(false, "/", [{ ...withoutTrend, trend: -1.5 }]), /trend-down[^]*−1,5 %/);
+    assert.doesNotMatch(
+        shop(false, "/", [withoutTrend] as unknown as typeof products),
+        /class="trend/,
+    );
+    assert.match(
+        shop(false, "/", [{ ...withoutTrend, trend: -1.5 }] as unknown as typeof products),
+        /trend-down[^]*−1,5 %/,
+    );
 });
 
 const item = (connected: boolean, id: number, history?: PricePoint[], liked = false) =>
@@ -76,7 +92,7 @@ const item = (connected: boolean, id: number, history?: PricePoint[], liked = fa
             MemoryRouter,
             null,
             createElement(ProductDetail, {
-                product: products.find((product) => product.id === id)!,
+                product: products.find((product) => product.id === id)! as unknown as Product,
                 history,
                 connected,
                 liked,
@@ -132,15 +148,15 @@ test("a line total is exact to the cent", () => {
 });
 
 test("a price keeps two decimals, except round amounts", () => {
-    assert.equal(formatCopper("12.5"), "12.50 CPR");
-    assert.equal(formatCopper("24"), "24 CPR");
-    assert.equal(formatCopper("42.00"), "42 CPR");
+    assert.equal(formatCopper("12.5"), "12,5 Cu");
+    assert.equal(formatCopper("24"), "24 Cu");
+    assert.equal(formatCopper("42.00"), "42 Cu");
 });
 
 test("the product page has a like button for users only", () => {
-    assert.match(item(true, 1), /aria-pressed="false"[^>]*>♥ J&#x27;aime/);
-    assert.match(item(true, 1, undefined, true), /aria-pressed="true"[^>]*>♥ J&#x27;aime/);
-    assert.doesNotMatch(item(false, 1), /♥ J&#x27;aime/);
+    assert.match(item(true, 1), /aria-pressed="false".*<\/svg> J&#x27;aime/);
+    assert.match(item(true, 1, undefined, true), /aria-pressed="true".*<\/svg> J&#x27;aime/);
+    assert.doesNotMatch(item(false, 1), /aria-pressed/);
 });
 
 test("server errors become French messages", () => {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EventType } from "../../generated/prisma/enums.ts";
+import { EventType } from "../../../generated/prisma/enums.ts";
 
 export const createEventSchema = z
     .object({

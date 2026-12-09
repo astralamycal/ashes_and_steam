@@ -1,5 +1,7 @@
 import type { RequestHandler } from "express";
-import type { AirAlertInput } from "../models/air.schema.ts";
+import type { AirAlertInput } from "../shared/schemas/air.schema.ts";
+import { toAirStatusDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { AirService, type AirServiceContract } from "../services/AirService.ts";
 import { mapServiceError } from "./HelperController.ts";
 
@@ -12,19 +14,16 @@ export class AirController {
 
     get: RequestHandler = (_req, res, next) => {
         try {
-            res.status(200).json({ data: this.getService().getStatus() });
+            res.status(200).json({ data: toAirStatusDto(this.getService().getStatus()) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    setAlert: RequestHandler = async (req, res, next) => {
+    setAlert: ValidatedBodyHandler<AirAlertInput> = async (req, res, next) => {
         try {
-            const status = await this.getService().setManualAlert(
-                req.body as AirAlertInput,
-                req.session.user?.id,
-            );
-            res.status(200).json({ data: status });
+            const status = await this.getService().setManualAlert(req.body, req.session.user?.id);
+            res.status(200).json({ data: toAirStatusDto(status) });
         } catch (error) {
             next(mapServiceError(error));
         }

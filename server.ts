@@ -2,7 +2,12 @@ import "dotenv/config";
 import type { Request, Response } from "express";
 import { createApp } from "./src/app.ts";
 import { WebSocketServer } from "ws";
-import { hasAllowedOrigin, joinRoom, leaveAllRooms } from "./src/services/ws/Connection.ts";
+import {
+    hasAllowedOrigin,
+    joinRoom,
+    leaveAllRooms,
+    setStaffRoleResolver,
+} from "./src/services/ws/Connection.ts";
 import { createServer } from "node:http";
 import { createPostgresStore, createSessionMiddleware } from "./src/middlewares/session.ts";
 import { UserService } from "./src/services/UserService.ts";
@@ -10,6 +15,7 @@ import {
     COPPER_UPDATE_INTERVAL_MS,
     CopperValueService,
 } from "./src/services/CopperValueService.ts";
+import { createDatabasePriceRefresher, setPriceRefresher } from "./src/services/pricing.ts";
 
 const port = process.env.PORT || 3000;
 
@@ -18,6 +24,8 @@ const sessionSecret = process.env.SESSION_SECRET;
 
 const sessionParser = createSessionMiddleware({ store: sessionStore, secret: sessionSecret });
 const userService = new UserService();
+setStaffRoleResolver((userId) => userService.findUserRole(userId));
+setPriceRefresher(createDatabasePriceRefresher());
 const copperValues = new CopperValueService();
 
 const app = createApp({
@@ -72,7 +80,7 @@ server.on("upgrade", (request, socket, head) => {
             wss.handleUpgrade(request, socket, head, (client) => {
                 joinRoom("public", client);
                 if (role === "Editor" || role === "Admin") {
-                    joinRoom("staff", client);
+                    joinRoom("staff", client, userId);
                 }
                 client.on("close", () => leaveAllRooms(client));
                 wss.emit("connection", client, request);

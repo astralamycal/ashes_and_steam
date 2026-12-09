@@ -1,5 +1,10 @@
 import type { RequestHandler } from "express";
-import type { CreateCategoryInput, UpdateCategoryInput } from "../models/category.schema.ts";
+import type {
+    CreateCategoryInput,
+    UpdateCategoryInput,
+} from "../shared/schemas/category.schema.ts";
+import { toCategoryDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { CategoryService, type CategoryServiceContract } from "../services/CategoryService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
@@ -12,30 +17,29 @@ export class CategoryController {
 
     list: RequestHandler = async (_req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listCategories() });
+            const categories = await this.getService().listCategories();
+            res.status(200).json({ data: categories.map(toCategoryDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateCategoryInput> = async (req, res, next) => {
         try {
-            const category = await this.getService().createCategory(
-                req.body as CreateCategoryInput,
-            );
-            res.status(201).json({ data: category });
+            const category = await this.getService().createCategory(req.body);
+            res.status(201).json({ data: toCategoryDto(category) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdateCategoryInput> = async (req, res, next) => {
         try {
             const category = await this.getService().updateCategory(
                 parseIdParam(req.params.categoryId, "Category ID"),
-                req.body as UpdateCategoryInput,
+                req.body,
             );
-            res.status(200).json({ data: category });
+            res.status(200).json({ data: toCategoryDto(category) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -46,7 +50,7 @@ export class CategoryController {
             const category = await this.getService().deleteCategory(
                 parseIdParam(req.params.categoryId, "Category ID"),
             );
-            res.status(200).json({ data: category });
+            res.status(200).json({ data: toCategoryDto(category) });
         } catch (error) {
             next(mapServiceError(error));
         }

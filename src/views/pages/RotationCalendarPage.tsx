@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
-import { useAdminAction, type CalendarEvent } from "../adminApi.ts";
+import { useAdminAction } from "../adminApi.ts";
 import { api } from "../api.ts";
 import { dayKey, groupByDay, loadLabels, noteDay, parseDay, type ShiftNote } from "../calendar.ts";
 import Button from "../components/Button.tsx";
@@ -11,13 +11,14 @@ import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { useApi } from "../useApi.ts";
+import type { EventDto } from "../../shared/dto/index.ts";
 
 export default function RotationCalendarPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const [params] = useSearchParams();
     const [selected, setSelected] = useState(() => parseDay(params.get("date"), new Date()));
     const [toDelete, setToDelete] = useState<ShiftNote | null>(null);
-    const events = useApi<CalendarEvent[]>("/events");
+    const events = useApi<EventDto[]>("/events");
     const entries = useApi<ShiftNote[]>(connected ? "/entries" : null);
     const action = useAdminAction(entries.retry);
 
