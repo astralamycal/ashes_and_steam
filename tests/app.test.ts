@@ -551,6 +551,7 @@ test("logs are readable by guests while message routes require Editor or Admin",
     assert.deepEqual(logsPayload.data.logs[0], {
         id: 1,
         type: "INFO",
+        category: "SURVIVOR",
         message: "System started",
         userId: null,
         createdAt: "2026-01-01T00:00:00.000Z",
