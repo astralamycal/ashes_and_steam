@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import InvoicePage, { Invoice } from "../src/views/pages/InvoicePage.tsx";
-import PurchasesPage from "../src/views/pages/PurchasesPage.tsx";
+import { PurchaseList } from "../src/views/pages/PurchasesPage.tsx";
 import type { Purchase } from "../src/views/shopTypes.ts";
 
 const order: Purchase = {
@@ -26,7 +26,7 @@ const invoice = (customer?: { username?: string; email?: string }) =>
 
 test("each purchase links to its invoice", () => {
     const html = renderToStaticMarkup(
-        createElement(MemoryRouter, null, createElement(PurchasesPage)),
+        createElement(MemoryRouter, null, createElement(PurchaseList, { purchases: [order] })),
     );
 
     assert.match(html, /href="\/orders\/12\/invoice"/);
