@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { roleLabels } from "../adminApi.ts";
 import { ApiClientError, api } from "../api.ts";
+import { formatCopper } from "../money.ts";
+import "../assets/styles/profile.css";
 
 type ProfileData = {
     username: string | null;
@@ -61,44 +64,44 @@ export async function loadProfile(redirectTo: (path: string) => void) {
 
 export function ProfileDetails({ profile }: { profile: ProfileData }) {
     const initial = profile.username?.charAt(0).toUpperCase() || "?";
+    const role = roleLabels[profile.role as keyof typeof roleLabels] ?? profile.role;
 
     return (
-        <section>
-            <h1>My profile</h1>
-            <section aria-label="Identity">
-                <p aria-hidden="true">{initial}</p>
-                <dl>
-                    <dt>Role</dt>
-                    <dd>{profile.role}</dd>
-                    <dt>Username</dt>
-                    <dd>{profile.username ?? "Not available"}</dd>
-                    <dt>Email</dt>
-                    <dd>{profile.email ?? "Not available"}</dd>
-                </dl>
+        <section className="profile-page profile">
+            <h1>Mon profil</h1>
+            <div className="profile-avatar">
+                <div className="profile-avatar-square">
+                    <p aria-hidden="true">{initial}</p>
+                </div>
+                <p className="profile-role">Rôle : {role}</p>
+            </div>
+            <dl className="profile-block profile-identity">
+                <dt>Nom d’utilisateur</dt>
+                <dd>{profile.username ?? "Non disponible"}</dd>
+                <dt>E-mail</dt>
+                <dd>{profile.email ?? "Non disponible"}</dd>
+            </dl>
+            <section className="profile-block profile-copper">
+                <h2>Solde de cuivre</h2>
+                <p>{profile.balance === null ? "Non disponible" : formatCopper(profile.balance)}</p>
             </section>
-            <section aria-label="Account details">
-                <dl>
-                    <dt>Copper balance</dt>
-                    <dd>{profile.balance === null ? "Not available" : `${profile.balance} Cu`}</dd>
-                    <dt>Two-factor authentication</dt>
-                    <dd>
-                        {profile.twoFactorEnabled === null
-                            ? "Not provided"
-                            : profile.twoFactorEnabled
-                              ? "Enabled"
-                              : "Disabled"}
-                    </dd>
-                </dl>
+            <section className="profile-block profile-2fa">
+                <h2>Double authentification</h2>
+                <p className={profile.twoFactorEnabled ? "profile-on" : undefined}>
+                    {profile.twoFactorEnabled === null
+                        ? "Non renseignée"
+                        : profile.twoFactorEnabled
+                          ? "Activée"
+                          : "Désactivée"}
+                </p>
             </section>
-            <nav aria-label="Profile pages">
-                <ul>
-                    <li>
-                        <Link to="/profile/edit">Edit my profile</Link>
-                    </li>
-                    <li>
-                        <Link to="/profile/purchases">My purchases</Link>
-                    </li>
-                </ul>
+            <nav aria-label="Pages du profil" className="profile-links">
+                <Link className="profile-button profile-button-gold" to="/profile/edit">
+                    Modifier mon profil
+                </Link>
+                <Link className="profile-button" to="/profile/purchases">
+                    Mes achats
+                </Link>
             </nav>
         </section>
     );
@@ -134,11 +137,11 @@ export default function ProfilePage() {
     }, [navigate]);
 
     if (error) {
-        return <p role="alert">Unable to load your profile.</p>;
+        return <p role="alert">Impossible de charger votre profil.</p>;
     }
 
     if (!profile) {
-        return <p role="status">Loading profile…</p>;
+        return <p role="status">Chargement du profil…</p>;
     }
 
     return <ProfileDetails profile={profile} />;

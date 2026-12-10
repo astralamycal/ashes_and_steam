@@ -40,12 +40,12 @@ test("the profile loads and displays account data from the current-user API", as
     });
 
     const html = render(createElement(ProfileDetails, { profile }));
-    assert.match(html, /My profile/);
+    assert.match(html, /Mon profil/);
     assert.match(html, /robin/);
     assert.match(html, /robin@example\.test/);
-    assert.match(html, /User/);
-    assert.match(html, /128\.00 Cu/);
-    assert.match(html, /Enabled/);
+    assert.match(html, /Utilisateur/);
+    assert.match(html, /128 Cu/);
+    assert.match(html, /Activée/);
     assert.match(html, /href="\/profile\/edit"/);
     assert.match(html, /href="\/profile\/purchases"/);
 });
@@ -105,8 +105,8 @@ test("missing profile fields are shown as unavailable instead of using mock data
     assert.ok(profile);
     const html = render(createElement(ProfileDetails, { profile }));
 
-    assert.match(html, /Not available/);
-    assert.match(html, /Not provided/);
+    assert.match(html, /Non disponible/);
+    assert.match(html, /Non renseignée/);
     assert.doesNotMatch(html, /robin|128/);
 });
 
@@ -222,7 +222,7 @@ test("purchases load from the transactions API after checking the session", asyn
     assert.deepEqual(purchases, [purchase]);
     const html = render(createElement(PurchaseList, { purchases: purchases ?? [] }));
     assert.match(html, /3 (?:items|articles)/);
-    assert.match(html, /96\.00 Cu/);
+    assert.match(html, /96 Cu/);
     assert.match(html, /href="\/orders\/12\/invoice"/);
 });
 
@@ -270,15 +270,15 @@ test("each order adds up its item quantities", () => {
     ];
     const html = render(createElement(PurchaseList, { purchases }));
 
-    assert.match(html, /Commande n° 0012/);
+    assert.match(html, /Commande n°0012/);
     assert.match(html, /3 articles/);
-    assert.match(html, /1 article /);
+    assert.match(html, /1 article</);
 });
 
 test("purchases show a loading message before the API response is available", () => {
     const html = render(createElement(PurchasesPage));
 
-    assert.match(html, /Loading purchases/);
+    assert.match(html, /Chargement des achats/);
 });
 
 test("an account without purchases gets an empty message", () => {
@@ -291,6 +291,6 @@ test("an account without purchases gets an empty message", () => {
 test("edit profile initially shows a loading state instead of mock account data", () => {
     const html = render(createElement(EditProfilePage));
 
-    assert.match(html, /Loading your profile/);
+    assert.match(html, /Chargement de votre profil/);
     assert.match(html, /<dialog[\s\S]*<\/dialog>/);
 });
