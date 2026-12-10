@@ -148,6 +148,19 @@
     }
 }
 
+/* Très étroit (écran de 320 px) : Éditer et Supprimer ne tiennent plus dans la colonne du texte.
+   Ils gardent leur place à droite, mais la ligne des boutons s'étend sous la date. */
+@container (max-width: 300px) {
+    .admin-event-card .admin-event-date {
+        grid-row: auto;
+    }
+
+    .admin-event-buttons {
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+}
+
 .admin-page .admin-event-buttons .button {
     min-height: 28px;
     padding: 0 10px;
