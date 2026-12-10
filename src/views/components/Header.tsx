@@ -74,9 +74,7 @@ export default function Header({
                     <span aria-hidden="true" />
                 </button>
             )}
-            <Link className="header-logo" to="/" aria-label="Ashes & Steam, accueil">
-                A&amp;S
-            </Link>
+            <Link className="header-logo" to="/" aria-label="Ashes & Steam, accueil" />
             <p className="header-title">{isMenuOpen ? "Menu" : pageTitle}</p>
             <Link className="header-home" to="/" aria-label="Accueil" />
             {hasCart && (

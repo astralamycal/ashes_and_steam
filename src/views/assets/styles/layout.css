@@ -344,19 +344,14 @@
         top: 7px;
     }
 
+    /* Logo définitif, le même que la barre latérale : image carrée, jamais déformée. */
     .header-logo {
         display: block;
         flex: none;
-        padding: 4px 10px;
-        border: 1.5px solid var(--color-hover);
-        border-radius: 98px;
-        background: var(--color-bg);
-        color: var(--color-text);
-        font-family: var(--font-title);
-        font-size: 18px;
-        line-height: normal;
-        text-decoration: none;
-        text-shadow: 0 0 5px rgb(155 229 138 / 55%);
+        width: 44px;
+        height: 44px;
+        background: url("../images/logo-sidebar.png") no-repeat center / contain;
+        filter: drop-shadow(0 0 6px rgb(155 229 138 / 35%));
     }
 
     .header-title {
