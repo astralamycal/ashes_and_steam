@@ -123,7 +123,7 @@ model Transaction {
   date DateTime @default(now())
 
 
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
   promoCode PromoCode? @relation(fields: [promo_code_id], references: [id])
 
   @@index([promo_code_id])
@@ -141,7 +141,7 @@ model ProductTransaction {
   unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
 
 
-  transaction Transaction @relation(fields: [transaction_id], references: [id])
+  transaction Transaction @relation(fields: [transaction_id], references: [id], onDelete: Cascade)
   product Product @relation(fields: [product_id], references: [id])
 
   @@index([transaction_id])
@@ -169,7 +169,7 @@ model Entry {
   shift Shift
 
   event Event? @relation(fields: [eventId], references: [id])
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date, shift])
   @@index([eventId])
@@ -183,7 +183,7 @@ model Decree {
   id Int @id @default(autoincrement())
   title String
   creator_id Int
-  creator User @relation(fields: [creator_id], references: [id])
+  creator User @relation(fields: [creator_id], references: [id], onDelete: Cascade)
   description String
   expiration DateTime
   open Boolean @default(true)
@@ -199,8 +199,8 @@ model Vote {
   user_id Int
   vote Boolean
   
-  decree Decree @relation(fields: [decree_id], references: [id])
-  user User @relation(fields: [user_id], references: [id])
+  decree Decree @relation(fields: [decree_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([decree_id, user_id])
   @@index([user_id])
@@ -252,8 +252,8 @@ model Message {
   receiver_id Int?
   content    String
   created_at  DateTime @default(now())
-  sender   User  @relation("SentMessages", fields: [sender_id], references: [id])
-  receiver User? @relation("ReceivedMessages", fields: [receiver_id], references: [id])
+  sender   User  @relation("SentMessages", fields: [sender_id], references: [id], onDelete: Cascade)
+  receiver User? @relation("ReceivedMessages", fields: [receiver_id], references: [id], onDelete: Cascade)
 
   @@index([sender_id, created_at])
   @@index([receiver_id, created_at])
