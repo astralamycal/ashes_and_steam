@@ -5,7 +5,7 @@ import "../assets/styles/survivors.css";
 
 const pageSize = 50;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
-const categories = ["All", "Events", "Market", "Votes"] as const;
+const categories = ["All", "Events", "Market", "Votes", "Alerts", "Survivors"] as const;
 const logTypeLabels: Record<PublicLogDto["type"], string> = {
     INFO: "Information",
     WARNING: "Avertissement",
@@ -42,9 +42,11 @@ const publicLogCategories = new Set<PublicLogCategory>([
     "SURVIVOR",
 ]);
 const categoryToLogCategories: Record<Exclude<LogCategory, "All">, PublicLogCategory[]> = {
-    Events: ["EVENT", "ALERT"],
+    Events: ["EVENT"],
     Market: ["MARKET"],
     Votes: ["VOTE"],
+    Alerts: ["ALERT"],
+    Survivors: ["SURVIVOR"],
 };
 
 const categoryLabels: Record<LogCategory, string> = {
@@ -52,6 +54,8 @@ const categoryLabels: Record<LogCategory, string> = {
     Events: "Événements",
     Market: "Marché",
     Votes: "Votes",
+    Alerts: "Alertes",
+    Survivors: "Survivants",
 };
 
 export type LogCategory = (typeof categories)[number];
@@ -124,9 +128,11 @@ function matchesCategory(log: PublicLogDto, category: LogCategory): boolean {
 
     const text = `${log.type} ${log.message}`.toLowerCase();
     const patterns: Record<Exclude<LogCategory, "All">, RegExp> = {
-        Events: /\b(event|shift|maintenance|alert|air|colony)\b/,
+        Events: /\b(event|shift|maintenance|colony)\b/,
         Market: /\b(market|product|cart|purchase|payment|wallet|stock|copper)\b/,
         Votes: /\b(vote|voting|decree|ballot)\b/,
+        Alerts: /\b(alert|toxicity)\b/,
+        Survivors: /\b(account|login|registered|user)\b/,
     };
 
     return patterns[category].test(text);

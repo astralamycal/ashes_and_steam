@@ -7,6 +7,7 @@ import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../mon
 import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import "../assets/styles/invoice.css";
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("fr-FR", { timeZone: "UTC" });
