@@ -147,3 +147,152 @@
 .admin-page.editor .editor-copper-note {
     margin-top: 14px;
 }
+
+@media (max-width: 767px) {
+    /* Mobile : deux compteurs, l'ajout, le cours du cuivre puis les articles en cartes */
+    .admin-page.editor {
+        height: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        column-gap: 12px;
+    }
+
+    .admin-page.editor > .admin-counter {
+        grid-row: 3;
+        grid-column: span 1;
+    }
+
+    .admin-page.editor > .admin-add {
+        grid-row: 4;
+    }
+
+    .admin-page.editor > .message {
+        grid-row: 5;
+    }
+
+    .admin-page.editor .editor-copper {
+        grid-row: 6;
+        grid-column: 1 / -1;
+        margin-bottom: 16px;
+    }
+
+    .admin-page.editor .editor-products {
+        grid-row: 7;
+        grid-column: 1 / -1;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .admin-page.editor > .editor-sales,
+    .admin-page.editor .editor-copper-counter .admin-counter-delta,
+    .admin-page.editor .editor-copper-note {
+        display: none;
+    }
+
+    .admin-page.editor .editor-copper .price-chart-screen {
+        flex-basis: 100px;
+    }
+
+    .admin-page.editor .editor-copper .admin-add {
+        order: 1;
+    }
+
+    .admin-page.editor .editor-copper-period {
+        order: 2;
+    }
+
+    .admin-page.editor .editor-copper > .message {
+        order: 3;
+    }
+
+    .admin-page.editor .editor-products > h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .admin-page.editor .editor-table {
+        overflow: visible;
+        border: 0;
+        background: none;
+    }
+
+    /* Chaque article devient une carte : vignette, nom, « prix · stock · vues », Modifier. */
+    .admin-page.editor table,
+    .admin-page.editor tbody {
+        display: block;
+        background: none;
+    }
+
+    .admin-page.editor thead {
+        display: none;
+    }
+
+    .admin-page.editor tbody tr {
+        display: grid;
+        grid-template-columns: 56px auto auto minmax(0, 1fr);
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        padding: 10px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .admin-page.editor tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.editor tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .admin-page.editor .admin-thumb-cell {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        width: 56px;
+        padding-right: 6px;
+    }
+
+    .admin-page.editor .admin-thumb {
+        width: 56px;
+        height: 56px;
+    }
+
+    .admin-page.editor tbody th {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .admin-page.editor tbody td:nth-child(3),
+    .admin-page.editor tbody td:nth-child(4),
+    .admin-page.editor tbody td:nth-child(5) {
+        grid-row: 2;
+        font-size: 12px;
+    }
+
+    .admin-page.editor tbody td:nth-child(4)::before {
+        content: "· stock ";
+    }
+
+    .admin-page.editor tbody td:nth-child(5)::before {
+        content: "· ";
+    }
+
+    .admin-page.editor tbody td:nth-child(5)::after {
+        content: " vues";
+    }
+
+    .admin-page.editor tbody td:nth-child(6) {
+        grid-column: 2 / -1;
+        grid-row: 3;
+        justify-self: end;
+    }
+}
