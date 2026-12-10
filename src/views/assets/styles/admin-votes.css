@@ -1,17 +1,27 @@
 /* Créer un vote (maquette Figma « Administration et éditeur », 173:467 et 173:496). */
 
+/* Formulaire à gauche sur toute la hauteur ; aperçu puis votes existants à droite. */
 .admin-votes-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 16px;
     align-items: stretch;
 }
 
 .admin-votes-form {
+    grid-row: 1 / span 2;
+}
+
+.admin-votes-form {
     display: grid;
     align-content: start;
+    gap: 14px;
+    padding-bottom: 14px;
+}
+
+.admin-votes-form .field {
     gap: 6px;
-    padding-bottom: 10px;
 }
 
 .admin-votes-form > :not(h2) {
@@ -25,7 +35,8 @@
 }
 
 .admin-votes-form .button {
-    min-height: 36px;
+    min-height: 40px;
+    margin-top: 4px;
 }
 
 .admin-votes-when {
@@ -45,8 +56,24 @@
 
 .admin-votes-choices legend {
     grid-column: 1 / -1;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     padding: 0;
+    color: var(--color-label);
+}
+
+/* Choix imposés par le serveur (vote oui / non) : grisés, sans curseur de saisie. */
+.admin-votes-choices .field-control:disabled {
+    border-style: dashed;
+    background: var(--color-panel);
+    color: var(--color-label);
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+.admin-votes-hint {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
     color: var(--color-label);
 }
 
@@ -102,8 +129,29 @@
 }
 
 .admin-votes-list {
-    margin-top: 8px;
     padding-bottom: 8px;
+}
+
+/* Ordinateur : la liste des votes prend la hauteur sous le formulaire. */
+@media (min-width: 1024px) {
+    .admin-fit > .admin-votes-grid {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .admin-votes-list {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .admin-votes-list .admin-table-footer {
+        margin-top: 8px;
+    }
+}
+
+.admin-votes-list tbody th {
+    overflow-wrap: anywhere;
 }
 
 .admin-votes-list > :not(h2) {
@@ -117,6 +165,11 @@
 @media (max-width: 1023px) {
     .admin-votes-grid {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+
+    .admin-votes-form {
+        grid-row: auto;
     }
 
     .admin-votes-when {
@@ -150,24 +203,57 @@
         background: var(--color-surface);
     }
 
-    .admin-page.admin-votes tbody :is(th, td) {
+    /* Même poids que la règle des lignes de 34 px, sinon un long titre déborde sur la date. */
+    .admin-page .admin-votes-list table tbody :is(th, td) {
         height: auto;
         padding: 0;
+    }
+
+    .admin-page.admin-votes tbody th {
+        grid-column: 1;
+        grid-row: 1;
+        line-height: 1.3;
+    }
+
+    .admin-page.admin-votes tbody td:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
     }
 
     .admin-page.admin-votes tbody td:nth-child(3) {
         grid-column: 2;
         grid-row: 1;
+        align-self: start;
     }
 
     .admin-page.admin-votes tbody td:nth-child(4) {
         grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    .admin-page.admin-votes tbody td:nth-child(4):empty {
+        display: none;
     }
 }
 
 /* Écran peu haut (portable de 768 px) : formulaire un peu plus serré. */
 @media (min-width: 1024px) and (max-height: 860px) {
     .admin-votes-form {
-        gap: 3px;
+        gap: 8px;
+    }
+
+    /* L'aperçu garde titre, statut et boutons : la liste des votes existants garde sa place. */
+    .admin-votes-image,
+    .admin-votes-description {
+        display: none;
+    }
+
+    .admin-votes-card {
+        gap: 6px;
+        padding-block: 8px;
+    }
+
+    .admin-votes-form .field {
+        gap: 4px;
     }
 }
