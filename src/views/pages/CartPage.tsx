@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useOutletContext } from "react-router";
+import type { CartDto, MeProfileDto, ValidatedPromoCodeDto } from "../../shared/dto/index.ts";
+import type { UpdateCartItemInput } from "../../shared/schemas/cart.schema.ts";
+import type { ValidatePromoCodeInput } from "../../shared/schemas/promoCode.schema.ts";
 import { api } from "../api.ts";
 import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
-import type { Cart, CartLine, Me, Promo } from "../shopTypes.ts";
+import type { Cart, CartLine, Promo } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import "../assets/styles/cart.css";
+import "../assets/styles/cart-mobile.css";
 
 type LineProps = {
     line: CartLine;
@@ -18,7 +24,7 @@ type LineProps = {
 };
 
 function Line({ line, onQuantity, onRemove }: LineProps) {
-    const { productId, name, category, unitPrice, quantity, stock, subtotal } = line;
+    const { productId, name, imageUrl, category, unitPrice, quantity, stock, subtotal } = line;
     const [draft, setDraft] = useState(String(quantity));
     // shortcut: GET /api/cart ne renvoie pas le stock, plafond provisoire ; le serveur refuse le surplus.
     const max = stock ?? 99;
@@ -36,13 +42,19 @@ function Line({ line, onQuantity, onRemove }: LineProps) {
 
     return (
         <tr>
+            {/* Vignette décorative : le nom suit dans l'en-tête de ligne. */}
+            <td className="cart-thumb">
+                {imageUrl ? <img src={imageUrl} alt="" /> : <span className="thumb-placeholder" />}
+            </td>
             <th scope="row">
                 <Link to={`/products/${productId}`}>{name}</Link>
                 {category && <p>{category.name}</p>}
             </th>
-            <td>{formatCopper(unitPrice)}</td>
-            <td>
+            <td className="cart-price">{formatCopper(unitPrice)}</td>
+            <td className="cart-quantity">
+                {/* L'en-tête « Quantité » le montre déjà : le libellé reste pour les lecteurs d'écran. */}
                 <QuantityInput
+                    hideLabel
                     label={`Quantité de ${name}`}
                     value={draft}
                     max={max}
@@ -50,8 +62,8 @@ function Line({ line, onQuantity, onRemove }: LineProps) {
                     onChange={change}
                 />
             </td>
-            <td>{formatCopper(subtotal)}</td>
-            <td>
+            <td className="cart-subtotal">{formatCopper(subtotal)}</td>
+            <td className="cart-remove">
                 <Button variant="secondary" aria-label={`Retirer ${name}`} onClick={onRemove}>
                     Retirer
                 </Button>
@@ -146,12 +158,13 @@ export function CartView({
             <p role="status">{status}</p>
             {editError && <Message variant="error">{editError}</Message>}
             {items.length === 0 ? (
-                <>
-                    <Message variant="empty">Votre panier prend la poussière.</Message>
-                    <p>
-                        <Link to="/">Aller à la boutique</Link>
-                    </p>
-                </>
+                <section className="cart-empty">
+                    <h2>Votre panier prend la poussière.</h2>
+                    <p>Le comptoir regorge pourtant de trésors récupérés.</p>
+                    <Link className="button button-secondary" to="/">
+                        Aller au comptoir
+                    </Link>
+                </section>
             ) : (
                 <>
                     <p>
@@ -161,6 +174,7 @@ export function CartView({
                     <table className="cart-table">
                         <thead>
                             <tr>
+                                <td />
                                 <th scope="col">Article</th>
                                 <th scope="col">Prix</th>
                                 <th scope="col">Quantité</th>
@@ -184,6 +198,10 @@ export function CartView({
                     </p>
                     <section className="cart-summary">
                         <h2>Récapitulatif</h2>
+                        <dl>
+                            <dt>Sous-total</dt>
+                            <dd>{formatCopper(cart.total)}</dd>
+                        </dl>
                         <PromoForm
                             promo={promo}
                             discount={discount}
@@ -192,23 +210,19 @@ export function CartView({
                             onClear={onClearPromo}
                         />
                         <dl>
-                            <dt>Sous-total</dt>
-                            <dd>{formatCopper(cart.total)}</dd>
-                            <dt>Remise</dt>
-                            <dd>−{formatCopper(discount)}</dd>
+                            <dt>Réduction</dt>
+                            <dd className="cart-discount">−{formatCopper(discount)}</dd>
                             <dt>Total</dt>
                             <dd className="cart-total">{formatCopper(total)}</dd>
-                            {wallet !== undefined && remaining !== undefined && (
-                                <>
-                                    <dt>Solde actuel</dt>
-                                    <dd>{formatCopper(wallet)}</dd>
-                                    <dt>Solde après achat</dt>
-                                    <dd>
-                                        {remaining < 0 ? "—" : formatCopper(fromCents(remaining))}
-                                    </dd>
-                                </>
-                            )}
                         </dl>
+                        {wallet !== undefined && remaining !== undefined && (
+                            <dl className="cart-balance">
+                                <dt>Solde actuel</dt>
+                                <dd>{formatCopper(wallet)}</dd>
+                                <dt>Solde après achat</dt>
+                                <dd>{remaining < 0 ? "—" : formatCopper(fromCents(remaining))}</dd>
+                            </dl>
+                        )}
                         {remaining !== undefined && remaining < 0 ? (
                             <>
                                 <Message variant="error">
@@ -236,11 +250,11 @@ export function CartView({
 
 export default function CartPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const loaded = useApi<Cart>(connected ? "/cart" : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const loaded = useApi<CartDto>(connected ? "/cart" : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
     // Chaque modification renvoie le panier à jour : il remplace le premier chargement.
-    const [updated, setUpdated] = useState<Cart>();
-    const [promo, setPromo] = useState<Promo>();
+    const [updated, setUpdated] = useState<CartDto>();
+    const [promo, setPromo] = useState<ValidatedPromoCodeDto>();
     const [promoError, setPromoError] = useState<string>();
     const [status, setStatus] = useState("");
     const [editError, setEditError] = useState<string>();
@@ -248,7 +262,7 @@ export default function CartPage() {
     if (!connected) return <Navigate to="/login" replace />;
 
     const cart = updated ?? loaded.data;
-    if (loaded.loading) return <p role="status">Chargement du panier…</p>;
+    if (loaded.loading) return <Loading label="Chargement du panier…" />;
     if (!cart) {
         return (
             <Message variant="error">
@@ -260,7 +274,7 @@ export default function CartPage() {
         );
     }
 
-    function edit(request: Promise<Cart>, success: string) {
+    function edit(request: Promise<CartDto>, success: string) {
         request
             .then((next) => {
                 setUpdated(next);
@@ -275,7 +289,10 @@ export default function CartPage() {
     }
 
     function applyPromo(code: string) {
-        api<Promo>("/promo-codes/validate", { method: "POST", body: { code } })
+        api<ValidatedPromoCodeDto>("/promo-codes/validate", {
+            method: "POST",
+            body: { code } satisfies ValidatePromoCodeInput,
+        })
             .then((valid) => {
                 setPromo(valid);
                 setPromoError(undefined);
@@ -288,20 +305,23 @@ export default function CartPage() {
     return (
         <CartView
             cart={cart}
-            wallet={me.data?.user.wallet}
+            wallet={me.data?.wallet}
             promo={promo}
             promoError={promoError}
             status={status}
             editError={editError}
             onQuantity={({ productId, name }, quantity) =>
                 edit(
-                    api<Cart>(`/cart/items/${productId}`, { method: "PATCH", body: { quantity } }),
+                    api<CartDto>(`/cart/items/${productId}`, {
+                        method: "PATCH",
+                        body: { quantity } satisfies UpdateCartItemInput,
+                    }),
                     `Quantité de ${name} mise à jour.`,
                 )
             }
             onRemove={({ productId, name }) =>
                 edit(
-                    api<Cart>(`/cart/items/${productId}`, { method: "DELETE" }),
+                    api<CartDto>(`/cart/items/${productId}`, { method: "DELETE" }),
                     `${name} retiré de votre panier.`,
                 )
             }

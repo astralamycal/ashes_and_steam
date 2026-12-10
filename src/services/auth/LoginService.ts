@@ -1,28 +1,18 @@
-import { Type } from "../../../generated/prisma/enums.ts";
-import { verifyPassword } from "../../utils/SecurityConfig.ts";
+import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
+import { verifyPassword } from "../../utils/password.ts";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { LogService } from "../LogService.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 
 export interface LoginInput {
     email: string;
     password: string;
 }
 
-export class InvalidLoginInputError extends Error {
-    constructor(message = "INVALID_LOGIN_INPUT") {
-        super(message);
-        this.name = "InvalidLoginInputError";
-    }
-}
+export const InvalidCredentialsError = ApiError;
+export const InvalidLoginInputError = ApiError;
 
-export class InvalidCredentialsError extends Error {
-    constructor() {
-        super("INVALID_CREDENTIALS");
-        this.name = "InvalidCredentialsError";
-    }
-}
-
-export class Login {
+export class LoginService {
     constructor(
         private readonly db = getPrismaClient(),
         private readonly accessLogs?: Pick<LogService, "logEvent">,
@@ -30,18 +20,18 @@ export class Login {
 
     async validateUser(input: LoginInput, options: { recordSuccess?: boolean } = {}) {
         if (!input || typeof input.email !== "string" || typeof input.password !== "string") {
-            throw new InvalidLoginInputError();
+            throw new ApiError(400, "INVALID_LOGIN_INPUT", "Login data is invalid");
         }
 
         const email = input.email.trim().toLowerCase();
         const password = input.password;
 
         if (!email || !password) {
-            throw new InvalidLoginInputError();
+            throw new ApiError(400, "INVALID_LOGIN_INPUT", "Login data is invalid");
         }
 
         if (!email.includes("@")) {
-            throw new InvalidLoginInputError("INVALID_EMAIL");
+            throw new ApiError(400, "INVALID_EMAIL", "Login data is invalid");
         }
 
         try {
@@ -51,14 +41,14 @@ export class Login {
 
             if (!user) {
                 await this.recordLoginAttempt(false);
-                throw new InvalidCredentialsError();
+                throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
             }
 
             const isPasswordValid = await verifyPassword(password, user.password);
 
             if (!isPasswordValid) {
                 await this.recordLoginAttempt(false, user.id);
-                throw new InvalidCredentialsError();
+                throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
             }
 
             if (options.recordSuccess !== false) {
@@ -66,7 +56,7 @@ export class Login {
             }
             return user;
         } catch (error) {
-            if (error instanceof InvalidCredentialsError) {
+            if (error instanceof ApiError) {
                 throw error;
             }
 
@@ -100,7 +90,12 @@ export class Login {
     private async recordAccessLog(type: Type, message: string, userId?: number): Promise<void> {
         try {
             const accessLogs = this.accessLogs ?? new LogService(this.db);
-            await accessLogs.logEvent(type, message, userId === undefined ? {} : { userId });
+            await accessLogs.logEvent(
+                type,
+                message,
+                LogCategory.SURVIVOR,
+                userId === undefined ? {} : { userId },
+            );
         } catch (error) {
             console.error("Failed to record authentication event", error);
         }

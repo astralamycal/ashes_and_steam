@@ -1,9 +1,9 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
-import type { CreateEventInput, UpdateEventInput } from "../models/event.schema.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
+import type { CreateEventInput, UpdateEventInput } from "../shared/schemas/event.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const eventSelect = { id: true, title: true, type: true, date: true } as const;
 type EventRecord = Prisma.EventGetPayload<{ select: typeof eventSelect }>;
@@ -46,7 +46,7 @@ export class EventService implements EventServiceContract {
             data: { ...input, date: new Date(input.date) },
             select: eventSelect,
         });
-        await logEvent(Type.INFO, "Colony event created");
+        await logEvent(Type.INFO, "Colony event created", LogCategory.EVENT);
         return event;
     }
 
@@ -60,9 +60,9 @@ export class EventService implements EventServiceContract {
                 select: eventSelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, eventPrismaErrors);
         }
-        await logEvent(Type.INFO, "Colony event updated");
+        await logEvent(Type.INFO, "Colony event updated", LogCategory.EVENT);
         return event;
     }
 
@@ -71,25 +71,18 @@ export class EventService implements EventServiceContract {
         try {
             event = await this.db.event.delete({ where: { id }, select: eventSelect });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, eventPrismaErrors);
         }
-        await logEvent(Type.INFO, "Colony event deleted");
+        await logEvent(Type.INFO, "Colony event deleted", LogCategory.EVENT);
         return event;
     }
-
-    private mapDatabaseError(error: unknown): unknown {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === "P2025") {
-                return new ApiServiceError(404, "EVENT_NOT_FOUND", "Event does not exist");
-            }
-            if (error.code === "P2003") {
-                return new ApiServiceError(
-                    409,
-                    "EVENT_IN_USE",
-                    "Event cannot be deleted while entries reference it",
-                );
-            }
-        }
-        return error;
-    }
 }
+
+const eventPrismaErrors: PrismaErrorMappings = {
+    P2025: { status: 404, code: "EVENT_NOT_FOUND", message: "Event does not exist" },
+    P2003: {
+        status: 409,
+        code: "EVENT_IN_USE",
+        message: "Event cannot be deleted while entries reference it",
+    },
+};

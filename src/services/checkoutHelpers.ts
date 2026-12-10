@@ -1,5 +1,6 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { alertPriceService } from "./AlertPriceService.ts";
 
 export interface CheckoutCartRecord {
     id: number;
@@ -120,7 +121,19 @@ export async function prepareCartCheckout(
         throw new ApiServiceError(404, "USER_NOT_FOUND", "User does not exist");
     }
 
-    const subtotal = cart.products.reduce(
+    const pricedCart = {
+        ...cart,
+        products: cart.products.map((item) => ({
+            ...item,
+            product: {
+                ...item.product,
+                unit_price: new Prisma.Decimal(
+                    alertPriceService.getEffectivePrice(item.product.id, item.product.unit_price),
+                ),
+            },
+        })),
+    };
+    const subtotal = pricedCart.products.reduce(
         (total, item) =>
             total + toCents(item.product.unit_price.toFixed(2)) * BigInt(item.quantity),
         0n,
@@ -136,7 +149,7 @@ export async function prepareCartCheckout(
               : toCents(promoCode.discount.toFixed(2));
 
     return {
-        cart,
+        cart: pricedCart,
         user,
         promoCode,
         subtotal,

@@ -19,14 +19,14 @@ function renderedLinks(markup: string) {
 }
 
 test("the public shop section only exposes the unfiltered storefront", () => {
-    assert.deepEqual(sections, ["Trading post", "Colony", "Engine room"]);
+    assert.deepEqual(sections, ["Comptoir", "Colonie", "Salle des machines"]);
     assert.deepEqual(
         sidebarSections[0].items.map((item) => item.to),
         ["/"],
     );
 
     const markup = renderSidebar("Guest");
-    assert.match(markup, /All items/);
+    assert.match(markup, /Tous les articles/);
     assert.equal([...markup.matchAll(/aria-current="page"/g)].length, 1);
 });
 
@@ -38,8 +38,18 @@ test("a guest sees only public sidebar links including the survivor log", () => 
         destinations,
         new Set(["/", "/votes", "/survivors", "/air-quality", "/contact", "/rotation-calendar"]),
     );
-    assert.match(markup, /Survivor log/);
-    assert.doesNotMatch(markup, /Telegraph|Administration|Engine room/);
+    assert.match(markup, /Journal/);
+    assert.doesNotMatch(markup, /Télégraphe|Administration|Salle des machines/);
+    assert.ok(items.some((item) => item.to === "/survivors" && !item.roles));
+});
+
+test("the survivor log link is visible to every role", () => {
+    for (const role of ["Guest", "User", "Editor", "Admin"] as const) {
+        assert.ok(
+            renderedLinks(renderSidebar(role)).includes("/survivors"),
+            `${role} should see the public survivor log`,
+        );
+    }
 });
 
 test("the sidebar links follow each user's role", () => {
@@ -52,23 +62,24 @@ test("the sidebar links follow each user's role", () => {
     assert.ok(editor.has("/shadow-telegraph"));
     assert.ok(editor.has("/editor"));
     assert.ok(!editor.has("/admin"));
+    assert.ok(!editor.has("/admin/users"));
 
     const admin = new Set(renderedLinks(renderSidebar("Admin")));
     assert.ok(admin.has("/shadow-telegraph"));
     assert.ok(admin.has("/admin"));
+    assert.ok(admin.has("/admin/users"));
+    assert.ok(!admin.has("/admin/logs"));
     assert.ok(!admin.has("/editor"));
 });
 
 test("the survivor log and telegraph point to distinct routes", () => {
     assert.ok(
-        items.some(
-            (item) => item.label === "Survivor log" && item.to === "/survivors" && !item.roles,
-        ),
+        items.some((item) => item.label === "Journal" && item.to === "/survivors" && !item.roles),
     );
     assert.ok(
         items.some(
             (item) =>
-                item.label === "Telegraph" &&
+                item.label === "Télégraphe" &&
                 item.to === "/shadow-telegraph" &&
                 item.roles?.includes("Editor") &&
                 item.roles.includes("Admin"),

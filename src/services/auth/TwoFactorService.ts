@@ -1,15 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
 import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { TwoFactorGenerator } from "./TwoFactorGenerator.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 
 interface AttemptWindow {
     attempts: number;
     expiresAt: number;
 }
 
-export class TwoFactorCodeUnavailableError extends Error {
-    constructor(message: string) {
-        super(message);
+export class TwoFactorCodeUnavailableError extends ApiError {
+    constructor() {
+        super(401, "INVALID_TWO_FACTOR_CODE", "The verification code is invalid or expired");
         this.name = "TwoFactorCodeUnavailableError";
     }
 }
@@ -134,15 +135,30 @@ export class TwoFactorService {
         });
 
         if (!code) {
-            throw new TwoFactorCodeUnavailableError("No 2FA code found for this user");
+            throw new TwoFactorCodeUnavailableError();
         }
         if (code.expiration.getTime() < Date.now()) {
-            throw new TwoFactorCodeUnavailableError("2FA code has expired");
+            throw new TwoFactorCodeUnavailableError();
         }
         if (code.usedAt) {
-            throw new TwoFactorCodeUnavailableError("2FA code has already been used");
+            throw new TwoFactorCodeUnavailableError();
         }
 
         return code;
+    }
+
+    isVerificationLocked(email: string): boolean {
+        const attemptKey = email.trim().toLowerCase();
+        const window = TwoFactorService.attemptsByEmail.get(attemptKey);
+        if (!window) {
+            return false;
+        }
+
+        if (window.expiresAt <= Date.now()) {
+            TwoFactorService.attemptsByEmail.delete(attemptKey);
+            return false;
+        }
+
+        return window.attempts >= TwoFactorService.maxAttempts;
     }
 }

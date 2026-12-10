@@ -42,6 +42,15 @@ enum EventType {
   COUVRE_FEU
   AUTRE
 }
+
+enum LogCategory{
+  EVENT
+  MARKET
+  VOTE
+  ALERT
+  SURVIVOR
+}
+
 model User {
     id       Int      @id @default(autoincrement())
     role     Roles    @default(User)
@@ -268,6 +277,7 @@ model ProductLike {
 model Log {
   id        Int      @id @default(autoincrement())
   type      Type
+  category  LogCategory @default(SURVIVOR)
   message   String
   user_id    Int?
   created_at DateTime @default(now())

@@ -2,34 +2,51 @@
     margin-block: 1rem;
 }
 
-.message-confirmation-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: grid;
-    place-items: center;
-    background-color: rgb(0 0 0 / 60%);
-}
-
-.message-confirmation-dialog {
+.message.message-confirmation {
     display: grid;
     justify-items: center;
     gap: 1rem;
-    width: min(30rem, 90vw);
-    padding: 2rem;
-    background-color: #fff;
-    color: #000;
+    box-sizing: border-box;
+    width: min(100%, 30rem);
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--bevel-raised);
     text-align: center;
 }
 
 .message-confirmation-icon {
+    display: grid;
+    place-items: center;
     width: 3rem;
     height: 3rem;
-    border: 1px solid currentColor;
+    border: 1px solid var(--color-text);
     border-radius: 50%;
 }
 
-.message-confirmation-title,
+.message-confirmation-icon::before {
+    width: 0.5rem;
+    height: 0.9rem;
+    border-right: 2px solid var(--color-text);
+    border-bottom: 2px solid var(--color-text);
+    content: "";
+    transform: translateY(-0.1rem) rotate(45deg);
+}
+
 .message-confirmation-copy {
     margin: 0;
+}
+
+.message-confirmation-title {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-title);
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.message-confirmation-copy {
+    overflow-wrap: anywhere;
 }

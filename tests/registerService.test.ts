@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+    RegisterService,
     InvalidRegistrationInputError,
-    Register,
-    RegistrationConflictError,
 } from "../src/services/auth/RegisterService.ts";
+import { ApiError } from "../src/middlewares/errors.ts";
 import { Prisma, type User } from "../generated/prisma/client.ts";
-import { Type } from "../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../generated/prisma/enums.ts";
 
 const ignoreLogs = { logEvent: async () => undefined };
 
@@ -32,24 +32,29 @@ test("registration passes promo_code_id to Prisma user.create", async () => {
             },
         },
     };
-    const register = new Register(database, {
-        logEvent: async (type, message, options) => {
-            logEntries.push({ type, message, options });
+    const register = new RegisterService(database, {
+        logEvent: async (type, message, category, options) => {
+            logEntries.push({ type, message, category, options });
             return undefined;
         },
     });
 
-    await register.saveUsertoDB({
+    await register.saveUserToDb({
         username: "robin",
         email: "robin@example.test",
         password: "correct-horse-battery",
-        promo_code_id: 7,
+        promoCodeId: 7,
     });
 
     assert.equal(createdData?.promo_code_id, 7);
     assert.equal("promoCodeId" in (createdData ?? {}), false);
     assert.deepEqual(logEntries, [
-        { type: Type.INFO, message: "Account registered", options: { userId: 1 } },
+        {
+            type: Type.INFO,
+            message: "Account registered",
+            category: LogCategory.SURVIVOR,
+            options: { userId: 1 },
+        },
     ]);
 });
 
@@ -63,7 +68,7 @@ test("registration succeeds even when the log sink fails", async () => {
         wallet: null,
         promo_code_id: null,
     };
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: { findUnique: async () => null },
             user: { create: async () => account },
@@ -75,7 +80,7 @@ test("registration succeeds even when the log sink fails", async () => {
 
     try {
         assert.deepEqual(
-            await register.saveUsertoDB({
+            await register.saveUserToDb({
                 username: "robin",
                 email: "robin@example.test",
                 password: "correct-horse-battery",
@@ -89,7 +94,7 @@ test("registration succeeds even when the log sink fails", async () => {
 
 test("registration rejects an unknown promo code before creating the user", async () => {
     let userCreated = false;
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: {
                 findUnique: async () => null,
@@ -105,21 +110,20 @@ test("registration rejects an unknown promo code before creating the user", asyn
     );
 
     await assert.rejects(
-        register.saveUsertoDB({
+        register.saveUserToDb({
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
-            promo_code_id: 999,
+            promoCodeId: 999,
         }),
         (error: unknown) =>
-            error instanceof InvalidRegistrationInputError &&
-            error.message === "INVALID_PROMO_CODE_ID",
+            error instanceof ApiError && error.code === "INVALID_REGISTRATION_INPUT",
     );
     assert.equal(userCreated, false);
 });
 
 test("registration reports an unknown promo code as invalid input", async () => {
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: {
                 findUnique: async ({ where }: { where: { id: number } }) => ({ id: where.id }),
@@ -140,11 +144,11 @@ test("registration reports an unknown promo code as invalid input", async () => 
     );
 
     await assert.rejects(
-        register.saveUsertoDB({
+        register.saveUserToDb({
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
-            promo_code_id: 999,
+            promoCodeId: 999,
         }),
         (error: unknown) =>
             error instanceof InvalidRegistrationInputError &&
@@ -153,7 +157,7 @@ test("registration reports an unknown promo code as invalid input", async () => 
 });
 
 test("registration keeps unique-constraint errors as conflicts", async () => {
-    const register = new Register(
+    const register = new RegisterService(
         {
             promoCode: {
                 findUnique: async () => null,
@@ -172,12 +176,11 @@ test("registration keeps unique-constraint errors as conflicts", async () => {
     );
 
     await assert.rejects(
-        register.saveUsertoDB({
+        register.saveUserToDb({
             username: "robin",
             email: "robin@example.test",
             password: "correct-horse-battery",
         }),
-        (error: unknown) =>
-            error instanceof RegistrationConflictError && error.message === "EMAIL_TAKEN",
+        (error: unknown) => error instanceof ApiError && error.code === "EMAIL_TAKEN",
     );
 });

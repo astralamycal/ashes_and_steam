@@ -1,90 +1,209 @@
 import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useOutletContext, useParams } from "react-router";
+import { adminErrorMessage } from "../adminApi.ts";
+import { api, ApiClientError } from "../api.ts";
 import Button from "../components/Button.tsx";
-import { decrees, type Decree } from "../mocks/votes.ts";
+import Loaded from "../components/Loaded.tsx";
+import Message from "../components/Message.tsx";
+import type { Role } from "../components/sidebarItems.ts";
+import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import { isOpen, type MyVotes } from "./VotesPage.tsx";
+import type { DecreeDto, VoteSummaryDto } from "../../shared/dto/index.ts";
+import "../assets/styles/votes.css";
 
-function Results({ yes, no }: Decree) {
+// Le serveur répond en anglais : on affiche un message français selon le code d'erreur.
+export function voteErrorMessage(error: unknown) {
+    if (error instanceof ApiClientError) {
+        if (error.code === "ALREADY_VOTED") return "Vous avez déjà voté pour ce décret.";
+        if (error.code === "DECREE_CLOSED") return "Ce vote est clos.";
+    }
+    return adminErrorMessage(error, "Impossible d'enregistrer votre vote.");
+}
+
+export function Results({ yes, no, closed }: { yes: number; no: number; closed: boolean }) {
     const total = yes + no;
-    if (total === 0) return <p>No votes were cast.</p>;
+    if (total === 0) return <p className="vote-outcome">Aucun vote enregistré.</p>;
 
     const percent = Math.round((yes / total) * 100);
     const rows = [
-        { label: "For", value: percent },
-        { label: "Against", value: 100 - percent },
+        { label: "Pour", count: yes, value: percent },
+        { label: "Contre", count: no, value: 100 - percent },
     ];
 
     return (
         <>
-            {rows.map(({ label, value }) => (
-                <p key={label}>
+            {rows.map(({ label, count, value }) => (
+                <p key={label} className="vote-result">
                     <label>
-                        {label} · {value}% <meter min={0} max={100} value={value} />
+                        {`${label} · ${count} voix · ${value} %`}{" "}
+                        <meter min={0} max={100} value={value} />
                     </label>
                 </p>
             ))}
-            <p>{yes > no ? "Proposal adopted." : "Proposal rejected."}</p>
+            {closed && (
+                <p className="vote-outcome">
+                    {yes > no ? "Proposition adoptée." : "Proposition rejetée."}
+                </p>
+            )}
         </>
     );
 }
 
-function Ballot({ decree }: { decree: Decree }) {
-    const [myVote, setMyVote] = useState(decree.myVote);
+type ViewProps = {
+    decree: DecreeDto;
+    summary: VoteSummaryDto;
+    connected: boolean;
+    myVote: boolean | null;
+    error?: string;
+    pending?: boolean;
+    onVote: (vote: boolean) => void;
+};
+
+function Ballot({
+    connected,
+    myVote,
+    error,
+    pending,
+    onVote,
+}: Omit<ViewProps, "decree" | "summary">) {
+    if (!connected) {
+        return (
+            <p className="vote-login">
+                <Link to="/login">Se connecter pour voter</Link>
+            </p>
+        );
+    }
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const vote = new FormData(event.currentTarget).get("vote") === "for";
-        // Écrit dans la donnée fictive : un seul vote tant que le site n'est pas rechargé.
-        decree.myVote = vote;
-        setMyVote(vote);
+        onVote(new FormData(event.currentTarget).get("vote") === "for");
     }
 
+    const voted = myVote !== null;
     return (
         <>
-            <h2>{myVote === null ? "Not voted yet" : "Already voted"}</h2>
-            {myVote === null && (
-                <form className="vote-form" onSubmit={submit}>
-                    <fieldset>
-                        <legend>For or against?</legend>
-                        <label>
-                            <input type="radio" name="vote" value="for" required /> For
-                        </label>
-                        <label>
-                            <input type="radio" name="vote" value="against" /> Against
-                        </label>
-                    </fieldset>
-                    <Button type="submit">Confirm</Button>
-                </form>
-            )}
+            <h2>{voted ? "Déjà voté" : "Pas encore voté"}</h2>
+            <form className="vote-form" onSubmit={submit}>
+                <fieldset disabled={voted || pending}>
+                    <legend>Pour ou contre ?</legend>
+                    <label>
+                        <input
+                            type="radio"
+                            name="vote"
+                            value="for"
+                            defaultChecked={myVote === true}
+                            required
+                        />{" "}
+                        Pour
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            name="vote"
+                            value="against"
+                            defaultChecked={myVote === false}
+                        />{" "}
+                        Contre
+                    </label>
+                </fieldset>
+                <Button type="submit" disabled={voted || pending}>
+                    Valider
+                </Button>
+            </form>
             {/* Toujours présent, pour que le lecteur d'écran annonce le vote. */}
-            <p role="status">{myVote !== null && `You voted ${myVote ? "for" : "against"}.`}</p>
+            <p role="status">{voted && `Vous avez voté ${myVote ? "pour" : "contre"}.`}</p>
+            {error && <Message variant="error">{error}</Message>}
         </>
+    );
+}
+
+export function VoteView(props: ViewProps) {
+    const { decree, summary } = props;
+    const open = isOpen(decree);
+
+    return (
+        <article className="vote">
+            <h1>{decree.title}</h1>
+            <p className="vote-description">{decree.description}</p>
+            <div className="vote-illustration" aria-hidden="true" />
+            <div className="vote-panel">
+                {open ? <Ballot {...props} /> : <h2>Vote clos</h2>}
+                <Results yes={summary.yes} no={summary.no} closed={!open} />
+            </div>
+            <p className="vote-note">Une voix par habitant.</p>
+            <p className="vote-back">
+                <Link to="/votes">Retour aux votes</Link>
+            </p>
+        </article>
     );
 }
 
 export default function VotePage() {
     const { id } = useParams();
-    const decree = decrees.find((item) => String(item.id) === id);
+    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const decree = useApi<DecreeDto>(`/decrees/${id}`);
+    const summary = useApi<VoteSummaryDto>(`/decrees/${id}/votes`);
+    const me = useApi<MyVotes>(connected ? "/me/export" : null);
+    const [cast, setCast] = useState<{ summary: VoteSummaryDto; vote: boolean }>();
+    const [error, setError] = useState<string>();
+    const [pending, setPending] = useState(false);
 
-    if (!decree) return <ErrorPage />;
+    if (decree.error?.status === 404 || decree.error?.status === 400) return <ErrorPage />;
+
+    async function onVote(vote: boolean) {
+        setError(undefined);
+        setPending(true);
+        try {
+            setCast({
+                summary: await api<VoteSummaryDto>(`/decrees/${id}/votes`, {
+                    method: "POST",
+                    body: { vote },
+                }),
+                vote,
+            });
+        } catch (caught) {
+            setError(voteErrorMessage(caught));
+            // Un 409 « déjà voté » ou « clos » : on recharge pour afficher l'état réel.
+            me.retry();
+            summary.retry();
+            decree.retry();
+        } finally {
+            setPending(false);
+        }
+    }
+
+    const state = {
+        data:
+            decree.data && summary.data
+                ? { decree: decree.data, summary: summary.data }
+                : undefined,
+        error: decree.error ?? summary.error ?? me.error,
+        loading: decree.loading || summary.loading || me.loading,
+        retry: () => {
+            decree.retry();
+            summary.retry();
+            me.retry();
+        },
+    };
 
     return (
-        <article className="vote">
-            <h1>{decree.title}</h1>
-            <p>{decree.description}</p>
-            {decree.open ? (
-                // La clé repart de zéro quand on passe d'un vote à un autre.
-                <Ballot key={decree.id} decree={decree} />
-            ) : (
-                <>
-                    <h2>Vote closed</h2>
-                    <Results {...decree} />
-                </>
+        <Loaded state={state}>
+            {(data) => (
+                <VoteView
+                    decree={data.decree}
+                    summary={cast?.summary ?? data.summary}
+                    connected={connected}
+                    myVote={
+                        cast?.vote ??
+                        me.data?.votes.find((item) => item.decreeId === data.decree.id)?.vote ??
+                        null
+                    }
+                    error={error}
+                    pending={pending}
+                    onVote={onVote}
+                />
             )}
-            <p>One voice per resident.</p>
-            <p>
-                <Link to="/votes">Back to the votes</Link>
-            </p>
-        </article>
+        </Loaded>
     );
 }

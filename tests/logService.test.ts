@@ -1,37 +1,58 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Type } from "../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../generated/prisma/enums.ts";
 import { isSafePublicLogMessage, LogService, LogServiceError } from "../src/services/LogService.ts";
 
 const sampleLog = {
     id: 1,
     type: Type.INFO,
+    category: LogCategory.SURVIVOR,
     message: "System online",
     user_id: null,
     created_at: new Date("2026-12-03T12:00:00.000Z"),
 };
 
-test("logEvent creates a row that is public by definition", async () => {
+test("logEvent creates a row that is public by definition and broadcasts camelCase ISO 8601 DTO", async () => {
     let createdData: unknown;
-    const service = new LogService({
-        log: {
-            create: async ({ data }) => {
-                createdData = data;
-                return sampleLog;
+    const broadcasts: { room: string; type: string; data: unknown }[] = [];
+    const service = new LogService(
+        {
+            log: {
+                create: async ({ data }) => {
+                    createdData = data;
+                    return sampleLog;
+                },
+                findMany: async () => [],
+                count: async () => 0,
             },
-            findMany: async () => [],
-            count: async () => 0,
         },
-    });
+        ((room: string, type: string, data: unknown) => {
+            broadcasts.push({ room, type, data });
+        }) as never,
+    );
 
-    const result = await service.logEvent(Type.INFO, " System online ");
+    const result = await service.logEvent(Type.INFO, " System online ", LogCategory.SURVIVOR);
 
     assert.deepEqual(result, sampleLog);
     assert.deepEqual(createdData, {
         type: Type.INFO,
+        category: LogCategory.SURVIVOR,
         message: "System online",
         user_id: null,
     });
+    assert.deepEqual(broadcasts, [
+        {
+            room: "public",
+            type: "log",
+            data: {
+                id: 1,
+                type: Type.INFO,
+                category: LogCategory.SURVIVOR,
+                message: "System online",
+                createdAt: "2026-12-03T12:00:00.000Z",
+            },
+        },
+    ]);
 });
 
 test("logEvent rejects messages containing private data", async () => {
@@ -47,9 +68,12 @@ test("logEvent rejects messages containing private data", async () => {
         },
     });
 
-    await assert.rejects(service.logEvent(Type.INFO, "Contact person@example.test"), {
-        code: "INVALID_INPUT",
-    });
+    await assert.rejects(
+        service.logEvent(Type.INFO, "Contact person@example.test", LogCategory.SURVIVOR),
+        {
+            code: "INVALID_INPUT",
+        },
+    );
     assert.equal(createCalled, false);
 });
 
@@ -66,7 +90,7 @@ test("logEvent rejects an empty message before calling the database", async () =
         },
     });
 
-    await assert.rejects(service.logEvent(Type.INFO, "  "), {
+    await assert.rejects(service.logEvent(Type.INFO, "  ", LogCategory.SURVIVOR), {
         code: "INVALID_INPUT",
     });
     assert.equal(createCalled, false);
@@ -95,6 +119,7 @@ test("getLogs marks every row public", async () => {
             {
                 id: sampleLog.id,
                 type: sampleLog.type,
+                category: sampleLog.category,
                 message: sampleLog.message,
                 userId: null,
                 createdAt: sampleLog.created_at,
@@ -136,7 +161,10 @@ test("logEvent reports write failures without throwing", async () => {
             },
         });
 
-        assert.equal(await service.logEvent(Type.INFO, "System online"), undefined);
+        assert.equal(
+            await service.logEvent(Type.INFO, "System online", LogCategory.SURVIVOR),
+            undefined,
+        );
         assert.equal(reportedErrors.length, 1);
         assert.equal(reportedErrors[0][1], databaseError);
     } finally {

@@ -1,0 +1,182 @@
+/* Commande confirmée (maquette Figma 265:3228) : écran de confirmation pleine largeur,
+   puis deux plaques, « Récapitulatif » et « Et maintenant ? ». */
+.order-confirmed {
+    display: grid;
+    grid-template-columns: minmax(0, 620fr) minmax(0, 372fr);
+    align-items: start;
+    column-gap: 16px;
+}
+
+.order-confirmed > * {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.order-confirmed > .checkout-steps {
+    grid-row: 1;
+    justify-self: end;
+    margin-bottom: 26px;
+}
+
+/* Écran de confirmation : le titre et « Merci. » forment un seul écran, rouages à gauche */
+.order-confirmed > h1,
+.order-confirmed > .checkout-steps + p {
+    padding-left: 289px;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+}
+
+/* Écran de 230 px : titre sur 119 px, le grand rouage déborde sur le paragraphe qui le prolonge. */
+.order-confirmed > h1 {
+    grid-row: 2;
+    box-sizing: border-box;
+    min-height: 119px;
+    padding-top: 47px;
+    border-bottom: 0;
+    background:
+        url("../images/order-gear-large.svg") left 39px top 34px / 160px no-repeat,
+        var(--color-bg);
+    box-shadow: var(--screen-shadow);
+    font-size: 56px;
+    line-height: 72px;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.order-confirmed > .checkout-steps + p {
+    box-sizing: border-box;
+    min-height: 111px;
+    padding-block: 0 40px;
+    background:
+        url("../images/order-gear-small.svg") left 169px top 0 / 90px no-repeat,
+        url("../images/order-gear-large.svg") left 39px top -85px / 160px no-repeat,
+        var(--color-bg);
+    border-top: 0;
+    font-size: 14px;
+    color: var(--color-screen-text);
+}
+
+.order-confirmed > .checkout-steps + p::before {
+    content: "> ";
+    content: "> " / "";
+}
+
+/* Deux plaques côte à côte : « Récapitulatif » et « Et maintenant ? » */
+.order-recap,
+.order-next {
+    grid-row: 4;
+    align-self: stretch;
+    margin-top: 16px;
+}
+
+.order-recap {
+    grid-column: 1;
+}
+
+.order-next {
+    grid-column: 2;
+}
+
+.order-recap dl {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: center;
+    gap: 14px 0;
+    margin: 18px 1px;
+    font-size: 13px;
+}
+
+.order-recap dt {
+    color: var(--color-label);
+}
+
+.order-recap dd {
+    margin: 0;
+    color: var(--color-text);
+}
+
+/* Statut : étiquette or */
+.order-recap .order-status {
+    width: fit-content;
+    padding: 2px 28px;
+    background: var(--color-hover);
+    font-size: 12px;
+    color: var(--color-bg);
+}
+
+/* Lignes de la commande : petit écran en bas de la plaque */
+.order-lines {
+    padding: 3px 0;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+}
+
+.order-lines li {
+    padding: 6px 11px;
+    font-size: 13px;
+    color: var(--color-text);
+}
+
+/* Et maintenant ? : facture en bouton principal, les autres en boutons secondaires */
+.order-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.order-actions .button {
+    width: 100%;
+    min-height: 40px;
+}
+
+/* « Suivre mes achats » : simple filet, sans relief (maquette 265:3228 et 265:3292) */
+.order-actions li:last-child .button-secondary {
+    background: none;
+    box-shadow: none;
+}
+
+@media (max-width: 768px) {
+    .order-confirmed {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+    }
+
+    .order-confirmed > .checkout-steps {
+        justify-self: stretch;
+        margin-bottom: 12px;
+    }
+
+    .order-confirmed > h1,
+    .order-confirmed > .checkout-steps + p {
+        padding-inline: 16px;
+    }
+
+    .order-confirmed > h1 {
+        min-height: 0;
+        padding-block: 16px 8px;
+        background: var(--color-bg);
+        font-size: 40px;
+        line-height: 1;
+    }
+
+    /* Maquette mobile : un seul rouage, en bas à droite de l'écran */
+    .order-confirmed > .checkout-steps + p {
+        min-height: 100px;
+        padding-bottom: 16px;
+        background:
+            url("../images/order-gear-large.svg") right -40px bottom -40px / 120px no-repeat,
+            var(--color-bg);
+    }
+
+    .order-recap,
+    .order-next {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .order-recap dl {
+        grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+    }
+}

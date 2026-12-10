@@ -1,5 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { alertPriceService } from "./AlertPriceService.ts";
+import { ApiError } from "../middlewares/errors.ts";
 
 const productSelect = {
     id: true,
@@ -96,17 +98,6 @@ export interface CartServiceContract {
     removeItem(userId: number, productId: number): Promise<CartSummary>;
 }
 
-export class CartServiceError extends Error {
-    constructor(
-        public readonly status: 400 | 404 | 409,
-        public readonly code: string,
-        message: string,
-    ) {
-        super(message);
-        this.name = "CartServiceError";
-    }
-}
-
 export class CartService implements CartServiceContract {
     constructor(private readonly db: CartDatabase = getPrismaClient()) {}
 
@@ -163,11 +154,7 @@ export class CartService implements CartServiceContract {
                 });
 
                 if (!existing) {
-                    throw new CartServiceError(
-                        404,
-                        "CART_ITEM_NOT_FOUND",
-                        "Item is not in the cart",
-                    );
+                    throw new ApiError(404, "CART_ITEM_NOT_FOUND", "Item is not in the cart");
                 }
 
                 this.ensureAvailableQuantity(product, quantity);
@@ -192,11 +179,7 @@ export class CartService implements CartServiceContract {
                 });
 
                 if (!existing) {
-                    throw new CartServiceError(
-                        404,
-                        "CART_ITEM_NOT_FOUND",
-                        "Item is not in the cart",
-                    );
+                    throw new ApiError(404, "CART_ITEM_NOT_FOUND", "Item is not in the cart");
                 }
 
                 await transaction.cartProducts.delete({ where: { cart_id_product_id: key } });
@@ -220,7 +203,7 @@ export class CartService implements CartServiceContract {
             select: cartSelect,
         });
         if (!cart) {
-            throw new CartServiceError(404, "CART_NOT_FOUND", "Cart does not exist");
+            throw new ApiError(404, "CART_NOT_FOUND", "Cart does not exist");
         }
         return cart;
     }
@@ -235,21 +218,17 @@ export class CartService implements CartServiceContract {
         });
 
         if (!product) {
-            throw new CartServiceError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
+            throw new ApiError(404, "PRODUCT_NOT_FOUND", "Product does not exist");
         }
         return product;
     }
 
     private ensureAvailableQuantity(product: ProductRecord, quantity: number): void {
         if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-            throw new CartServiceError(
-                400,
-                "INVALID_QUANTITY",
-                "Quantity must be a positive integer",
-            );
+            throw new ApiError(400, "INVALID_QUANTITY", "Quantity must be a positive integer");
         }
         if (quantity > product.stock) {
-            throw new CartServiceError(
+            throw new ApiError(
                 409,
                 "INSUFFICIENT_STOCK",
                 "Requested quantity exceeds available stock",
@@ -260,7 +239,11 @@ export class CartService implements CartServiceContract {
     private summarizeCart(items: CartItemRecord[]): CartSummary {
         let totalCents = 0n;
         const summary = items.map(({ product, quantity }) => {
-            const unitPriceCents = this.decimalToCents(product.unit_price.toFixed(2));
+            const effectivePrice = alertPriceService.getEffectivePrice(
+                product.id,
+                product.unit_price,
+            );
+            const unitPriceCents = this.decimalToCents(effectivePrice);
             const subtotalCents = unitPriceCents * BigInt(quantity);
             totalCents += subtotalCents;
             return {

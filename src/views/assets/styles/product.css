@@ -1,0 +1,295 @@
+/* Fiche produit (maquette Figma 268:3701) : image à gauche, plaque d'achat et cours à droite. */
+.product {
+    display: grid;
+    /* Rapport 440/552 de la maquette. */
+    grid-template-columns: minmax(0, 440fr) 16px minmax(0, 552fr);
+    /* La galerie, plus haute que la plaque et le cours, étire la dernière ligne et non les deux premières. */
+    grid-template-rows: repeat(4, auto) 1fr;
+    align-items: start;
+}
+
+.product > * {
+    grid-column: 3;
+    margin: 0;
+}
+
+.product > nav,
+.product > h1 {
+    grid-column: 1 / -1;
+}
+
+.product > h1 {
+    margin-bottom: 18px;
+}
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--color-link);
+}
+
+/* Fil d'Ariane : texte or simple, sans soulignement ni halo (maquette 268:3702). */
+.breadcrumb a,
+.breadcrumb a:visited {
+    color: inherit;
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb li + li::before {
+    content: "\203A\FE0E";
+    content: "\203A\FE0E" / "";
+    margin-right: 8px;
+}
+
+.product-gallery {
+    grid-column: 1;
+    grid-row: 3 / span 3;
+}
+
+.product-image {
+    box-sizing: border-box;
+    width: 100%;
+    /* Écran de 440 × 470 (maquette 268:3704). */
+    aspect-ratio: 440 / 470;
+    border: 1px solid var(--color-plate-header);
+    background: var(--color-bg);
+    object-fit: contain;
+}
+
+/* Miniatures de 98 × 96 px, la sélectionnée cerclée d'or (maquette 268:3704) */
+.product-thumbs {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.product-thumbs li {
+    box-sizing: border-box;
+    width: 98px;
+    height: 96px;
+    border: 2px solid var(--color-hover);
+    background: var(--color-bg);
+}
+
+.product-thumbs img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.product > .product-badge {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+    margin: 16px;
+}
+
+/* Plaque d'achat (268:3781) : catégorie, prix et tendance, chiffres, description, achat */
+.purchase-plate {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: 20px;
+}
+
+.purchase-plate > * {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.purchase-plate .product-category {
+    justify-self: start;
+    padding: 2px 13px;
+    border: 1px solid var(--color-text);
+    color: var(--color-text);
+}
+
+.purchase-plate .product-price {
+    grid-column: 1;
+    margin-top: 6px;
+    font-size: 72px;
+    line-height: 1;
+}
+
+.purchase-plate .trend {
+    grid-column: 2;
+    padding-left: 25px;
+    font-size: 14px;
+}
+
+.purchase-plate .product-stats {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.purchase-plate .product-description {
+    margin-top: 19px;
+    font-size: 13px;
+    color: var(--color-text);
+}
+
+/* Quantité, « Ajouter au panier » et « J'aime » sur une ligne, sous-total dessous (268:3793-3803) */
+.purchase-form {
+    display: grid;
+    grid-template-columns: auto minmax(0, 240px) minmax(0, 128px);
+    justify-content: start;
+    align-items: end;
+    gap: 0 12px;
+    margin-top: 28px;
+}
+
+.purchase-form .button {
+    min-height: 40px;
+}
+
+/* « J'aime » à plat, simple filet comme sur la maquette */
+.purchase-form > .button-secondary {
+    border-color: var(--color-border);
+    background: none;
+    box-shadow: none;
+}
+
+.purchase-form p {
+    grid-column: 1 / -1;
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.product > .price-chart {
+    margin-top: 16px;
+}
+
+/* Sur la fiche, l'écran prend toute la largeur de la plaque. */
+.product > .price-chart :is(.price-chart-screen, svg) {
+    width: 100%;
+}
+
+/* Grand écran : la fiche tient dans la zone visible, l'image absorbe la hauteur restante. */
+@media (min-width: 769px) {
+    .product {
+        box-sizing: border-box;
+        height: 100%;
+        padding-top: 10px;
+        padding-bottom: 20px;
+    }
+
+    .product > h1 {
+        margin-bottom: 10px;
+        font-size: 40px;
+    }
+
+    .purchase-plate {
+        padding: 14px 20px;
+    }
+
+    .purchase-plate .product-price {
+        font-size: 56px;
+    }
+
+    .purchase-plate .product-description {
+        margin-top: 12px;
+    }
+
+    .purchase-form {
+        margin-top: 16px;
+    }
+
+    .purchase-form p {
+        margin-top: 10px;
+    }
+
+    .product > .price-chart {
+        margin-top: 10px;
+    }
+
+    .product-gallery {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        min-height: 0;
+    }
+
+    .product-image {
+        flex: 1 1 0;
+        /* Hauteur nulle : la taille d'origine de l'image ne pousse plus la ligne de la grille. */
+        height: 0;
+        min-height: 0;
+        aspect-ratio: auto;
+    }
+}
+
+/* Mobile : une colonne, image avant le titre comme sur la maquette */
+@media (max-width: 768px) {
+    .product {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        padding: 16px;
+    }
+
+    .product > * {
+        grid-column: 1;
+    }
+
+    .product-gallery {
+        grid-row: 2;
+        margin-top: 12px;
+    }
+
+    .product-image {
+        height: 200px;
+    }
+
+    .product-thumbs {
+        display: none;
+    }
+
+    .product > .product-badge {
+        grid-row: 2;
+        margin: 24px 12px;
+    }
+
+    .product > h1 {
+        grid-row: 3;
+        margin-block: 12px;
+        font-size: 38px;
+    }
+
+    /* Maquette mobile : pas de plaque, la description passe sous les boutons. */
+    .purchase-plate {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .purchase-plate .product-description {
+        order: 1;
+    }
+
+    .purchase-plate .product-price {
+        font-size: 56px;
+    }
+
+    .purchase-form {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .purchase-form > .button-secondary {
+        grid-column: 1 / -1;
+    }
+}

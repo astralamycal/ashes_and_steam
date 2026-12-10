@@ -1,7 +1,11 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { CreatePromoCodeInput, UpdatePromoCodeInput } from "../models/promoCode.schema.ts";
+import type {
+    CreatePromoCodeInput,
+    UpdatePromoCodeInput,
+} from "../shared/schemas/promoCode.schema.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const promoCodeSelect = {
     id: true,
@@ -22,7 +26,7 @@ interface PromoCodeDatabase {
         create(args: {
             data: {
                 code: string;
-                discount: number;
+                discount: string;
                 expiration: Date;
                 active?: boolean;
             };
@@ -32,7 +36,7 @@ interface PromoCodeDatabase {
             where: { id: number };
             data: {
                 code?: string;
-                discount?: number;
+                discount?: string;
                 expiration?: Date;
                 active?: boolean;
             };
@@ -103,7 +107,7 @@ export class PromoCodeService implements PromoCodeServiceContract {
                 select: promoCodeSelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, promoCodePrismaErrors);
         }
     }
 
@@ -119,7 +123,7 @@ export class PromoCodeService implements PromoCodeServiceContract {
                 select: promoCodeSelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, promoCodePrismaErrors);
         }
     }
 
@@ -179,20 +183,9 @@ export class PromoCodeService implements PromoCodeServiceContract {
             expiration: promoCode.expiration,
         };
     }
-
-    private mapDatabaseError(error: unknown): unknown {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === "P2025") {
-                return new ApiServiceError(
-                    404,
-                    "PROMO_CODE_NOT_FOUND",
-                    "Promo code does not exist",
-                );
-            }
-            if (error.code === "P2002") {
-                return new ApiServiceError(409, "PROMO_CODE_TAKEN", "Promo code already exists");
-            }
-        }
-        return error;
-    }
 }
+
+const promoCodePrismaErrors: PrismaErrorMappings = {
+    P2025: { status: 404, code: "PROMO_CODE_NOT_FOUND", message: "Promo code does not exist" },
+    P2002: { status: 409, code: "PROMO_CODE_TAKEN", message: "Promo code already exists" },
+};

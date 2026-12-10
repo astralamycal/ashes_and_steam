@@ -8,7 +8,7 @@ const transactionSelect = {
     discountAmount: true,
     status: true,
     date: true,
-    user: { select: { id: true, username: true, email: true } },
+    user: { select: { id: true, username: true, role: true } },
     products: {
         select: {
             product_id: true,

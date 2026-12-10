@@ -1,11 +1,13 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { broadcast } from "./ws/Connection.ts";
+import { ApiError } from "../middlewares/errors.ts";
 
 const logSelect = {
     id: true,
     type: true,
+    category: true,
     message: true,
     user_id: true,
     created_at: true,
@@ -17,12 +19,13 @@ interface LogDatabase {
     log: {
         create(args: { data: Prisma.LogUncheckedCreateInput }): Promise<LogRecord>;
         findMany(args: {
+            where?: { category: LogCategory };
             orderBy: { created_at: "desc" };
             skip: number;
             take: number;
             select: typeof logSelect;
         }): Promise<LogRecord[]>;
-        count(): Promise<number>;
+        count(args?: { where?: { category: LogCategory } }): Promise<number>;
     };
 }
 
@@ -32,6 +35,7 @@ export interface LogOptions {
 
 export interface AddLogInput {
     type: Type;
+    category: LogCategory;
     message: string;
     user_id?: number;
 }
@@ -39,6 +43,7 @@ export interface AddLogInput {
 export interface LogEntry {
     id: number;
     type: Type;
+    category: LogCategory;
     message: string;
     userId: number | null;
     createdAt: Date;
@@ -48,19 +53,11 @@ export interface LogServiceContract {
     getLogs(options?: {
         offset: number;
         limit: number;
+        category?: LogCategory;
     }): Promise<{ logs: LogEntry[]; total: number }>;
 }
 
-export class LogServiceError extends Error {
-    constructor(
-        public readonly code: "INVALID_INPUT" | "DATABASE_ERROR",
-        message: string,
-        cause?: unknown,
-    ) {
-        super(message, { cause });
-        this.name = "LogServiceError";
-    }
-}
+export { ApiError as LogServiceError };
 
 export function isSafePublicLogMessage(message: string): boolean {
     if (message.trim().toLowerCase() === "code 2fa refusé") {
@@ -80,20 +77,25 @@ export function isSafePublicLogMessage(message: string): boolean {
 }
 
 export class LogService implements LogServiceContract {
-    constructor(private readonly db: LogDatabase = getPrismaClient()) {}
+    constructor(
+        private readonly db: LogDatabase = getPrismaClient(),
+        private readonly notify: typeof broadcast = broadcast,
+    ) {}
 
     async logEvent(
         type: Type,
         message: string,
+        category: LogCategory,
         options: LogOptions = {},
     ): Promise<LogRecord | undefined> {
-        this.validateLogEvent(type, message, options);
+        this.validateLogEvent(type, message, category, options);
 
         let saved: LogRecord;
         try {
             saved = await this.db.log.create({
                 data: {
                     type,
+                    category,
                     message: message.trim(),
                     user_id: options.userId ?? null,
                 },
@@ -104,11 +106,12 @@ export class LogService implements LogServiceContract {
         }
 
         try {
-            broadcast("public", "log", {
+            this.notify("public", "log", {
                 id: saved.id,
                 type: saved.type,
+                category: saved.category,
                 message: saved.message,
-                created_at: saved.created_at,
+                createdAt: saved.created_at.toISOString(),
             });
         } catch (error) {
             console.error("Failed to broadcast public application log", error);
@@ -118,32 +121,46 @@ export class LogService implements LogServiceContract {
     }
 
     addLog(input: AddLogInput): Promise<LogRecord | undefined> {
-        return this.logEvent(input.type, input.message, { userId: input.user_id });
+        return this.logEvent(input.type, input.message, input.category, {
+            userId: input.user_id,
+        });
     }
 
     async getLogs(
-        options: { offset: number; limit: number } = { offset: 0, limit: 50 },
+        options: { offset: number; limit: number; category?: LogCategory } = {
+            offset: 0,
+            limit: 50,
+        },
     ): Promise<{ logs: LogEntry[]; total: number }> {
         let logs: LogRecord[];
         let total: number;
+        const where = options.category ? { category: options.category } : undefined;
         try {
             [logs, total] = await Promise.all([
                 this.db.log.findMany({
+                    ...(where ? { where } : {}),
                     orderBy: { created_at: "desc" },
                     skip: options.offset,
                     take: options.limit,
                     select: logSelect,
                 }),
-                this.db.log.count(),
+                this.db.log.count(where ? { where } : {}),
             ]);
         } catch (error) {
-            throw new LogServiceError("DATABASE_ERROR", "Failed to fetch log entries", error);
+            throw new ApiError(
+                500,
+                "DATABASE_ERROR",
+                "Failed to fetch log entries",
+                undefined,
+                error,
+            );
         }
 
         return {
-            logs: logs.map(({ id, type, message, user_id, created_at }) => ({
+            logs: logs.map(({ id, type, category, message, user_id, created_at }) => ({
                 id,
                 type,
+                category,
                 message,
                 userId: user_id,
                 createdAt: created_at,
@@ -152,21 +169,30 @@ export class LogService implements LogServiceContract {
         };
     }
 
-    private validateLogEvent(type: Type, message: string, options: LogOptions): void {
+    private validateLogEvent(
+        type: Type,
+        message: string,
+        category: LogCategory,
+        options: LogOptions,
+    ): void {
         if (!Object.values(Type).includes(type)) {
-            throw new LogServiceError("INVALID_INPUT", "Log type is invalid");
+            throw new ApiError(400, "INVALID_INPUT", "Log type is invalid");
+        }
+        if (!Object.values(LogCategory).includes(category)) {
+            throw new ApiError(400, "INVALID_INPUT", "Log category is invalid");
         }
         if (typeof message !== "string" || message.trim().length === 0) {
-            throw new LogServiceError("INVALID_INPUT", "Log message must not be empty");
+            throw new ApiError(400, "INVALID_INPUT", "Log message must not be empty");
         }
         if (
             options.userId !== undefined &&
             (!Number.isSafeInteger(options.userId) || options.userId <= 0)
         ) {
-            throw new LogServiceError("INVALID_INPUT", "User ID must be a positive integer");
+            throw new ApiError(400, "INVALID_INPUT", "User ID must be a positive integer");
         }
         if (!isSafePublicLogMessage(message)) {
-            throw new LogServiceError(
+            throw new ApiError(
+                400,
                 "INVALID_INPUT",
                 "Public log messages must not contain sensitive data",
             );
@@ -177,6 +203,7 @@ export class LogService implements LogServiceContract {
 export function logEvent(
     type: Type,
     message: string,
+    category: LogCategory,
     options: LogOptions = {},
 ): Promise<LogRecord | undefined> {
     let service: LogService;
@@ -187,5 +214,5 @@ export function logEvent(
         return Promise.resolve(undefined);
     }
 
-    return service.logEvent(type, message, options);
+    return service.logEvent(type, message, category, options);
 }

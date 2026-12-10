@@ -1,11 +1,14 @@
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../money.ts";
-import type { Me, Purchase } from "../shopTypes.ts";
+import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import "../assets/styles/invoice.css";
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("fr-FR", { timeZone: "UTC" });
@@ -92,11 +95,11 @@ export function Invoice({ order, customer }: InvoiceProps) {
 export default function InvoicePage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
-    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
-    if (order.loading) return <p role="status">Chargement de la facture…</p>;
+    if (order.loading) return <Loading label="Chargement de la facture…" />;
     // 400 : identifiant qui n'est pas un nombre.
     if (order.error?.status === 404 || order.error?.status === 400) return <ErrorPage />;
     if (!order.data) {
@@ -112,5 +115,5 @@ export default function InvoicePage() {
     // Pas de facture sans paiement.
     if (order.data.status !== "PAID") return <ErrorPage />;
 
-    return <Invoice order={order.data} customer={me.data?.user} />;
+    return <Invoice order={order.data} customer={me.data} />;
 }

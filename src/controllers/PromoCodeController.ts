@@ -4,7 +4,9 @@ import type {
     CreatePromoCodeInput,
     UpdatePromoCodeInput,
     ValidatePromoCodeInput,
-} from "../models/promoCode.schema.ts";
+} from "../shared/schemas/promoCode.schema.ts";
+import { toPromoCodeDto, toValidatedPromoCodeDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { PromoCodeService, type PromoCodeServiceContract } from "../services/PromoCodeService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
@@ -17,42 +19,41 @@ export class PromoCodeController {
 
     list: RequestHandler = async (_req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listPromoCodes() });
+            const promoCodes = await this.getService().listPromoCodes();
+            res.status(200).json({ data: promoCodes.map(toPromoCodeDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreatePromoCodeInput> = async (req, res, next) => {
         try {
-            const promoCode = await this.getService().createPromoCode(
-                req.body as CreatePromoCodeInput,
-            );
-            res.status(201).json({ data: promoCode });
+            const promoCode = await this.getService().createPromoCode(req.body);
+            res.status(201).json({ data: toPromoCodeDto(promoCode) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdatePromoCodeInput> = async (req, res, next) => {
         try {
             const promoCode = await this.getService().updatePromoCode(
                 parseIdParam(req.params.promoCodeId, "Promo code ID"),
-                req.body as UpdatePromoCodeInput,
+                req.body,
             );
-            res.status(200).json({ data: promoCode });
+            res.status(200).json({ data: toPromoCodeDto(promoCode) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    validate: RequestHandler = async (req, res, next) => {
+    validate: ValidatedBodyHandler<ValidatePromoCodeInput> = async (req, res, next) => {
         try {
             const result = await this.getService().validatePromoCode(
-                (req.body as ValidatePromoCodeInput).code,
+                req.body.code,
                 this.userId(req),
             );
-            res.status(200).json({ data: result });
+            res.status(200).json({ data: toValidatedPromoCodeDto(result) });
         } catch (error) {
             next(mapServiceError(error));
         }

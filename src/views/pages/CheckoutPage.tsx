@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useOutletContext } from "react-router";
+import type {
+    CartDto,
+    MeProfileDto,
+    OrderDto,
+    ValidatedPromoCodeDto,
+} from "../../shared/dto/index.ts";
+import type { CheckoutInput } from "../../shared/schemas/transaction.schema.ts";
 import { api } from "../api.ts";
 import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
 import Modal from "../components/Modal.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
-import type { Cart, Me, Promo, Purchase } from "../shopTypes.ts";
+import type { Cart, Promo } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import "../assets/styles/checkout.css";
 
 type PaymentProps = {
     cart: Cart;
@@ -70,8 +79,8 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
                 <dl>
                     <dt>Sous-total</dt>
                     <dd>{formatCopper(cart.total)}</dd>
-                    <dt>Remise{promo && ` (${promo.code})`}</dt>
-                    <dd>−{formatCopper(discount)}</dd>
+                    <dt>Réduction{promo && ` (${promo.code})`}</dt>
+                    <dd className="cart-discount">−{formatCopper(discount)}</dd>
                     <dt>Total</dt>
                     <dd className="cart-total">{formatCopper(total)}</dd>
                 </dl>
@@ -127,9 +136,9 @@ export default function CheckoutPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const navigate = useNavigate();
     // Le code promo validé au panier : le serveur le revalide au paiement.
-    const promo = (useLocation().state as { promo?: Promo } | null)?.promo;
-    const cart = useApi<Cart>(connected ? "/cart" : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const promo = (useLocation().state as { promo?: ValidatedPromoCodeDto } | null)?.promo;
+    const cart = useApi<CartDto>(connected ? "/cart" : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
     const [error, setError] = useState<string>();
     const [paying, setPaying] = useState(false);
     const title = useRef<HTMLHeadingElement>(null);
@@ -140,9 +149,9 @@ export default function CheckoutPage() {
     function approve() {
         setError(undefined);
         setPaying(true);
-        api<Purchase>("/transactions", {
+        api<OrderDto>("/transactions", {
             method: "POST",
-            body: promo ? { promoCode: promo.code } : {},
+            body: (promo ? { promoCode: promo.code } : {}) satisfies CheckoutInput,
         })
             // « replace » : revenir en arrière ne doit pas rouvrir un paiement déjà fait.
             .then((order) => {
@@ -159,7 +168,7 @@ export default function CheckoutPage() {
 
     let content;
     if (cart.loading) {
-        content = <p role="status">Chargement du panier…</p>;
+        content = <Loading label="Chargement du panier…" />;
     } else if (!cart.data) {
         content = (
             <Message variant="error">
@@ -185,7 +194,7 @@ export default function CheckoutPage() {
                 <Payment
                     cart={cart.data}
                     promo={promo}
-                    wallet={me.data?.user.wallet}
+                    wallet={me.data?.wallet}
                     error={error}
                     paying={paying}
                     onApprove={approve}

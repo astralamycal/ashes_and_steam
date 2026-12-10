@@ -1,13 +1,9 @@
 import type { Request, RequestHandler } from "express";
-import { z } from "zod";
-import {
-    CartService,
-    CartServiceError,
-    type CartServiceContract,
-} from "../services/CartService.ts";
+import type { AddCartItemInput, UpdateCartItemInput } from "../shared/schemas/cart.schema.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { CartService, type CartServiceContract } from "../services/CartService.ts";
 import { ApiError } from "../middlewares/errors.ts";
-
-const productIdSchema = z.coerce.number().int().positive().max(2_147_483_647);
+import { parseIdParam } from "./HelperController.ts";
 
 export interface CartControllerServices {
     cart?: CartServiceContract;
@@ -22,25 +18,26 @@ export class CartController {
 
     get: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().getCart(this.userId(req)) });
+            const cart = await this.getService().getCart(this.userId(req));
+            res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
-    addItem: RequestHandler = async (req, res, next) => {
+    addItem: ValidatedBodyHandler<AddCartItemInput> = async (req, res, next) => {
         try {
-            const { productId, quantity } = req.body as { productId: number; quantity: number };
+            const { productId, quantity } = req.body;
             const cart = await this.getService().addItem(this.userId(req), productId, quantity);
             res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
-    updateItem: RequestHandler = async (req, res, next) => {
+    updateItem: ValidatedBodyHandler<UpdateCartItemInput> = async (req, res, next) => {
         try {
-            const { quantity } = req.body as { quantity: number };
+            const { quantity } = req.body;
             const cart = await this.getService().updateItem(
                 this.userId(req),
                 this.productId(req),
@@ -48,7 +45,7 @@ export class CartController {
             );
             res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
@@ -57,7 +54,7 @@ export class CartController {
             const cart = await this.getService().removeItem(this.userId(req), this.productId(req));
             res.status(200).json({ data: cart });
         } catch (error) {
-            next(this.mapError(error));
+            next(error);
         }
     };
 
@@ -75,17 +72,6 @@ export class CartController {
     }
 
     private productId(req: Request): number {
-        const result = productIdSchema.safeParse(req.params.productId);
-        if (!result.success) {
-            throw new ApiError(400, "VALIDATION_ERROR", "Product ID must be a positive integer");
-        }
-        return result.data;
-    }
-
-    private mapError(error: unknown): unknown {
-        if (error instanceof CartServiceError) {
-            return new ApiError(error.status, error.code, error.message);
-        }
-        return error;
+        return parseIdParam(req.params.productId, "Product ID");
     }
 }

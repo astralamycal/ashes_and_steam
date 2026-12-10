@@ -1,37 +1,6 @@
 @import url("./variables.css");
-
-body {
-    width: 100%;
-    min-height: 100%;
-    overflow-x: hidden;
-    margin: 0;
-    color: var(--color-text);
-    background: url("../images/cog_bg.png") repeat;
-    font-family: var(--font-content);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    font-family: var(--font-title);
-}
-
-ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-a {
-    color: var(--color-link);
-    text-shadow: 0 0 3px var(--color-link);
-}
-
-a:hover,
-a:visited {
-    color: var(--color-hover);
-    text-shadow: 0 0 3px var(--color-hover);
-}
+@import url("./base.css");
+@import url("./forms.css");
+@import url("./shop.css");
+@import url("./admin.css");
+@import url("./admin-lists.css");

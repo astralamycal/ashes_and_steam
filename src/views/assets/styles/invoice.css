@@ -1,0 +1,250 @@
+/* Facture à l'écran : document en plaque, tableau des lignes, totaux et tampon « Payée ». */
+.invoice-page {
+    padding: 18px 32px 32px;
+}
+
+.invoice-page > h1 {
+    margin: 0;
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.invoice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.invoice-actions a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    background: var(--color-plate-header);
+    color: var(--color-link);
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: var(--bevel-raised);
+}
+
+.invoice-actions a:hover {
+    border-color: var(--color-link);
+}
+
+.invoice-actions .button {
+    padding: 0 16px;
+}
+
+.invoice {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 820px;
+    margin-top: 24px;
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--bevel-raised);
+}
+
+.invoice header {
+    padding-right: 140px;
+}
+
+.invoice header h2 {
+    margin: 0;
+    font: 32px var(--font-title);
+    color: var(--color-button);
+}
+
+.invoice header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.invoice dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 16px;
+    margin: 20px 0 0;
+    font-size: 14px;
+}
+
+.invoice dt {
+    color: var(--color-label);
+}
+
+.invoice dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.invoice table {
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.invoice th,
+.invoice td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-plate-header);
+    text-align: left;
+}
+
+.invoice thead th {
+    border-bottom-color: var(--color-border);
+    font-weight: 400;
+    color: var(--color-label);
+}
+
+.invoice tbody th {
+    font-weight: 400;
+}
+
+/* Quantités et montants alignés à droite pour se lire en colonne. */
+.invoice td,
+.invoice thead th:not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.invoice .invoice-totals {
+    grid-template-columns: auto auto;
+    justify-content: end;
+    gap: 6px 24px;
+    margin-top: 20px;
+    text-align: right;
+}
+
+.invoice-totals dt:last-of-type,
+.invoice-totals dd:last-of-type {
+    padding-top: 6px;
+    font: 26px var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+.invoice-stamp {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    margin: 0;
+    padding: 4px 14px;
+    border: 3px solid var(--color-text);
+    font: 28px var(--font-title);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-text);
+    transform: rotate(-8deg);
+}
+
+.invoice footer p {
+    margin: 24px 0 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+@media (max-width: 1023px) {
+    .invoice-page {
+        padding: 16px 16px 24px;
+    }
+
+    .invoice-page > h1 {
+        font-size: 40px;
+    }
+}
+
+@media (max-width: 767px) {
+    .invoice-page > h1 {
+        font-size: 30px;
+    }
+
+    .invoice {
+        padding: 16px;
+    }
+
+    .invoice header {
+        padding-right: 0;
+    }
+
+    .invoice-stamp {
+        position: static;
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 22px;
+    }
+
+    /* Le tableau défile dans son conteneur au lieu d'élargir la page. */
+    .invoice table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+/* Impression de la facture : seul le document reste, en noir sur blanc. */
+@media print {
+    .layout-header,
+    .layout-sidebar,
+    .layout-footer,
+    .telegraph-banner,
+    .skip-link,
+    .invoice-actions,
+    .invoice-page > h1 {
+        display: none !important;
+    }
+
+    #root {
+        background: #fff;
+        color: #000;
+    }
+
+    .layout,
+    .layout-row,
+    .layout-body,
+    .layout-main {
+        display: block;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+        padding: 0;
+        margin: 0;
+    }
+
+    .invoice-page,
+    .invoice {
+        background: #fff;
+        color: #000;
+        border: none;
+        font-family: system-ui, sans-serif;
+    }
+
+    .invoice table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .invoice th,
+    .invoice td {
+        border-bottom: 1px solid #000;
+        padding: 4px 8px;
+    }
+
+    .invoice,
+    .invoice * {
+        color: #000 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+    }
+
+    .invoice-stamp {
+        border-color: #000;
+    }
+}

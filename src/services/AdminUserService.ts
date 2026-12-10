@@ -1,8 +1,12 @@
 import { Prisma } from "../../generated/prisma/client.ts";
-import type { CreateAdminUserInput, UpdateAdminUserInput } from "../models/adminUser.schema.ts";
-import { hashPassword } from "../utils/SecurityConfig.ts";
+import type {
+    CreateAdminUserInput,
+    UpdateAdminUserInput,
+} from "../shared/schemas/adminUser.schema.ts";
+import { hashPassword } from "../utils/password.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
 
 const userSelect = {
     id: true,
@@ -35,7 +39,7 @@ interface UserOperations {
                 email: string;
                 password: string;
                 role: UserRole;
-                wallet?: number;
+                wallet?: string;
             };
             select: typeof userSelect;
         }): Promise<UserRecord>;
@@ -110,7 +114,7 @@ export class AdminUserService implements AdminUserServiceContract {
                 select: userSelect,
             });
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, adminUserPrismaErrors);
         }
     }
 
@@ -154,7 +158,7 @@ export class AdminUserService implements AdminUserServiceContract {
                 { isolationLevel: "Serializable" },
             );
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, adminUserPrismaErrors);
         }
     }
 
@@ -183,7 +187,7 @@ export class AdminUserService implements AdminUserServiceContract {
                 { isolationLevel: "Serializable" },
             );
         } catch (error) {
-            throw this.mapDatabaseError(error);
+            throw mapPrismaError(error, adminUserPrismaErrors);
         }
     }
 
@@ -209,27 +213,18 @@ export class AdminUserService implements AdminUserServiceContract {
             );
         }
     }
-
-    private mapDatabaseError(error: unknown): unknown {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            if (error.code === "P2025") {
-                return new ApiServiceError(404, "USER_NOT_FOUND", "User does not exist");
-            }
-            if (error.code === "P2002") {
-                return new ApiServiceError(
-                    409,
-                    "USER_ALREADY_EXISTS",
-                    "Username or email is already in use",
-                );
-            }
-            if (error.code === "P2003") {
-                return new ApiServiceError(
-                    409,
-                    "USER_IN_USE",
-                    "User cannot be deleted while referenced by other records",
-                );
-            }
-        }
-        return error;
-    }
 }
+
+const adminUserPrismaErrors: PrismaErrorMappings = {
+    P2025: { status: 404, code: "USER_NOT_FOUND", message: "User does not exist" },
+    P2002: {
+        status: 409,
+        code: "USER_ALREADY_EXISTS",
+        message: "Username or email is already in use",
+    },
+    P2003: {
+        status: 409,
+        code: "USER_IN_USE",
+        message: "User cannot be deleted while referenced by other records",
+    },
+};

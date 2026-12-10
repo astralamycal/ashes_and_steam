@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { formatCopper, lineTotal, orderNumber } from "../money.ts";
-import type { Me, Purchase } from "../shopTypes.ts";
+import type { Purchase } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import "../assets/styles/order-confirmed.css";
 
 const formatDateTime = (date: string) =>
     new Date(date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
@@ -16,12 +19,11 @@ const statuses = { PENDING: "En attente", PAID: "Payée", FAILED: "Échouée", C
 
 type OrderConfirmedProps = {
     order: Purchase;
-    // Absents tant que l'API ne renvoie pas le solde ni l'e-mail.
+    // Absent tant que l'API ne renvoie pas le solde.
     wallet?: string;
-    email?: string;
 };
 
-export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
+export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
     const title = useRef<HTMLHeadingElement>(null);
@@ -35,50 +37,60 @@ export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
                 Commande n° {number} acceptée
             </h1>
             <CheckoutSteps current={4} />
-            <p>Merci.{email && ` Un e-mail de confirmation est envoyé à ${email}.`}</p>
+            <p>Merci.</p>
 
-            <h2>Récapitulatif</h2>
-            <dl>
-                <dt>Date</dt>
-                <dd>
-                    <time dateTime={order.date}>{formatDateTime(order.date)}</time>
-                </dd>
-                <dt>Paiement</dt>
-                <dd>Cuivre</dd>
-                <dt>Articles</dt>
-                <dd>{count}</dd>
-                <dt>Total</dt>
-                <dd>{formatCopper(order.totalPrice)}</dd>
-                <dt>Statut</dt>
-                <dd>{statuses[order.status]}</dd>
-                {wallet !== undefined && (
-                    <>
-                        <dt>Solde actuel</dt>
-                        <dd>{formatCopper(wallet)}</dd>
-                    </>
-                )}
-            </dl>
-            <ul className="order-lines">
-                {order.products.map((line) => (
-                    <li key={line.productId}>
-                        {line.name} · {line.quantity} × {formatCopper(line.unitPrice)} ={" "}
-                        {formatCopper(lineTotal(line.unitPrice, line.quantity))}
+            <section className="order-recap">
+                <h2>Récapitulatif</h2>
+                <dl>
+                    <dt>Date</dt>
+                    <dd>
+                        <time dateTime={order.date}>{formatDateTime(order.date)}</time>
+                    </dd>
+                    <dt>Paiement</dt>
+                    <dd>Cuivre</dd>
+                    <dt>Articles</dt>
+                    <dd>{count}</dd>
+                    <dt>Total</dt>
+                    <dd>{formatCopper(order.totalPrice)}</dd>
+                    <dt>Statut</dt>
+                    <dd className="order-status">{statuses[order.status]}</dd>
+                    {wallet !== undefined && (
+                        <>
+                            <dt>Solde actuel</dt>
+                            <dd>{formatCopper(wallet)}</dd>
+                        </>
+                    )}
+                </dl>
+                <ul className="order-lines">
+                    {order.products.map((line) => (
+                        <li key={line.productId}>
+                            {line.name} · {line.quantity} × {formatCopper(line.unitPrice)} ={" "}
+                            {formatCopper(lineTotal(line.unitPrice, line.quantity))}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="order-next">
+                <h2>Et maintenant ?</h2>
+                <ul className="order-actions">
+                    <li>
+                        <Link className="button button-primary" to={`/orders/${order.id}/invoice`}>
+                            Voir la facture
+                        </Link>
                     </li>
-                ))}
-            </ul>
-
-            <h2>Et maintenant ?</h2>
-            <ul className="order-actions">
-                <li>
-                    <Link to={`/orders/${order.id}/invoice`}>Voir la facture</Link>
-                </li>
-                <li>
-                    <Link to="/">Retour à la boutique</Link>
-                </li>
-                <li>
-                    <Link to="/profile/purchases">Mes achats</Link>
-                </li>
-            </ul>
+                    <li>
+                        <Link className="button button-secondary" to="/">
+                            Retour au comptoir
+                        </Link>
+                    </li>
+                    <li>
+                        <Link className="button button-secondary" to="/profile/purchases">
+                            Suivre mes achats
+                        </Link>
+                    </li>
+                </ul>
+            </section>
         </section>
     );
 }
@@ -86,11 +98,11 @@ export function OrderConfirmed({ order, wallet, email }: OrderConfirmedProps) {
 export default function OrderConfirmedPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
-    const order = useApi<Purchase>(connected ? `/transactions/${id}` : null);
-    const me = useApi<Me>(connected ? "/auth/me" : null);
+    const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
+    const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
-    if (order.loading) return <p role="status">Chargement de la commande…</p>;
+    if (order.loading) return <Loading label="Chargement de la commande…" />;
     // 400 : identifiant qui n'est pas un nombre.
     if (order.error?.status === 404 || order.error?.status === 400) return <ErrorPage />;
     if (!order.data) {
@@ -104,11 +116,5 @@ export default function OrderConfirmedPage() {
         );
     }
 
-    return (
-        <OrderConfirmed
-            order={order.data}
-            wallet={me.data?.user.wallet}
-            email={me.data?.user.email}
-        />
-    );
+    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} />;
 }

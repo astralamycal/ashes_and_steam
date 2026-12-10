@@ -1,5 +1,7 @@
+import type { ProductPriceHistoryDto } from "../shared/dto/index.ts";
+
 // Réponse de GET /api/products/:id/prices, du plus ancien au plus récent.
-export type PricePoint = { id: number; price: string; createdAt: string };
+export type PricePoint = ProductPriceHistoryDto;
 
 const DAY = 86_400_000;
 

@@ -1,11 +1,12 @@
 import { useState } from "react";
+import type { ProductLikeDto } from "../shared/dto/index.ts";
 import { ApiClientError, api } from "./api.ts";
 
 // Réponse de POST et DELETE /api/products/:id/likes.
-export type LikeState = { productId: number; likes: number; liked: boolean };
+export type LikeState = ProductLikeDto;
 
 const setLike = (productId: number, liked: boolean) =>
-    api<LikeState>(`/products/${productId}/likes`, { method: liked ? "POST" : "DELETE" });
+    api<ProductLikeDto>(`/products/${productId}/likes`, { method: liked ? "POST" : "DELETE" });
 
 // Le serveur répond en anglais : le message affiché dépend du code d'erreur.
 export function likeErrorMessage(error: unknown) {

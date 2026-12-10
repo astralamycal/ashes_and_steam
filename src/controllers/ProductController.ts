@@ -1,6 +1,8 @@
 import type { Request, RequestHandler } from "express";
 import { ApiError } from "../middlewares/errors.ts";
-import type { CreateProductInput, UpdateProductInput } from "../models/product.schema.ts";
+import type { CreateProductInput, UpdateProductInput } from "../shared/schemas/product.schema.ts";
+import { toProductDto, toProductPriceHistoryDto } from "../mappers/toDto.ts";
+import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
 import { ProductService, type ProductServiceContract } from "../services/ProductService.ts";
 import { mapServiceError, parseIdParam } from "./HelperController.ts";
 
@@ -13,7 +15,8 @@ export class ProductController {
 
     list: RequestHandler = async (_req, res, next) => {
         try {
-            res.status(200).json({ data: await this.getService().listProducts() });
+            const products = await this.getService().listProducts();
+            res.status(200).json({ data: products.map(toProductDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -21,9 +24,8 @@ export class ProductController {
 
     listLiked: RequestHandler = async (req, res, next) => {
         try {
-            res.status(200).json({
-                data: await this.getService().listLikedProducts(this.userId(req)),
-            });
+            const products = await this.getService().listLikedProducts(this.userId(req));
+            res.status(200).json({ data: products.map(toProductDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -31,10 +33,11 @@ export class ProductController {
 
     get: RequestHandler = async (req, res, next) => {
         try {
-            const product = await this.getService().getProduct(
-                parseIdParam(req.params.productId, "Product ID"),
-            );
-            res.status(200).json({ data: product });
+            const productId = parseIdParam(req.params.productId, "Product ID");
+            const product = await this.getService().getProduct(productId, {
+                countView: this.countViewOnce(req, productId),
+            });
+            res.status(200).json({ data: toProductDto(product) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -45,29 +48,29 @@ export class ProductController {
             const history = await this.getService().getProductPriceHistory(
                 parseIdParam(req.params.productId, "Product ID"),
             );
-            res.status(200).json({ data: history });
+            res.status(200).json({ data: history.map(toProductPriceHistoryDto) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    create: RequestHandler = async (req, res, next) => {
+    create: ValidatedBodyHandler<CreateProductInput> = async (req, res, next) => {
         try {
-            const product = await this.getService().createProduct(req.body as CreateProductInput);
-            res.status(201).json({ data: product });
+            const product = await this.getService().createProduct(req.body);
+            res.status(201).json({ data: toProductDto(product) });
         } catch (error) {
             next(mapServiceError(error));
         }
     };
 
-    update: RequestHandler = async (req, res, next) => {
+    update: ValidatedBodyHandler<UpdateProductInput> = async (req, res, next) => {
         try {
             const product = await this.getService().updateProduct(
                 parseIdParam(req.params.productId, "Product ID"),
-                req.body as UpdateProductInput,
+                req.body,
                 req.session.user?.role ?? "User",
             );
-            res.status(200).json({ data: product });
+            res.status(200).json({ data: toProductDto(product) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -78,7 +81,7 @@ export class ProductController {
             const product = await this.getService().deleteProduct(
                 parseIdParam(req.params.productId, "Product ID"),
             );
-            res.status(200).json({ data: product });
+            res.status(200).json({ data: toProductDto(product) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -95,5 +98,17 @@ export class ProductController {
             throw new ApiError(401, "UNAUTHENTICATED", "Authentication is required");
         }
         return userId;
+    }
+
+    private countViewOnce(req: Request, productId: number): boolean {
+        if (!req.session.user) {
+            return false;
+        }
+        const viewed = req.session.viewedProducts ?? [];
+        if (viewed.includes(productId)) {
+            return false;
+        }
+        req.session.viewedProducts = [...viewed, productId];
+        return true;
     }
 }

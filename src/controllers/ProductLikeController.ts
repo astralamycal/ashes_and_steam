@@ -1,4 +1,5 @@
 import type { Request, RequestHandler } from "express";
+import { toProductLikeDto } from "../mappers/toDto.ts";
 import { ApiError } from "../middlewares/errors.ts";
 import {
     ProductLikeService,
@@ -19,7 +20,7 @@ export class ProductLikeController {
                 parseIdParam(req.params.productId, "Product ID"),
                 this.userId(req),
             );
-            res.status(200).json({ data: result });
+            res.status(200).json({ data: toProductLikeDto(result) });
         } catch (error) {
             next(mapServiceError(error));
         }
@@ -31,7 +32,7 @@ export class ProductLikeController {
                 parseIdParam(req.params.productId, "Product ID"),
                 this.userId(req),
             );
-            res.status(200).json({ data: result });
+            res.status(200).json({ data: toProductLikeDto(result) });
         } catch (error) {
             next(mapServiceError(error));
         }

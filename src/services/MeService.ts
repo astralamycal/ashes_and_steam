@@ -1,12 +1,22 @@
-import { Prisma } from "../../generated/prisma/client.ts";
-import { Type } from "../../generated/prisma/enums.ts";
-import type { UpdateMeInput } from "../models/me.schema.ts";
+import { LogCategory, Type } from "../../generated/prisma/enums.ts";
+import type { MeExportDto } from "../shared/dto/me-export.dto.ts";
+import type { UpdateMeInput } from "../shared/schemas/me.schema.ts";
+import {
+    toExportEntryDto,
+    toExportLogDto,
+    toExportMessageDto,
+    toExportOrderDto,
+    toLikedProductDto,
+    toReceivedMessageDto,
+    toUserVoteDto,
+} from "../mappers/toDto.ts";
 import type { AuthenticatedRole } from "../middlewares/auth.ts";
 import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { hashPassword, verifyPassword } from "../utils/SecurityConfig.ts";
+import { hashPassword, verifyPassword } from "../utils/password.ts";
 import { ApiServiceError } from "./ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
-import { TwoFactorService } from "./auth/TwoFactorService.ts";
+import { TwoFactorCodeUnavailableError, TwoFactorService } from "./auth/TwoFactorService.ts";
+import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
 
 export interface MeProfile {
     id: number;
@@ -17,19 +27,7 @@ export interface MeProfile {
     twoFactorEnabled: boolean;
 }
 
-export interface MeExportData {
-    exportedAt: string;
-    profile: MeProfile;
-    entries: unknown[];
-    transactions: unknown[];
-    votes: unknown[];
-    likedProducts: unknown[];
-    messages: {
-        sent: unknown[];
-        received: unknown[];
-    };
-    logs: unknown[];
-}
+export type MeExportData = MeExportDto;
 
 export interface MeTwoFactorVerifier {
     sendTwoFactorCode(email: string): Promise<void>;
@@ -158,7 +156,7 @@ export class MeService implements MeServiceContract {
                 twoFactorEnabled: updated.two_factor_auth[0]?.enabled ?? false,
             };
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            if (isPrismaErrorCode(error, "P2002")) {
                 throw new ApiServiceError(
                     409,
                     "USER_ALREADY_EXISTS",
@@ -225,34 +223,33 @@ export class MeService implements MeServiceContract {
                 this.db.log.findMany({
                     where: { user_id: userId },
                     orderBy: { created_at: "desc" },
-                    select: { id: true, type: true, message: true, created_at: true },
+                    select: {
+                        id: true,
+                        type: true,
+                        category: true,
+                        message: true,
+                        created_at: true,
+                    },
                 }),
             ]);
 
         return {
             exportedAt: new Date().toISOString(),
             profile,
-            entries,
-            transactions: transactions.map((transaction) => ({
-                id: transaction.id,
-                totalPrice: transaction.total_price.toFixed(2),
-                discountAmount: transaction.discountAmount.toFixed(2),
-                status: transaction.status,
-                date: transaction.date,
-                products: transaction.products.map((item) => ({
+            entries: entries.map(toExportEntryDto),
+            transactions: transactions.map(toExportOrderDto),
+            votes: votes.map(toUserVoteDto),
+            likedProducts: likedProducts.map((item) =>
+                toLikedProductDto({
                     productId: item.product_id,
                     name: item.product.name,
-                    quantity: item.quantity,
-                    unitPrice: item.unitPrice.toFixed(2),
-                })),
-            })),
-            votes,
-            likedProducts: likedProducts.map((item) => ({
-                productId: item.product_id,
-                name: item.product.name,
-            })),
-            messages: { sent: sentMessages, received: receivedMessages },
-            logs,
+                }),
+            ),
+            messages: {
+                sent: sentMessages.map(toExportMessageDto),
+                received: receivedMessages.map(toReceivedMessageDto),
+            },
+            logs: logs.map(toExportLogDto),
         };
     }
 
@@ -314,7 +311,7 @@ export class MeService implements MeServiceContract {
             { isolationLevel: "Serializable" },
         );
 
-        await logEvent(Type.INFO, "User account deleted");
+        await logEvent(Type.INFO, "User account deleted", LogCategory.SURVIVOR);
         return { deleted: true };
     }
 
@@ -323,12 +320,7 @@ export class MeService implements MeServiceContract {
         try {
             valid = await this.twoFactor.verifyTwoFactorCode(email, code);
         } catch (error) {
-            if (
-                error instanceof Error &&
-                (error.message === "No 2FA code found for this user" ||
-                    error.message === "2FA code has expired" ||
-                    error.message === "2FA code has already been used")
-            ) {
+            if (error instanceof TwoFactorCodeUnavailableError) {
                 valid = false;
             } else {
                 throw error;

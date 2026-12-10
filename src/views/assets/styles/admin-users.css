@@ -1,0 +1,103 @@
+/* Utilisateurs et rôles (maquette Figma « Administration et éditeur », 173:454 et 173:484). */
+
+.admin-users .admin-toolbar label:not(.admin-toolbar-search) {
+    flex: 0 1 220px;
+}
+
+/* « Exporter (CSV) » : bouton secondaire à droite de la barre */
+.admin-export {
+    box-sizing: border-box;
+    width: 200px;
+    min-height: 36px;
+    margin-left: auto;
+    border: 1px solid var(--color-border);
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.admin-export:hover:enabled {
+    border-color: var(--color-link);
+}
+
+.admin-export:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.admin-users .admin-table select {
+    width: 156px;
+    min-height: 28px;
+    font-size: 13px;
+}
+
+@media (max-width: 767px) {
+    .admin-export {
+        display: none;
+    }
+
+    /* Chaque habitant devient une carte : nom et solde, e-mail, puis rôle et bouton. */
+    .admin-users .admin-table,
+    .admin-users .admin-table tbody {
+        display: block;
+        border: 0;
+        background: none;
+    }
+
+    .admin-users .admin-table thead {
+        display: none;
+    }
+
+    .admin-users .admin-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        margin-bottom: 12px;
+        padding: 10px 12px 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .admin-users .admin-table tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-users .admin-table tbody th {
+        font: 400 24px/1 var(--font-title);
+        text-shadow: var(--glow-text);
+    }
+
+    .admin-users .admin-table td:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .admin-users .admin-table td:nth-child(4) {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 12px;
+        color: var(--color-link);
+    }
+
+    .admin-users .admin-table td:nth-child(5) {
+        display: none;
+    }
+
+    .admin-users .admin-table td:nth-child(3),
+    .admin-users .admin-table td:nth-child(6) {
+        grid-row: 3;
+        margin-top: 8px;
+    }
+
+    .admin-users .admin-table td:nth-child(3) select {
+        width: 100%;
+    }
+
+    .admin-users .admin-table td:nth-child(6) .button {
+        min-height: 36px;
+    }
+}

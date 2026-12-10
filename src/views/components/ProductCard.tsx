@@ -3,6 +3,8 @@ import { formatCopper, formatPercent } from "../money.ts";
 import type { Product } from "../shopTypes.ts";
 import Button from "./Button.tsx";
 import Card from "./Card.tsx";
+import { LikeIcon, TrendDownIcon, TrendUpIcon } from "./Icons.tsx";
+import "../assets/styles/store.css";
 
 type ProductCardProps = {
     product: Product;
@@ -12,40 +14,51 @@ type ProductCardProps = {
     onLike?: () => void;
 };
 
-export function badge({ stock, like }: Pick<Product, "stock" | "like">) {
+export function badge({ stock, likeCount }: Pick<Product, "stock" | "likeCount">) {
     if (stock === 0) return "Rupture";
     if (stock <= 5) return "Stock bas";
-    return like >= 100 ? "Populaire" : null;
+    return likeCount >= 100 ? "Populaire" : null;
 }
 
-export function Trend({ value }: { value: number }) {
+// « Rupture » se distingue en rouge, en plus du texte.
+export function ProductBadge({ label }: { label: string }) {
+    return (
+        <p className={label === "Rupture" ? "product-badge product-badge-out" : "product-badge"}>
+            {label}
+        </p>
+    );
+}
+
+// « period » écrit la durée en clair, comme sur la fiche produit.
+export function Trend({ value, period = false }: { value: number; period?: boolean }) {
     const [direction, arrow, label] =
         value > 0
-            ? ["up", "▲", "en hausse"]
+            ? ["up", <TrendUpIcon />, "en hausse"]
             : value < 0
-              ? ["down", "▼", "en baisse"]
+              ? ["down", <TrendDownIcon />, "en baisse"]
               : ["flat", "=", "stable"];
 
     return (
         <p className={`trend trend-${direction}`}>
-            <span role="img" aria-label={`Prix ${label} sur 24 h :`}>
+            <span role="img" aria-label={period ? `Prix ${label} :` : `Prix ${label} sur 24 h :`}>
                 {arrow}
             </span>{" "}
             {formatPercent(value)}
+            {period && " sur 24 h"}
         </p>
     );
 }
 
 export default function ProductCard({ product, connected, onAdd, onLike }: ProductCardProps) {
-    const { name, category, unit_price, stock, image_url, like, likedByMe, trend } = product;
+    const { name, category, unitPrice, stock, imageUrl, likeCount, likedByMe, trend } = product;
     const label = badge(product);
-    const likes = `♥ ${like} j'aime`;
+    const likes = `${likeCount} j'aime`;
 
     return (
         <Card
             title={<Link to={`/products/${product.id}`}>{name}</Link>}
             // Image décorative : le nom du produit suit dans le titre.
-            image={{ src: image_url, alt: "" }}
+            image={{ src: imageUrl, alt: "" }}
             actions={
                 connected ? (
                     <>
@@ -53,13 +66,15 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
                             <Button
                                 variant="secondary"
                                 aria-pressed={likedByMe}
-                                aria-label={`J'aime ${name}, ${like} j'aime`}
+                                aria-label={`J'aime ${name}, ${likeCount} j'aime`}
                                 onClick={onLike}
                             >
-                                ♥ {like}
+                                <LikeIcon /> {likeCount}
                             </Button>
                         ) : (
-                            <span>{likes}</span>
+                            <span>
+                                <LikeIcon /> {likes}
+                            </span>
                         )}
                         {onAdd && (
                             <Button
@@ -67,21 +82,23 @@ export default function ProductCard({ product, connected, onAdd, onLike }: Produ
                                 disabled={stock === 0}
                                 onClick={onAdd}
                             >
-                                {stock === 0 ? "Rupture" : "Ajouter"}
+                                {stock === 0 ? "Épuisé" : "Ajouter"}
                             </Button>
                         )}
                     </>
                 ) : (
                     <>
-                        <span>{likes}</span>
+                        <span>
+                            <LikeIcon /> {likes}
+                        </span>
                         <Link to="/login">Connectez-vous pour acheter</Link>
                     </>
                 )
             }
         >
-            {label && <p className="product-badge">{label}</p>}
+            {label && <ProductBadge label={label} />}
             <p className="product-category">{category.name}</p>
-            <p className="product-price">{formatCopper(unit_price)}</p>
+            <p className="product-price">{formatCopper(unitPrice)}</p>
             {trend !== undefined && <Trend value={trend} />}
         </Card>
     );

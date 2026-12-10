@@ -1,23 +1,33 @@
 import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
-import { currentReading, isRedAlert } from "../mocks/air.ts";
+import Loading from "../components/Loading.tsx";
+import type { AirStatusDto } from "../../shared/dto/index.ts";
+import { useAirStatus } from "../useAirStatus.ts";
+import "../assets/styles/air-quality.css";
 
-export default function AirQualityPage({ level = currentReading.sulfur }: { level?: number }) {
-    const alert = isRedAlert(level);
+export function AirQualityView({ status }: { status?: AirStatusDto }) {
+    if (!status)
+        return (
+            <Loading label="Chargement de la qualité de l'air…" className="air-quality-loading" />
+        );
 
     return (
-        <section className="air-quality">
-            <h1>Air quality</h1>
-            <p>Status: {alert ? "Red Alert" : "Normal"}</p>
-            <ToxicityIndicator level={level} />
-            {alert && (
-                <section>
-                    <h2>Instructions</h2>
+        <section className={status.alert ? "air-quality air-quality-alert" : "air-quality"}>
+            <h1>Qualité de l'air</h1>
+            <p className="air-quality-state">État : {status.alert ? "Alerte Rouge" : "Normal"}</p>
+            <ToxicityIndicator level={status.level} threshold={status.threshold} />
+            {status.alert && (
+                <section className="air-quality-instructions">
+                    <h2>Consignes</h2>
                     <p>
-                        Close the valves, wear a mask and follow the survivors journal. The alert
-                        clears by itself when the level drops below the threshold.
+                        Fermez les vannes, portez un masque et suivez le journal des survivants.
+                        L'alerte se lève d'elle-même quand le taux repasse sous le seuil.
                     </p>
                 </section>
             )}
         </section>
     );
+}
+
+export default function AirQualityPage() {
+    return <AirQualityView status={useAirStatus()} />;
 }

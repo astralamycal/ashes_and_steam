@@ -5,3 +5,5 @@ dist/
 /generated/prisma
 .DS_Store
 cookies.txt
+vite.config.ts.bak
+.env.backup
