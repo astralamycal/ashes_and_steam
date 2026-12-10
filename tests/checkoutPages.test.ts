@@ -35,7 +35,7 @@ const inRouter = (element: ReturnType<typeof createElement>) =>
     renderToStaticMarkup(createElement(MemoryRouter, null, element));
 
 const payment = (props: Partial<Parameters<typeof Payment>[0]> = {}) =>
-    inRouter(createElement(Payment, { cart, paying: false, onApprove: () => {}, ...props }));
+    inRouter(createElement(Payment, { cart, paying: false, onPay: () => {}, ...props }));
 
 const asGuest = (page: ComponentType, path: string, url: string) =>
     renderToStaticMarkup(

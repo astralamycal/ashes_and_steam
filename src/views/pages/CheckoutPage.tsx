@@ -1,18 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate, useOutletContext } from "react-router";
-import type {
-    CartDto,
-    MeProfileDto,
-    OrderDto,
-    ValidatedPromoCodeDto,
-} from "../../shared/dto/index.ts";
-import type { CheckoutInput } from "../../shared/schemas/transaction.schema.ts";
+import { Link, Navigate, useLocation, useOutletContext, useSearchParams } from "react-router";
+import type { CartDto, MeProfileDto, ValidatedPromoCodeDto } from "../../shared/dto/index.ts";
 import { api } from "../api.ts";
-import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
+import { purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
-import Modal from "../components/Modal.tsx";
 import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
@@ -27,17 +20,21 @@ type PaymentProps = {
     wallet?: string;
     error?: string;
     paying: boolean;
-    onApprove: () => void;
+    onPay: () => void;
 };
 
-export function Payment({ cart, promo, wallet, error, paying, onApprove }: PaymentProps) {
+type StripeCheckoutSessionDto = {
+    transactionId: number;
+    sessionId: string;
+    url: string | null;
+};
+
+export function Payment({ cart, promo, wallet, error, paying, onPay }: PaymentProps) {
     const { items } = cart;
     const discount = discountOf(cart.total, promo);
     const total = fromCents(toCents(cart.total) - toCents(discount));
     const remaining = wallet === undefined ? undefined : toCents(wallet) - toCents(total);
     const missing = remaining !== undefined && remaining < 0 ? -remaining : 0;
-    const [simulating, setSimulating] = useState(false);
-    const [declined, setDeclined] = useState(false);
     const blocked = missing > 0;
     const payButton = useRef<HTMLButtonElement>(null);
 
@@ -47,21 +44,8 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
     }, [error]);
 
     function pay(event: FormEvent<HTMLFormElement>) {
-        // Avant tout : le formulaire ne doit jamais partir dans l'adresse.
         event.preventDefault();
-        setDeclined(false);
-        setSimulating(true);
-    }
-
-    // Stripe ne fait que simuler l'étape de paiement : la commande est débitée en cuivre.
-    function approve() {
-        setSimulating(false);
-        onApprove();
-    }
-
-    function decline() {
-        setSimulating(false);
-        setDeclined(true);
+        onPay();
     }
 
     return (
@@ -91,8 +75,8 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
                 <fieldset>
                     <legend>Moyen de paiement</legend>
                     <label>
-                        <input type="radio" name="method" value="copper" defaultChecked /> Payer
-                        avec mon cuivre
+                        <input type="radio" name="method" value="stripe" defaultChecked /> Payer par
+                        carte avec Stripe
                     </label>
                 </fieldset>
 
@@ -110,21 +94,15 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
                     )
                 )}
 
-                {declined && (
-                    <Message variant="error">Paiement refusé. Rien n'a été débité.</Message>
-                )}
                 {error && <Message variant="error">{error}</Message>}
                 <Button ref={payButton} type="submit" disabled={blocked || paying}>
-                    Payer {formatCopper(total)}
+                    {paying ? "Redirection vers Stripe…" : `Payer ${formatCopper(total)}`}
                 </Button>
             </form>
-            <Modal title="Stripe, mode test" open={simulating} onClose={() => setSimulating(false)}>
-                <p>Simulez le résultat du paiement. Aucun argent réel n'est prélevé.</p>
-                <Button onClick={approve}>Approuver le paiement</Button>
-                <Button variant="secondary" onClick={decline}>
-                    Refuser le paiement
-                </Button>
-            </Modal>
+            <p>
+                Vous serez redirigé vers Stripe pour régler par carte. Après confirmation, le même
+                montant sera également débité de votre solde en cuivre.
+            </p>
             <p>
                 <Link to="/cart">Retour au panier</Link>
             </p>
@@ -134,9 +112,9 @@ export function Payment({ cart, promo, wallet, error, paying, onApprove }: Payme
 
 export default function CheckoutPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const navigate = useNavigate();
     // Le code promo validé au panier : le serveur le revalide au paiement.
     const promo = (useLocation().state as { promo?: ValidatedPromoCodeDto } | null)?.promo;
+    const [searchParams] = useSearchParams();
     const cart = useApi<CartDto>(connected ? "/cart" : null);
     const me = useApi<MeProfileDto>(connected ? "/me" : null);
     const [error, setError] = useState<string>();
@@ -146,17 +124,18 @@ export default function CheckoutPage() {
     // Après une navigation, le focus arrive sur le titre plutôt que de rester sur le corps de la page.
     useEffect(() => title.current?.focus(), []);
 
-    function approve() {
+    function payWithStripe() {
         setError(undefined);
         setPaying(true);
-        api<OrderDto>("/transactions", {
+        api<StripeCheckoutSessionDto>("/stripe/checkout", {
             method: "POST",
-            body: (promo ? { promoCode: promo.code } : {}) satisfies CheckoutInput,
+            body: promo ? { promoCode: promo.code } : {},
         })
-            // « replace » : revenir en arrière ne doit pas rouvrir un paiement déjà fait.
-            .then((order) => {
-                notifyCartChanged();
-                navigate(`/orders/${order.id}/confirmed`, { replace: true });
+            .then((session) => {
+                if (!session.url) {
+                    throw new Error("Stripe did not return a checkout URL");
+                }
+                window.location.assign(session.url);
             })
             .catch((failure: unknown) => {
                 setPaying(false);
@@ -191,13 +170,18 @@ export default function CheckoutPage() {
         content = (
             <>
                 <CheckoutSteps current={2} />
+                {searchParams.get("canceled") === "true" && (
+                    <Message variant="error">
+                        Paiement annulé. Aucun paiement Stripe ni débit de cuivre n'a été effectué.
+                    </Message>
+                )}
                 <Payment
                     cart={cart.data}
                     promo={promo}
                     wallet={me.data?.wallet}
                     error={error}
                     paying={paying}
-                    onApprove={approve}
+                    onPay={payWithStripe}
                 />
             </>
         );

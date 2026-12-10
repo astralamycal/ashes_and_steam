@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, Navigate, useOutletContext, useParams } from "react-router";
+import { Link, Navigate, useOutletContext, useParams, useSearchParams } from "react-router";
 import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
@@ -19,11 +19,12 @@ const statuses = { PENDING: "En attente", PAID: "Payée", FAILED: "Échouée", C
 
 type OrderConfirmedProps = {
     order: Purchase;
+    paymentMethod?: "copper" | "stripe";
     // Absent tant que l'API ne renvoie pas le solde.
     wallet?: string;
 };
 
-export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
+export function OrderConfirmed({ order, paymentMethod = "copper", wallet }: OrderConfirmedProps) {
     const number = orderNumber(order.id);
     const count = order.products.reduce((sum, line) => sum + line.quantity, 0);
     const title = useRef<HTMLHeadingElement>(null);
@@ -34,10 +35,24 @@ export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
     return (
         <section className="order-confirmed">
             <h1 ref={title} tabIndex={-1}>
-                Commande n° {number} acceptée
+                {order.status === "PENDING"
+                    ? `Commande n° ${number} en attente de confirmation`
+                    : order.status === "FAILED"
+                      ? `Paiement de la commande n° ${number} échoué`
+                      : order.status === "CANCELED"
+                        ? `Commande n° ${number} annulée`
+                        : `Commande n° ${number} acceptée`}
             </h1>
             <CheckoutSteps current={4} />
-            <p>Merci.</p>
+            <p>
+                {order.status === "PENDING"
+                    ? paymentMethod === "stripe"
+                        ? "Stripe confirme le paiement. Actualisez cette page dans quelques instants pour voir le statut à jour."
+                        : "Le paiement est en attente de confirmation. Actualisez cette page dans quelques instants."
+                    : order.status === "PAID"
+                      ? "Merci."
+                      : "Aucun débit de cuivre n'a été effectué."}
+            </p>
 
             <section className="order-recap">
                 <h2>Récapitulatif</h2>
@@ -47,7 +62,7 @@ export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
                         <time dateTime={order.date}>{formatDateTime(order.date)}</time>
                     </dd>
                     <dt>Paiement</dt>
-                    <dd>Cuivre</dd>
+                    <dd>{paymentMethod === "stripe" ? "Stripe et cuivre" : "Cuivre"}</dd>
                     <dt>Articles</dt>
                     <dd>{count}</dd>
                     <dt>Total</dt>
@@ -98,6 +113,7 @@ export function OrderConfirmed({ order, wallet }: OrderConfirmedProps) {
 export default function OrderConfirmedPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
     const { id } = useParams();
+    const [searchParams] = useSearchParams();
     const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
     const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
@@ -116,5 +132,11 @@ export default function OrderConfirmedPage() {
         );
     }
 
-    return <OrderConfirmed order={order.data} wallet={me.data?.wallet} />;
+    return (
+        <OrderConfirmed
+            order={order.data}
+            paymentMethod={searchParams.get("payment") === "stripe" ? "stripe" : "copper"}
+            wallet={me.data?.wallet}
+        />
+    );
 }

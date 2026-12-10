@@ -62,7 +62,7 @@ export class StripeService implements StripeServiceContract {
 
         const prepared = await this.db.$transaction(
             async (transaction) => {
-                const { cart, promoCode, discount, total } = await prepareCartCheckout(
+                const { cart, user, promoCode, discount, total } = await prepareCartCheckout(
                     transaction,
                     userId,
                     input.promoCode,
@@ -83,6 +83,15 @@ export class StripeService implements StripeServiceContract {
                         409,
                         "STRIPE_ZERO_TOTAL",
                         "Stripe checkout requires a positive total amount",
+                    );
+                }
+
+                const availableCopper = user.wallet ? toCents(user.wallet.toFixed(2)) : 0n;
+                if (availableCopper < total) {
+                    throw new ApiServiceError(
+                        409,
+                        "INSUFFICIENT_FUNDS",
+                        "Wallet balance is insufficient",
                     );
                 }
 
@@ -116,7 +125,7 @@ export class StripeService implements StripeServiceContract {
 
         const successUrl = this.resolveRedirectUrl(
             input.successUrl,
-            `${origin}/orders/${prepared.transactionId}/confirmed`,
+            `${origin}/orders/${prepared.transactionId}/confirmed?payment=stripe`,
             origin,
         );
         const cancelUrl = this.resolveRedirectUrl(
