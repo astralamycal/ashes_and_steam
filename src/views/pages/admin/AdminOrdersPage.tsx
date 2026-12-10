@@ -158,7 +158,15 @@ export default function AdminOrdersPage() {
                                             </td>
                                         </tr>
                                     ))}
-                                    <FillerRows count={limit - list.length} columns={8} />
+                                    <FillerRows
+                                        count={limit - list.length}
+                                        columns={8}
+                                        empty={
+                                            list.length === 0
+                                                ? "Aucune commande pour ces critères."
+                                                : undefined
+                                        }
+                                    />
                                 </tbody>
                             </table>
                             </div>
