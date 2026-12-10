@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
 import type { LogCategory as PublicLogCategory, PublicLogDto } from "../../shared/dto/index.ts";
+import Loading from "../components/Loading.tsx";
 import "../assets/styles/survivors.css";
 
 const pageSize = 50;
@@ -311,7 +312,7 @@ export default function SurvivorsPage() {
             <section className="survivors">
                 <h1>Journal des survivants</h1>
                 <LiveStatus announcement="" />
-                <p role="status">Chargement...</p>
+                <Loading label="Chargement..." />
             </section>
         );
     }

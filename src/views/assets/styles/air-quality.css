@@ -19,12 +19,6 @@
     color: var(--color-text);
 }
 
-.air-quality-loading {
-    margin: 0;
-    font-size: 14px;
-    color: var(--color-label);
-}
-
 /* Plaques : taux de soufre, consignes. */
 .air-quality .toxicity,
 .air-quality-instructions {

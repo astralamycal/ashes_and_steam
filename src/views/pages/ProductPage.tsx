@@ -7,6 +7,7 @@ import Message from "../components/Message.tsx";
 import PriceChart from "../components/PriceChart.tsx";
 import { badge, ProductBadge, Trend } from "../components/ProductCard.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { addCartItem, cartErrorMessage } from "../cartApi.ts";
 import { useLikes } from "../likes.ts";
@@ -163,7 +164,7 @@ export default function ProductPage() {
     // Réservée aux comptes connectés : un invité recevrait une erreur 401.
     const liked = useApi<ProductDto[]>(connected ? "/products/liked" : null);
 
-    if (product.loading) return <p role="status">Chargement de l'article…</p>;
+    if (product.loading) return <Loading label="Chargement de l'article…" />;
     // 400 : identifiant qui n'est pas un nombre.
     if (product.error?.status === 404 || product.error?.status === 400) return <ErrorPage />;
     if (!product.data) {

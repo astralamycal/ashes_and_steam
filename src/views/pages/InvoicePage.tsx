@@ -2,6 +2,7 @@ import { Link, Navigate, useOutletContext, useParams } from "react-router";
 import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../money.ts";
 import type { Purchase } from "../shopTypes.ts";
@@ -97,7 +98,7 @@ export default function InvoicePage() {
     const me = useApi<MeProfileDto>(connected ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
-    if (order.loading) return <p role="status">Chargement de la facture…</p>;
+    if (order.loading) return <Loading label="Chargement de la facture…" />;
     // 400 : identifiant qui n'est pas un nombre.
     if (order.error?.status === 404 || order.error?.status === 400) return <ErrorPage />;
     if (!order.data) {

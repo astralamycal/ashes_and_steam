@@ -13,6 +13,7 @@ import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
 import Modal from "../components/Modal.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
 import type { Cart, Promo } from "../shopTypes.ts";
@@ -167,7 +168,7 @@ export default function CheckoutPage() {
 
     let content;
     if (cart.loading) {
-        content = <p role="status">Chargement du panier…</p>;
+        content = <Loading label="Chargement du panier…" />;
     } else if (!cart.data) {
         content = (
             <Message variant="error">

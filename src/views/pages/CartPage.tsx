@@ -9,6 +9,7 @@ import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
 import QuantityInput from "../components/QuantityInput.tsx";
+import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
 import type { Cart, CartLine, Promo } from "../shopTypes.ts";
@@ -261,7 +262,7 @@ export default function CartPage() {
     if (!connected) return <Navigate to="/login" replace />;
 
     const cart = updated ?? loaded.data;
-    if (loaded.loading) return <p role="status">Chargement du panier…</p>;
+    if (loaded.loading) return <Loading label="Chargement du panier…" />;
     if (!cart) {
         return (
             <Message variant="error">

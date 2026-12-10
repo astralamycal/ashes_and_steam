@@ -3,6 +3,7 @@ import { adminErrorMessage } from "../adminApi.ts";
 import type { ApiClientError } from "../api.ts";
 import Button from "./Button.tsx";
 import Message from "./Message.tsx";
+import Loading from "./Loading.tsx";
 
 type LoadState<T> = { data?: T; error?: ApiClientError; loading: boolean; retry: () => void };
 
@@ -14,7 +15,7 @@ export default function Loaded<T>({
     state: LoadState<T>;
     children: (data: T) => ReactNode;
 }) {
-    if (state.loading) return <p role="status">Chargement…</p>;
+    if (state.loading) return <Loading />;
     if (state.error || state.data === undefined) {
         return (
             <Message variant="error">

@@ -1,10 +1,14 @@
 import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
+import Loading from "../components/Loading.tsx";
 import type { AirStatusDto } from "../../shared/dto/index.ts";
 import { useAirStatus } from "../useAirStatus.ts";
 import "../assets/styles/air-quality.css";
 
 export function AirQualityView({ status }: { status?: AirStatusDto }) {
-    if (!status) return <p className="air-quality-loading">Chargement de la qualité de l'air…</p>;
+    if (!status)
+        return (
+            <Loading label="Chargement de la qualité de l'air…" className="air-quality-loading" />
+        );
 
     return (
         <section className={status.alert ? "air-quality air-quality-alert" : "air-quality"}>
