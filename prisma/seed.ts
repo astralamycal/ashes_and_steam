@@ -478,13 +478,17 @@ async function seed() {
                 unit_price: product.unit_price,
                 base_price: product.base_price,
                 stock: product.stock,
-                image_url: product.image_url ?? `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
+                image_url:
+                    product.image_url ??
+                    `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
                 category_id: categoryId,
             },
             create: {
                 ...productData,
                 category_id: categoryId,
-                image_url: product.image_url ?? `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
+                image_url:
+                    product.image_url ??
+                    `https://placehold.co/640x480?text=${encodeURIComponent(product.name)}`,
             },
         });
 
