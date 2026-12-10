@@ -341,8 +341,13 @@
         gap: 8px;
     }
 
+    /* Un nom long passe sur deux lignes : marges intérieures pour qu'il ne touche pas le cadre,
+       lignes équilibrées, et les deux boutons d'une même rangée gardent la même hauteur. */
     .storefront .category-filters .button {
         min-width: 0;
+        padding: 6px 10px;
+        line-height: 1.25;
+        text-wrap: balance;
     }
 
     .storefront .category-filters .button:last-child:nth-child(odd) {
