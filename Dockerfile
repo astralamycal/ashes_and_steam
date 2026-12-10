@@ -27,6 +27,7 @@ FROM dependencies AS frontend-build
 
 COPY index.html vite.config.ts tsconfig*.json server.ts ./
 COPY src ./src
+COPY public ./public
 COPY tests ./tests
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm run build
 
