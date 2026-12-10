@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { z } from "zod";
 import { LoginService } from "../services/auth/LoginService.ts";
 import { RegisterService } from "../services/auth/RegisterService.ts";
 import { AdminUserController } from "../controllers/AdminUserController.ts";
@@ -58,7 +57,7 @@ import {
 import { stripeCheckoutSchema } from "../shared/schemas/stripe.schema.ts";
 import { checkoutSchema } from "../shared/schemas/transaction.schema.ts";
 import { castVoteSchema } from "../shared/schemas/vote.schema.ts";
-import { validateBody, type ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { validateBody } from "../middlewares/validateBody.ts";
 import {
     loginSchema,
     registerSchema,
@@ -109,12 +108,6 @@ export interface ApiServices extends AuthControllerServices, CartControllerServi
     stripe?: StripeServiceContract;
     transactions?: TransactionServiceContract;
 }
-
-const mailTestBody = z
-    .object({
-        to: z.string().trim().email(),
-    })
-    .strict();
 
 export class API {
     readonly router: ReturnType<typeof Router>;
@@ -237,22 +230,6 @@ export class API {
             validateBody(deleteMeSchema),
             me.remove,
         );
-
-        if (process.env.NODE_ENV !== "production") {
-            const testMailer: ValidatedBodyHandler<z.infer<typeof mailTestBody>> = async (
-                req,
-                res,
-            ) => {
-                const { to } = req.body;
-                await mailer.testConnection();
-                const twoFactor =
-                    services.twoFactor ??
-                    new TwoFactorService(undefined, new TwoFactorGenerator(mailer));
-                await twoFactor.sendTwoFactorCode(to);
-                res.status(200).json({ data: { message: "2FA code sent" } });
-            };
-            router.post("/test/mailer", validateBody(mailTestBody), testMailer);
-        }
 
         router.get("/cart", requireAuthenticated, cart.get);
         router.post(
