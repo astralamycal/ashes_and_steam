@@ -183,7 +183,7 @@ const router = createBrowserRouter([
                         handle: { title: "Mentions légales" },
                         element: <LegalPage />,
                     },
-                    { path: "*", element: <ErrorPage /> },
+                    { path: "*", handle: { title: "Page introuvable" }, element: <ErrorPage /> },
                 ],
             },
         ],
