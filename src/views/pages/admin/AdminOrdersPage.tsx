@@ -85,90 +85,91 @@ export default function AdminOrdersPage() {
                     return (
                         <>
                             <div className="admin-fit-box" ref={fit}>
-                            <table>
-                                <caption className="visually-hidden">
-                                    Commandes de la colonie
-                                </caption>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">N°</th>
-                                        <th scope="col">Habitant</th>
-                                        <th scope="col">Date</th>
-                                        <th scope="col">Articles</th>
-                                        <th scope="col">Total</th>
-                                        <th scope="col">Paiement</th>
-                                        <th scope="col">Statut</th>
-                                        <th scope="col">Détail</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {list.map((order) => (
-                                        <tr key={order.id}>
-                                            <th scope="row">#{orderNumber(order.id)}</th>
-                                            <td>{order.user.username}</td>
-                                            <td>
-                                                <time dateTime={order.date}>
-                                                    {shortDate(order.date)}
-                                                </time>
-                                            </td>
-                                            <td>
-                                                {order.products.reduce(
-                                                    (sum, line) => sum + line.quantity,
-                                                    0,
-                                                )}
-                                            </td>
-                                            <td>{formatCopper(order.totalPrice)}</td>
-                                            <td>N/A</td>
-                                            <td>
-                                                <span
-                                                    className={`admin-tag admin-status-${order.status.toLowerCase()}`}
-                                                >
-                                                    {orderStatusLabels[order.status]}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <details
-                                                    onToggle={(e) =>
-                                                        e.currentTarget.open &&
-                                                        setSelectedId(order.id)
-                                                    }
-                                                >
-                                                    <summary>
-                                                        Détail
-                                                        <span className="visually-hidden">
-                                                            {" "}
-                                                            de la commande #{orderNumber(order.id)}
-                                                        </span>
-                                                    </summary>
-                                                    <ul>
-                                                        {order.products.map((line) => (
-                                                            <li key={line.productId}>
-                                                                {line.quantity} × {line.name} (
-                                                                {formatCopper(line.unitPrice)})
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                    {Number(order.discountAmount) > 0 && (
-                                                        <p>
-                                                            Remise : −
-                                                            {formatCopper(order.discountAmount)}
-                                                        </p>
-                                                    )}
-                                                </details>
-                                            </td>
+                                <table>
+                                    <caption className="visually-hidden">
+                                        Commandes de la colonie
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">N°</th>
+                                            <th scope="col">Habitant</th>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">Articles</th>
+                                            <th scope="col">Total</th>
+                                            <th scope="col">Paiement</th>
+                                            <th scope="col">Statut</th>
+                                            <th scope="col">Détail</th>
                                         </tr>
-                                    ))}
-                                    <FillerRows
-                                        count={limit - list.length}
-                                        columns={8}
-                                        empty={
-                                            list.length === 0
-                                                ? "Aucune commande pour ces critères."
-                                                : undefined
-                                        }
-                                    />
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {list.map((order) => (
+                                            <tr key={order.id}>
+                                                <th scope="row">#{orderNumber(order.id)}</th>
+                                                <td>{order.user.username}</td>
+                                                <td>
+                                                    <time dateTime={order.date}>
+                                                        {shortDate(order.date)}
+                                                    </time>
+                                                </td>
+                                                <td>
+                                                    {order.products.reduce(
+                                                        (sum, line) => sum + line.quantity,
+                                                        0,
+                                                    )}
+                                                </td>
+                                                <td>{formatCopper(order.totalPrice)}</td>
+                                                <td>N/A</td>
+                                                <td>
+                                                    <span
+                                                        className={`admin-tag admin-status-${order.status.toLowerCase()}`}
+                                                    >
+                                                        {orderStatusLabels[order.status]}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <details
+                                                        onToggle={(e) =>
+                                                            e.currentTarget.open &&
+                                                            setSelectedId(order.id)
+                                                        }
+                                                    >
+                                                        <summary>
+                                                            Détail
+                                                            <span className="visually-hidden">
+                                                                {" "}
+                                                                de la commande #
+                                                                {orderNumber(order.id)}
+                                                            </span>
+                                                        </summary>
+                                                        <ul>
+                                                            {order.products.map((line) => (
+                                                                <li key={line.productId}>
+                                                                    {line.quantity} × {line.name} (
+                                                                    {formatCopper(line.unitPrice)})
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                        {Number(order.discountAmount) > 0 && (
+                                                            <p>
+                                                                Remise : −
+                                                                {formatCopper(order.discountAmount)}
+                                                            </p>
+                                                        )}
+                                                    </details>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        <FillerRows
+                                            count={limit - list.length}
+                                            columns={8}
+                                            empty={
+                                                list.length === 0
+                                                    ? "Aucune commande pour ces critères."
+                                                    : undefined
+                                            }
+                                        />
+                                    </tbody>
+                                </table>
                             </div>
                             <Pagination
                                 noun="Commandes"

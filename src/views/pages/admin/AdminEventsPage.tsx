@@ -123,57 +123,59 @@ export default function AdminEventsPage() {
                     <h2>Prochains événements</h2>
                     {action.error && <Message variant="error">{action.error}</Message>}
                     <div className="admin-fit-box" ref={fit}>
-                    <Loaded state={events}>
-                        {(list) => {
-                            const upcoming = list
-                                .filter((item) => new Date(item.date) >= new Date())
-                                .sort((a, b) => a.date.localeCompare(b.date));
-                            return upcoming.length === 0 ? (
-                                <Message variant="empty">Aucun événement à venir.</Message>
-                            ) : (
-                                <ul>
-                                    {upcoming.slice(0, shown).map((item) => (
-                                        <li key={item.id} className="admin-event-card">
-                                            <time
-                                                dateTime={item.date}
-                                                className="admin-screen admin-event-date"
-                                            >
-                                                <strong>{day(item.date)}</strong>
-                                                <span>{month(item.date)}</span>
-                                            </time>
-                                            <div className="admin-event-info">
-                                                <p className="admin-event-title">{item.title}</p>
-                                                <p className="admin-event-time">
-                                                    {time(item.date)}
-                                                </p>
-                                                <span
-                                                    className={`admin-tag admin-event-${item.type.toLowerCase()}`}
+                        <Loaded state={events}>
+                            {(list) => {
+                                const upcoming = list
+                                    .filter((item) => new Date(item.date) >= new Date())
+                                    .sort((a, b) => a.date.localeCompare(b.date));
+                                return upcoming.length === 0 ? (
+                                    <Message variant="empty">Aucun événement à venir.</Message>
+                                ) : (
+                                    <ul>
+                                        {upcoming.slice(0, shown).map((item) => (
+                                            <li key={item.id} className="admin-event-card">
+                                                <time
+                                                    dateTime={item.date}
+                                                    className="admin-screen admin-event-date"
                                                 >
-                                                    {eventTypes[item.type]}
-                                                </span>
-                                            </div>
-                                            <div className="admin-event-buttons">
-                                                <Button
-                                                    variant="secondary"
-                                                    aria-label={`Modifier ${item.title}`}
-                                                    onClick={() => setEditing(item)}
-                                                >
-                                                    Éditer
-                                                </Button>
-                                                <Button
-                                                    className="button-danger"
-                                                    aria-label={`Supprimer ${item.title}`}
-                                                    onClick={() => setToDelete(item)}
-                                                >
-                                                    Supprimer
-                                                </Button>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            );
-                        }}
-                    </Loaded>
+                                                    <strong>{day(item.date)}</strong>
+                                                    <span>{month(item.date)}</span>
+                                                </time>
+                                                <div className="admin-event-info">
+                                                    <p className="admin-event-title">
+                                                        {item.title}
+                                                    </p>
+                                                    <p className="admin-event-time">
+                                                        {time(item.date)}
+                                                    </p>
+                                                    <span
+                                                        className={`admin-tag admin-event-${item.type.toLowerCase()}`}
+                                                    >
+                                                        {eventTypes[item.type]}
+                                                    </span>
+                                                </div>
+                                                <div className="admin-event-buttons">
+                                                    <Button
+                                                        variant="secondary"
+                                                        aria-label={`Modifier ${item.title}`}
+                                                        onClick={() => setEditing(item)}
+                                                    >
+                                                        Éditer
+                                                    </Button>
+                                                    <Button
+                                                        className="button-danger"
+                                                        aria-label={`Supprimer ${item.title}`}
+                                                        onClick={() => setToDelete(item)}
+                                                    >
+                                                        Supprimer
+                                                    </Button>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                );
+                            }}
+                        </Loaded>
                     </div>
                     <Link to="/rotation-calendar" className="admin-event-all">
                         Voir tout le calendrier ›

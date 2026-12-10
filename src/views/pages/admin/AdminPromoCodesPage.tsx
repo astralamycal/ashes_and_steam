@@ -122,72 +122,79 @@ export default function AdminPromoCodesPage() {
                 <div className="admin-promo-side" ref={fit}>
                     {action.error && <Message variant="error">{action.error}</Message>}
                     <div>
-                    {promoCodes.length === 0 ? (
-                        <Message variant="empty">Aucun code de réduction.</Message>
-                    ) : (
-                        <table>
-                            <caption className="visually-hidden">Codes de réduction</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Code</th>
-                                    <th scope="col">Montant</th>
-                                    <th scope="col">Expire le</th>
-                                    <th scope="col">Utilisés</th>
-                                    <th scope="col">Actif</th>
-                                    <td />
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {shown.map((promo) => (
-                                    <tr key={promo.id}>
-                                        <th scope="row">{promo.code}</th>
-                                        <td>−{formatCopper(promo.discount)}</td>
-                                        <td>
-                                            {new Date(promo.expiration) < new Date() ? (
-                                                <span className="admin-tag admin-tag-danger">
-                                                    Expiré
-                                                </span>
-                                            ) : (
-                                                <time dateTime={promo.expiration}>
-                                                    {formatDate(promo.expiration)}
-                                                </time>
-                                            )}
-                                        </td>
-                                        <td>N/A</td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                role="switch"
-                                                aria-checked={promo.active}
-                                                aria-label={`${promo.active ? "Désactiver" : "Activer"} ${promo.code}`}
-                                                className="admin-switch-button"
-                                                onClick={() =>
-                                                    action.run(
-                                                        () =>
-                                                            api(`/admin/promo-codes/${promo.id}`, {
-                                                                method: "PATCH",
-                                                                body: { active: !promo.active },
-                                                            }),
-                                                        "Impossible de modifier ce code.",
-                                                    )
-                                                }
-                                            />
-                                        </td>
-                                        <td>
-                                            <Button
-                                                variant="secondary"
-                                                className="admin-edit-button"
-                                                aria-label={`Modifier ${promo.code}`}
-                                                onClick={() => setEditing(promo)}
-                                            >
-                                                <span className="admin-edit-label">Modifier</span>
-                                            </Button>
-                                        </td>
+                        {promoCodes.length === 0 ? (
+                            <Message variant="empty">Aucun code de réduction.</Message>
+                        ) : (
+                            <table>
+                                <caption className="visually-hidden">Codes de réduction</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Code</th>
+                                        <th scope="col">Montant</th>
+                                        <th scope="col">Expire le</th>
+                                        <th scope="col">Utilisés</th>
+                                        <th scope="col">Actif</th>
+                                        <td />
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )}
+                                </thead>
+                                <tbody>
+                                    {shown.map((promo) => (
+                                        <tr key={promo.id}>
+                                            <th scope="row">{promo.code}</th>
+                                            <td>−{formatCopper(promo.discount)}</td>
+                                            <td>
+                                                {new Date(promo.expiration) < new Date() ? (
+                                                    <span className="admin-tag admin-tag-danger">
+                                                        Expiré
+                                                    </span>
+                                                ) : (
+                                                    <time dateTime={promo.expiration}>
+                                                        {formatDate(promo.expiration)}
+                                                    </time>
+                                                )}
+                                            </td>
+                                            <td>N/A</td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    role="switch"
+                                                    aria-checked={promo.active}
+                                                    aria-label={`${promo.active ? "Désactiver" : "Activer"} ${promo.code}`}
+                                                    className="admin-switch-button"
+                                                    onClick={() =>
+                                                        action.run(
+                                                            () =>
+                                                                api(
+                                                                    `/admin/promo-codes/${promo.id}`,
+                                                                    {
+                                                                        method: "PATCH",
+                                                                        body: {
+                                                                            active: !promo.active,
+                                                                        },
+                                                                    },
+                                                                ),
+                                                            "Impossible de modifier ce code.",
+                                                        )
+                                                    }
+                                                />
+                                            </td>
+                                            <td>
+                                                <Button
+                                                    variant="secondary"
+                                                    className="admin-edit-button"
+                                                    aria-label={`Modifier ${promo.code}`}
+                                                    onClick={() => setEditing(promo)}
+                                                >
+                                                    <span className="admin-edit-label">
+                                                        Modifier
+                                                    </span>
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
                     {promoCodes.length > pageSize && (
                         <Pagination

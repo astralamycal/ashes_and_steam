@@ -100,66 +100,66 @@ export default function AdminUsersPage() {
                     return (
                         <>
                             <div className="admin-fit-box" ref={fit}>
-                            <table className="admin-table">
-                                <caption className="visually-hidden">
-                                    Habitants de la colonie
-                                </caption>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Habitant</th>
-                                        <th scope="col">E-mail</th>
-                                        <th scope="col">Rôle</th>
-                                        <th scope="col">Solde</th>
-                                        <th scope="col">Inscrit le</th>
-                                        <th scope="col">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {list.map((user) => (
-                                        <tr key={user.id}>
-                                            <th scope="row">{user.username}</th>
-                                            <td>{user.email}</td>
-                                            <td>
-                                                <select
-                                                    aria-label={`Rôle de ${user.username}`}
-                                                    value={user.role}
-                                                    onChange={(event) =>
-                                                        changeRole(user, event.target.value)
-                                                    }
-                                                >
-                                                    {Object.entries(roleLabels).map(
-                                                        ([value, label]) => (
-                                                            <option key={value} value={value}>
-                                                                {label}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </td>
-                                            <td>{formatCopper(user.wallet ?? "0")}</td>
-                                            <td>N/A</td>
-                                            <td>
-                                                <Button
-                                                    className="button-danger"
-                                                    aria-label={`Supprimer le compte de ${user.username}`}
-                                                    onClick={() => setToDelete(user)}
-                                                >
-                                                    Supprimer
-                                                </Button>
-                                            </td>
+                                <table className="admin-table">
+                                    <caption className="visually-hidden">
+                                        Habitants de la colonie
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Habitant</th>
+                                            <th scope="col">E-mail</th>
+                                            <th scope="col">Rôle</th>
+                                            <th scope="col">Solde</th>
+                                            <th scope="col">Inscrit le</th>
+                                            <th scope="col">Actions</th>
                                         </tr>
-                                    ))}
-                                    <FillerRows
-                                        count={limit - list.length}
-                                        columns={7}
-                                        empty={
-                                            list.length === 0
-                                                ? "Aucun habitant ne correspond à la recherche."
-                                                : undefined
-                                        }
-                                    />
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {list.map((user) => (
+                                            <tr key={user.id}>
+                                                <th scope="row">{user.username}</th>
+                                                <td>{user.email}</td>
+                                                <td>
+                                                    <select
+                                                        aria-label={`Rôle de ${user.username}`}
+                                                        value={user.role}
+                                                        onChange={(event) =>
+                                                            changeRole(user, event.target.value)
+                                                        }
+                                                    >
+                                                        {Object.entries(roleLabels).map(
+                                                            ([value, label]) => (
+                                                                <option key={value} value={value}>
+                                                                    {label}
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                </td>
+                                                <td>{formatCopper(user.wallet ?? "0")}</td>
+                                                <td>N/A</td>
+                                                <td>
+                                                    <Button
+                                                        className="button-danger"
+                                                        aria-label={`Supprimer le compte de ${user.username}`}
+                                                        onClick={() => setToDelete(user)}
+                                                    >
+                                                        Supprimer
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        <FillerRows
+                                            count={limit - list.length}
+                                            columns={7}
+                                            empty={
+                                                list.length === 0
+                                                    ? "Aucun habitant ne correspond à la recherche."
+                                                    : undefined
+                                            }
+                                        />
+                                    </tbody>
+                                </table>
                             </div>
                             <Pagination
                                 noun="Habitants"
