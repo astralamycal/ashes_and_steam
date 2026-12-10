@@ -32,7 +32,7 @@ export function authFailure(error: unknown): { fields?: FieldErrors; form?: stri
     if (code === "USERNAME_TAKEN") return { fields: { username: "Ce pseudo est déjà pris." } };
     const messages: Record<string, string> = {
         INVALID_CREDENTIALS: "E-mail ou mot de passe incorrect.",
-        INVALID_TWO_FACTOR_CODE: "Code incorrect ou expiré, demandez-en un nouveau.",
+        INVALID_TWO_FACTOR_CODE: "Code incorrect ou expiré, demandez\u2011en un nouveau.",
         TOO_MANY_ATTEMPTS: "Trop de tentatives : reconnectez-vous pour recevoir un nouveau code.",
         TWO_FACTOR_REQUIRED: "Votre connexion a expiré : recommencez depuis la page de connexion.",
         NETWORK_ERROR: "Serveur injoignable. Réessayez dans un instant.",

@@ -35,6 +35,33 @@
     text-overflow: ellipsis;
 }
 
+/* Défilement de droite à gauche : le texte entre par le bord droit (marge de 100 %) et sort
+   à gauche. La durée, calculée dans TelegraphBanner, garde la même vitesse sur tous les écrans. */
+.telegraph-banner-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: telegraph-ticker var(--ticker-duration, 30s) linear infinite;
+}
+
+.telegraph-banner:hover .telegraph-banner-text {
+    animation-play-state: paused;
+}
+
+@keyframes telegraph-ticker {
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+/* Mouvement réduit : le texte reste fixe, coupé par des points de suspension si besoin. */
+@media (prefers-reduced-motion: reduce) {
+    .telegraph-banner-text {
+        display: inline;
+        padding-left: 0;
+        animation: none;
+    }
+}
+
 .telegraph-banner.is-alert {
     background: var(--color-danger);
     color: var(--color-on-danger);
@@ -127,7 +154,7 @@
     background: url("../icons/nav-cart-badge.svg") no-repeat center / contain;
     color: var(--color-text);
     font-family: system-ui, sans-serif;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -240,6 +267,10 @@
 }
 
 .layout-main {
+    /* Les textes réservés aux lecteurs d'écran (position: absolute) restent dans la zone qui
+       défile : sinon, tout en bas d'une longue page, ils allongent la fenêtre et laissent une
+       bande blanche sous le pied de page sur mobile. */
+    position: relative;
     flex: 1;
     min-width: 0;
     min-height: 0;

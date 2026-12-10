@@ -127,7 +127,28 @@
 
 .admin-pager {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 6px;
+}
+
+/* Téléphone : compteur au-dessus, boutons centrés en dessous, sans dépasser l'écran. */
+@media (max-width: 767px) {
+    .admin-table-footer {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+    }
+
+    .admin-table-footer p:last-child {
+        text-align: center;
+    }
+}
+
+@media (max-width: 400px) {
+    .admin-pager button {
+        width: 32px;
+    }
 }
 
 .admin-pager button {
@@ -245,9 +266,30 @@
     background: var(--backdrop);
 }
 
-@media (max-width: 767px) {
-    .admin-page table .admin-filler {
+/* Tableau sans résultat : une ligne le dit au lieu de lignes vides muettes. */
+.admin-page table .admin-empty-row td {
+    padding: 14px 16px;
+    color: var(--color-label);
+    text-align: center;
+}
+
+@media (max-width: 1023px) {
+    /* Plus fort que l'affichage en cartes de chaque page, sinon les lignes vides deviennent
+       des cartes vides. */
+    .admin-page .admin-fit-box table tbody tr.admin-filler {
         display: none;
+    }
+
+    .admin-page .admin-fit-box table tbody tr.admin-empty-row {
+        display: block;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+    }
+
+    .admin-page .admin-fit-box table tbody tr.admin-empty-row td {
+        display: block;
+        padding: 0;
     }
 
     .admin-toolbar {

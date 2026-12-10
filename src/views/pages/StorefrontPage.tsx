@@ -27,8 +27,9 @@ const sorts: Record<string, { label: string; compare: (a: Product, b: Product) =
     newest: { label: "les plus récents", compare: (a, b) => b.id - a.id },
 };
 
-// Maquette : deux rangées de quatre cartes sur grand écran, deux rangées de deux sur mobile.
-const pageSize = { wide: 8, narrow: 4 };
+// Grand écran : deux rangées de quatre cartes avant la mesure de la place disponible.
+// Mobile : toute la page défile, six rangées de deux cartes par page.
+const pageSize = { wide: 8, narrow: 12 };
 
 type StorefrontProps = {
     products: Product[];
@@ -83,18 +84,25 @@ export function Storefront({
             const list = box.firstElementChild;
             const card = list?.firstElementChild;
             if (!list || !(card instanceof HTMLElement)) return;
+            // Mobile : la page défile normalement, le nombre d'articles par page est fixe.
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                if (list instanceof HTMLElement) {
+                    list.style.removeProperty("--columns");
+                    list.style.removeProperty("--card-height");
+                }
+                setFit(undefined);
+                return;
+            }
             const style = getComputedStyle(list);
             const top = parseFloat(style.marginTop) || 0;
             // Grand écran : colonnes et hauteur de carte calculées pour remplir la zone.
-            const fitted = window.matchMedia("(min-width: 769px)").matches
-                ? fitCards({
-                      width: box.clientWidth,
-                      // 1 px de marge : les arrondis feraient apparaître l'ascenseur.
-                      height: box.clientHeight - top - 1,
-                      gapX: parseFloat(style.columnGap) || 0,
-                      gapY: parseFloat(style.rowGap) || 0,
-                  })
-                : undefined;
+            const fitted = fitCards({
+                width: box.clientWidth,
+                // 1 px de marge : les arrondis feraient apparaître l'ascenseur.
+                height: box.clientHeight - top - 1,
+                gapX: parseFloat(style.columnGap) || 0,
+                gapY: parseFloat(style.rowGap) || 0,
+            });
             if (fitted && list instanceof HTMLElement) {
                 list.style.setProperty("--columns", String(fitted.columns));
                 list.style.setProperty("--card-height", `${fitted.cardHeight}px`);

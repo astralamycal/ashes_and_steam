@@ -37,13 +37,16 @@
 }
 
 /* Plaque « Commande sélectionnée » */
-.admin-selected {
+/* Double classe : la marge intérieure doit l'emporter sur celle de toutes les plaques, sinon
+   le texte et le bouton touchent les rivets. */
+.admin-plate.admin-selected {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px 16px;
     margin-top: 24px;
-    padding: 24px;
+    padding: 16px 28px;
 }
 
 .admin-selected p {
@@ -85,7 +88,7 @@
     margin: 6px 0 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
     /* Chaque commande devient une carte : numéro et statut, habitant et date, articles et total, détail. */
     .admin-page.admin-orders table,
     .admin-page.admin-orders tbody {
@@ -110,7 +113,7 @@
         box-shadow: var(--bevel-raised);
     }
 
-    .admin-page.admin-orders tbody :is(th, td) {
+    .admin-page.admin-orders table tbody :is(th, td) {
         height: auto;
         padding: 0;
     }

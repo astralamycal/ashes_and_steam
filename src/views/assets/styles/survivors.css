@@ -65,7 +65,7 @@
 .survivors-filters {
     order: 3;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 10px;
     min-width: 0;
     margin: 24px 0 0;
@@ -203,6 +203,70 @@
 
 .survivors > button:disabled {
     cursor: not-allowed;
+}
+
+/* Tablette et ordinateur : la page tient dans l'écran. La liste prend la hauteur restante et
+   n'affiche que les entrées qui y tiennent ; la pagination permet de remonter le journal. */
+@media (min-width: 768px) {
+    .survivors {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+        align-items: end;
+        height: 100%;
+    }
+
+    .survivors > * {
+        grid-column: 1 / -1;
+    }
+
+    .survivors > h1 {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .survivors-search {
+        grid-column: 2;
+        grid-row: 1;
+        width: 320px;
+    }
+
+    .survivors-live {
+        grid-row: 2;
+    }
+
+    .survivors-filters {
+        grid-row: 4;
+    }
+
+    .survivors > p[role="alert"],
+    .survivors > .loading {
+        grid-row: 5;
+    }
+
+    .survivors-log,
+    .survivors-empty {
+        grid-row: 6;
+        align-self: stretch;
+        min-height: 0;
+        align-content: start;
+        overflow: hidden;
+    }
+
+    .survivors > .admin-table-footer {
+        grid-row: 7;
+        margin-top: 12px;
+    }
+}
+
+/* Sous 1200 px, la recherche passe sous « En direct ». */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .survivors-search {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: auto;
+    }
 }
 
 /* Sous 1200 px, la barre latérale laisse trop peu de place à côté du titre :

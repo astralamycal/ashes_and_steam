@@ -10,9 +10,12 @@ import Message from "../../components/Message.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-users.css";
 
+// Lignes affichées avant la mesure de l'écran, et sur tablette ou mobile.
 const LIMIT = 6;
+const CARDS = "(max-width: 1023px)";
 
 // Exporte en CSV les habitants affichés (l'export complet demanderait une route du back).
 function exportCsv(list: AdminUserDto[]) {
@@ -32,8 +35,9 @@ export default function AdminUsersPage() {
     const [role, setRole] = useState("");
     const [toDelete, setToDelete] = useState<AdminUserDto | null>(null);
     const [search, setSearch] = useState("");
+    const [fit, limit] = useFitCount(LIMIT, "tbody tr", 1, CARDS);
     const users = useApi<{ users: AdminUserDto[]; total: number }>(
-        `/admin/users?limit=${LIMIT}&offset=${offset}${role && `&role=${role}`}`,
+        `/admin/users?limit=${limit}&offset=${offset}${role && `&role=${role}`}`,
     );
     const action = useAdminAction(users.retry);
 
@@ -44,7 +48,7 @@ export default function AdminUsersPage() {
         );
 
     return (
-        <section className="admin-page admin-users">
+        <section className="admin-page admin-users admin-fit">
             <h1>Utilisateurs et rôles</h1>
             <p className="admin-subtitle">
                 Attribuer les rôles Utilisateur, Éditeur et Admin · supprimer un compte
@@ -95,62 +99,72 @@ export default function AdminUsersPage() {
                     );
                     return (
                         <>
-                            <table className="admin-table">
-                                <caption className="visually-hidden">
-                                    Habitants de la colonie
-                                </caption>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Habitant</th>
-                                        <th scope="col">E-mail</th>
-                                        <th scope="col">Rôle</th>
-                                        <th scope="col">Solde</th>
-                                        <th scope="col">Inscrit le</th>
-                                        <th scope="col">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {list.map((user) => (
-                                        <tr key={user.id}>
-                                            <th scope="row">{user.username}</th>
-                                            <td>{user.email}</td>
-                                            <td>
-                                                <select
-                                                    aria-label={`Rôle de ${user.username}`}
-                                                    value={user.role}
-                                                    onChange={(event) =>
-                                                        changeRole(user, event.target.value)
-                                                    }
-                                                >
-                                                    {Object.entries(roleLabels).map(
-                                                        ([value, label]) => (
-                                                            <option key={value} value={value}>
-                                                                {label}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </td>
-                                            <td>{formatCopper(user.wallet ?? "0")}</td>
-                                            <td>N/A</td>
-                                            <td>
-                                                <Button
-                                                    className="button-danger"
-                                                    aria-label={`Supprimer le compte de ${user.username}`}
-                                                    onClick={() => setToDelete(user)}
-                                                >
-                                                    Supprimer
-                                                </Button>
-                                            </td>
+                            <div className="admin-fit-box" ref={fit}>
+                                <table className="admin-table">
+                                    <caption className="visually-hidden">
+                                        Habitants de la colonie
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Habitant</th>
+                                            <th scope="col">E-mail</th>
+                                            <th scope="col">Rôle</th>
+                                            <th scope="col">Solde</th>
+                                            <th scope="col">Inscrit le</th>
+                                            <th scope="col">Actions</th>
                                         </tr>
-                                    ))}
-                                    <FillerRows count={LIMIT - list.length} columns={7} />
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {list.map((user) => (
+                                            <tr key={user.id}>
+                                                <th scope="row">{user.username}</th>
+                                                <td>{user.email}</td>
+                                                <td>
+                                                    <select
+                                                        aria-label={`Rôle de ${user.username}`}
+                                                        value={user.role}
+                                                        onChange={(event) =>
+                                                            changeRole(user, event.target.value)
+                                                        }
+                                                    >
+                                                        {Object.entries(roleLabels).map(
+                                                            ([value, label]) => (
+                                                                <option key={value} value={value}>
+                                                                    {label}
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                </td>
+                                                <td>{formatCopper(user.wallet ?? "0")}</td>
+                                                <td>N/A</td>
+                                                <td>
+                                                    <Button
+                                                        className="button-danger"
+                                                        aria-label={`Supprimer le compte de ${user.username}`}
+                                                        onClick={() => setToDelete(user)}
+                                                    >
+                                                        Supprimer
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        <FillerRows
+                                            count={limit - list.length}
+                                            columns={7}
+                                            empty={
+                                                list.length === 0
+                                                    ? "Aucun habitant ne correspond à la recherche."
+                                                    : undefined
+                                            }
+                                        />
+                                    </tbody>
+                                </table>
+                            </div>
                             <Pagination
                                 noun="Habitants"
                                 total={total}
-                                limit={LIMIT}
+                                limit={limit}
                                 offset={offset}
                                 onChange={setOffset}
                             />

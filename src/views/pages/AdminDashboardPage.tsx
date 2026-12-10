@@ -25,7 +25,7 @@ export default function AdminDashboardPage() {
     const latestOrders = orders.data?.transactions ?? [];
 
     return (
-        <section className="admin-page admin-dashboard">
+        <section className="admin-page admin-dashboard admin-fit">
             <h1>Tableau de bord</h1>
             <p className="admin-subtitle">Salle des machines · état de la colonie en direct</p>
             <div className="admin-dashboard-grid">

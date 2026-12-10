@@ -64,7 +64,7 @@
 }
 
 .admin-chart-label {
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
     color: var(--color-screen-text);
 }
@@ -158,6 +158,21 @@
     gap: 12px;
 }
 
+/* Écran peu haut (portable de 768 px) : le graphique rétrécit pour que tout tienne. */
+@media (min-width: 1024px) and (max-height: 860px) {
+    .admin-chart {
+        min-height: 72px;
+    }
+
+    .admin-air-level {
+        font-size: 36px;
+    }
+
+    .admin-air-level .admin-tag {
+        margin-top: 6px;
+    }
+}
+
 @media (max-width: 1023px) {
     .admin-wide,
     .admin-narrow {
@@ -168,6 +183,28 @@
 @media (max-width: 767px) {
     .admin-dashboard-grid > .admin-counter {
         grid-column: span 4;
+    }
+
+    /* Dernières commandes : le lien « Voir » sort de l'écran à 390 px ; la plaque « Raccourcis »
+       mène déjà aux commandes. */
+    .admin-dashboard .admin-wide tr > :nth-child(5) {
+        display: none;
+    }
+
+    /* Quatre colonnes serrées : tout tient dans 320 px sans défilement horizontal. */
+    .admin-page.admin-dashboard .admin-wide table :is(th, td) {
+        padding: 6px 4px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .admin-page.admin-dashboard .admin-wide table :is(th, td):first-child {
+        padding-left: 8px;
+    }
+
+    .admin-dashboard .admin-wide .admin-tag {
+        padding-inline: 4px;
+        font-size: 12px;
     }
 
     .admin-chart {
