@@ -15,6 +15,8 @@ const WEEKS = 12;
 // Codes affichés avant la mesure de l'écran, et sur tablette ou mobile (tous).
 const ALL = 1000;
 const CARDS = "(max-width: 1023px)";
+// Place gardée sous le tableau pour la pagination et le graphique d'utilisation.
+const BELOW_TABLE = 260;
 
 // Valeur d'un champ datetime-local (heure locale) à partir d'une date ISO.
 const toLocalInput = (iso: string) => {
@@ -27,7 +29,7 @@ export default function AdminPromoCodesPage() {
     const action = useAdminAction(codes.retry);
     const [editing, setEditing] = useState<PromoCodeDto | null>(null);
     const [page, setPage] = useState(0);
-    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, CARDS);
+    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, CARDS, BELOW_TABLE);
 
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -117,9 +119,9 @@ export default function AdminPromoCodesPage() {
                     )}
                     <p className="admin-note">Le code est saisi au panier, en majuscules.</p>
                 </form>
-                <div className="admin-promo-side">
+                <div className="admin-promo-side" ref={fit}>
                     {action.error && <Message variant="error">{action.error}</Message>}
-                    <div className="admin-fit-box" ref={fit}>
+                    <div>
                     {promoCodes.length === 0 ? (
                         <Message variant="empty">Aucun code de réduction.</Message>
                     ) : (
@@ -174,10 +176,11 @@ export default function AdminPromoCodesPage() {
                                         <td>
                                             <Button
                                                 variant="secondary"
+                                                className="admin-edit-button"
                                                 aria-label={`Modifier ${promo.code}`}
                                                 onClick={() => setEditing(promo)}
                                             >
-                                                Modifier
+                                                <span className="admin-edit-label">Modifier</span>
                                             </Button>
                                         </td>
                                     </tr>
@@ -195,7 +198,7 @@ export default function AdminPromoCodesPage() {
                             onChange={(offset) => setPage(Math.floor(offset / pageSize))}
                         />
                     )}
-                    <section className="admin-plate">
+                    <section className="admin-plate admin-promo-usage">
                         <h2>Utilisation — 30 jours</h2>
                         <div className="admin-screen admin-promo-chart">
                             <p>Codes utilisés par semaine</p>
