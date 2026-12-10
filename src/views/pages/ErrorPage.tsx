@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, isRouteErrorResponse, useLocation, useRouteError } from "react-router";
 import { ApiClientError } from "../api.ts";
-import brokenGear from "../assets/images/error-broken-gear.svg";
-import gauge from "../assets/images/error-gauge.svg";
 import "../assets/styles/error.css";
 import "../assets/styles/error-mobile.css";
 
@@ -45,7 +43,7 @@ export default function ErrorPage({ error }: { error?: unknown }) {
             <section className="error-page" aria-labelledby="error-title">
                 <div className="error-screen">
                     <p className="error-code">404</p>
-                    <img className="error-illustration" src={brokenGear} alt="" />
+                    <span className="error-illustration" aria-hidden="true" />
                     <h1 id="error-title">Cette galerie s’est effondrée.</h1>
                     <p className="error-lead">
                         La page demandée n’existe pas, ou elle a été ensevelie sous les cendres.
@@ -99,7 +97,7 @@ export default function ErrorPage({ error }: { error?: unknown }) {
             <div className="error-screen">
                 <p className="error-code">500</p>
                 <div className="error-gauge">
-                    <img src={gauge} alt="" />
+                    <span className="error-gauge-dial" aria-hidden="true" />
                     <p>
                         <span className="error-gauge-label">Pression</span>{" "}
                         <span className="error-gauge-tag">ZONE ROUGE</span>
