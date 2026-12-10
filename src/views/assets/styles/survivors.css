@@ -260,8 +260,26 @@
     }
 }
 
+/* Ordinateur : colonnes de 100 px trop étroites pour « Événements » et « Survivants » (le texte
+   touchait le bord droit). Des colonnes de 128 px gardent le texte centré avec de la marge. */
+@media (min-width: 1200px) {
+    .survivors-filters {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    }
+
+    .survivors-filters button {
+        padding: 0 12px;
+    }
+}
+
 /* Sous 1200 px, la recherche passe sous « En direct ». */
 @media (min-width: 768px) and (max-width: 1199px) {
+    /* Colonnes de 100 px gardées (une seule rangée) : marges intérieures réduites pour que
+       « Événements » et « Survivants » restent centrés. */
+    .survivors-filters button {
+        padding: 0 8px;
+    }
+
     .survivors-search {
         grid-column: 1 / -1;
         grid-row: 3;
