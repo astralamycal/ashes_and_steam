@@ -67,7 +67,7 @@ export default function TwoFactorPage() {
                     <>
                         <p>
                             Un code à 6 chiffres a été envoyé à{" "}
-                            {shownEmail ?? "votre adresse e-mail"}
+                            {shownEmail ?? "votre adresse e\u2011mail"}
                         </p>
                         <Field
                             className="auth-code"
@@ -102,7 +102,7 @@ export default function TwoFactorPage() {
                         <p>
                             <Link to="/login">Changer de compte</Link>
                         </p>
-                        <p>Vérifiez aussi le dossier « indésirables ».</p>
+                        <p>Vérifiez aussi le dossier «&nbsp;indésirables&nbsp;».</p>
                     </>
                 )}
             </AuthForm>
