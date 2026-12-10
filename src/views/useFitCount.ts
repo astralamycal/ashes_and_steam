@@ -23,6 +23,8 @@ export function useFitCount(
                     setCount(fallback);
                     return;
                 }
+                // Une ligne dépliée (détail ouvert) fausserait la hauteur d'une rangée.
+                if (box.querySelector("details[open]")) return;
                 const items = [...box.querySelectorAll<HTMLElement>(selector)];
                 if (items.length === 0) return;
                 const top = items[0].getBoundingClientRect().top;

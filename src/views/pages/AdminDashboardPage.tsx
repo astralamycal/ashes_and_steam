@@ -1,8 +1,17 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router";
-import type { AdminOrderDto, AirStatusDto, DecreeDto } from "../../shared/dto/index.ts";
-import { orderStatusLabels } from "../adminApi.ts";
+import type {
+    AdminOrderDto,
+    AdminSalesStatsDto,
+    AirStatusDto,
+    DecreeDto,
+} from "../../shared/dto/index.ts";
+import { orderStatusLabels, useAdminAction } from "../adminApi.ts";
+import { api } from "../api.ts";
 import AdminCounter from "../components/AdminCounter.tsx";
+import Button from "../components/Button.tsx";
+import ConfirmDelete from "../components/ConfirmDelete.tsx";
+import Message from "../components/Message.tsx";
 import Loaded from "../components/Loaded.tsx";
 import { formatCopper, orderNumber } from "../money.ts";
 import { useApi } from "../useApi.ts";
@@ -15,23 +24,52 @@ const shortcuts = [
     ["/survivors", "Voir le journal"],
 ] as const;
 
-const weekDays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+// Jour de la semaine d'une date AAAA-MM-JJ (UTC, comme les statistiques du serveur).
+const weekDay = (date: string) => {
+    const day = new Date(`${date}T00:00:00Z`)
+        .toLocaleDateString("fr-FR", { weekday: "short", timeZone: "UTC" })
+        .replace(".", "");
+    return day.charAt(0).toUpperCase() + day.slice(1);
+};
 
 export default function AdminDashboardPage() {
     const air = useApi<AirStatusDto>("/air");
+    const alertAction = useAdminAction(air.retry);
+    const [confirmAlert, setConfirmAlert] = useState(false);
+    const setAlert = (active: boolean) =>
+        alertAction.run(
+            () => api("/air/alert", { method: "POST", body: { active } }),
+            active ? "Impossible de déclencher l'alerte." : "Impossible de lever l'alerte.",
+        );
     const users = useApi<{ total: number }>("/admin/users?limit=1");
     const decrees = useApi<DecreeDto[]>("/decrees");
     const orders = useApi<{ transactions: AdminOrderDto[] }>("/admin/transactions?limit=3");
     const latestOrders = orders.data?.transactions ?? [];
+    const stats = useApi<AdminSalesStatsDto>("/admin/transactions/stats");
+    const sales = stats.data?.sales ?? [];
+    const today = sales.at(-1);
+    // Barre la plus haute = meilleure journée ; toutes à 0 si rien n'a été vendu.
+    const best = Math.max(0, ...sales.map((day) => Number(day.copper)));
+    const salesLabel = stats.data
+        ? `Ventes : ${sales.map((day) => `${weekDay(day.start)} ${formatCopper(day.copper)}`).join(", ")}`
+        : "Ventes : N/A";
 
     return (
         <section className="admin-page admin-dashboard admin-fit">
+            <ConfirmDelete
+                target={confirmAlert ? "l'alerte rouge" : null}
+                verb="Déclencher"
+                message="Déclencher l'alerte rouge ? Les 10 articles les plus vendus prennent 10 % jusqu'à ce que l'alerte soit levée, et tous les habitants voient le bandeau rouge."
+                onConfirm={() => setAlert(true)}
+                onClose={() => setConfirmAlert(false)}
+            />
             <h1>Tableau de bord</h1>
             <p className="admin-subtitle">Salle des machines · état de la colonie en direct</p>
+            {alertAction.error && <Message variant="error">{alertAction.error}</Message>}
             <div className="admin-dashboard-grid">
                 <AdminCounter label="Habitants" value={users.data?.total} />
-                <AdminCounter label="Commandes du jour" />
-                <AdminCounter label="Cuivre encaissé" />
+                <AdminCounter label="Commandes du jour" value={today?.orders} />
+                <AdminCounter label="Cuivre encaissé" value={today && formatCopper(today.copper)} />
                 <AdminCounter
                     label="Votes en cours"
                     value={decrees.data?.filter((d) => d.open).length}
@@ -39,21 +77,47 @@ export default function AdminDashboardPage() {
 
                 <section className="admin-plate admin-wide">
                     <h2>Ventes — 7 derniers jours</h2>
-                    <div className="admin-screen admin-chart" role="img" aria-label="Ventes : N/A">
-                        {weekDays.map((day) => (
-                            <div key={day} className="admin-chart-day">
-                                <span
-                                    className="admin-chart-bar"
-                                    style={{ "--height": "0%" } as CSSProperties}
-                                />
-                                <span className="admin-chart-label">{day}</span>
-                            </div>
-                        ))}
+                    <div className="admin-screen admin-chart" role="img" aria-label={salesLabel}>
+                        {sales.length === 0 ? (
+                            <p className="admin-chart-empty">N/A</p>
+                        ) : (
+                            sales.map((day) => (
+                                <div key={day.start} className="admin-chart-day">
+                                    <span
+                                        className="admin-chart-bar"
+                                        title={formatCopper(day.copper)}
+                                        style={
+                                            {
+                                                "--height": best
+                                                    ? `${(Number(day.copper) / best) * 100}%`
+                                                    : "0%",
+                                            } as CSSProperties
+                                        }
+                                    />
+                                    <span className="admin-chart-label">{weekDay(day.start)}</span>
+                                </div>
+                            ))
+                        )}
                     </div>
                 </section>
 
-                <section className="admin-plate admin-narrow">
+                <section className="admin-plate admin-narrow admin-air-plate">
                     <h2>Qualité de l'air</h2>
+                    {air.data && (
+                        <Button
+                            className={
+                                air.data.alert
+                                    ? "admin-air-toggle"
+                                    : "admin-air-toggle button-danger"
+                            }
+                            variant={air.data.alert ? "secondary" : "primary"}
+                            onClick={() =>
+                                air.data?.alert ? setAlert(false) : setConfirmAlert(true)
+                            }
+                        >
+                            {air.data.alert ? "Lever l'alerte" : "Alerte rouge"}
+                        </Button>
+                    )}
                     <div className="admin-screen admin-air">
                         <Loaded state={air}>
                             {(status) => (
@@ -91,7 +155,7 @@ export default function AdminDashboardPage() {
                                         Seuil d'alerte : {status.threshold} %
                                     </p>
                                     <p className="admin-air-note">
-                                        Mesure toutes les 5 s · WebSocket
+                                        Mesure toutes les 10 s · WebSocket
                                     </p>
                                 </>
                             )}

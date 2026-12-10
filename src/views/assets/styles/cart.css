@@ -260,3 +260,11 @@
     width: 100%;
     min-height: 44px;
 }
+
+/* Tablette et petit portable : le tableau ne peut pas descendre sous sa largeur minimale ; des
+   marges de cellule plus serrées l'empêchent de passer sous le récapitulatif. */
+@media (min-width: 768px) and (max-width: 1279px) {
+    .cart-table :is(thead th, tbody th, tbody td) {
+        padding-inline: 6px;
+    }
+}

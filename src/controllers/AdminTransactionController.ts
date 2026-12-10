@@ -49,6 +49,14 @@ export class AdminTransactionController {
         }
     };
 
+    stats: RequestHandler = async (_req, res, next) => {
+        try {
+            res.status(200).json({ data: await this.getService().getStats() });
+        } catch (error) {
+            next(mapServiceError(error));
+        }
+    };
+
     get: RequestHandler = async (req, res, next) => {
         try {
             const transaction = await this.getService().getTransaction(

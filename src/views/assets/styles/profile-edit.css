@@ -103,6 +103,17 @@
     }
 }
 
+/* Portable très bas (1280 × 620) : les boutons RGPD se resserrent pour ne pas être coupés. */
+@media (min-width: 1024px) and (max-height: 719px) {
+    .profile-edit .profile-data {
+        padding-block: 10px;
+    }
+
+    .profile-page .profile-data .button {
+        min-height: 30px;
+    }
+}
+
 /* Mobile (maquette 197:619) */
 @media (max-width: 767px) {
     /* Une colonne : identité, mot de passe, puis « Enregistrer » et RGPD */

@@ -663,3 +663,18 @@
         min-height: 100px;
     }
 }
+
+/* Portable peu haut (1366 × 650, 1280 × 620) : les cases sont déjà à leur minimum, les marges se resserrent. */
+@media (min-width: 1024px) and (max-height: 719px) {
+    .rotation-calendar {
+        padding-top: 12px;
+    }
+
+    .calendar-grid {
+        margin-top: 12px;
+    }
+
+    .calendar-legend {
+        margin-top: 16px;
+    }
+}

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
+import { MemoryRouter } from "react-router";
 import { renderToStaticMarkup } from "react-dom/server";
 import TelegraphBanner from "../src/views/components/TelegraphBanner.tsx";
 import { AirQualityView, elapsed } from "../src/views/pages/AirQualityPage.tsx";
@@ -15,7 +16,13 @@ const status = (level: number, alert: boolean) => ({
 const page = (level: number, alert: boolean) =>
     renderToStaticMarkup(createElement(AirQualityView, { status: status(level, alert) }));
 const banner = (level: number, alert: boolean) =>
-    renderToStaticMarkup(createElement(TelegraphBanner, { airStatus: status(level, alert) }));
+    renderToStaticMarkup(
+        createElement(
+            MemoryRouter,
+            null,
+            createElement(TelegraphBanner, { airStatus: status(level, alert) }),
+        ),
+    );
 
 test("without red alert the air is normal and the banner stays calm", () => {
     assert.match(page(38, false), /État : Normal/);
@@ -70,4 +77,8 @@ test("the elapsed time reads seconds, minutes and hours, or N/A", () => {
     assert.equal(elapsed("2026-12-07T23:00:00.000Z", now), "il y a 3 h");
     assert.equal(elapsed("not a date", now), "N/A");
     assert.equal(elapsed(undefined, now), "N/A");
+});
+
+test("the banner leads to the air quality page", () => {
+    assert.match(banner(38, false), /<a [^>]*href="\/air-quality"/);
 });

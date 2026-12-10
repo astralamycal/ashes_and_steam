@@ -194,6 +194,12 @@
     }
 }
 
+@media (min-width: 1024px) and (max-height: 719px) {
+    .toxicity-level {
+        font-size: 44px;
+    }
+}
+
 /* Tablette : les deux plaques du haut restent côte à côte, la seconde plus étroite */
 @media (max-width: 1023px) {
     .air-quality {

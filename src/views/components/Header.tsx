@@ -57,7 +57,7 @@ export default function Header({
         }
     };
 
-    const hasCart = role === "User" || role === "Editor";
+    const hasCart = isConnected;
     const roleLabel = role === "Editor" ? "Éditeur" : role === "Admin" ? "Admin" : undefined;
 
     return (

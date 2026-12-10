@@ -33,6 +33,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-decoration: none;
 }
 
 /* Défilement de droite à gauche : le texte entre par le bord droit (marge de 100 %) et sort
@@ -62,7 +63,15 @@
     }
 }
 
-.telegraph-banner.is-alert {
+/* Le bandeau est un lien : il garde son vert (ou son rouge d'alerte) au survol et une fois visité,
+   au lieu de prendre l'or des liens. */
+.telegraph-banner:is(:link, :hover, :visited) {
+    color: var(--color-text);
+    text-shadow: 0 0 5px rgb(155 229 138 / 55%);
+}
+
+.telegraph-banner.is-alert,
+.telegraph-banner.is-alert:is(:link, :hover, :visited) {
     background: var(--color-danger);
     color: var(--color-on-danger);
     text-shadow: none;

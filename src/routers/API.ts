@@ -371,6 +371,8 @@ export class API {
         router.delete("/admin/users/:userId", requireRole("Admin"), adminUsers.delete);
 
         router.get("/admin/transactions", requireRole("Admin"), adminTransactions.list);
+        // Avant « :transactionId », qui prendrait « stats » pour un identifiant.
+        router.get("/admin/transactions/stats", requireRole("Admin"), adminTransactions.stats);
         router.get(
             "/admin/transactions/:transactionId",
             requireRole("Admin"),

@@ -17,6 +17,7 @@ import type { Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import "../assets/styles/product.css";
+import "../assets/styles/product-compact.css";
 
 // « like » : le bouton J'aime, rangé sur la ligne quantité / panier comme sur la maquette.
 function Purchase({ product, like }: { product: Product; like: ReactNode }) {

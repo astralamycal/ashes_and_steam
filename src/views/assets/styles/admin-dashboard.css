@@ -53,10 +53,20 @@
     min-height: 0;
 }
 
+/* Hauteur relative à la meilleure journée ; l'étiquette du jour garde sa place sous la barre. */
 .admin-chart-bar {
     display: block;
-    height: var(--height);
+    flex: 0 1 var(--height);
+    min-height: 2px;
     background: var(--color-screen-text);
+}
+
+.admin-chart-empty {
+    grid-column: 1 / -1;
+    align-self: center;
+    margin: 0;
+    text-align: center;
+    color: var(--color-screen-text);
 }
 
 .admin-chart-day:last-child .admin-chart-bar {
@@ -67,6 +77,20 @@
     font-size: 12px;
     text-align: center;
     color: var(--color-screen-text);
+}
+
+/* Plaque « Qualité de l'air » : bouton d'alerte dans l'en-tête de la plaque */
+.admin-air-plate {
+    position: relative;
+}
+
+.admin-page .admin-air-plate .admin-air-toggle {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    min-height: 24px;
+    padding: 0 10px;
+    font-size: 12px;
 }
 
 /* Plaque « Qualité de l'air » */
@@ -165,11 +189,64 @@
     }
 
     .admin-air-level {
-        font-size: 36px;
+        font-size: 32px;
     }
 
     .admin-air-level .admin-tag {
-        margin-top: 6px;
+        margin-top: 4px;
+    }
+}
+
+/* Fenêtre de portable (1366 × 768 ou 1536 × 864 moins la barre du navigateur) : compteurs,
+   lignes et jauge resserrés, la note de mesure disparaît. */
+@media (min-width: 1024px) and (max-height: 719px) {
+    .admin-dashboard .admin-subtitle {
+        display: none;
+    }
+
+    .admin-dashboard-grid {
+        gap: 10px;
+    }
+
+    .admin-dashboard .admin-counter {
+        padding: 8px 10px;
+    }
+
+    .admin-dashboard .admin-counter-label {
+        margin-bottom: 4px;
+    }
+
+    .admin-dashboard .admin-counter-value {
+        height: 36px;
+        font-size: 28px;
+    }
+
+    .admin-chart {
+        min-height: 48px;
+    }
+
+    .admin-air {
+        padding-block: 2px 4px;
+    }
+
+    .admin-air-level {
+        font-size: 26px;
+    }
+
+    .admin-air-level .admin-tag {
+        margin-top: 0;
+    }
+
+    .admin-air-note {
+        display: none;
+    }
+
+    .admin-page.admin-dashboard table :is(thead, tbody) :is(th, td) {
+        height: 28px;
+    }
+
+    .admin-dashboard table .admin-link {
+        min-height: 24px;
     }
 }
 

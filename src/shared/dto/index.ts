@@ -6,7 +6,13 @@ export type { DecreeCreatorDto, DecreeDto } from "./decree.dto.ts";
 export type { EntryDto, EntryEventDto, ExportEntryDto, ShiftDto } from "./entry.dto.ts";
 export type { EventDto, EventTypeDto } from "./event.dto.ts";
 export type { LogCategory, LogDto, LogType, PublicLogDto } from "./log.dto.ts";
-export type { AdminOrderDto, OrderDto, OrderItemDto, OrderStatus } from "./order.dto.ts";
+export type {
+    AdminOrderDto,
+    AdminSalesStatsDto,
+    OrderDto,
+    OrderItemDto,
+    OrderStatus,
+} from "./order.dto.ts";
 export type {
     ExportMessageDto,
     MessageDto,

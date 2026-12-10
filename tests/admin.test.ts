@@ -68,6 +68,10 @@ function createAdminSpies() {
     };
 
     const adminTransactions: AdminTransactionServiceContract = {
+        getStats: async () => {
+            calls.push("adminTransactions.getStats");
+            return { sales: [], promoUses: [] };
+        },
         listTransactions: async () => {
             calls.push("adminTransactions.listTransactions");
             return { transactions: [], total: 0 };
@@ -194,6 +198,7 @@ const adminEndpoints: readonly [string, string, unknown?][] = [
     ["DELETE", "/api/admin/users/1"],
     ["GET", "/api/admin/transactions"],
     ["GET", "/api/admin/transactions/1"],
+    ["GET", "/api/admin/transactions/stats"],
     ["GET", "/api/admin/promo-codes"],
     [
         "POST",
@@ -225,6 +230,7 @@ test("Admin can reach /api/admin/* list and creation endpoints", async () => {
     const checks: readonly [string, string, number, unknown?][] = [
         ["GET", "/api/admin/users", 200],
         ["GET", "/api/admin/transactions", 200],
+        ["GET", "/api/admin/transactions/stats", 200],
         ["GET", "/api/admin/promo-codes", 200],
         [
             "POST",

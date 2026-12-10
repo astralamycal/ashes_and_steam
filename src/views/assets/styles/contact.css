@@ -184,3 +184,10 @@
         order: 1;
     }
 }
+
+/* Portable très bas : le titre remonte un peu pour que le bouton d'envoi reste visible. */
+@media (min-width: 1024px) and (max-height: 719px) {
+    .contact-page {
+        padding-top: 16px;
+    }
+}

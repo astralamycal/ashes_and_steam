@@ -507,6 +507,33 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Tablette : illustration et bulletin restent côte à côte, l'illustration prend la hauteur
+       du bulletin ; la page tient sans défiler. */
+    .vote {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: 16px;
+    }
+
+    .vote > .vote-illustration {
+        aspect-ratio: auto;
+        align-self: stretch;
+    }
+
+    .vote-illustration::before {
+        width: min(128px, 70%);
+    }
+
+    .vote-illustration::after {
+        mask-size: min(64px, 35%);
+    }
+
+    .vote-panel {
+        min-height: 0;
+    }
+}
+
+/* Mobile : illustration en bandeau au-dessus du bulletin, la page défile. */
+@media (max-width: 767px) {
     .vote {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -516,21 +543,9 @@
         grid-column: 1;
     }
 
-    .vote-illustration {
-        aspect-ratio: auto;
+    .vote > .vote-illustration {
+        align-self: auto;
         height: 184px;
-    }
-
-    .vote-illustration::before {
-        width: 128px;
-    }
-
-    .vote-illustration::after {
-        mask-size: 64px;
-    }
-
-    .vote-panel {
-        min-height: 0;
     }
 }
 

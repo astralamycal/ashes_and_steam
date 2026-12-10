@@ -1,5 +1,5 @@
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
-import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
+import type { AdminOrderDto, MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
 import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import Loading from "../components/Loading.tsx";
@@ -17,9 +17,15 @@ type InvoiceProps = {
     order: Purchase;
     // Absent tant que l'API ne renvoie pas le pseudo ni l'e-mail.
     customer?: { username?: string; email?: string };
+    // Un admin vient de la liste des commandes, un habitant de ses achats.
+    back?: { to: string; label: string };
 };
 
-export function Invoice({ order, customer }: InvoiceProps) {
+export function Invoice({
+    order,
+    customer,
+    back = { to: "/profile/purchases", label: "Retour à mes achats" },
+}: InvoiceProps) {
     const invoice = `F-${new Date(order.date).getUTCFullYear()}-${orderNumber(order.id)}`;
     const subtotal = order.products.reduce(
         (sum, line) => sum + toCents(lineTotal(line.unitPrice, line.quantity)),
@@ -31,7 +37,7 @@ export function Invoice({ order, customer }: InvoiceProps) {
         <section className="invoice-page">
             <h1>Facture {invoice}</h1>
             <div className="invoice-actions">
-                <Link to="/profile/purchases">Retour à mes achats</Link>
+                <Link to={back.to}>{back.label}</Link>
                 {/* La boîte d'impression du navigateur permet aussi d'enregistrer en PDF. */}
                 <Button onClick={() => window.print()}>Imprimer ou enregistrer en PDF</Button>
             </div>
@@ -93,10 +99,15 @@ export function Invoice({ order, customer }: InvoiceProps) {
 }
 
 export default function InvoicePage() {
-    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const role = useOutletContext<Role>() ?? "Guest";
+    const connected = role !== "Guest";
+    const admin = role === "Admin";
     const { id } = useParams();
-    const order = useApi<OrderDto>(connected ? `/transactions/${id}` : null);
-    const me = useApi<MeProfileDto>(connected ? "/me" : null);
+    // L'admin lit n'importe quelle commande ; /transactions ne renvoie que celles du compte connecté.
+    const order = useApi<OrderDto | AdminOrderDto>(
+        connected ? `${admin ? "/admin" : ""}/transactions/${id}` : null,
+    );
+    const me = useApi<MeProfileDto>(connected && !admin ? "/me" : null);
 
     if (!connected) return <Navigate to="/login" replace />;
     if (order.loading) return <Loading label="Chargement de la facture…" />;
@@ -115,5 +126,14 @@ export default function InvoicePage() {
     // Pas de facture sans paiement.
     if (order.data.status !== "PAID") return <ErrorPage />;
 
+    if (admin && "user" in order.data) {
+        return (
+            <Invoice
+                order={order.data}
+                customer={order.data.user}
+                back={{ to: "/admin/orders", label: "Retour aux commandes" }}
+            />
+        );
+    }
     return <Invoice order={order.data} customer={me.data} />;
 }
