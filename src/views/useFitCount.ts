@@ -5,11 +5,13 @@ import { useCallback, useState } from "react";
 // fixée par la page (flex: 1 et min-height: 0). Les éléments déjà affichés servent d'étalon :
 // hauteur d'une rangée et nombre d'éléments par rangée (grilles de cartes).
 // Quand `scrolling` correspond (mobile par défaut), la page défile : on garde `fallback`.
+// `reserve` : hauteur à laisser libre en bas de la boîte (un bloc placé sous la liste).
 export function useFitCount(
     fallback: number,
     selector = "tbody tr",
     minimum = 1,
     scrolling = "(max-width: 767px)",
+    reserve = 0,
 ) {
     const [count, setCount] = useState(fallback);
 
@@ -32,7 +34,7 @@ export function useFitCount(
                     ? next.getBoundingClientRect().top - top
                     : items[0].getBoundingClientRect().height;
                 const bottom = parseFloat(getComputedStyle(box).paddingBottom) || 0;
-                const space = box.getBoundingClientRect().bottom - bottom - top;
+                const space = box.getBoundingClientRect().bottom - bottom - reserve - top;
                 const rows = Math.floor((space + (step - items[0].offsetHeight)) / step);
                 setCount(Math.max(minimum, rows * perRow));
             };
@@ -46,7 +48,7 @@ export function useFitCount(
                 mutation.disconnect();
             };
         },
-        [fallback, selector, minimum, scrolling],
+        [fallback, selector, minimum, scrolling, reserve],
     );
 
     return [ref, count] as const;
