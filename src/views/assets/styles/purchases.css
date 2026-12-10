@@ -1,0 +1,125 @@
+/* Mes achats (maquette Figma « Profil », 197:484 et 197:593). Base commune dans profile.css. */
+
+.purchases {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.purchases > h1 {
+    margin: 0;
+}
+
+.purchase-list {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.purchase {
+    flex: none;
+    display: grid;
+    grid-template:
+        "thumb title total invoice" 1fr "thumb meta total invoice" 1fr / 80px minmax(0, 1fr)
+        auto 144px;
+    align-items: center;
+    column-gap: 22px;
+    height: 112px;
+    padding: 14px 24px 14px 14px;
+}
+
+.purchase-thumb {
+    grid-area: thumb;
+    box-sizing: border-box;
+    width: 80px;
+    height: 80px;
+    border: 1px solid var(--color-plate-header);
+    background:
+        url("../images/purchase-gear.svg") center / 40px no-repeat,
+        var(--color-bg);
+    box-shadow: var(--screen-shadow);
+}
+
+.purchase > h2 {
+    grid-area: title;
+    align-self: end;
+    font: 400 21px var(--font-content);
+}
+
+.purchase-meta {
+    grid-area: meta;
+    align-self: start;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.purchase-meta-total {
+    display: none;
+}
+
+.purchase-total {
+    grid-area: total;
+    margin-right: 18px;
+    font-size: 21px;
+}
+
+.profile-page .purchase-invoice {
+    grid-area: invoice;
+    min-height: 52px;
+    font-size: 18px;
+}
+
+.purchases :is(.purchase-note, .admin-table-footer) {
+    font-size: 16px;
+}
+
+/* Mobile (maquette 197:593) */
+@media (max-width: 767px) {
+    .purchases,
+    .purchase-list {
+        gap: 16px;
+    }
+
+    .purchase {
+        grid-template: "thumb title" auto "thumb meta" auto "thumb invoice" 1fr / 80px minmax(
+                0,
+                1fr
+            );
+        column-gap: 12px;
+        height: 104px;
+        padding: 10px;
+    }
+
+    .purchase > h2 {
+        font-size: 16px;
+    }
+
+    .purchase-meta {
+        margin: 6px 0 0;
+        font-size: 14px;
+    }
+
+    .purchase-date,
+    .purchase-total {
+        display: none;
+    }
+
+    .purchase-meta-total {
+        display: inline;
+    }
+
+    .profile-page .purchase-invoice {
+        justify-self: start;
+        align-self: end;
+        width: 120px;
+        min-height: 32px;
+        font-size: 14px;
+    }
+
+    .purchases :is(.purchase-note, .admin-table-footer) {
+        font-size: 14px;
+    }
+}

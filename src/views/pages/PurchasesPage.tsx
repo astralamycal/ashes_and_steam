@@ -1,16 +1,19 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiClientError, api } from "../api.ts";
 import { loadCurrentUser } from "../auth.ts";
-import Card from "../components/Card.tsx";
 import Message from "../components/Message.tsx";
-import { fromCents, orderNumber, toCents } from "../money.ts";
+import Pagination from "../components/Pagination.tsx";
+import "../assets/styles/profile.css";
+import "../assets/styles/purchases.css";
+import { formatCopper, orderNumber } from "../money.ts";
 import type { Purchase } from "../shopTypes.ts";
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
 
-const formatPurchaseTotal = (amount: string) => `${fromCents(toCents(amount))} Cu`;
+// Trois commandes comme sur la maquette, avant de mesurer la place disponible.
+const DEFAULT_PAGE_SIZE = 3;
 
 export async function loadPurchases(redirectTo: (path: string) => void) {
     const user = await loadCurrentUser(redirectTo);
@@ -32,41 +35,78 @@ export async function loadPurchases(redirectTo: (path: string) => void) {
 }
 
 export function PurchaseList({ purchases }: { purchases: Purchase[] }) {
+    const [page, setPage] = useState(0);
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+
+    // Autant de commandes que la hauteur de la liste en laisse, recalculé quand la fenêtre change.
+    const fitRows = useCallback((list: HTMLUListElement | null) => {
+        if (!list) return;
+        const observer = new ResizeObserver(() => {
+            const item = list.firstElementChild as HTMLElement | null;
+            if (!item) return;
+            const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+            setPageSize(
+                Math.max(1, Math.floor((list.clientHeight + gap) / (item.offsetHeight + gap))),
+            );
+        });
+        observer.observe(list);
+        return () => observer.disconnect();
+    }, []);
+
     if (purchases.length === 0) {
         return <Message variant="empty">Aucun achat pour le moment.</Message>;
     }
 
-    return (
-        <ul className="purchase-list">
-            {purchases.map((order) => {
-                const count = order.products.reduce((total, line) => total + line.quantity, 0);
-                const number = orderNumber(order.id);
+    const current = Math.min(page, Math.ceil(purchases.length / pageSize) - 1);
+    const shown = purchases.slice(current * pageSize, (current + 1) * pageSize);
 
-                return (
-                    <li key={order.id}>
-                        <Card
-                            title={`Commande n° ${number}`}
-                            actions={
-                                <Link
-                                    to={`/orders/${order.id}/invoice`}
-                                    aria-label={`Facture, commande ${number}`}
-                                >
-                                    Facture
-                                </Link>
-                            }
-                        >
-                            <p>
-                                {count} {count === 1 ? "article" : "articles"} ·{" "}
-                                <time dateTime={order.date}>{formatDate(order.date)}</time>
+    return (
+        <>
+            <ul className="purchase-list" ref={fitRows}>
+                {shown.map((order) => {
+                    const count = order.products.reduce((total, line) => total + line.quantity, 0);
+                    const number = orderNumber(order.id);
+                    const total = formatCopper(order.totalPrice);
+
+                    return (
+                        <li key={order.id} className="profile-block purchase">
+                            <span className="purchase-thumb" aria-hidden="true" />
+                            <h2>Commande n°{number}</h2>
+                            <p className="purchase-meta">
+                                {count} {count === 1 ? "article" : "articles"}
+                                <span className="purchase-date">
+                                    {" "}
+                                    · <time dateTime={order.date}>{formatDate(order.date)}</time>
+                                </span>
+                                {/* Sur mobile, le total passe sur cette ligne à la place de la date. */}
+                                <span className="purchase-meta-total" aria-hidden="true">
+                                    {" "}
+                                    · {total}
+                                </span>
                             </p>
-                            <p className="purchase-total">
-                                {formatPurchaseTotal(order.totalPrice)}
-                            </p>
-                        </Card>
-                    </li>
-                );
-            })}
-        </ul>
+                            <p className="purchase-total">{total}</p>
+                            <Link
+                                className="profile-button purchase-invoice"
+                                to={`/orders/${order.id}/invoice`}
+                                aria-label={`Facture, commande ${number}`}
+                            >
+                                Facture
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+            {purchases.length > pageSize && (
+                <Pagination
+                    noun="Commandes"
+                    total={purchases.length}
+                    limit={pageSize}
+                    offset={current * pageSize}
+                    onChange={(offset) => setPage(offset / pageSize)}
+                />
+            )}
+            <p className="purchase-note">La facture s’ouvre au format imprimable.</p>
+        </>
     );
 }
 
@@ -92,7 +132,7 @@ export default function PurchasesPage() {
                     setError(
                         loadError instanceof Error
                             ? loadError.message
-                            : "Unable to load purchases.",
+                            : "Impossible de charger vos achats.",
                     );
                 }
             });
@@ -103,16 +143,13 @@ export default function PurchasesPage() {
     }, [navigate]);
 
     return (
-        <section className="purchases">
-            <h1>My purchases</h1>
+        <section className="profile-page purchases">
+            <h1>Mes achats</h1>
             {error && <Message variant="error">{error}</Message>}
             {!error && purchases === null && (
-                <Message variant="empty">Loading purchases...</Message>
+                <Message variant="empty">Chargement des achats…</Message>
             )}
             {purchases !== null && <PurchaseList purchases={purchases} />}
-            <p>
-                <Link to="/profile">Retour à mon profil</Link>
-            </p>
         </section>
     );
 }

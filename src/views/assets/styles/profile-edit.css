@@ -1,0 +1,173 @@
+/* Modifier mon profil · RGPD (maquette Figma « Profil », 197:523 et 197:619). Base commune dans profile.css. */
+
+.profile-edit {
+    display: grid;
+    grid-template-columns: minmax(0, 492fr) minmax(0, 484fr);
+    align-content: start;
+    gap: 24px 32px;
+}
+
+.profile-edit > :is(h1, .message) {
+    grid-column: 1 / -1;
+}
+
+.profile-form {
+    display: contents;
+}
+
+.profile-form-main {
+    grid-column: 1;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    font-size: 16px;
+}
+
+.profile-form-main > .button {
+    margin-top: 16px;
+}
+
+.profile-password {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+}
+
+/* Flottante, la légende devient un élément de la grille comme les champs. */
+.profile-password > legend {
+    float: left;
+    margin-bottom: 4px;
+}
+
+.profile-password .field-label {
+    font-size: 14px;
+}
+
+.profile-password .field-control {
+    min-height: 48px;
+    font-size: 14px;
+}
+
+/* Boutons 200 et 224 px de large côte à côte, l'un sous l'autre quand la plaque est trop étroite */
+.profile-data {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 12px;
+}
+
+.profile-data > :is(h2, p) {
+    flex-basis: 100%;
+}
+
+.profile-data > .button {
+    flex: 200 1 150px;
+}
+
+.profile-data > .button + .button {
+    flex: 224 1 190px;
+}
+
+.profile-data > p {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.profile-page .profile-data .button {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+/* Fenêtres de confirmation (composant Modal) */
+.profile-page .modal {
+    box-sizing: border-box;
+    width: min(420px, calc(100vw - 32px));
+    padding: 20px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+.profile-page .modal > h2 {
+    margin-bottom: 16px;
+    font: 400 22px var(--font-title);
+    color: var(--color-link);
+}
+
+.profile-page .modal :is(p, form, .button) {
+    margin-bottom: 16px;
+}
+
+.profile-page .modal::backdrop {
+    background: var(--backdrop);
+}
+
+/* Mobile (maquette 197:619) */
+@media (max-width: 767px) {
+    /* Une colonne : identité, mot de passe, puis « Enregistrer » et RGPD */
+    .profile-edit {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
+    }
+
+    .profile-edit > h1 {
+        color: var(--color-link);
+        font-size: 38px;
+        text-shadow: var(--glow-link);
+    }
+
+    .profile-form-main {
+        display: contents;
+    }
+
+    .profile-form-main > .button {
+        order: 1;
+        margin: 4px 0 0;
+    }
+
+    .profile-form-note,
+    .profile-data > p {
+        display: none;
+    }
+
+    .profile-password {
+        gap: var(--gap);
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .profile-password .field-control {
+        min-height: clamp(36px, 6dvh, 48px);
+    }
+
+    .profile-password > legend {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .profile-data {
+        order: 2;
+        gap: 8px;
+    }
+
+    .profile-data > .button,
+    .profile-data > .button + .button {
+        flex-basis: 100%;
+    }
+
+    .profile-data > h2 {
+        margin-bottom: 4px;
+        font-size: 16px;
+    }
+
+    .profile-page .profile-data .button {
+        min-height: clamp(32px, 5dvh, 40px);
+        font-size: 14px;
+    }
+}

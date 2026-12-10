@@ -1,13 +1,16 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { ApiClientError, api } from "../api.ts";
 import { loadCurrentUser } from "../auth.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
 import Modal from "../components/Modal.tsx";
+import "../assets/styles/profile.css";
+import "../assets/styles/profile-edit.css";
 
 const confirmations = {
+    save: { title: "Enregistrer mes modifications", button: "Confirmer" },
     export: { title: "Télécharger mes données", button: "Confirmer le téléchargement" },
     delete: { title: "Supprimer mon compte", button: "Supprimer définitivement" },
 };
@@ -15,6 +18,12 @@ const confirmations = {
 type EditableProfile = {
     username: string;
     email: string;
+};
+
+type ProfileChanges = {
+    username: string;
+    currentPassword: string;
+    newPassword: string;
 };
 
 type PageMessage = {
@@ -61,15 +70,16 @@ function downloadJson(data: unknown) {
 
 export default function EditProfilePage() {
     const navigate = useNavigate();
+    const formRef = useRef<HTMLFormElement>(null);
     const [profile, setProfile] = useState<EditableProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [pageMessage, setPageMessage] = useState<PageMessage | null>(null);
     const [action, setAction] = useState<keyof typeof confirmations | null>(null);
+    const [changes, setChanges] = useState<ProfileChanges | null>(null);
     const [modalError, setModalError] = useState<string | null>(null);
     const [modalMessage, setModalMessage] = useState<string | null>(null);
     const [modalCodeGeneration, setModalCodeGeneration] = useState(0);
-    const [isSaving, setIsSaving] = useState(false);
     const [isSendingCode, setIsSendingCode] = useState(false);
     const [isConfirming, setIsConfirming] = useState(false);
     const confirmation = confirmations[action ?? "export"];
@@ -90,7 +100,9 @@ export default function EditProfilePage() {
             .catch((error: unknown) => {
                 if (active) {
                     setLoadError(
-                        error instanceof Error ? error.message : "Unable to load your profile.",
+                        error instanceof Error
+                            ? error.message
+                            : "Impossible de charger votre profil.",
                     );
                     setLoading(false);
                 }
@@ -101,76 +113,46 @@ export default function EditProfilePage() {
         };
     }, [navigate]);
 
-    function showPageError(error: unknown, fallback: string) {
-        if (isSessionAuthenticationError(error)) {
-            navigate("/login", { replace: true });
-            return;
-        }
-
-        setPageMessage({
-            variant: "error",
-            text: error instanceof Error ? error.message : fallback,
-        });
+    function openModal(next: keyof typeof confirmations) {
+        setAction(next);
+        setModalError(null);
+        setModalMessage(null);
+        setModalCodeGeneration(0);
     }
 
-    async function requestCode(inModal = false) {
-        if (inModal) {
-            setModalError(null);
-            setModalMessage(null);
-        } else {
-            setPageMessage(null);
-        }
+    async function requestCode() {
+        setModalError(null);
+        setModalMessage(null);
         setIsSendingCode(true);
         try {
             const result = await api<{ maskedEmail: string }>("/me/2fa", { method: "POST" });
-            const message = `Verification code sent to ${result.maskedEmail}.`;
-            if (inModal) {
-                setModalCodeGeneration((generation) => generation + 1);
-                setModalMessage(message);
-            } else {
-                setPageMessage({ variant: "success", text: message });
-            }
+            setModalCodeGeneration((generation) => generation + 1);
+            setModalMessage(`Code de vérification envoyé à ${result.maskedEmail}.`);
         } catch (error) {
-            if (inModal && !isSessionAuthenticationError(error)) {
-                setModalError(
-                    error instanceof Error ? error.message : "Unable to send a verification code.",
-                );
+            if (isSessionAuthenticationError(error)) {
+                navigate("/login", { replace: true });
             } else {
-                showPageError(error, "Unable to send a verification code.");
+                setModalError(
+                    error instanceof Error ? error.message : "Impossible d’envoyer le code.",
+                );
             }
         } finally {
             setIsSendingCode(false);
         }
     }
 
-    async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    // Le code 2FA est demandé dans la fenêtre : il est envoyé dès son ouverture.
+    function saveProfile(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const form = event.currentTarget;
-        const fields = new FormData(form);
-        const currentPassword = String(fields.get("currentPassword") ?? "");
-        const newPassword = String(fields.get("newPassword") ?? "");
+        const fields = new FormData(event.currentTarget);
         setPageMessage(null);
-        setIsSaving(true);
-
-        try {
-            const updated = await api<EditableProfile>("/me", {
-                method: "PATCH",
-                body: {
-                    username: String(fields.get("username") ?? ""),
-                    email: String(fields.get("email") ?? ""),
-                    code: String(fields.get("code") ?? ""),
-                    ...(currentPassword ? { currentPassword } : {}),
-                    ...(newPassword ? { newPassword } : {}),
-                },
-            });
-            setProfile(updated);
-            setPageMessage({ variant: "success", text: "Profile updated." });
-            form.reset();
-        } catch (error) {
-            showPageError(error, "Unable to update your profile.");
-        } finally {
-            setIsSaving(false);
-        }
+        setChanges({
+            username: String(fields.get("username") ?? ""),
+            currentPassword: String(fields.get("currentPassword") ?? ""),
+            newPassword: String(fields.get("newPassword") ?? ""),
+        });
+        openModal("save");
+        void requestCode();
     }
 
     async function confirmAction(event: FormEvent<HTMLFormElement>) {
@@ -179,29 +161,50 @@ export default function EditProfilePage() {
             return;
         }
 
+        const code = String(new FormData(event.currentTarget).get("code") ?? "");
         setModalError(null);
         setIsConfirming(true);
         try {
+            if (action === "save" && changes && profile) {
+                const updated = await api<EditableProfile>("/me", {
+                    method: "PATCH",
+                    body: {
+                        username: changes.username,
+                        // L'e-mail n'est pas modifiable : on renvoie l'actuel.
+                        email: profile.email,
+                        code,
+                        ...(changes.currentPassword
+                            ? { currentPassword: changes.currentPassword }
+                            : {}),
+                        ...(changes.newPassword ? { newPassword: changes.newPassword } : {}),
+                    },
+                });
+                setProfile(updated);
+                setAction(null);
+                formRef.current?.reset();
+                setPageMessage({ variant: "success", text: "Profil mis à jour." });
+                return;
+            }
+
             if (action === "export") {
                 const data = await api<unknown>("/me/export");
                 downloadJson(data);
                 setAction(null);
-                setPageMessage({ variant: "success", text: "Your data export has started." });
+                setPageMessage({
+                    variant: "success",
+                    text: "Le téléchargement de vos données a commencé.",
+                });
                 return;
             }
 
-            const fields = new FormData(event.currentTarget);
-            await api<{ deleted: true }>("/me", {
-                method: "DELETE",
-                body: { code: String(fields.get("code") ?? "") },
-            });
+            await api<{ deleted: true }>("/me", { method: "DELETE", body: { code } });
             window.location.assign("/");
         } catch (error) {
             if (isSessionAuthenticationError(error)) {
                 navigate("/login", { replace: true });
             } else {
                 setModalError(
-                    error instanceof Error ? error.message : "Unable to complete this request.",
+                    error instanceof Error ? error.message : "Impossible de terminer l’opération.",
                 );
             }
         } finally {
@@ -209,97 +212,76 @@ export default function EditProfilePage() {
         }
     }
 
+    const needsCode = action === "save" || action === "delete";
+
     return (
-        <section className="profile-edit">
-            <h1>Edit my profile</h1>
-            {loading && <Message variant="empty">Loading your profile...</Message>}
+        <section className="profile-page profile-edit">
+            <h1>Modifier mon profil</h1>
+            {loading && <Message variant="empty">Chargement de votre profil…</Message>}
             {loadError && <Message variant="error">{loadError}</Message>}
             {pageMessage && <Message variant={pageMessage.variant}>{pageMessage.text}</Message>}
             {profile && (
                 <>
                     <form
+                        ref={formRef}
                         key={`${profile.username}:${profile.email}`}
                         className="profile-form"
                         onSubmit={saveProfile}
                     >
-                        <Field
-                            label="Username"
-                            name="username"
-                            autoComplete="username"
-                            defaultValue={profile.username}
-                            maxLength={255}
-                            required
-                        />
-                        <Field
-                            label="E-mail address"
-                            name="email"
-                            type="email"
-                            autoComplete="email"
-                            defaultValue={profile.email}
-                            required
-                        />
-                        <fieldset className="profile-password">
-                            <legend>Password</legend>
+                        <div className="profile-form-main">
                             <Field
-                                label="Current password"
+                                label="Nom d’utilisateur"
+                                name="username"
+                                autoComplete="username"
+                                defaultValue={profile.username}
+                                maxLength={255}
+                                required
+                            />
+                            <Field
+                                label="E-mail (non modifiable)"
+                                name="email"
+                                type="email"
+                                autoComplete="email"
+                                defaultValue={profile.email}
+                                disabled
+                            />
+                            <Button type="submit" className="profile-button-gold">
+                                Enregistrer
+                            </Button>
+                            <p className="profile-form-note">
+                                Un code 2FA est demandé pour valider.
+                            </p>
+                        </div>
+                        <fieldset className="profile-block profile-password">
+                            <legend>Mot de passe</legend>
+                            <Field
+                                label="Mot de passe actuel"
                                 name="currentPassword"
                                 type="password"
                                 autoComplete="current-password"
                             />
                             <Field
-                                label="New password"
+                                label="Nouveau mot de passe"
                                 name="newPassword"
                                 type="password"
                                 autoComplete="new-password"
                                 minLength={8}
                             />
                         </fieldset>
-                        <p>A 2FA code is required to confirm.</p>
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => requestCode()}
-                            disabled={isSendingCode || isSaving}
-                        >
-                            {isSendingCode ? "Sending code..." : "Send 2FA code"}
-                        </Button>
-                        <Field
-                            label="2FA code"
-                            name="code"
-                            autoComplete="one-time-code"
-                            inputMode="numeric"
-                            pattern="[0-9]{6}"
-                            maxLength={6}
-                            required
-                        />
-                        <Button type="submit" disabled={isSaving || isSendingCode}>
-                            {isSaving ? "Saving..." : "Save"}
-                        </Button>
                     </form>
 
-                    <section className="profile-data">
-                        <h2>My data (GDPR)</h2>
-                        <p>Download a copy of my data or permanently delete my account.</p>
-                        <Button
-                            variant="secondary"
-                            onClick={() => {
-                                setAction("export");
-                                setModalError(null);
-                                setModalMessage(null);
-                            }}
-                        >
-                            Download
+                    <section className="profile-block profile-data">
+                        <h2>Mes données (RGPD)</h2>
+                        <p>Télécharger une copie ou supprimer définitivement mon compte.</p>
+                        <Button variant="secondary" onClick={() => openModal("export")}>
+                            Télécharger
                         </Button>
                         <Button
-                            className="button-danger"
-                            onClick={() => {
-                                setAction("delete");
-                                setModalError(null);
-                                setModalMessage(null);
-                                setModalCodeGeneration(0);
-                            }}
+                            variant="secondary"
+                            className="profile-button-gold"
+                            onClick={() => openModal("delete")}
                         >
-                            Delete my account
+                            Supprimer le compte
                         </Button>
                     </section>
                 </>
@@ -308,33 +290,30 @@ export default function EditProfilePage() {
             <Modal
                 title={confirmation.title}
                 open={action !== null}
-                onClose={() => {
-                    setAction(null);
-                    setModalError(null);
-                    setModalMessage(null);
-                }}
+                onClose={() => setAction(null)}
             >
-                {action === "delete" && (
+                {action === "delete" && <p>Cette action est irréversible.</p>}
+                {needsCode && (
                     <>
-                        <p>This cannot be undone.</p>
-                        <p>
-                            Request a fresh code here. Codes expire after five minutes and can only
-                            be used once.
-                        </p>
+                        <p>Les codes expirent après cinq minutes et ne servent qu’une fois.</p>
                         <Button
                             variant="secondary"
-                            onClick={() => requestCode(true)}
+                            onClick={() => requestCode()}
                             disabled={isSendingCode || isConfirming}
                         >
-                            {isSendingCode ? "Sending code..." : "Send 2FA code"}
+                            {isSendingCode
+                                ? "Envoi du code…"
+                                : action === "save"
+                                  ? "Renvoyer le code 2FA"
+                                  : "Envoyer le code 2FA"}
                         </Button>
                     </>
                 )}
                 {action && (
                     <form key={`${action}:${modalCodeGeneration}`} onSubmit={confirmAction}>
-                        {action === "delete" && (
+                        {needsCode && (
                             <Field
-                                label="2FA code"
+                                label="Code 2FA"
                                 name="code"
                                 autoComplete="one-time-code"
                                 inputMode="numeric"
@@ -346,15 +325,11 @@ export default function EditProfilePage() {
                         {modalMessage && <Message variant="success">{modalMessage}</Message>}
                         {modalError && <Message variant="error">{modalError}</Message>}
                         <Button type="submit" disabled={isConfirming}>
-                            {isConfirming ? "Please wait..." : confirmation.button}
+                            {isConfirming ? "Veuillez patienter…" : confirmation.button}
                         </Button>
                     </form>
                 )}
             </Modal>
-
-            <p>
-                <Link to="/profile">Retour à mon profil</Link>
-            </p>
         </section>
     );
 }
