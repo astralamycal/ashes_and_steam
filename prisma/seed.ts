@@ -40,7 +40,7 @@ const products = [
         unit_price: "1.00",
         base_price: "1.00",
         stock: 2,
-        image_url: "./src/views/assets/seed/nathan.jpg",
+        image_url: "/images/products/nathan.jpg",
     },
     {
         name: "Happy Bread",
@@ -49,7 +49,7 @@ const products = [
         unit_price: "3.00",
         base_price: "3.00",
         stock: 3,
-        image_url: "./src/views/assets/seed/happy_bread.png",
+        image_url: "/images/products/happy_bread.png",
     },
     {
         name: "Micré Couteur",
@@ -58,7 +58,7 @@ const products = [
         unit_price: "10.00",
         base_price: "10.00",
         stock: 2,
-        image_url: "./src/views/assets/seed/micré_couteur.png",
+        image_url: "/images/products/micré_couteur.png",
     },
     {
         name: "Manette de vitesse",
@@ -67,7 +67,7 @@ const products = [
         unit_price: "20.00",
         base_price: "20.00",
         stock: 3,
-        image_url: "./src/views/assets/seed/manette_de_vitesse.png",
+        image_url: "/images/products/manette_de_vitesse.png",
     },
     {
         name: "Oli",
@@ -76,7 +76,7 @@ const products = [
         unit_price: "4.00",
         base_price: "4.00",
         stock: 350,
-        image_url: "./src/views/assets/seed/oli.png",
+        image_url: "/images/products/oli.png",
     },
     {
         name: "Triple monstre",
@@ -85,7 +85,7 @@ const products = [
         unit_price: "6.00",
         base_price: "6.00",
         stock: 72,
-        image_url: "./src/views/assets/seed/triple_monstre.png",
+        image_url: "/images/products/triple_monstre.png",
     },
     {
         name: "Doritos what's app",
@@ -94,7 +94,7 @@ const products = [
         unit_price: "2.00",
         base_price: "2.00",
         stock: 202,
-        image_url: "./src/views/assets/seed/doritos_whats_app.png",
+        image_url: "/images/products/doritos_whats_app.png",
     },
     {
         name: "Burgizar",
@@ -103,7 +103,7 @@ const products = [
         unit_price: "42.00",
         base_price: "42.00",
         stock: 36,
-        image_url: "./src/views/assets/seed/burgizar.png",
+        image_url: "/images/products/burgizar.png",
     },
     {
         name: "Depresso",
@@ -112,7 +112,7 @@ const products = [
         unit_price: "1.00",
         base_price: "1.00",
         stock: 65,
-        image_url: "./src/views/assets/seed/depresso.png",
+        image_url: "/images/products/depresso.png",
     },
     {
         name: "Spheal",
@@ -121,7 +121,7 @@ const products = [
         unit_price: "6.00",
         base_price: "6.00",
         stock: 99999,
-        image_url: "./src/views/assets/seed/spheal.png",
+        image_url: "/images/products/spheal.png",
     },
     {
         name: "Silly car",
@@ -130,7 +130,7 @@ const products = [
         unit_price: "99.00",
         base_price: "99.00",
         stock: 32,
-        image_url: "./src/views/assets/seed/silly_car.png",
+        image_url: "/images/products/silly_car.png",
     },
     {
         name: "Gambling addiction",
@@ -139,7 +139,7 @@ const products = [
         unit_price: "999.00",
         base_price: "999.00",
         stock: 15,
-        image_url: "./src/views/assets/seed/gambling_addiction.png",
+        image_url: "/images/products/gambling_addiction.png",
     },
     {
         name: "Shorty",
@@ -148,7 +148,7 @@ const products = [
         unit_price: "300.00",
         base_price: "300.00",
         stock: 80,
-        image_url: "./src/views/assets/seed/shorty.png",
+        image_url: "/images/products/shorty.png",
     },
     {
         name: "soup",
@@ -157,7 +157,7 @@ const products = [
         unit_price: "67.00",
         base_price: "67.00",
         stock: 50,
-        image_url: "./src/views/assets/seed/soup.png",
+        image_url: "/images/products/soup.png",
     },
     {
         name: "watedogdouin",
@@ -166,7 +166,7 @@ const products = [
         unit_price: "30.00",
         base_price: "30.00",
         stock: 25,
-        image_url: "./src/views/assets/seed/watedogdouin.png",
+        image_url: "/images/products/watedogdouin.png",
     },
     {
         name: "Steak haché stylé",
@@ -175,7 +175,7 @@ const products = [
         unit_price: "45.00",
         base_price: "45.00",
         stock: 404,
-        image_url: "./src/views/assets/seed/steak_haché_stylé.png",
+        image_url: "/images/products/steak_haché_stylé.png",
     },
     {
         name: "Mac cars",
@@ -184,7 +184,7 @@ const products = [
         unit_price: "2.00",
         base_price: "2.00",
         stock: 109,
-        image_url: "./src/views/assets/seed/mac_cars.png",
+        image_url: "/images/products/mac_cars.png",
     },
     {
         name: "Despacito",
@@ -193,7 +193,7 @@ const products = [
         unit_price: "15.00",
         base_price: "15.00",
         stock: 1,
-        image_url: "./src/views/assets/seed/despacito.png",
+        image_url: "/images/products/despacito.png",
     },
     {
         name: "Séance de sport",
@@ -202,7 +202,7 @@ const products = [
         unit_price: "9.00",
         base_price: "9.00",
         stock: 8,
-        image_url: "./src/views/assets/seed/séance_de_sport.png",
+        image_url: "/images/products/séance_de_sport.png",
     },
     {
         name: "html/css",
@@ -211,7 +211,7 @@ const products = [
         unit_price: "1.00",
         base_price: "1.00",
         stock: 42,
-        image_url: "./src/views/assets/seed/html_css.png",
+        image_url: "/images/products/html_css.png",
     },
     {
         name: "Minecraft",
@@ -220,7 +220,7 @@ const products = [
         unit_price: "20.00",
         base_price: "20.00",
         stock: 98,
-        image_url: "./src/views/assets/seed/minecraft.png",
+        image_url: "/images/products/minecraft.png",
     },
     {
         name: "Brique de laid",
@@ -229,7 +229,7 @@ const products = [
         unit_price: "3.00",
         base_price: "3.00",
         stock: 64,
-        image_url: "./src/views/assets/seed/brique_de_laid.png",
+        image_url: "/images/products/brique_de_laid.png",
     },
     {
         name: "Pain légèrement rassi",
@@ -238,7 +238,7 @@ const products = [
         unit_price: "2.00",
         base_price: "2.00",
         stock: 25,
-        image_url: "./src/views/assets/seed/pain_légèrement_rassi.png",
+        image_url: "/images/products/pain_légèrement_rassi.png",
     },
     {
         name: "Gigot de sealion",
@@ -247,7 +247,7 @@ const products = [
         unit_price: "25.00",
         base_price: "25.00",
         stock: 16,
-        image_url: "./src/views/assets/seed/gigot_de_sealion.png",
+        image_url: "/images/products/gigot_de_sealion.png",
     },
     {
         name: "Gobelet de caftière",
@@ -256,7 +256,7 @@ const products = [
         unit_price: "1.00",
         base_price: "1.00",
         stock: 74,
-        image_url: "./src/views/assets/seed/gobelet_de_caftière.png",
+        image_url: "/images/products/gobelet_de_caftière.png",
     },
     {
         name: "Masque à gaz",
@@ -265,7 +265,7 @@ const products = [
         unit_price: "14.00",
         base_price: "14.00",
         stock: 26,
-        image_url: "./src/views/assets/seed/masque_à_gaz.png",
+        image_url: "/images/products/masque_à_gaz.png",
     },
     {
         name: "Orange au chocolat",
@@ -274,7 +274,7 @@ const products = [
         unit_price: "5.00",
         base_price: "5.00",
         stock: 34,
-        image_url: "./src/views/assets/seed/orange_au_chocolat.png",
+        image_url: "/images/products/orange_au_chocolat.png",
     },
     {
         name: "soup²",
@@ -283,7 +283,7 @@ const products = [
         unit_price: "7.00",
         base_price: "7.00",
         stock: 32,
-        image_url: "./src/views/assets/seed/soup².png",
+        image_url: "/images/products/soup².png",
     },
     {
         name: "Fuser éclérante",
@@ -292,7 +292,7 @@ const products = [
         unit_price: "31.00",
         base_price: "31.00",
         stock: 16,
-        image_url: "./src/views/assets/seed/fuser_éclérante.png",
+        image_url: "/images/products/fuser_éclérante.png",
     },
     {
         name: "Brass Hand Lantern",

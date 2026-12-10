@@ -2,6 +2,10 @@ import { z } from "zod";
 import { decimalAmountSchema } from "./common.schema.ts";
 
 const priceSchema = decimalAmountSchema;
+const imageUrlSchema = z.union([
+    z.url(),
+    z.string().regex(/^\/images\/products\/[\p{L}\p{N}_-]+\.(?:png|jpe?g)$/iu),
+]);
 
 export const createProductSchema = z
     .object({
@@ -10,7 +14,7 @@ export const createProductSchema = z
         categoryId: z.number().int().positive(),
         unitPrice: priceSchema,
         stock: z.number().int().nonnegative(),
-        imageUrl: z.url(),
+        imageUrl: imageUrlSchema,
     })
     .strict();
 

@@ -78,7 +78,13 @@ export default function AddProductForm({ onCreated }: { onCreated: () => void })
                         required
                     />
                     <Field label="Stock" name="stock" type="number" min="0" step="1" required />
-                    <Field label="URL de l'image" name="image_url" type="url" required />
+                    <Field
+                        label="URL ou chemin de l'image"
+                        name="image_url"
+                        type="text"
+                        placeholder="/images/products/lanterne.png"
+                        required
+                    />
                     <Button type="submit">Créer l'article</Button>
                 </form>
             </details>
