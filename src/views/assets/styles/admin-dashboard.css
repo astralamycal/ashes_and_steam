@@ -64,7 +64,7 @@
 }
 
 .admin-chart-label {
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
     color: var(--color-screen-text);
 }
@@ -189,6 +189,22 @@
        mène déjà aux commandes. */
     .admin-dashboard .admin-wide tr > :nth-child(5) {
         display: none;
+    }
+
+    /* Quatre colonnes serrées : tout tient dans 320 px sans défilement horizontal. */
+    .admin-page.admin-dashboard .admin-wide table :is(th, td) {
+        padding: 6px 4px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .admin-page.admin-dashboard .admin-wide table :is(th, td):first-child {
+        padding-left: 8px;
+    }
+
+    .admin-dashboard .admin-wide .admin-tag {
+        padding-inline: 4px;
+        font-size: 12px;
     }
 
     .admin-chart {
