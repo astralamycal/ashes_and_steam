@@ -115,7 +115,16 @@ export default function AdminDashboardPage() {
                                 air.data?.alert ? setAlert(false) : setConfirmAlert(true)
                             }
                         >
-                            {air.data.alert ? "Lever l'alerte" : "Alerte rouge"}
+                            {/* Sur mobile, la fin du libellé est masquée à l'écran mais reste lue. */}
+                            {air.data.alert ? (
+                                <>
+                                    Lever<span className="admin-air-toggle-end"> l'alerte</span>
+                                </>
+                            ) : (
+                                <>
+                                    Alerte<span className="admin-air-toggle-end"> rouge</span>
+                                </>
+                            )}
                         </Button>
                     )}
                     <div className="admin-screen admin-air">

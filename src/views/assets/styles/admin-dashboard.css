@@ -87,10 +87,27 @@
 .admin-page .admin-air-plate .admin-air-toggle {
     position: absolute;
     top: 5px;
-    right: 10px;
+    /* Laisse le rivet du coin de l'en-tête visible (rivet à 4-10 px du bord). */
+    right: 17px;
     min-height: 24px;
     padding: 0 10px;
     font-size: 12px;
+}
+
+/* Mobile : bouton plus court (« Alerte », « Lever ») et titre qui s'arrête avant lui. */
+@media (max-width: 767px) {
+    .admin-air-plate > h2 {
+        padding-right: 86px;
+    }
+
+    .admin-air-toggle-end {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 /* Plaque « Qualité de l'air » */

@@ -4,7 +4,8 @@
     width: min(420px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     margin: auto;
-    padding: 0 12px 16px;
+    padding: 0 16px 16px;
+    overflow-y: auto;
     border: 1px solid var(--color-border);
     background: var(--plate-rivets), var(--color-surface);
     color: var(--color-text);
@@ -13,7 +14,7 @@
 }
 
 .modal > h2 {
-    margin: 0 -11px 16px;
+    margin: 0 -15px 4px;
     padding: 3px 14px;
     font: 400 22px/26px var(--font-title);
     color: var(--color-link);
@@ -24,8 +25,38 @@
         var(--color-plate-header);
 }
 
-.modal :is(p, form) {
-    margin: 0 4px 16px;
+/* Contenu en flex : titre, textes et formulaire sur toute la largeur, boutons côte à côte
+   quand ils tiennent sur une ligne, le tout espacé régulièrement. */
+.modal[open] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 12px 8px;
+}
+
+.modal > :is(h2, p, form) {
+    flex: 1 1 100%;
+}
+
+.modal > :is(p, form) {
+    margin: 0;
+}
+
+/* Formulaire (code 2FA) : champ pleine largeur, bouton sous le champ, même espacement. */
+.modal form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.modal form > * {
+    margin: 0;
+}
+
+.modal form > .field {
+    align-self: stretch;
 }
 
 .modal .button {
@@ -33,7 +64,18 @@
     align-items: center;
     justify-content: center;
     min-height: 40px;
-    margin: 0 8px 0 4px;
+    margin: 0;
+}
+
+/* Petit écran : un bouton par ligne, tous de la même largeur. */
+@media (max-width: 480px) {
+    .modal > .button {
+        flex: 1 1 100%;
+    }
+
+    .modal form > .button {
+        align-self: stretch;
+    }
 }
 
 .modal .button-danger {
