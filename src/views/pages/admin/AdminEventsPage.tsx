@@ -141,7 +141,7 @@ export default function AdminEventsPage() {
                                                 <strong>{day(item.date)}</strong>
                                                 <span>{month(item.date)}</span>
                                             </time>
-                                            <div>
+                                            <div className="admin-event-info">
                                                 <p className="admin-event-title">{item.title}</p>
                                                 <p className="admin-event-time">
                                                     {time(item.date)}
