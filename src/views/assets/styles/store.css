@@ -261,16 +261,58 @@
     font-size: 13px;
 }
 
-/* J'aime : cœur et compteur sans cadre (maquette) ; le cœur plein dit l'état, le survol souligne. */
+/* J'aime : cœur et compteur sans cadre (maquette). Au survol, une pastille d'écran apparaît
+   au lieu d'un soulignement de lien ; « aimé » remplit le cœur en laiton. Le contour de focus
+   clavier reste celui de tout le site. */
 .product-list .card-actions .button-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
-    padding: 0;
-    border: 0;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 1px solid transparent;
     background: none;
     box-shadow: none;
+    text-decoration: none;
 }
 
 .product-list .card-actions .button-secondary:hover {
+    border-color: var(--color-border);
+    background: var(--color-surface-screen);
+}
+
+.product-list .card-actions .button-secondary[aria-pressed="true"] {
+    color: var(--color-hover);
+}
+
+.product-list .card-actions .button-secondary[aria-pressed="true"] path {
+    fill: currentColor;
+}
+
+/* Toute la carte mène à la fiche article : le lien du titre s'étend sur la carte. Les boutons
+   (J'aime, Ajouter) passent au-dessus et gardent leur propre action. */
+.product-list .store-card {
+    position: relative;
+}
+
+.product-list .card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.product-list .card-actions {
+    position: relative;
+    z-index: 2;
+}
+
+.product-list .store-card:hover {
+    border-color: var(--color-link);
+}
+
+.product-list .store-card:hover .card-title a {
     text-decoration: underline;
 }
 
@@ -291,18 +333,36 @@
         font-size: 38px;
     }
 
-    .storefront .category-filters .button {
-        min-width: 0;
-        flex: 1 0 auto;
+    /* Filtres en grille de deux, comme le journal ; un dernier bouton seul prend la ligne. */
+    .storefront .category-filters {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
     }
 
-    .storefront .category-filters {
+    .storefront .category-filters .button {
+        min-width: 0;
+    }
+
+    .storefront .category-filters .button:last-child:nth-child(odd) {
         grid-column: 1 / -1;
     }
 
-    /* Maquette mobile : deux cartes par ligne à 390 px, une seule en dessous de 340 px. */
+    /* Toute la page défile, pas seulement la grille d'articles. */
+    .storefront {
+        height: auto;
+    }
+
+    .storefront > .product-scroll {
+        flex: none;
+        overflow: visible;
+    }
+
+    /* Maquette mobile : deux cartes par ligne à 390 px (même avec une barre de défilement),
+       une seule en dessous de 340 px. */
     .product-list {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
         grid-auto-rows: auto;
         gap: 10px 16px;
     }
@@ -325,7 +385,7 @@
 
     .product-category,
     .trend {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .product-price {
@@ -336,7 +396,7 @@
         top: 15px;
         left: 15px;
         padding: 1px 12px;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .product-list .card-actions .button-primary {
