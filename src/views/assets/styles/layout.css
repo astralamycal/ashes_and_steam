@@ -154,7 +154,7 @@
     background: url("../icons/nav-cart-badge.svg") no-repeat center / contain;
     color: var(--color-text);
     font-family: system-ui, sans-serif;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -267,6 +267,10 @@
 }
 
 .layout-main {
+    /* Les textes réservés aux lecteurs d'écran (position: absolute) restent dans la zone qui
+       défile : sinon, tout en bas d'une longue page, ils allongent la fenêtre et laissent une
+       bande blanche sous le pied de page sur mobile. */
+    position: relative;
     flex: 1;
     min-width: 0;
     min-height: 0;
