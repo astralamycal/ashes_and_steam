@@ -140,12 +140,14 @@
 
     .admin-tabs {
         flex-basis: 100%;
+        flex-wrap: wrap;
         gap: 8px;
-        overflow-x: auto;
     }
 
+    /* Jamais de défilement horizontal : les onglets passent à la ligne. */
     .admin-tabs button {
-        flex: 0 0 auto;
+        flex: 1 0 auto;
+        max-width: none;
         padding: 0 12px;
     }
 

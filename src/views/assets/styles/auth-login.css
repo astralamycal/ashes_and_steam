@@ -159,7 +159,7 @@
     text-shadow: 0 0 5px currentcolor;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .auth-login .auth-form {
         min-height: 0;
     }

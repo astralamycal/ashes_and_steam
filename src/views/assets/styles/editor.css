@@ -11,24 +11,9 @@
     column-gap: 16px;
 }
 
+/* Titre, sous-titre, ajout et message : une ligne chacun, dans l'ordre du DOM */
 .admin-page.editor > :is(h1, .admin-subtitle, .admin-add, .message) {
     grid-column: 1 / -1;
-}
-
-.admin-page.editor > h1 {
-    grid-row: 1;
-}
-
-.admin-page.editor > .admin-subtitle {
-    grid-row: 2;
-}
-
-.admin-page.editor > .admin-add {
-    grid-row: 3;
-}
-
-.admin-page.editor > .message {
-    grid-row: 4;
 }
 
 .admin-page.editor > .admin-counter {
@@ -116,6 +101,20 @@
 .admin-page.editor .editor-copper .price-chart-screen {
     flex: 0 1 170px;
     min-height: 60px;
+}
+
+/* « Prix par jour » ouvert : le tableau remplace la courbe (même information) au lieu de passer sous « Publier » */
+.admin-page.editor .editor-copper .price-chart:has(details[open]) .price-chart-screen {
+    display: none;
+}
+
+.admin-page.editor .editor-copper .price-chart details {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.admin-page.editor .editor-copper > :not(.price-chart) {
+    flex-shrink: 0;
 }
 
 .admin-page.editor .editor-copper .price-chart-screen,

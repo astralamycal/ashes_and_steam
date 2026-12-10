@@ -181,7 +181,7 @@
 }
 
 /* Grand écran : la fiche tient dans la zone visible, l'image absorbe la hauteur restante. */
-@media (min-width: 769px) {
+@media (min-width: 768px) {
     .product {
         box-sizing: border-box;
         height: 100%;
@@ -235,7 +235,7 @@
 }
 
 /* Mobile : une colonne, image avant le titre comme sur la maquette */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .product {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;

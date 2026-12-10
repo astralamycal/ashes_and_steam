@@ -30,7 +30,7 @@ export default function AdminEventsPage() {
     const [toDelete, setToDelete] = useState<EventDto | null>(null);
     const [editing, setEditing] = useState<EventDto | null>(null);
     // Sur ordinateur, la liste garde les événements qui tiennent ; le calendrier montre le reste.
-    const [fit, shown] = useFitCount(1000, ".admin-event-card", 1, "(max-width: 1023px)");
+    const [fit, shown] = useFitCount(1000, ".admin-event-card");
     const next = events.data
         ?.filter((item) => new Date(item.date) >= new Date())
         .sort((a, b) => a.date.localeCompare(b.date))[0];

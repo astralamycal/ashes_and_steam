@@ -12,9 +12,9 @@ import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-promo-codes.css";
 
 const WEEKS = 12;
-// Codes affichés avant la mesure de l'écran, et sur tablette ou mobile (tous).
+// Codes affichés avant la mesure de l'écran, et sur mobile (tous).
 const ALL = 1000;
-const CARDS = "(max-width: 1023px)";
+const SCROLLING = "(max-width: 767px)";
 // Place gardée sous le tableau pour la pagination et le graphique d'utilisation.
 const BELOW_TABLE = 260;
 
@@ -29,7 +29,7 @@ export default function AdminPromoCodesPage() {
     const action = useAdminAction(codes.retry);
     const [editing, setEditing] = useState<PromoCodeDto | null>(null);
     const [page, setPage] = useState(0);
-    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, CARDS, BELOW_TABLE);
+    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, SCROLLING, BELOW_TABLE);
 
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();

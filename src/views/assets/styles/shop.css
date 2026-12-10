@@ -156,7 +156,7 @@
 }
 /* Pages de la boutique : marges et titre. :where() laisse chaque page les surcharger. */
 :where(.storefront, .product, .cart, .checkout, .order-confirmed) {
-    padding: 18px 32px 32px;
+    padding: 2px 16px 16px;
 }
 
 :where(.storefront, .product, .cart, .checkout) > h1 {
@@ -201,7 +201,7 @@
 /* Fenêtre de dialogue (composant Modal) */
 
 /* Mobile : les trois étapes sur une ligne (maquette 265:3292) ; trop longues, elles défilent dans la liste, pas la page. */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .checkout-steps {
         flex-wrap: nowrap;
         gap: 8px;

@@ -10,9 +10,8 @@ import { useApi } from "../../useApi.ts";
 import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-orders.css";
 
-// Lignes affichées avant la mesure de l'écran, et sur tablette ou mobile.
+// Lignes affichées avant la mesure de l'écran, et sur mobile.
 const LIMIT = 7;
-const CARDS = "(max-width: 1023px)";
 
 const filters: [OrderStatus | "ALL", string][] = [
     ["ALL", "Toutes"],
@@ -37,7 +36,7 @@ export default function AdminOrdersPage() {
     const [status, setStatus] = useState<OrderStatus | "ALL">("ALL");
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState<number | null>(null);
-    const [fit, limit] = useFitCount(LIMIT, "tbody tr", 1, CARDS);
+    const [fit, limit] = useFitCount(LIMIT, "tbody tr");
     const orders = useApi<{ transactions: AdminOrderDto[]; total: number }>(
         `/admin/transactions?limit=${limit}&offset=${offset}`,
     );

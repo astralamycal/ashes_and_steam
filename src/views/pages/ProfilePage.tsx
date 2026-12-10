@@ -4,6 +4,7 @@ import { roleLabels } from "../adminApi.ts";
 import { ApiClientError, api } from "../api.ts";
 import { formatCopper } from "../money.ts";
 import "../assets/styles/profile.css";
+import "../assets/styles/profile-mobile.css";
 
 type ProfileData = {
     username: string | null;

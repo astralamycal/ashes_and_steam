@@ -5,6 +5,7 @@ import { loadCurrentUser } from "../auth.ts";
 import Message from "../components/Message.tsx";
 import Pagination from "../components/Pagination.tsx";
 import "../assets/styles/profile.css";
+import "../assets/styles/profile-mobile.css";
 import "../assets/styles/purchases.css";
 import { formatCopper, orderNumber } from "../money.ts";
 import type { Purchase } from "../shopTypes.ts";

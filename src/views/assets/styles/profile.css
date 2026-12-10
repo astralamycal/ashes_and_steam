@@ -3,7 +3,7 @@
 .profile-page {
     box-sizing: border-box;
     height: 100%;
-    padding-top: 28px;
+    padding: 28px 16px 0;
     color: var(--color-text);
 }
 
@@ -146,6 +146,10 @@
     font-size: 21px;
 }
 
+.profile-identity dd:last-child {
+    margin-bottom: 0;
+}
+
 .profile-copper > p {
     margin-top: 24px;
     font: 400 58px/1 var(--font-title);
@@ -186,115 +190,4 @@
     grid-template-columns: 1fr 1fr;
     gap: 24px;
     margin-top: 8px;
-}
-
-/* Mobile : une colonne, champs et blocs plus serrés (maquette 197:568) */
-@media (max-width: 767px) {
-    .profile-page {
-        padding-top: 16px;
-        /* Les écarts se resserrent sur les écrans bas pour éviter le défilement. */
-        --gap: clamp(8px, 2dvh, 16px);
-    }
-
-    .profile-page > h1 {
-        margin-bottom: 8px;
-        font-size: 43px;
-        line-height: 48px;
-    }
-
-    .profile-page :is(.profile-button, .button) {
-        min-height: clamp(36px, 6dvh, 52px);
-        font-size: 16px;
-    }
-
-    .profile-block {
-        padding: 10px;
-    }
-
-    .profile-block > :is(h2, legend) {
-        font-size: 14px;
-    }
-
-    .profile-page .field {
-        gap: 8px;
-    }
-
-    .profile-page .field-label {
-        font-size: 14px;
-    }
-
-    .profile-page .field-control {
-        min-height: clamp(36px, 6dvh, 48px);
-        font-size: 14px;
-    }
-
-    .profile {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto minmax(0, 160px) auto minmax(0, 120px) auto;
-        gap: var(--gap) 18px;
-    }
-
-    .profile-avatar {
-        grid-row: 2;
-        grid-column: 1 / -1;
-        margin: 0;
-    }
-
-    .profile-avatar-square {
-        width: 100%;
-        height: 100%;
-        aspect-ratio: auto;
-        border: 1px solid var(--color-plate-header);
-        background: var(--color-bg);
-        box-shadow: var(--screen-shadow);
-    }
-
-    .profile-avatar-square > p {
-        width: 60cqmin;
-        font-size: 36cqmin;
-    }
-
-    /* Absent de la maquette mobile, gardé pour les lecteurs d'écran */
-    .profile-role {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        clip-path: inset(50%);
-    }
-
-    .profile-identity {
-        grid-column: 1 / -1;
-        padding: 14px;
-        font-size: 14px;
-    }
-
-    .profile-identity dd {
-        margin: 6px 0 16px;
-        font-size: 18px;
-    }
-
-    .profile-copper > p {
-        margin-top: 26px;
-        font-size: 38px;
-        color: var(--color-link);
-        text-shadow: var(--glow-link);
-    }
-
-    .profile-2fa > p {
-        gap: 8px;
-        padding-bottom: 12px;
-        font-size: 14px;
-    }
-
-    .profile-2fa > p::before {
-        width: 16px;
-        height: 16px;
-    }
-
-    .profile-links {
-        grid-column: 1 / -1;
-        grid-template-columns: 1fr;
-        gap: var(--gap);
-        margin: 8px 0 0;
-    }
 }

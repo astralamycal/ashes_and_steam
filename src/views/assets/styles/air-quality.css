@@ -2,12 +2,12 @@
 
 .air-quality,
 .air-quality-loading {
-    padding: 18px 32px 32px;
+    padding: 28px 16px 16px;
 }
 
 .air-quality > h1 {
     margin: 0;
-    font-size: 48px;
+    font-size: 58px;
     font-weight: 400;
     color: var(--color-text);
     text-shadow: var(--glow-text);

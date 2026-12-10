@@ -1,59 +1,186 @@
+/* Bureau de poste (maquette Figma « Prototype — présentation » : Nous écrire 410:5202, Message envoyé 410:5236).
+   Titre et texte d'intro, carré illustré (424) à gauche, formulaire (552) à droite. */
+
 .contact-page {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 1100px;
-    min-height: 68vh;
-    min-height: 68dvh;
-    margin-inline: auto;
-    box-sizing: border-box;
-}
-
-.contact-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    flex: 1;
-    width: 100%;
-    max-width: 50rem;
-    margin-inline: auto;
-    padding: 24px;
+    grid-template-columns: minmax(0, 424fr) minmax(0, 552fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0 32px;
     box-sizing: border-box;
+    height: 100%;
+    padding: 28px 16px 16px;
+    color: var(--color-text);
 }
 
-.contact-panel {
-    box-sizing: border-box;
-    min-width: 0;
-    padding: clamp(20px, 3vw, 36px);
-    border: 1px solid var(--color-border);
-    background: var(--color-panel);
-    box-shadow: var(--bevel-raised);
+.contact-page > :is(h1, .contact-intro, .message) {
+    grid-column: 1 / -1;
+}
+
+.contact-page > h1 {
+    margin: 0;
+    font: 400 58px/1 var(--font-title);
+    text-shadow: var(--glow-text);
 }
 
 .contact-intro {
-    margin: 0 0 20px;
-    color: var(--color-dim-text);
+    margin: 8px 0 36px;
+    font-size: 16px;
 }
 
-.contact-fields {
-    display: grid;
-    gap: 16px;
-    min-width: 0;
+/* Carré de 424 px avec un rond de 224 px et le rouage en laiton ; il rétrécit sur les écrans bas */
+.contact-illustration {
+    grid-column: 1;
+    grid-row: 3;
+    container-type: size;
+    min-height: 0;
 }
 
-.contact-field {
+.contact-illustration > span {
     display: grid;
-    gap: 8px;
-    min-width: 0;
+    place-items: center;
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1;
+    background: var(--color-avatar);
+}
+
+.contact-illustration > span::before {
+    content: "";
+    box-sizing: border-box;
+    width: 53%;
+    aspect-ratio: 1;
+    border: 3px solid var(--color-hover);
+    border-radius: 50%;
+    background: url("../images/contact-gear.svg") center / 55% no-repeat var(--color-bg);
 }
 
 .contact-privacy {
+    grid-column: 1;
+    grid-row: 4;
     margin: 20px 0 0;
-    color: var(--color-dim-text);
+    font-size: 14px;
 }
 
-@media (max-width: 900px) {
-    .contact-layout {
-        padding: 16px 8px;
+.contact-fields {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 0;
+}
+
+.contact-fields .field {
+    gap: 12px;
+    font-size: 16px;
+}
+
+.contact-fields .field-label {
+    color: var(--color-text);
+}
+
+.contact-fields .field-control {
+    min-height: 56px;
+    padding: 0 14px;
+    border-width: 2px;
+    color: var(--color-screen-text);
+    font-size: 16px;
+}
+
+/* Le message prend la hauteur restante (140 px sur la maquette) */
+.contact-fields .field:has(textarea) {
+    flex: 1 1 140px;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+}
+
+.contact-fields textarea.field-control {
+    min-height: 72px;
+    padding-block: 16px;
+    resize: none;
+}
+
+.contact-fields > .button {
+    flex: none;
+    min-height: 56px;
+    border-width: 2px;
+    font-size: 20px;
+}
+
+/* Message envoyé : bloc centré de 704 × 360 */
+.contact-page > .message-confirmation {
+    align-self: start;
+    width: min(100%, 704px);
+    margin: 62px auto 0;
+    padding: 40px 24px 32px;
+    border-width: 2px;
+    box-shadow: none;
+}
+
+.contact-page .message-confirmation-icon {
+    width: 96px;
+    height: 96px;
+    border: 2px solid var(--color-text);
+}
+
+.contact-page .message-confirmation-icon::before {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-text);
+    transform: none;
+}
+
+.contact-page .message-confirmation-title {
+    font-size: 40px;
+}
+
+.contact-page .message-confirmation-copy {
+    font-size: 16px;
+}
+
+.contact-page .message-confirmation > .button {
+    display: grid;
+    place-items: center;
+    width: min(100%, 400px);
+    min-height: 56px;
+    margin-top: 12px;
+    border-width: 2px;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+/* Tablette : l'illustration se réduit, le formulaire garde sa place */
+@media (max-width: 1023px) {
+    .contact-page {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 0 24px;
+        padding: 16px 0;
+    }
+}
+
+/* Mobile : une colonne sans illustration, la page défile */
+@media (max-width: 767px) {
+    .contact-page {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        padding: 8px 0 16px;
+    }
+
+    .contact-page > h1 {
+        font-size: 44px;
+    }
+
+    .contact-intro {
+        margin-bottom: 20px;
+    }
+
+    .contact-illustration {
+        display: none;
+    }
+
+    .contact-privacy {
+        order: 1;
     }
 }

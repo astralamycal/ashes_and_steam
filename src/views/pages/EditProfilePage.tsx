@@ -7,6 +7,7 @@ import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
 import Modal from "../components/Modal.tsx";
 import "../assets/styles/profile.css";
+import "../assets/styles/profile-mobile.css";
 import "../assets/styles/profile-edit.css";
 
 const confirmations = {

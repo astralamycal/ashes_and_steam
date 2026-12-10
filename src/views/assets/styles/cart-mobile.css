@@ -1,5 +1,5 @@
 /* Mon panier, mobile (maquette Figma 265:3031) : tableau en cartes empilées, récapitulatif sous la liste. */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .cart {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
