@@ -48,12 +48,44 @@
     gap: 18px;
 }
 
+/* Cadre du fil : porte le bouton « Derniers messages » posé en bas du fil. */
+.telegraph-log-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.telegraph-latest {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--color-button-border);
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font: inherit;
+    font-size: 14px;
+    box-shadow: var(--bevel-raised);
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.telegraph-latest:hover {
+    background: var(--color-hover);
+}
+
 /* Tablette et ordinateur : la page tient dans l'écran, le fil prend toute la hauteur restante
    au-dessus de la saisie et défile seul. */
 @media (min-width: 768px) {
     .telegraph {
         height: 100%;
         min-height: 0;
+    }
+
+    .telegraph-log-frame {
+        flex: 1;
     }
 
     .telegraph-log {
