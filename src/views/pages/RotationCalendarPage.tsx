@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useOutletContext, useSearchParams } from "react-router";
+import { Link, useOutletContext, useSearchParams } from "react-router";
 import { useAdminAction } from "../adminApi.ts";
 import { api } from "../api.ts";
 import { dayKey, groupByDay, loadLabels, noteDay, parseDay, type ShiftNote } from "../calendar.ts";
@@ -12,19 +12,28 @@ import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { useApi } from "../useApi.ts";
 import type { EventDto } from "../../shared/dto/index.ts";
+import "../assets/styles/calendar.css";
 
 export default function RotationCalendarPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
-    const [params] = useSearchParams();
-    const [selected, setSelected] = useState(() => parseDay(params.get("date"), new Date()));
+    const [params, setParams] = useSearchParams();
+    // `?day=` ouvre le détail d'un jour (écran séparé de la maquette), `?date=` garde le mois affiché.
+    const openDay = params.get("day");
+    const [selected, setSelected] = useState(() =>
+        parseDay(openDay ?? params.get("date"), new Date()),
+    );
     const [toDelete, setToDelete] = useState<ShiftNote | null>(null);
     const events = useApi<EventDto[]>("/events");
     const entries = useApi<ShiftNote[]>(connected ? "/entries" : null);
     const action = useAdminAction(entries.retry);
 
-    const month = selected.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    const monthName = selected.toLocaleDateString("fr-FR", { month: "long" });
     const shiftMonth = (step: number) =>
         setSelected(new Date(selected.getFullYear(), selected.getMonth() + step, 1));
+    const open = (date: Date) => {
+        setSelected(date);
+        setParams({ day: dayKey(date) });
+    };
 
     return (
         <section className="rotation-calendar">
@@ -32,23 +41,8 @@ export default function RotationCalendarPage() {
             <Loaded state={events}>
                 {(list) => {
                     const days = groupByDay(list);
-                    return (
-                        <>
-                            <div>
-                                <h2>{month}</h2>
-                                <Button variant="secondary" onClick={() => shiftMonth(-1)}>
-                                    Mois précédent
-                                </Button>
-                                <Button variant="secondary" onClick={() => shiftMonth(1)}>
-                                    Mois suivant
-                                </Button>
-                            </div>
-                            <CalendarGrid selected={selected} days={days} onSelect={setSelected} />
-                            <ul aria-label="Légende">
-                                <li>{loadLabels.busy} (3 événements et plus)</li>
-                                <li>{loadLabels.medium} (2 événements)</li>
-                                <li>{loadLabels.calm} (0 ou 1 événement)</li>
-                            </ul>
+                    if (openDay) {
+                        return (
                             <DayDetail
                                 day={selected}
                                 events={days.get(dayKey(selected)) ?? []}
@@ -57,7 +51,42 @@ export default function RotationCalendarPage() {
                                     (note) => noteDay(note) === dayKey(selected),
                                 )}
                                 onDelete={setToDelete}
+                                back={
+                                    <Link to={`/rotation-calendar?date=${dayKey(selected)}`}>
+                                        Retour au calendrier
+                                    </Link>
+                                }
                             />
+                        );
+                    }
+                    return (
+                        <>
+                            <div className="calendar-nav">
+                                <h2>
+                                    {monthName}
+                                    <span className="visually-hidden">
+                                        {" "}
+                                        {selected.getFullYear()}
+                                    </span>
+                                </h2>
+                                <Button variant="secondary" onClick={() => shiftMonth(-1)}>
+                                    Mois précédent
+                                </Button>
+                                <Button variant="secondary" onClick={() => shiftMonth(1)}>
+                                    Mois suivant
+                                </Button>
+                            </div>
+                            <CalendarGrid
+                                selected={selected}
+                                days={days}
+                                onSelect={setSelected}
+                                onOpen={open}
+                            />
+                            <ul className="calendar-legend" aria-label="Légende">
+                                <li>{loadLabels.busy} (3 événements et +)</li>
+                                <li>{loadLabels.medium}</li>
+                                <li>{loadLabels.calm}</li>
+                            </ul>
                         </>
                     );
                 }}

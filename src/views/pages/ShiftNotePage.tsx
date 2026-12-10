@@ -10,6 +10,7 @@ import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { useApi } from "../useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
+import "../assets/styles/calendar.css";
 
 // Le serveur répond en anglais : on affiche un message français selon le code d'erreur.
 export function noteErrorMessage(error: unknown) {
@@ -43,7 +44,7 @@ export function ShiftNoteForm({ initial, error, pending, onSubmit }: FormProps) 
     }
 
     return (
-        <form onSubmit={submit}>
+        <form className="shift-note-form" onSubmit={submit}>
             <fieldset disabled={pending}>
                 <legend>Quel quart ?</legend>
                 {(Object.keys(shifts) as Shift[]).map((shift) => (
@@ -71,7 +72,7 @@ export function ShiftNoteForm({ initial, error, pending, onSubmit }: FormProps) 
                 <Button type="submit">Enregistrer la note</Button>
             </fieldset>
             {error && <Message variant="error">{error}</Message>}
-            <p>Une note par quart et par jour, liée à votre compte.</p>
+            <p className="shift-note-hint">Une note par quart et par jour, liée à votre compte.</p>
         </form>
     );
 }
@@ -87,7 +88,7 @@ export default function ShiftNotePage() {
 
     if (!connected) {
         return (
-            <p>
+            <p className="shift-note-login">
                 <Link to="/login">Se connecter pour écrire une note de quart</Link>
             </p>
         );
@@ -101,7 +102,7 @@ export default function ShiftNotePage() {
                 method: entryId ? "PATCH" : "POST",
                 body: values,
             });
-            navigate(`/rotation-calendar?date=${values.date}`);
+            navigate(`/rotation-calendar?day=${values.date}`);
         } catch (caught) {
             setError(noteErrorMessage(caught));
             setPending(false);
@@ -114,7 +115,7 @@ export default function ShiftNotePage() {
         const shift = params.get("shift") === "SOIR" ? "SOIR" : "MATIN";
         const date = dayKey(parseDay(params.get("date"), new Date()));
         return (
-            <section>
+            <section className="shift-note">
                 {heading}
                 <ShiftNoteForm
                     initial={{ shift, date, notes: "" }}
@@ -127,7 +128,7 @@ export default function ShiftNotePage() {
     }
 
     return (
-        <section>
+        <section className="shift-note">
             {heading}
             <Loaded state={entries}>
                 {(list) => {
