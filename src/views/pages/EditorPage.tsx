@@ -19,8 +19,15 @@ import "../assets/styles/editor.css";
 const LOW_STOCK = 5;
 // Six lignes comme sur la maquette, puis autant que la hauteur de l'écran en laisse (sans défilement).
 const DEFAULT_PAGE_SIZE = 6;
-// Hauteur d'une ligne du tableau, fixée dans editor.css.
+// Hauteur d'une ligne du tableau, fixée dans editor.css (les cartes, sous 1024 px, sont mesurées).
 const ROW_HEIGHT = 56;
+
+// Pas vertical d'une ligne : la plus haute ligne affichée, marge comprise (cartes de hauteur variable).
+function rowStep(box: HTMLElement): number {
+    const rows = [...box.querySelectorAll<HTMLElement>("tbody tr")];
+    const steps = rows.map((row) => row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom));
+    return Math.max(ROW_HEIGHT, ...steps);
+}
 // En dessous, les articles sont des cartes et la page défile comme sur la maquette mobile.
 const MOBILE = "(max-width: 767px)";
 
@@ -41,7 +48,7 @@ export default function EditorPage() {
         if (!box) return;
         const observer = new ResizeObserver(() => {
             const header = box.querySelector("thead")?.offsetHeight ?? 0;
-            const rows = Math.floor((box.clientHeight - header) / ROW_HEIGHT);
+            const rows = Math.floor((box.clientHeight - header) / rowStep(box));
             setPageSize(window.matchMedia(MOBILE).matches ? DEFAULT_PAGE_SIZE : Math.max(1, rows));
         });
         observer.observe(box);
