@@ -1,0 +1,149 @@
+/* Atelier de l'éditeur (maquette Figma « Administration et éditeur », 173:477 et 173:505). */
+
+/* Titre, sous-titre et ajout en haut ; trois compteurs ; articles (620) et cours du cuivre (372). */
+.admin-page.editor {
+    position: relative;
+    /* Hauteur de la zone de contenu : le tableau prend la place restante, sans défilement */
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    grid-template-rows: repeat(5, auto) minmax(0, 1fr);
+    column-gap: 16px;
+}
+
+.admin-page.editor > :is(h1, .admin-subtitle, .admin-add, .message) {
+    grid-column: 1 / -1;
+}
+
+.admin-page.editor > h1 {
+    grid-row: 1;
+}
+
+.admin-page.editor > .admin-subtitle {
+    grid-row: 2;
+}
+
+.admin-page.editor > .admin-add {
+    grid-row: 3;
+}
+
+.admin-page.editor > .message {
+    grid-row: 4;
+}
+
+.admin-page.editor > .admin-counter {
+    grid-row: 5;
+    grid-column: span 8;
+    margin-bottom: 16px;
+}
+
+.admin-page.editor .editor-products,
+.admin-page.editor .editor-copper {
+    grid-row: 6;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.admin-page.editor .editor-products {
+    grid-column: span 15;
+}
+
+.admin-page.editor .editor-copper {
+    grid-column: span 9;
+}
+
+/* Tableau des articles : il remplit sa plaque, la pagination en dessous */
+.admin-page.editor .editor-table {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+}
+
+.admin-page.editor .editor-table table {
+    border: 0;
+}
+
+.admin-page.editor tbody :is(th, td) {
+    height: 56px;
+}
+
+.admin-page.editor tbody td:not([colspan]) {
+    white-space: nowrap;
+}
+
+.admin-page.editor table .button {
+    min-width: 83px;
+    min-height: 28px;
+    font-size: 14px;
+}
+
+/* Ligne en cours de modification */
+.admin-page.editor td[colspan] form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.admin-page.editor td[colspan] form > p {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--color-text);
+}
+
+/* Cours du cuivre : la courbe remplit l'écran de la plaque */
+.admin-page.editor .editor-copper .price-chart > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* 170 px comme sur la maquette, moins si l'écran est trop bas pour tout afficher sans défiler */
+.admin-page.editor .editor-copper .price-chart {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.admin-page.editor .editor-copper .price-chart-screen {
+    flex: 0 1 170px;
+    min-height: 60px;
+}
+
+.admin-page.editor .editor-copper .price-chart-screen,
+.admin-page.editor .editor-copper .price-chart svg {
+    width: 100%;
+    height: 100%;
+}
+
+.admin-page.editor .editor-copper-period,
+.admin-page.editor .editor-copper-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--color-label);
+}
+
+.admin-page.editor .editor-copper .admin-add {
+    margin-top: 16px;
+}
+
+.admin-page.editor .editor-copper .admin-add > summary {
+    position: static;
+    width: 100%;
+}
+
+.admin-page.editor .editor-copper .admin-add > form {
+    margin: 12px 0 0;
+}
+
+.admin-page.editor .editor-copper-note {
+    margin-top: 14px;
+}
