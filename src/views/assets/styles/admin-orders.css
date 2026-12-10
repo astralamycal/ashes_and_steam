@@ -85,7 +85,7 @@
     margin: 6px 0 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
     /* Chaque commande devient une carte : numéro et statut, habitant et date, articles et total, détail. */
     .admin-page.admin-orders table,
     .admin-page.admin-orders tbody {

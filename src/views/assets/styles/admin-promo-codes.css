@@ -32,9 +32,10 @@
 }
 
 .admin-promo-side {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
     gap: 16px;
+    min-height: 0;
 }
 
 .admin-promo-side table thead td {
@@ -130,7 +131,7 @@
     background: var(--color-text);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
     .admin-promo-grid {
         grid-template-columns: minmax(0, 1fr);
     }

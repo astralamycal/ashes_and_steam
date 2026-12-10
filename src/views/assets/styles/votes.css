@@ -44,6 +44,60 @@
     gap: 24px;
 }
 
+/* Tablette et ordinateur : la liste tient dans l'écran. VotesPage mesure la place sous le titre
+   et répartit les rangées de cartes entre les deux groupes ; chacun se feuillette au-delà. */
+@media (min-width: 768px) {
+    .votes {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .vote-groups {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .vote-group + .vote-group {
+        margin-top: 24px;
+    }
+
+    .vote-group > .admin-table-footer {
+        margin-top: 12px;
+    }
+}
+
+/* Écran peu haut (portable de 768 px) : titre et cartes plus compacts pour garder une rangée
+   par groupe sans défilement. */
+@media (min-width: 768px) and (max-height: 860px) {
+    .votes {
+        padding-top: 12px;
+    }
+
+    .votes > h1 {
+        font-size: 44px;
+    }
+
+    .votes .vote-list .store-card {
+        height: 136px;
+        padding-block: 12px;
+    }
+
+    .votes .vote-list .card-image-container {
+        width: 96px;
+        height: 96px;
+    }
+
+    .votes .vote-list .card-image-container::before {
+        mask-size: 48px;
+    }
+
+    .vote-group > h2 {
+        margin-bottom: 10px;
+    }
+}
+
 /* Carte de 492 × 184 : vignette de 128 px, titre, bouton de 44 px en bas. */
 .vote-list .store-card {
     flex-direction: row;
@@ -450,6 +504,10 @@
         padding: 16px 0 24px;
     }
 
+    .vote-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .vote {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -559,5 +617,88 @@
 
     .vote-back {
         max-width: none;
+    }
+}
+
+/* Fiche d'un vote sur un écran peu haut (portable de 768 px, écran de 1080 px avec la barre du
+   navigateur) : mêmes éléments, plus serrés, pour que le bulletin et les résultats tiennent sans
+   défilement. L'illustration prend la hauteur du bulletin au lieu de rester carrée. */
+@media (min-width: 1024px) and (max-height: 1100px) {
+    .vote {
+        padding: 12px 0 16px;
+    }
+
+    .vote > h1 {
+        font-size: 40px;
+    }
+
+    .vote-description {
+        font-size: 14px;
+    }
+
+    .vote > .vote-illustration {
+        aspect-ratio: auto;
+        align-self: stretch;
+        min-height: 0;
+    }
+
+    .vote-illustration,
+    .vote-panel {
+        margin-top: 16px;
+    }
+
+    .vote-panel {
+        min-height: 0;
+        padding: 14px 16px 16px;
+    }
+
+    .vote-panel h2 {
+        margin-bottom: 12px;
+    }
+
+    .vote-form legend {
+        margin-bottom: 14px;
+        font-size: 19px;
+    }
+
+    .vote-form fieldset label {
+        height: 60px;
+        font-size: 19px;
+    }
+
+    .vote-form input[type="radio"] {
+        width: 28px;
+        height: 28px;
+    }
+
+    .vote-form .button {
+        height: 48px;
+        margin-top: 18px;
+    }
+
+    .vote-result,
+    .vote-outcome {
+        margin-top: 12px;
+    }
+
+    .vote-result label {
+        font-size: 17px;
+    }
+
+    .vote-result meter {
+        height: 26px;
+    }
+
+    .vote-result meter::-webkit-meter-bar {
+        height: 24px;
+    }
+
+    .vote-note,
+    .vote-back {
+        margin-top: 12px;
+    }
+
+    .vote-back a {
+        min-height: 44px;
     }
 }

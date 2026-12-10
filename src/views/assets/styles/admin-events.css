@@ -141,7 +141,7 @@
     color: var(--color-on-danger);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
     .admin-events-grid {
         grid-template-columns: minmax(0, 1fr);
     }

@@ -10,9 +10,12 @@ import Message from "../../components/Message.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-users.css";
 
+// Lignes affichées avant la mesure de l'écran, et sur tablette ou mobile.
 const LIMIT = 6;
+const CARDS = "(max-width: 1023px)";
 
 // Exporte en CSV les habitants affichés (l'export complet demanderait une route du back).
 function exportCsv(list: AdminUserDto[]) {
@@ -32,8 +35,9 @@ export default function AdminUsersPage() {
     const [role, setRole] = useState("");
     const [toDelete, setToDelete] = useState<AdminUserDto | null>(null);
     const [search, setSearch] = useState("");
+    const [fit, limit] = useFitCount(LIMIT, "tbody tr", 1, CARDS);
     const users = useApi<{ users: AdminUserDto[]; total: number }>(
-        `/admin/users?limit=${LIMIT}&offset=${offset}${role && `&role=${role}`}`,
+        `/admin/users?limit=${limit}&offset=${offset}${role && `&role=${role}`}`,
     );
     const action = useAdminAction(users.retry);
 
@@ -44,7 +48,7 @@ export default function AdminUsersPage() {
         );
 
     return (
-        <section className="admin-page admin-users">
+        <section className="admin-page admin-users admin-fit">
             <h1>Utilisateurs et rôles</h1>
             <p className="admin-subtitle">
                 Attribuer les rôles Utilisateur, Éditeur et Admin · supprimer un compte
@@ -95,6 +99,7 @@ export default function AdminUsersPage() {
                     );
                     return (
                         <>
+                            <div className="admin-fit-box" ref={fit}>
                             <table className="admin-table">
                                 <caption className="visually-hidden">
                                     Habitants de la colonie
@@ -144,13 +149,14 @@ export default function AdminUsersPage() {
                                             </td>
                                         </tr>
                                     ))}
-                                    <FillerRows count={LIMIT - list.length} columns={7} />
+                                    <FillerRows count={limit - list.length} columns={7} />
                                 </tbody>
                             </table>
+                            </div>
                             <Pagination
                                 noun="Habitants"
                                 total={total}
-                                limit={LIMIT}
+                                limit={limit}
                                 offset={offset}
                                 onChange={setOffset}
                             />

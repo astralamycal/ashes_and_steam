@@ -7,9 +7,12 @@ import Loaded from "../../components/Loaded.tsx";
 import Pagination from "../../components/Pagination.tsx";
 import { formatCopper, orderNumber } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-orders.css";
 
+// Lignes affichées avant la mesure de l'écran, et sur tablette ou mobile.
 const LIMIT = 7;
+const CARDS = "(max-width: 1023px)";
 
 const filters: [OrderStatus | "ALL", string][] = [
     ["ALL", "Toutes"],
@@ -34,12 +37,13 @@ export default function AdminOrdersPage() {
     const [status, setStatus] = useState<OrderStatus | "ALL">("ALL");
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [fit, limit] = useFitCount(LIMIT, "tbody tr", 1, CARDS);
     const orders = useApi<{ transactions: AdminOrderDto[]; total: number }>(
-        `/admin/transactions?limit=${LIMIT}&offset=${offset}`,
+        `/admin/transactions?limit=${limit}&offset=${offset}`,
     );
 
     return (
-        <section className="admin-page admin-orders">
+        <section className="admin-page admin-orders admin-fit">
             <h1>Commandes</h1>
             <p className="admin-subtitle">Suivi des commandes et des paiements des habitants</p>
             <div className="admin-toolbar">
@@ -80,6 +84,7 @@ export default function AdminOrdersPage() {
                     );
                     return (
                         <>
+                            <div className="admin-fit-box" ref={fit}>
                             <table>
                                 <caption className="visually-hidden">
                                     Commandes de la colonie
@@ -153,13 +158,14 @@ export default function AdminOrdersPage() {
                                             </td>
                                         </tr>
                                     ))}
-                                    <FillerRows count={LIMIT - list.length} columns={8} />
+                                    <FillerRows count={limit - list.length} columns={8} />
                                 </tbody>
                             </table>
+                            </div>
                             <Pagination
                                 noun="Commandes"
                                 total={total}
-                                limit={LIMIT}
+                                limit={limit}
                                 offset={offset}
                                 onChange={setOffset}
                             />

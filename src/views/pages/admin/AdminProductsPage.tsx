@@ -8,7 +8,7 @@ import "../../assets/styles/admin-products.css";
 export default function AdminProductsPage() {
     const products = useApi<Product[]>("/products");
     return (
-        <section className="admin-page admin-products">
+        <section className="admin-page admin-products admin-fit">
             <h1>Articles</h1>
             <p className="admin-subtitle">Catalogue du comptoir · prix, stock et tendance</p>
             <AddProductForm onCreated={products.retry} />

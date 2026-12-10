@@ -92,6 +92,19 @@
     min-height: 34px;
 }
 
+/* Petit ordinateur (1024 px) : les cinq catégories tiennent sur une ligne à côté du tri,
+   ce qui laisse une rangée de cartes de plus. */
+@media (min-width: 769px) and (max-width: 1279px) {
+    .storefront .category-filters {
+        gap: 8px;
+    }
+
+    .storefront .category-filters .button {
+        min-width: 0;
+        padding-inline: 12px;
+    }
+}
+
 .storefront p[role="status"] {
     margin: 0;
 }
