@@ -12,7 +12,7 @@ const paid = (date: string, total: string, promo: number | null = null) => ({
 
 test("stats group paid orders by UTC day and promo uses by week", async () => {
     let where: unknown;
-    const service = new AdminTransactionService(undefined as never, {
+    const service = new AdminTransactionService({} as never, {
         transaction: {
             findMany: async (args) => {
                 where = args.where;
