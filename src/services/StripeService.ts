@@ -86,9 +86,7 @@ export class StripeService implements StripeServiceContract {
                     );
                 }
 
-                const availableCopper = user.wallet
-                    ? toCents(user.wallet.toFixed(2))
-                    : 0n;
+                const availableCopper = user.wallet ? toCents(user.wallet.toFixed(2)) : 0n;
                 if (availableCopper < total) {
                     throw new ApiServiceError(
                         409,

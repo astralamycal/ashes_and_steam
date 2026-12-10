@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-    Link,
-    Navigate,
-    useLocation,
-    useOutletContext,
-    useSearchParams,
-} from "react-router";
-import type {
-    CartDto,
-    MeProfileDto,
-    ValidatedPromoCodeDto,
-} from "../../shared/dto/index.ts";
+import { Link, Navigate, useLocation, useOutletContext, useSearchParams } from "react-router";
+import type { CartDto, MeProfileDto, ValidatedPromoCodeDto } from "../../shared/dto/index.ts";
 import { api } from "../api.ts";
 import { purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
@@ -85,8 +75,8 @@ export function Payment({ cart, promo, wallet, error, paying, onPay }: PaymentPr
                 <fieldset>
                     <legend>Moyen de paiement</legend>
                     <label>
-                        <input type="radio" name="method" value="stripe" defaultChecked /> Payer
-                        par carte avec Stripe
+                        <input type="radio" name="method" value="stripe" defaultChecked /> Payer par
+                        carte avec Stripe
                     </label>
                 </fieldset>
 
