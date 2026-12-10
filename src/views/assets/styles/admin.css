@@ -282,3 +282,37 @@
     cursor: not-allowed;
     color: var(--color-dim-text);
 }
+
+/* Écran d'ordinateur : la page tient dans la zone de contenu sans défiler. Le tableau (ou la
+   liste) prend la hauteur restante et n'affiche que les lignes qui y tiennent (useFitCount),
+   comme le tableau de l'éditeur. En dessous de 1024 px, les lignes deviennent des cartes et la
+   page défile. */
+@media (min-width: 1024px) {
+    .admin-page.admin-fit {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .admin-fit-box {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Les grilles de page peuvent rétrécir sous la hauteur de leur contenu. */
+    .admin-fit > :is(.admin-dashboard-grid, .admin-promo-grid, .admin-events-grid) {
+        min-height: 0;
+    }
+}
+
+/* Écran peu haut (portable de 768 px) : titre de page plus petit pour laisser la place au
+   contenu. */
+@media (min-width: 1024px) and (max-height: 860px) {
+    .admin-page > h1 {
+        font-size: 40px;
+    }
+
+    .admin-subtitle {
+        margin: 6px 0 12px;
+    }
+}

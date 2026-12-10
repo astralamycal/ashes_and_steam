@@ -110,7 +110,9 @@
 
 .calendar-day {
     box-sizing: border-box;
-    height: clamp(72px, 5.4vw, 124px);
+    /* Suit la largeur (proportions de la maquette) sans dépasser la hauteur de l'écran :
+       les six semaines, le titre et la légende tiennent sans défilement. */
+    height: clamp(48px, min(5.4vw, (100dvh - 470px) / 6), 124px);
     border: 2px solid var(--color-plate-header);
     background: var(--color-surface);
     color: var(--color-text);
@@ -628,5 +630,29 @@
     .day-detail .card-actions a,
     .day-detail-login a {
         min-width: 0;
+    }
+}
+
+/* Note de quart sur un écran peu haut (portable de 768 px) : même formulaire, plus serré. */
+@media (min-width: 768px) and (max-height: 900px) {
+    .shift-note {
+        padding-top: 12px;
+    }
+
+    .shift-note > h1 {
+        font-size: 44px;
+    }
+
+    .shift-note-form {
+        margin-top: 12px;
+        padding: 16px 20px;
+    }
+
+    .shift-note-form fieldset > label {
+        min-height: 60px;
+    }
+
+    .shift-note-form textarea.field-control {
+        min-height: 100px;
     }
 }

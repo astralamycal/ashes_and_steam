@@ -1,0 +1,59 @@
+/* Barres de défilement aux couleurs de la charte : rail d'écran sombre bordé de métal,
+   curseur en laiton avec le même relief que les boutons. */
+
+/* Chrome, Edge, Safari, avec souris ou pavé tactile : sur écran tactile, le navigateur garde
+   ses barres fines qui se superposent au contenu. */
+@media (pointer: fine) {
+    ::-webkit-scrollbar {
+        width: 14px;
+        height: 14px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--color-bg);
+    }
+
+    ::-webkit-scrollbar-track:vertical {
+        border-left: 1px solid var(--color-border);
+    }
+
+    ::-webkit-scrollbar-track:horizontal {
+        border-top: 1px solid var(--color-border);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 3px solid var(--color-bg);
+        background: linear-gradient(90deg, var(--color-button), var(--color-hover));
+        box-shadow:
+            inset 1px 1px 0 rgb(255 255 255 / 35%),
+            inset -1px -1px 0 rgb(0 0 0 / 45%);
+    }
+
+    ::-webkit-scrollbar-thumb:horizontal {
+        background: linear-gradient(180deg, var(--color-button), var(--color-hover));
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--color-button);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background: var(--color-hover);
+    }
+
+    ::-webkit-scrollbar-corner {
+        background: var(--color-bg);
+    }
+
+    ::-webkit-scrollbar-button {
+        display: none;
+    }
+}
+
+/* Firefox ne connaît que les deux couleurs : laiton sur fond d'écran. */
+@supports (-moz-appearance: none) {
+    * {
+        scrollbar-color: var(--color-hover) var(--color-bg);
+        scrollbar-width: thin;
+    }
+}

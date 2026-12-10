@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { api } from "../api.ts";
 import type { LogCategory as PublicLogCategory, PublicLogDto } from "../../shared/dto/index.ts";
 import Loading from "../components/Loading.tsx";
+import Pagination from "../components/Pagination.tsx";
+import { useFitCount } from "../useFitCount.ts";
+import { useMediaQuery } from "../useMediaQuery.ts";
 import "../assets/styles/survivors.css";
 
 const pageSize = 50;
+// Entrées par page avant la mesure de l'écran.
+const PER_PAGE = 6;
 const logTypes = ["INFO", "WARNING", "ERROR"] as const;
 const categories = ["All", "Events", "Market", "Votes", "Alerts", "Survivors"] as const;
 const logTypeLabels: Record<PublicLogDto["type"], string> = {
@@ -195,12 +200,14 @@ export function SurvivorLogList({
     hasMore,
     isLoadingMore,
     onLoadMore,
+    listRef,
 }: {
     logs: PublicLogDto[];
     announcement: string;
     hasMore: boolean;
     isLoadingMore: boolean;
     onLoadMore: () => void;
+    listRef?: Ref<HTMLUListElement>;
 }) {
     return (
         <>
@@ -208,7 +215,7 @@ export function SurvivorLogList({
             {logs.length === 0 ? (
                 <p className="survivors-empty">Aucune entrée de journal trouvée.</p>
             ) : (
-                <ul className="survivors-log">
+                <ul className="survivors-log" ref={listRef}>
                     {logs.map((log) => {
                         const message = displayLogMessage(log.message);
 
@@ -253,6 +260,11 @@ export default function SurvivorsPage() {
     const [error, setError] = useState(false);
     const [announcement, setAnnouncement] = useState("");
     const knownLogIds = useRef(new Set<number>());
+    // Sur tablette et ordinateur, la liste tient dans l'écran et se feuillette page par page ;
+    // sur mobile elle défile avec « Charger plus ».
+    const paged = !useMediaQuery("(max-width: 767px)");
+    const [fit, perPage] = useFitCount(PER_PAGE, ".survivors-log > li");
+    const [page, setPage] = useState(0);
 
     const fetchLogs = useCallback(async (nextOffset: number, append: boolean) => {
         if (append) {
@@ -313,6 +325,20 @@ export default function SurvivorsPage() {
         return () => socket.close();
     }, []);
 
+    const visibleLogs = filterLogs(logs, search, category);
+    const filtering = search.trim() !== "" || category !== "All";
+    // Sans filtre, le serveur donne le total ; avec un filtre, on ne compte que les entrées chargées.
+    const count = filtering ? visibleLogs.length : Math.max(total, visibleLogs.length);
+    const current = Math.min(page, Math.max(0, Math.ceil(count / perPage) - 1));
+    const needed = (current + 1) * perPage;
+
+    // La page affichée demande des entrées pas encore chargées : on charge la suite.
+    useEffect(() => {
+        if (paged && !filtering && needed > logs.length && offset < total && !isLoadingMore) {
+            void fetchLogs(offset, true);
+        }
+    }, [paged, filtering, needed, logs.length, offset, total, isLoadingMore, fetchLogs]);
+
     if (isLoading) {
         return (
             <section className="survivors">
@@ -333,8 +359,6 @@ export default function SurvivorsPage() {
         );
     }
 
-    const visibleLogs = filterLogs(logs, search, category);
-
     return (
         <section className="survivors">
             <h1>Journal des survivants</h1>
@@ -345,7 +369,10 @@ export default function SurvivorsPage() {
                     type="search"
                     placeholder="Rechercher dans le journal..."
                     value={search}
-                    onChange={(event) => setSearch(event.target.value)}
+                    onChange={(event) => {
+                        setSearch(event.target.value);
+                        setPage(0);
+                    }}
                 />
             </label>
             <fieldset className="survivors-filters">
@@ -355,7 +382,10 @@ export default function SurvivorsPage() {
                         key={filter}
                         type="button"
                         aria-pressed={category === filter}
-                        onClick={() => setCategory(filter)}
+                        onClick={() => {
+                            setCategory(filter);
+                            setPage(0);
+                        }}
                     >
                         {categoryLabels[filter]}
                     </button>
@@ -363,12 +393,26 @@ export default function SurvivorsPage() {
             </fieldset>
             {error && <p role="alert">Impossible de charger le journal.</p>}
             <SurvivorLogList
-                logs={visibleLogs}
+                logs={
+                    paged
+                        ? visibleLogs.slice(current * perPage, (current + 1) * perPage)
+                        : visibleLogs
+                }
                 announcement={announcement}
-                hasMore={offset < total}
+                hasMore={!paged && offset < total}
                 isLoadingMore={isLoadingMore}
                 onLoadMore={() => void fetchLogs(offset, true)}
+                listRef={fit}
             />
+            {paged && count > 0 && (
+                <Pagination
+                    noun="Entrées"
+                    total={count}
+                    limit={perPage}
+                    offset={current * perPage}
+                    onChange={(next) => setPage(Math.floor(next / perPage))}
+                />
+            )}
         </section>
     );
 }

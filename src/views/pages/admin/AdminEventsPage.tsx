@@ -9,6 +9,7 @@ import Field from "../../components/Field.tsx";
 import Loaded from "../../components/Loaded.tsx";
 import Message from "../../components/Message.tsx";
 import { useApi } from "../../useApi.ts";
+import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-events.css";
 
 // Valeur d'un champ datetime-local (heure locale) à partir d'une date ISO.
@@ -28,6 +29,8 @@ export default function AdminEventsPage() {
     const action = useAdminAction(events.retry);
     const [toDelete, setToDelete] = useState<EventDto | null>(null);
     const [editing, setEditing] = useState<EventDto | null>(null);
+    // Sur ordinateur, la liste garde les événements qui tiennent ; le calendrier montre le reste.
+    const [fit, shown] = useFitCount(1000, ".admin-event-card", 1, "(max-width: 1023px)");
     const next = events.data
         ?.filter((item) => new Date(item.date) >= new Date())
         .sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -55,7 +58,7 @@ export default function AdminEventsPage() {
     }
 
     return (
-        <section className="admin-page admin-events">
+        <section className="admin-page admin-events admin-fit">
             <h1>Créer un événement</h1>
             <p className="admin-subtitle">
                 Ajouter un événement au calendrier de rotation et au journal
@@ -119,6 +122,7 @@ export default function AdminEventsPage() {
                 <section className="admin-plate admin-events-list">
                     <h2>Prochains événements</h2>
                     {action.error && <Message variant="error">{action.error}</Message>}
+                    <div className="admin-fit-box" ref={fit}>
                     <Loaded state={events}>
                         {(list) => {
                             const upcoming = list
@@ -128,7 +132,7 @@ export default function AdminEventsPage() {
                                 <Message variant="empty">Aucun événement à venir.</Message>
                             ) : (
                                 <ul>
-                                    {upcoming.map((item) => (
+                                    {upcoming.slice(0, shown).map((item) => (
                                         <li key={item.id} className="admin-event-card">
                                             <time
                                                 dateTime={item.date}
@@ -170,6 +174,7 @@ export default function AdminEventsPage() {
                             );
                         }}
                     </Loaded>
+                    </div>
                     <Link to="/rotation-calendar" className="admin-event-all">
                         Voir tout le calendrier ›
                     </Link>

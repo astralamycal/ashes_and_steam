@@ -5,11 +5,16 @@ import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
 import Field from "../../components/Field.tsx";
 import Message from "../../components/Message.tsx";
+import Pagination from "../../components/Pagination.tsx";
 import { formatCopper } from "../../money.ts";
 import { useApi } from "../../useApi.ts";
+import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-promo-codes.css";
 
 const WEEKS = 12;
+// Codes affichés avant la mesure de l'écran, et sur tablette ou mobile (tous).
+const ALL = 1000;
+const CARDS = "(max-width: 1023px)";
 
 // Valeur d'un champ datetime-local (heure locale) à partir d'une date ISO.
 const toLocalInput = (iso: string) => {
@@ -21,6 +26,8 @@ export default function AdminPromoCodesPage() {
     const codes = useApi<PromoCodeDto[]>("/admin/promo-codes");
     const action = useAdminAction(codes.retry);
     const [editing, setEditing] = useState<PromoCodeDto | null>(null);
+    const [page, setPage] = useState(0);
+    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, CARDS);
 
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -51,9 +58,11 @@ export default function AdminPromoCodesPage() {
     if (codes.error) return <Message variant="error">{codes.error.message}</Message>;
 
     const promoCodes = codes.data ?? [];
+    const current = Math.min(page, Math.max(0, Math.ceil(promoCodes.length / pageSize) - 1));
+    const shown = promoCodes.slice(current * pageSize, (current + 1) * pageSize);
 
     return (
-        <section className="admin-page admin-promo">
+        <section className="admin-page admin-promo admin-fit">
             <h1>Codes de réduction</h1>
             <p className="admin-subtitle">
                 Chaque code retire un montant fixe en cuivre sur une commande.
@@ -110,6 +119,7 @@ export default function AdminPromoCodesPage() {
                 </form>
                 <div className="admin-promo-side">
                     {action.error && <Message variant="error">{action.error}</Message>}
+                    <div className="admin-fit-box" ref={fit}>
                     {promoCodes.length === 0 ? (
                         <Message variant="empty">Aucun code de réduction.</Message>
                     ) : (
@@ -126,7 +136,7 @@ export default function AdminPromoCodesPage() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {promoCodes.map((promo) => (
+                                {shown.map((promo) => (
                                     <tr key={promo.id}>
                                         <th scope="row">{promo.code}</th>
                                         <td>−{formatCopper(promo.discount)}</td>
@@ -174,6 +184,16 @@ export default function AdminPromoCodesPage() {
                                 ))}
                             </tbody>
                         </table>
+                    )}
+                    </div>
+                    {promoCodes.length > pageSize && (
+                        <Pagination
+                            noun="Codes"
+                            total={promoCodes.length}
+                            limit={pageSize}
+                            offset={current * pageSize}
+                            onChange={(offset) => setPage(Math.floor(offset / pageSize))}
+                        />
                     )}
                     <section className="admin-plate">
                         <h2>Utilisation — 30 jours</h2>

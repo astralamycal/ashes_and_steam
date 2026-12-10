@@ -35,6 +35,33 @@
     text-overflow: ellipsis;
 }
 
+/* Défilement de droite à gauche : le texte entre par le bord droit (marge de 100 %) et sort
+   à gauche. La durée, calculée dans TelegraphBanner, garde la même vitesse sur tous les écrans. */
+.telegraph-banner-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: telegraph-ticker var(--ticker-duration, 30s) linear infinite;
+}
+
+.telegraph-banner:hover .telegraph-banner-text {
+    animation-play-state: paused;
+}
+
+@keyframes telegraph-ticker {
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+/* Mouvement réduit : le texte reste fixe, coupé par des points de suspension si besoin. */
+@media (prefers-reduced-motion: reduce) {
+    .telegraph-banner-text {
+        display: inline;
+        padding-left: 0;
+        animation: none;
+    }
+}
+
 .telegraph-banner.is-alert {
     background: var(--color-danger);
     color: var(--color-on-danger);

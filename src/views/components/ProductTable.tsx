@@ -3,6 +3,7 @@ import { useAdminAction } from "../adminApi.ts";
 import { api } from "../api.ts";
 import { formatCopper } from "../money.ts";
 import type { Product } from "../shopTypes.ts";
+import { useFitCount } from "../useFitCount.ts";
 import Button from "./Button.tsx";
 import ConfirmDelete from "./ConfirmDelete.tsx";
 import Field from "./Field.tsx";
@@ -13,7 +14,9 @@ import Pagination from "./Pagination.tsx";
 
 // Rouge dans la maquette : en dessous, l'article est signalé en stock bas.
 const LOW_STOCK = 5;
+// Lignes affichées avant la mesure de l'écran, et sur tablette ou mobile.
 const PAGE_SIZE = 7;
+const CARDS = "(max-width: 1023px)";
 
 type ProductTableProps = { products: Product[]; canDelete: boolean; onChanged: () => void };
 
@@ -24,6 +27,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
     const [search, setSearch] = useState("");
     const [categoryId, setCategoryId] = useState("");
     const [page, setPage] = useState(0);
+    const [fit, pageSize] = useFitCount(PAGE_SIZE, "tbody tr", 1, CARDS);
     const action = useAdminAction(onChanged);
 
     const categories = [...new Map(products.map((p) => [p.category.id, p.category])).values()];
@@ -34,8 +38,8 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                 (categoryId === "" || String(p.category.id) === categoryId),
         )
         .sort((a, b) => b.likeCount - a.likeCount);
-    const current = Math.min(page, Math.max(0, Math.ceil(matching.length / PAGE_SIZE) - 1));
-    const shown = matching.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+    const current = Math.min(page, Math.max(0, Math.ceil(matching.length / pageSize) - 1));
+    const shown = matching.slice(current * pageSize, (current + 1) * pageSize);
 
     async function save(event: FormEvent<HTMLFormElement>, product: Product) {
         event.preventDefault();
@@ -94,6 +98,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                 </label>
             </div>
             {action.error && <Message variant="error">{action.error}</Message>}
+            <div className="admin-fit-box" ref={fit}>
             {shown.length === 0 ? (
                 <Message variant="empty">Aucun article ne correspond.</Message>
             ) : (
@@ -195,16 +200,17 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
                                 </tr>
                             ),
                         )}
-                        <FillerRows count={PAGE_SIZE - shown.length} columns={7} />
+                        <FillerRows count={pageSize - shown.length} columns={7} />
                     </tbody>
                 </table>
             )}
+            </div>
             <Pagination
                 noun="Articles"
                 total={matching.length}
-                limit={PAGE_SIZE}
-                offset={current * PAGE_SIZE}
-                onChange={(offset) => setPage(offset / PAGE_SIZE)}
+                limit={pageSize}
+                offset={current * pageSize}
+                onChange={(offset) => setPage(Math.floor(offset / pageSize))}
             >
                 Rouge = stock bas (moins de {LOW_STOCK})
             </Pagination>
