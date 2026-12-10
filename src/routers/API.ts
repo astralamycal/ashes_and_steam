@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { z } from "zod";
 import { LoginService } from "../services/auth/LoginService.ts";
 import { RegisterService } from "../services/auth/RegisterService.ts";
 import { AdminUserController } from "../controllers/AdminUserController.ts";
@@ -58,7 +57,7 @@ import {
 import { stripeCheckoutSchema } from "../shared/schemas/stripe.schema.ts";
 import { checkoutSchema } from "../shared/schemas/transaction.schema.ts";
 import { castVoteSchema } from "../shared/schemas/vote.schema.ts";
-import { validateBody, type ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { validateBody } from "../middlewares/validateBody.ts";
 import {
     loginSchema,
     registerSchema,
