@@ -78,29 +78,40 @@
     font-size: 16px;
 }
 
-/* Fenêtres de confirmation (composant Modal) */
-.profile-page .modal {
-    box-sizing: border-box;
-    width: min(420px, calc(100vw - 32px));
-    padding: 20px;
-    border: 2px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 14px;
+/* Écran peu haut (portable de 768 px) : champs et boutons plus compacts pour que les plaques ne rognent rien */
+@media (min-width: 768px) and (max-height: 799px) {
+    .profile-edit {
+        gap: 16px 32px;
+    }
+
+    .profile-form-main,
+    .profile-password {
+        gap: 12px;
+    }
+
+    .profile-edit .profile-block {
+        padding: 14px 16px;
+    }
+
+    .profile-edit .field-control,
+    .profile-page .profile-data .button {
+        min-height: 40px;
+    }
+
+    .profile-page .profile-data .button {
+        font-size: 15px;
+    }
 }
 
-.profile-page .modal > h2 {
-    margin-bottom: 16px;
-    font: 400 22px var(--font-title);
-    color: var(--color-link);
-}
+/* Portable très bas (1280 × 620) : les boutons RGPD se resserrent pour ne pas être coupés. */
+@media (min-width: 1024px) and (max-height: 719px) {
+    .profile-edit .profile-data {
+        padding-block: 10px;
+    }
 
-.profile-page .modal :is(p, form, .button) {
-    margin-bottom: 16px;
-}
-
-.profile-page .modal::backdrop {
-    background: var(--backdrop);
+    .profile-page .profile-data .button {
+        min-height: 30px;
+    }
 }
 
 /* Mobile (maquette 197:619) */

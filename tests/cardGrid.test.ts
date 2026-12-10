@@ -21,3 +21,10 @@ test("a short area gets a single row", () => {
 test("an area too small for a card gets no layout", () => {
     assert.equal(fitCards({ width: 800, height: 150, gapX: 16, gapY: 12 }), undefined);
 });
+
+test("a large screen shows at least eight cards when they fit", () => {
+    const fit = fitCards({ width: 1296, height: 412, gapX: 16, gapY: 12 });
+
+    assert.ok(fit);
+    assert.ok(fit.columns * fit.rows >= 8);
+});

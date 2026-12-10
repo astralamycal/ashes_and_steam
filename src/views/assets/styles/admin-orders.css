@@ -80,12 +80,22 @@
     border-color: var(--color-link);
 }
 
+/* Détail ouvert : de l'air sous le bouton et avant la commande suivante. */
+.admin-orders details[open] {
+    padding-bottom: 14px;
+}
+
 .admin-orders details ul {
-    margin-top: 8px;
+    margin: 12px 0 0;
 }
 
 .admin-orders details p {
-    margin: 6px 0 0;
+    margin: 8px 0 0;
+}
+
+/* Plusieurs détails ouverts dépassent la hauteur prévue : le tableau défile alors. */
+.admin-orders .admin-fit-box:has(details[open]) {
+    overflow-y: auto;
 }
 
 @media (max-width: 1023px) {
@@ -140,12 +150,14 @@
 
     .admin-tabs {
         flex-basis: 100%;
+        flex-wrap: wrap;
         gap: 8px;
-        overflow-x: auto;
     }
 
+    /* Jamais de défilement horizontal : les onglets passent à la ligne. */
     .admin-tabs button {
-        flex: 0 0 auto;
+        flex: 1 0 auto;
+        max-width: none;
         padding: 0 12px;
     }
 

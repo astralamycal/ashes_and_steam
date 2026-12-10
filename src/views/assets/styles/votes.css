@@ -4,8 +4,7 @@
 .votes,
 .vote {
     box-sizing: border-box;
-    max-width: 1008px;
-    padding: 28px 0 32px;
+    padding: 28px 16px 16px;
 }
 
 .votes > h1,
@@ -70,7 +69,7 @@
 
 /* Écran peu haut (portable de 768 px) : titre et cartes plus compacts pour garder une rangée
    par groupe sans défilement. */
-@media (min-width: 768px) and (max-height: 860px) {
+@media (min-width: 768px) and (max-height: 799px) {
     .votes {
         padding-top: 12px;
     }
@@ -469,7 +468,7 @@
     }
 
     .vote {
-        max-width: 1400px;
+        max-width: none;
         grid-template-columns: minmax(424px, 424fr) minmax(0, 552fr);
     }
 
@@ -508,6 +507,33 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Tablette : illustration et bulletin restent côte à côte, l'illustration prend la hauteur
+       du bulletin ; la page tient sans défiler. */
+    .vote {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: 16px;
+    }
+
+    .vote > .vote-illustration {
+        aspect-ratio: auto;
+        align-self: stretch;
+    }
+
+    .vote-illustration::before {
+        width: min(128px, 70%);
+    }
+
+    .vote-illustration::after {
+        mask-size: min(64px, 35%);
+    }
+
+    .vote-panel {
+        min-height: 0;
+    }
+}
+
+/* Mobile : illustration en bandeau au-dessus du bulletin, la page défile. */
+@media (max-width: 767px) {
     .vote {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -517,21 +543,9 @@
         grid-column: 1;
     }
 
-    .vote-illustration {
-        aspect-ratio: auto;
+    .vote > .vote-illustration {
+        align-self: auto;
         height: 184px;
-    }
-
-    .vote-illustration::before {
-        width: 128px;
-    }
-
-    .vote-illustration::after {
-        mask-size: 64px;
-    }
-
-    .vote-panel {
-        min-height: 0;
     }
 }
 

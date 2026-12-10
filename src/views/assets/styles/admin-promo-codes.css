@@ -159,20 +159,41 @@
     color: var(--color-screen-text);
 }
 
+/* Une colonne par semaine : nombre d'utilisations, barre, début de la semaine */
 .admin-bars {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: end;
-    gap: 6px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 12px;
     min-height: 0;
 }
 
-.admin-bars .admin-chart-bar {
-    height: 0;
+.admin-bars-week {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    font-size: 12px;
+    text-align: center;
+    color: var(--color-screen-text);
 }
 
-.admin-bars .admin-chart-bar:last-child {
+.admin-bars .admin-chart-bar {
+    display: block;
+    flex: 0 1 var(--height);
+    min-height: 2px;
+    background: var(--color-screen-text);
+}
+
+.admin-bars-week:last-child .admin-chart-bar {
     background: var(--color-text);
+}
+
+.admin-bars-empty {
+    align-self: center;
+    text-align: center;
 }
 
 @media (max-width: 1023px) {

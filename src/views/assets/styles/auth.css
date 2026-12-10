@@ -7,7 +7,7 @@
     grid-template-columns: minmax(0, 560fr) minmax(0, 432fr);
     gap: 16px;
     align-content: start;
-    padding: 18px 32px 32px;
+    padding: 2px 16px 16px;
 }
 
 .auth-page > h1 {
@@ -133,7 +133,7 @@
 }
 
 /* Mobile : une seule colonne, dans l'ordre du document */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .auth-page {
         grid-template-columns: minmax(0, 1fr);
         padding: 16px;
@@ -180,7 +180,7 @@
 
 /* Écran peu haut (portable de 768 px) : les plaques perdent leur hauteur minimale de maquette et
    le titre rétrécit, pour que formulaire, terminal et étapes tiennent sans défilement. */
-@media (min-width: 769px) and (max-height: 900px) {
+@media (min-width: 768px) and (max-height: 799px) {
     .auth-page {
         gap: 12px;
         padding-top: 10px;

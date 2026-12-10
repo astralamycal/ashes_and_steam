@@ -54,6 +54,15 @@
     transform: translateX(-50%);
 }
 
+/* Les dates des bords s'alignent sur le point au lieu de déborder de l'écran. */
+.price-chart-days li:first-child {
+    transform: none;
+}
+
+.price-chart-days li:last-child {
+    transform: translateX(-100%);
+}
+
 .price-chart summary {
     margin-top: 10px;
     font-size: 13px;

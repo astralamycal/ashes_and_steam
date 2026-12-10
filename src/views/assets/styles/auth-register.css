@@ -128,7 +128,7 @@
     color: var(--color-label);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .auth-register .auth-aside {
         display: none;
     }

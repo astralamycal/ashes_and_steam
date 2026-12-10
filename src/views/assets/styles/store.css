@@ -44,7 +44,7 @@
 }
 
 /* Grand écran : la pagination flotte en haut à droite, à côté du titre, pour ne pas réduire les cartes. */
-@media (min-width: 769px) {
+@media (min-width: 768px) {
     .storefront {
         position: relative;
     }
@@ -94,7 +94,7 @@
 
 /* Petit ordinateur (1024 px) : les cinq catégories tiennent sur une ligne à côté du tri,
    ce qui laisse une rangée de cartes de plus. */
-@media (min-width: 769px) and (max-width: 1279px) {
+@media (min-width: 768px) and (max-width: 1279px) {
     .storefront .category-filters {
         gap: 8px;
     }
@@ -324,7 +324,7 @@
     color: var(--color-link);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .storefront {
         padding: 16px;
     }
@@ -405,7 +405,7 @@
 }
 
 /* Écrans bas : titre réduit pour gagner de la place. */
-@media (min-width: 769px) and (max-height: 960px) {
+@media (min-width: 768px) and (max-height: 799px) {
     .storefront {
         padding-top: 10px;
         padding-bottom: 16px;

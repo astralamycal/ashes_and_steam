@@ -137,7 +137,7 @@
     box-shadow: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .order-confirmed {
         grid-template-columns: minmax(0, 1fr);
         padding: 16px;
@@ -183,7 +183,7 @@
 
 /* Écran peu haut (portable de 768 px) : écran de confirmation plus bas, les deux plaques
    restent visibles sans défilement. */
-@media (min-width: 769px) and (max-height: 900px) {
+@media (min-width: 768px) and (max-height: 799px) {
     .order-confirmed > .checkout-steps {
         margin-bottom: 12px;
     }

@@ -57,7 +57,7 @@ export default function Header({
         }
     };
 
-    const hasCart = role === "User" || role === "Editor";
+    const hasCart = isConnected;
     const roleLabel = role === "Editor" ? "Éditeur" : role === "Admin" ? "Admin" : undefined;
 
     return (
@@ -76,7 +76,6 @@ export default function Header({
             )}
             <Link className="header-logo" to="/" aria-label="Ashes & Steam, accueil" />
             <p className="header-title">{isMenuOpen ? "Menu" : pageTitle}</p>
-            <Link className="header-home" to="/" aria-label="Accueil" />
             {hasCart && (
                 <Link
                     className="header-cart"
@@ -89,9 +88,6 @@ export default function Header({
                         </span>
                     )}
                 </Link>
-            )}
-            {role === "Admin" && (
-                <Link className="header-engine-room" to="/admin" aria-label="Salle des machines" />
             )}
             <span className="header-spacer" />
             {hasSearch && (

@@ -21,3 +21,9 @@ export interface OrderDto {
 export interface AdminOrderDto extends OrderDto {
     user: PublicUser;
 }
+
+// Jours et semaines en UTC, du plus ancien au plus récent ; `start` au format AAAA-MM-JJ.
+export interface AdminSalesStatsDto {
+    sales: { start: string; orders: number; copper: string }[];
+    promoUses: { start: string; uses: number }[];
+}

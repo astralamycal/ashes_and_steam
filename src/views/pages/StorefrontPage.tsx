@@ -66,7 +66,7 @@ export function Storefront({
         .filter((product) => !category || product.category.name === category)
         .filter((product) => product.name.toLowerCase().includes(query))
         .sort(sorts[sort].compare);
-    const defaultSize = useMediaQuery("(max-width: 768px)") ? pageSize.narrow : pageSize.wide;
+    const defaultSize = useMediaQuery("(max-width: 767px)") ? pageSize.narrow : pageSize.wide;
     // Pas de défilement : on affiche autant d'articles que la place disponible en contient.
     const scrollRef = useRef<HTMLDivElement>(null);
     const [fit, setFit] = useState<number>();
@@ -85,7 +85,7 @@ export function Storefront({
             const card = list?.firstElementChild;
             if (!list || !(card instanceof HTMLElement)) return;
             // Mobile : la page défile normalement, le nombre d'articles par page est fixe.
-            if (window.matchMedia("(max-width: 768px)").matches) {
+            if (window.matchMedia("(max-width: 767px)").matches) {
                 if (list instanceof HTMLElement) {
                     list.style.removeProperty("--columns");
                     list.style.removeProperty("--card-height");

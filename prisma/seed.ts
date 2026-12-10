@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client.ts";
-import { EventType, Roles } from "../generated/prisma/enums.ts";
+import { Prisma, PrismaClient } from "../generated/prisma/client.ts";
+import { EventType, Roles, Status } from "../generated/prisma/enums.ts";
 import { hashPassword } from "../src/utils/password.ts";
 
 const connectionString = process.env.DATABASE_URL;
@@ -350,8 +350,63 @@ async function seed() {
         data: { authorized_code: { connect: { id: promoCode.id } } },
     });
 
+    // Commandes de seed_user datées par rapport au jour du seed, pour les graphiques admin
+    // (ventes des 7 derniers jours, codes promo utilisés sur 30 jours). Relancer le seed les
+    // ramène sur les jours précédant la date du jour.
+    const orderFixtures: { daysAgo: number; quantity: number; promo: boolean; status: Status }[] = [
+        { daysAgo: 0, quantity: 2, promo: false, status: Status.PAID },
+        { daysAgo: 0, quantity: 1, promo: true, status: Status.PAID },
+        { daysAgo: 1, quantity: 3, promo: false, status: Status.PAID },
+        { daysAgo: 2, quantity: 1, promo: true, status: Status.PAID },
+        { daysAgo: 3, quantity: 1, promo: false, status: Status.PENDING },
+        { daysAgo: 4, quantity: 4, promo: false, status: Status.PAID },
+        { daysAgo: 6, quantity: 2, promo: true, status: Status.PAID },
+        { daysAgo: 9, quantity: 1, promo: true, status: Status.PAID },
+        { daysAgo: 12, quantity: 2, promo: false, status: Status.FAILED },
+        { daysAgo: 16, quantity: 1, promo: true, status: Status.PAID },
+        { daysAgo: 17, quantity: 3, promo: true, status: Status.PAID },
+        { daysAgo: 24, quantity: 2, promo: true, status: Status.PAID },
+    ];
+    const orderedProduct = await prisma.product.findUniqueOrThrow({
+        where: { name: products[0].name },
+        select: { id: true, unit_price: true },
+    });
+    for (const [index, order] of orderFixtures.entries()) {
+        const date = new Date();
+        date.setUTCHours(10 + (index % 8), 0, 0, 0);
+        date.setUTCDate(date.getUTCDate() - order.daysAgo);
+        const subtotal = orderedProduct.unit_price.mul(order.quantity);
+        // Comme au paiement : la remise est un montant fixe, plafonné au sous-total.
+        const discount = order.promo
+            ? Prisma.Decimal.min(promoCode.discount, subtotal)
+            : new Prisma.Decimal(0);
+        const data = {
+            user_id: seededUsers[0].id,
+            total_price: subtotal.sub(discount).toFixed(2),
+            discountAmount: discount.toFixed(2),
+            promo_code_id: order.promo ? promoCode.id : null,
+            status: order.status,
+            date,
+        };
+        await prisma.transaction.upsert({
+            where: { stripeSessionId: `seed-order-${index + 1}` },
+            update: data,
+            create: {
+                ...data,
+                stripeSessionId: `seed-order-${index + 1}`,
+                products: {
+                    create: {
+                        product_id: orderedProduct.id,
+                        quantity: order.quantity,
+                        unitPrice: orderedProduct.unit_price,
+                    },
+                },
+            },
+        });
+    }
+
     console.info(
-        "Seeded 3 accounts, 4 categories, 10 categorized products with price history, 2 promo codes, 2 decrees with votes, 4 events, and 30 copper values.",
+        "Seeded 3 accounts, 4 categories, 10 categorized products with price history, 2 promo codes, 2 decrees with votes, 4 events, 30 copper values, and 12 orders.",
     );
 }
 

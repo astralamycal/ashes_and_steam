@@ -237,7 +237,7 @@
 }
 
 /* Écran peu haut (portable de 768 px) : formulaire un peu plus serré. */
-@media (min-width: 1024px) and (max-height: 860px) {
+@media (min-width: 1024px) and (max-height: 799px) {
     .admin-votes-form {
         gap: 8px;
     }

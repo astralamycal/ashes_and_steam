@@ -103,7 +103,7 @@
     box-shadow: var(--bevel-raised);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .storefront .sort-menu {
         grid-column: 1 / -1;
     }

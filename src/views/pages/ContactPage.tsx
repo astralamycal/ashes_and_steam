@@ -63,70 +63,66 @@ export default function ContactPage() {
 
     return (
         <section className="contact-page">
-            <div className="contact-layout">
-                <div className="contact-panel">
+            <h1>Nous écrire</h1>
+            {sentEmail ? (
+                <Message variant="success" className="message-confirmation">
+                    <span className="message-confirmation-icon" aria-hidden="true" />
+                    <h2 className="message-confirmation-title">Message envoyé</h2>
+                    <p className="message-confirmation-copy">
+                        Merci de nous avoir écrit. Nous vous répondrons à l’adresse{" "}
+                        <strong>{sentEmail}</strong>.
+                    </p>
+                    <Link className="button button-secondary" to="/">
+                        Retour à l’accueil
+                    </Link>
+                </Message>
+            ) : (
+                <>
                     <p className="contact-intro">
                         Le message est envoyé par e-mail à l'équipe de la colonie.
                     </p>
-
-                    {sentEmail ? (
-                        <Message variant="success" className="message-confirmation">
-                            <span className="message-confirmation-icon" aria-hidden="true" />
-                            <h2 className="message-confirmation-title">Message envoyé</h2>
-                            <p className="message-confirmation-copy">
-                                Merci de nous avoir écrit. Nous vous répondrons à l’adresse{" "}
-                                <strong>{sentEmail}</strong>.
-                            </p>
-                            <Link to="/">Retour à l’accueil</Link>
-                        </Message>
-                    ) : (
-                        <form className="contact-fields" onSubmit={submit} noValidate>
-                            <div className="contact-field">
-                                <Field
-                                    label="Nom"
-                                    name="name"
-                                    autoComplete="name"
-                                    placeholder="Votre nom"
-                                    maxLength={100}
-                                    required
-                                    error={errors.name}
-                                />
-                            </div>
-                            <div className="contact-field">
-                                <Field
-                                    label="E-mail"
-                                    name="email"
-                                    type="email"
-                                    autoComplete="email"
-                                    placeholder="vous@exemple.fr"
-                                    required
-                                    error={errors.email}
-                                />
-                            </div>
-                            <div className="contact-field">
-                                <Field
-                                    label="Message"
-                                    name="message"
-                                    multiline
-                                    rows={5}
-                                    placeholder="Votre message..."
-                                    maxLength={5000}
-                                    required
-                                    error={errors.message}
-                                />
-                            </div>
-                            {failure && <Message variant="error">{failure}</Message>}
-                            <Button type="submit" disabled={pending}>
-                                {pending ? "Envoi…" : "Envoyer"}
-                            </Button>
-                        </form>
-                    )}
-
+                    <div className="contact-illustration" aria-hidden="true">
+                        <span />
+                    </div>
                     <p className="contact-privacy">
                         Vos données servent uniquement à vous répondre.
                     </p>
-                </div>
-            </div>
+                    <form className="contact-fields" onSubmit={submit} noValidate>
+                        <Field
+                            label="Nom"
+                            name="name"
+                            autoComplete="name"
+                            placeholder="Votre nom"
+                            maxLength={100}
+                            required
+                            error={errors.name}
+                        />
+                        <Field
+                            label="E-mail"
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            placeholder="vous@exemple.fr"
+                            required
+                            error={errors.email}
+                        />
+                        <Field
+                            label="Message"
+                            name="message"
+                            multiline
+                            rows={5}
+                            placeholder="Votre message…"
+                            maxLength={5000}
+                            required
+                            error={errors.message}
+                        />
+                        {failure && <Message variant="error">{failure}</Message>}
+                        <Button variant="secondary" type="submit" disabled={pending}>
+                            {pending ? "Envoi…" : "Envoyer"}
+                        </Button>
+                    </form>
+                </>
+            )}
         </section>
     );
 }

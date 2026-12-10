@@ -14,9 +14,8 @@ import Pagination from "./Pagination.tsx";
 
 // Rouge dans la maquette : en dessous, l'article est signalé en stock bas.
 const LOW_STOCK = 5;
-// Lignes affichées avant la mesure de l'écran, et sur tablette ou mobile.
+// Lignes affichées avant la mesure de l'écran, et sur mobile.
 const PAGE_SIZE = 7;
-const CARDS = "(max-width: 1023px)";
 
 type ProductTableProps = { products: Product[]; canDelete: boolean; onChanged: () => void };
 
@@ -27,7 +26,7 @@ export default function ProductTable({ products, canDelete, onChanged }: Product
     const [search, setSearch] = useState("");
     const [categoryId, setCategoryId] = useState("");
     const [page, setPage] = useState(0);
-    const [fit, pageSize] = useFitCount(PAGE_SIZE, "tbody tr", 1, CARDS);
+    const [fit, pageSize] = useFitCount(PAGE_SIZE, "tbody tr");
     const action = useAdminAction(onChanged);
 
     const categories = [...new Map(products.map((p) => [p.category.id, p.category])).values()];

@@ -12,7 +12,7 @@ import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-votes.css";
 
 const DAY = 86_400_000;
-// Votes affichés avant la mesure de l'écran, et sur tablette ou mobile (tous).
+// Votes affichés avant la mesure de l'écran, et sur mobile (tous).
 const ALL = 1000;
 
 // Votes ouverts d'abord, puis les plus récents.
@@ -26,7 +26,7 @@ export default function AdminVotesPage() {
     const action = useAdminAction(decrees.retry);
     const [draft, setDraft] = useState({ title: "", description: "", date: "", time: "" });
     // Sur ordinateur, la liste garde les votes qui tiennent sous le formulaire et se feuillette.
-    const [fit, perPage] = useFitCount(ALL, "tbody tr", 1, "(max-width: 1023px)");
+    const [fit, perPage] = useFitCount(ALL, "tbody tr");
     const [page, setPage] = useState(0);
 
     const expiration = draft.date && draft.time ? new Date(`${draft.date}T${draft.time}`) : null;

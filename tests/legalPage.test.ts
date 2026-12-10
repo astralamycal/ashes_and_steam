@@ -14,7 +14,7 @@ test("the legal page has one h1 then h2 sections", () => {
 
     assert.equal(html.match(/<h1>/g)?.length, 1);
     assert.match(html, /<h1>Mentions légales<\/h1>/);
-    assert.match(html, /<h2>Hébergeur<\/h2>/);
+    assert.match(html, /<h2 id="legal-host">Hébergeur<\/h2>/);
     assert.match(html, /href="\/contact"/);
     assert.match(html, /Hébergement local/);
 });

@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import type { PromoCodeDto } from "../../../shared/dto/index.ts";
+import { useState, type CSSProperties, type FormEvent } from "react";
+import type { AdminSalesStatsDto, PromoCodeDto } from "../../../shared/dto/index.ts";
 import { formatDate, useAdminAction } from "../../adminApi.ts";
 import { api } from "../../api.ts";
 import Button from "../../components/Button.tsx";
@@ -11,10 +11,9 @@ import { useApi } from "../../useApi.ts";
 import { useFitCount } from "../../useFitCount.ts";
 import "../../assets/styles/admin-promo-codes.css";
 
-const WEEKS = 12;
-// Codes affichés avant la mesure de l'écran, et sur tablette ou mobile (tous).
+// Codes affichés avant la mesure de l'écran, et sur mobile (tous).
 const ALL = 1000;
-const CARDS = "(max-width: 1023px)";
+const SCROLLING = "(max-width: 767px)";
 // Place gardée sous le tableau pour la pagination et le graphique d'utilisation.
 const BELOW_TABLE = 260;
 
@@ -26,10 +25,18 @@ const toLocalInput = (iso: string) => {
 
 export default function AdminPromoCodesPage() {
     const codes = useApi<PromoCodeDto[]>("/admin/promo-codes");
+    // Utilisations par semaine sur 30 jours (commandes payées avec un code).
+    const stats = useApi<AdminSalesStatsDto>("/admin/transactions/stats");
+    const weeks = stats.data?.promoUses ?? [];
+    const most = Math.max(0, ...weeks.map((week) => week.uses));
+    const weekLabel = (start: string) => `${start.slice(8, 10)}/${start.slice(5, 7)}`;
+    const usageLabel = stats.data
+        ? `Utilisation : ${weeks.map((week) => `semaine du ${weekLabel(week.start)}, ${week.uses}`).join(" ; ")}`
+        : "Utilisation : N/A";
     const action = useAdminAction(codes.retry);
     const [editing, setEditing] = useState<PromoCodeDto | null>(null);
     const [page, setPage] = useState(0);
-    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, CARDS, BELOW_TABLE);
+    const [fit, pageSize] = useFitCount(ALL, "tbody tr", 1, SCROLLING, BELOW_TABLE);
 
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -209,10 +216,29 @@ export default function AdminPromoCodesPage() {
                         <h2>Utilisation — 30 jours</h2>
                         <div className="admin-screen admin-promo-chart">
                             <p>Codes utilisés par semaine</p>
-                            <div role="img" aria-label="Utilisation : N/A" className="admin-bars">
-                                {Array.from({ length: WEEKS }, (_, index) => (
-                                    <span key={index} className="admin-chart-bar" />
-                                ))}
+                            <div role="img" aria-label={usageLabel} className="admin-bars">
+                                {weeks.length === 0 ? (
+                                    <p className="admin-bars-empty">N/A</p>
+                                ) : (
+                                    weeks.map((week) => (
+                                        <div key={week.start} className="admin-bars-week">
+                                            <span className="admin-bars-count">{week.uses}</span>
+                                            <span
+                                                className="admin-chart-bar"
+                                                style={
+                                                    {
+                                                        "--height": most
+                                                            ? `${(week.uses / most) * 100}%`
+                                                            : "0%",
+                                                    } as CSSProperties
+                                                }
+                                            />
+                                            <span className="admin-bars-label">
+                                                {weekLabel(week.start)}
+                                            </span>
+                                        </div>
+                                    ))
+                                )}
                             </div>
                         </div>
                     </section>

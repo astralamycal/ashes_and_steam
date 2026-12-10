@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router";
 import type { AirStatusDto } from "../../shared/dto/index.ts";
 
 // Vitesse du défilement en pixels par seconde : la même sur tous les écrans.
@@ -6,6 +7,7 @@ const SPEED = 60;
 
 // Bandeau télégraphe de la maquette : pleine largeur, tout en haut, rouge pendant l'alerte.
 // Le texte défile de droite à gauche comme un bandeau de chaîne d'information.
+// Un clic mène à la page Qualité de l'air.
 export default function TelegraphBanner({ airStatus }: { airStatus?: AirStatusDto }) {
     const text = useRef<HTMLSpanElement>(null);
     const alert = airStatus?.alert === true;
@@ -28,10 +30,13 @@ export default function TelegraphBanner({ airStatus }: { airStatus?: AirStatusDt
     }, [message]);
 
     return (
-        <p className={alert ? "telegraph-banner is-alert" : "telegraph-banner"}>
+        <Link
+            to="/air-quality"
+            className={alert ? "telegraph-banner is-alert" : "telegraph-banner"}
+        >
             <span ref={text} className="telegraph-banner-text" role={alert ? "alert" : undefined}>
                 {message}
             </span>
-        </p>
+        </Link>
     );
 }
