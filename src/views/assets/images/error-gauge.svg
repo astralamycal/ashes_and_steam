@@ -1,0 +1,29 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="325" height="187.5" viewBox="0 0 325 187.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>
+/* L'aiguille monte vite du vert au rouge, puis tremble sous la pression. */
+.needle {
+    transform-box: view-box;
+    transform-origin: 162.5px 162.5px;
+    animation: needle-rise 1.2s cubic-bezier(0.5, 0, 0.75, 0) both, needle-shake 0.12s 1.2s linear infinite alternate;
+}
+@keyframes needle-rise {
+    from { transform: rotate(-140deg); }
+    to { transform: rotate(0deg); }
+}
+@keyframes needle-shake {
+    from { transform: rotate(-2deg); }
+    to { transform: rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .needle { animation: none; }
+}
+</style>
+<g id="Manom&#195;&#168;tre en zone rouge">
+<path id="Vector" d="M25 162.5C24.9918 138.356 31.3413 114.635 43.4099 93.7239C55.4784 72.8124 72.8405 55.4473 93.75 43.3752" stroke-width="22.5" stroke="#6FBF62"/>
+<path id="Vector_2" d="M93.75 43.3751C114.653 31.307 138.364 24.9536 162.5 24.9536C186.636 24.9536 210.347 31.307 231.25 43.3751" stroke-width="22.5" stroke="#C9A24A"/>
+<path id="Vector_3" d="M231.25 43.3752C252.159 55.4473 269.522 72.8124 281.59 93.7239C293.659 114.635 300.008 138.356 300 162.5" stroke-width="22.5" stroke="#D43A2F"/>
+<path id="Vector_4" class="needle" d="M162.5 162.5L276.25 110" stroke-width="6.25" stroke-linecap="round" stroke="#E9CF8A"/>
+<path id="Vector_5" d="M162.5 180C172.165 180 180 172.165 180 162.5C180 152.835 172.165 145 162.5 145C152.835 145 145 152.835 145 162.5C145 172.165 152.835 180 162.5 180Z" fill="#A3AE92"/>
+<path id="Vector_6" d="M162.5 168.75C165.952 168.75 168.75 165.952 168.75 162.5C168.75 159.048 165.952 156.25 162.5 156.25C159.048 156.25 156.25 159.048 156.25 162.5C156.25 165.952 159.048 168.75 162.5 168.75Z" fill="#06100B"/>
+</g>
+</svg>

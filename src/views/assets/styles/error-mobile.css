@@ -1,0 +1,124 @@
+/* Pages 404 et 500 en largeur réduite et en mobile (maquettes Figma 265:3454 et 265:3530). */
+
+/* Sous 1200 px, le grand rouage et le manomètre passent sur le texte : l'écran prend les tailles mobiles. */
+@media (max-width: 1199px) {
+    .error-code {
+        margin-left: 0;
+        font-size: 130px;
+        line-height: 160px;
+    }
+
+    .error-page h1 {
+        margin-bottom: 16px;
+        font-size: 32px;
+        line-height: 40px;
+    }
+
+    .error-illustration {
+        top: 39px;
+        right: 9px;
+        width: 140px;
+        height: 140px;
+    }
+
+    .error-gauge {
+        top: 39px;
+        right: 13px;
+        width: 156px;
+    }
+
+    .error-gauge img {
+        width: 156px;
+        height: 90px;
+    }
+
+    .error-gauge p {
+        margin-top: 10px;
+        padding-right: 10px;
+    }
+
+    .error-gauge-label {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .error-page {
+        padding: 0;
+    }
+
+    .error-screen {
+        min-height: 420px;
+        padding: 9px 19px 24px;
+    }
+
+    .error-page-server .error-screen {
+        min-height: 460px;
+    }
+
+    .error-page h1 {
+        max-width: 320px;
+    }
+
+    .error-lead,
+    .error-page-server .error-lead {
+        max-width: 318px;
+        font-size: 13px;
+    }
+
+    .error-terminal > span:not(:last-child),
+    .error-incident-note,
+    .error-popular,
+    .error-log-note {
+        display: none;
+    }
+
+    .error-terminal {
+        margin-top: 44px;
+        font-size: 12px;
+    }
+
+    /* Seule la dernière ligne reste : elle s'imprime sans attendre les deux autres. */
+    .error-terminal > span:last-child {
+        animation-delay: 0s;
+    }
+
+    .error-cursor {
+        animation-delay: 0.8s;
+    }
+
+    .error-incident {
+        grid-template-columns: 220px;
+        margin-top: 44px;
+    }
+
+    .error-incident-label {
+        font-size: 12px;
+    }
+
+    .error-incident code {
+        height: 32px;
+        padding: 6px 9px;
+        font-size: 14px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .error-actions .button,
+    .error-page:not(.error-page-server) .button-outline {
+        width: 100%;
+        height: 40px;
+    }
+
+    .error-actions .button-primary {
+        height: 44px;
+    }
+
+    .error-page:not(.error-page-server) .button-outline {
+        font-size: 12px;
+    }
+}
