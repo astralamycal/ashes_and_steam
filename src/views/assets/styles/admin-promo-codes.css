@@ -36,6 +36,50 @@
     flex-direction: column;
     gap: 16px;
     min-height: 0;
+    container-type: inline-size;
+}
+
+/* Le graphique d'utilisation suit le tableau et prend la hauteur qui reste. */
+.admin-promo-usage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.admin-promo-usage .admin-promo-chart {
+    flex: 1;
+    height: auto;
+    min-height: 150px;
+}
+
+/* Colonne étroite (vers 1050 px) : « Modifier » devient un crayon, le nom reste lu par les
+   lecteurs d'écran grâce à l'aria-label du bouton. */
+@container (max-width: 560px) {
+    .admin-edit-button.button {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        min-width: 0;
+        padding: 0;
+    }
+
+    .admin-edit-button::before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        mask: url("../icons/admin-edit.svg") center / contain no-repeat;
+    }
+
+    .admin-edit-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 .admin-promo-side table thead td {
@@ -111,7 +155,7 @@
 
 .admin-promo-chart p {
     margin: 0;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--color-screen-text);
 }
 
@@ -160,7 +204,7 @@
         box-shadow: var(--bevel-raised);
     }
 
-    .admin-page.admin-promo tbody :is(th, td) {
+    .admin-page.admin-promo table tbody :is(th, td) {
         height: auto;
         padding: 0;
     }
