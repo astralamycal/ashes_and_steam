@@ -42,6 +42,7 @@
     --color-active: #2f3a2e;
     --color-dim: #6e7a6c;
     --color-avatar: #24302a;
+    --color-chart-bar: #3c4a3a;
     /* Figma #6e7a6c éclairci pour le texte : 3,6:1 seulement sur #18221b, il faut 4,5:1. */
     --color-dim-text: #86928a;
     --color-button-border: #8e7a3a;

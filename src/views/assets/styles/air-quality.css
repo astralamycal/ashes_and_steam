@@ -1,61 +1,103 @@
-/* Qualité de l'air (maquette Figma « Journal et Toxicité », 198:1082, 198:1138 et 198:1218). */
+/* Qualité de l'air (maquette Figma « Prototype — présentation », 410:4798 et 410:4842) :
+   taux de soufre (600) et dernière mesure ou effets sur le marché (384), puis graphique des
+   dernières mesures ou consignes sur toute la largeur. */
 
-.air-quality,
+.air-quality {
+    display: grid;
+    grid-template-columns: minmax(0, 600fr) minmax(0, 384fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: 0 24px;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 28px 16px 16px;
+    color: var(--color-text);
+}
+
 .air-quality-loading {
     padding: 28px 16px 16px;
 }
 
+.air-quality > :is(h1, .air-quality-state),
+.air-quality > :is(.air-quality-history, .air-quality-instructions) {
+    grid-column: 1 / -1;
+}
+
 .air-quality > h1 {
     margin: 0;
-    font-size: 58px;
-    font-weight: 400;
-    color: var(--color-text);
+    font: 400 58px/1 var(--font-title);
     text-shadow: var(--glow-text);
 }
 
 .air-quality-state {
-    margin: 4px 0 0;
-    font-size: 16px;
-    color: var(--color-text);
+    justify-self: start;
+    margin: 10px 0 25px;
+    font-size: 20px;
 }
 
-/* Plaques : taux de soufre, consignes. */
+/* Plaques */
 .air-quality .toxicity,
-.air-quality-instructions {
+.air-quality-panel {
     box-sizing: border-box;
-    margin-top: 24px;
-    padding: 20px 24px 24px;
-    border: 1px solid var(--color-border);
+    min-height: 232px;
+    padding: 18px 22px 22px;
+    border: 2px solid var(--color-border);
     background: var(--color-surface);
     box-shadow: var(--bevel-raised);
 }
 
-.air-quality .toxicity {
-    /* 600 px sur la maquette (écran de 1248 px), puis la jauge suit la largeur de l'écran. */
-    max-width: clamp(600px, 48vw, 960px);
+.air-quality-panel:is(.air-quality-history, .air-quality-instructions) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 24px;
 }
 
-.toxicity-level {
-    margin: 0 0 18px;
-    font-family: var(--font-title);
-    font-size: 40px;
+:is(.toxicity-title, .air-quality-panel h2) {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
     color: var(--color-text);
+}
+
+.air-quality-panel p,
+.air-quality-panel ul {
+    margin: 16px 0 0;
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.air-quality-panel .air-quality-when {
+    font-size: 16px;
+}
+
+.air-quality-panel ul {
+    padding: 0 0 0 16px;
+    list-style: "•  ";
+}
+
+/* Taux de soufre : valeur, jauge laiton et repère du seuil */
+.toxicity-level {
+    margin: 16px 0 20px;
+    font: 400 70px/1 var(--font-title);
     text-shadow: var(--glow-text);
 }
 
-/* Jauge de soufre : barre laiton dans une glissière sombre (Chrome, Edge, Safari et Firefox). */
+.toxicity-gauge {
+    position: relative;
+}
+
 .toxicity-meter {
     display: block;
     box-sizing: border-box;
     width: 100%;
     height: 24px;
-    border: 1px solid var(--color-plate-header);
+    border: 0;
     background: var(--color-panel);
     appearance: none;
 }
 
 .toxicity-meter::-webkit-meter-bar {
-    height: 22px;
+    height: 24px;
     border: 0;
     border-radius: 0;
     background: var(--color-panel);
@@ -71,71 +113,140 @@
     background: var(--color-hover);
 }
 
+.toxicity-mark {
+    position: absolute;
+    top: -12px;
+    width: 4px;
+    height: 48px;
+    margin-left: -2px;
+    background: var(--color-plate-header);
+}
+
 .toxicity-threshold {
-    margin: 12px 0 0;
-    font-size: 13px;
-    color: var(--color-label);
-}
-
-.air-quality-instructions h2 {
-    margin: 0 0 12px;
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--color-text);
-}
-
-.air-quality-instructions p {
-    margin: 0;
+    margin: 18px 0 0;
     font-size: 14px;
-    line-height: 1.5;
-    color: var(--color-text);
+}
+
+/* Dernières mesures : une barre par mesure, ligne du seuil d'alerte */
+.air-history {
+    position: relative;
+    flex: 1;
+    min-height: 60px;
+    margin-top: 16px;
+}
+
+.air-history ol {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.air-history li {
+    flex: 0 1 24px;
+    min-height: 2px;
+    background: var(--color-chart-bar);
+}
+
+.air-history-threshold {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    background: var(--color-plate-header);
 }
 
 /* Alerte Rouge : l'état passe en pastille rouge (texte écrit) et la plaque du taux se borde de rouge.
    Le bandeau et la bordure de tout le site viennent du layout. */
 .air-quality-alert .air-quality-state {
-    display: inline-block;
-    margin-top: 8px;
     padding: 4px 10px;
     background: var(--color-danger);
     color: var(--color-on-danger);
 }
 
 .air-quality-alert .toxicity {
-    border: 2px solid var(--color-danger);
+    border: 4px solid var(--color-danger);
 }
 
+.air-quality-alert .air-quality-instructions p {
+    font-size: 16px;
+}
+
+/* Écran bas (portable 1024 × 768) : valeurs et plaques resserrées */
+@media (min-width: 768px) and (max-height: 799px) {
+    .air-quality > h1 {
+        font-size: 48px;
+    }
+
+    .air-quality-state {
+        margin-bottom: 16px;
+    }
+
+    .air-quality .toxicity,
+    .air-quality-panel {
+        min-height: 0;
+    }
+
+    .toxicity-level {
+        font-size: 56px;
+    }
+}
+
+/* Tablette : les deux plaques du haut restent côte à côte, la seconde plus étroite */
 @media (max-width: 1023px) {
-    .air-quality,
-    .air-quality-loading {
-        padding: 16px 16px 24px;
+    .air-quality {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 0 16px;
+        padding: 16px 0;
     }
 
     .air-quality > h1 {
         font-size: 40px;
     }
+
+    .air-history ol {
+        gap: 8px;
+    }
 }
 
+/* Mobile : une plaque par ligne, la page défile */
 @media (max-width: 767px) {
+    .air-quality {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        gap: 16px;
+        height: auto;
+        padding: 8px 0 16px;
+    }
+
     .air-quality > h1 {
         font-size: 34px;
     }
 
-    .air-quality .toxicity {
-        max-width: none;
+    .air-quality-state {
+        margin: 0;
     }
 
     .air-quality .toxicity,
-    .air-quality-instructions {
-        margin-top: 16px;
+    .air-quality-panel,
+    .air-quality-panel:is(.air-quality-history, .air-quality-instructions) {
+        min-height: 0;
+        margin: 0;
         padding: 14px 12px 16px;
     }
 
     .toxicity-level {
-        font-size: 32px;
+        font-size: 44px;
     }
 
-    .air-quality-instructions h2 {
-        font-size: 22px;
+    .air-history {
+        height: 140px;
+        flex: none;
+    }
+
+    .air-history ol {
+        gap: 4px;
     }
 }

@@ -49,11 +49,11 @@ test("the header gives an editor the cart and profile", () => {
     assert.doesNotMatch(editor, /href="\/admin"/);
 });
 
-test("the header gives an admin the engine room and profile, without the cart", () => {
+test("the header gives an admin the profile, without home, settings or cart", () => {
     const admin = render(Header, "Admin");
 
     assert.match(admin, /Mon profil/);
-    assert.match(admin, /aria-label="Salle des machines"/);
+    assert.doesNotMatch(admin, /aria-label="Accueil"|aria-label="Salle des machines"/);
     assert.doesNotMatch(admin, /href="\/cart"/);
 });
 

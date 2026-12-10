@@ -114,9 +114,7 @@
 }
 
 /* Icônes de la maquette, posées en fond de lien ou de bouton. */
-.header-home,
 .header-cart,
-.header-engine-room,
 .header-avatar,
 .header-logout {
     flex: none;
@@ -125,12 +123,6 @@
     background: transparent no-repeat center / contain;
     text-shadow: none;
     cursor: pointer;
-}
-
-.header-home {
-    width: 24px;
-    height: 21px;
-    background-image: url("../icons/nav-home.svg");
 }
 
 .header-cart {
@@ -156,12 +148,6 @@
     font-family: system-ui, sans-serif;
     font-size: 12px;
     font-weight: 600;
-}
-
-.header-engine-room {
-    width: 26px;
-    height: 26px;
-    background-image: url("../icons/nav-engine-room.svg");
 }
 
 .header-avatar {
@@ -393,7 +379,6 @@
         text-overflow: ellipsis;
     }
 
-    .header-home,
     .header-spacer,
     .header-search,
     .header-separator,
@@ -409,11 +394,6 @@
         height: 19.33px;
         background-position: center;
         background-size: contain;
-    }
-
-    .header-engine-room {
-        width: 22px;
-        height: 22px;
     }
 
     .header-avatar {
