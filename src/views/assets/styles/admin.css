@@ -158,6 +158,77 @@
     outline-offset: -2px;
 }
 
+/* Compteur : libellé et valeur dans un écran (tableau de bord, éditeur) */
+.admin-counter {
+    padding: 12px;
+}
+
+.admin-counter-label {
+    display: flex;
+    gap: 12px;
+    margin: 0 0 10px 3px;
+    font-size: 13px;
+    color: var(--color-label);
+}
+
+.admin-counter-delta {
+    font-size: 12px;
+    color: var(--color-link);
+}
+
+.admin-counter-value {
+    margin: 0;
+    height: 60px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    font: 400 40px/1 var(--font-title);
+    color: var(--color-text);
+    text-shadow: var(--glow-text);
+}
+
+/* « + Ajouter un article » (articles admin, éditeur) : bouton principal en haut à droite, le formulaire s'ouvre dessous */
+.admin-add > summary {
+    position: absolute;
+    top: 30px;
+    right: 32px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 220px;
+    min-height: 40px;
+    border: 1px solid var(--color-button-border);
+    background: var(--color-hover);
+    color: var(--color-button-text);
+    font-size: 14px;
+    list-style: none;
+    cursor: pointer;
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-add > summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-add > summary:hover {
+    background: var(--color-button);
+}
+
+.admin-add > form {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    background: var(--plate-rivets), var(--color-surface);
+    box-shadow: var(--bevel-raised);
+}
+
+.admin-add > form .button {
+    justify-self: start;
+}
+
 @media (max-width: 1023px) {
     .admin-page {
         padding: 16px 16px 24px;
@@ -174,6 +245,23 @@
 
     .admin-plate > h2 {
         font-size: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .admin-counter-value {
+        height: 50px;
+        font-size: 34px;
+    }
+
+    .admin-counter-label {
+        font-size: 11px;
+    }
+
+    .admin-add > summary {
+        position: static;
+        width: 100%;
+        margin-bottom: 16px;
     }
 }
 

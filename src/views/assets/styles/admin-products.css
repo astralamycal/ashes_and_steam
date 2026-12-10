@@ -4,48 +4,6 @@
     position: relative;
 }
 
-/* « + Ajouter un article » : bouton principal en haut à droite, le formulaire s'ouvre dessous */
-.admin-add > summary {
-    position: absolute;
-    top: 30px;
-    right: 32px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 220px;
-    min-height: 40px;
-    border: 1px solid var(--color-button-border);
-    background: var(--color-hover);
-    color: var(--color-button-text);
-    font-size: 14px;
-    list-style: none;
-    cursor: pointer;
-    box-shadow: var(--bevel-raised);
-}
-
-.admin-add > summary::-webkit-details-marker {
-    display: none;
-}
-
-.admin-add > summary:hover {
-    background: var(--color-button);
-}
-
-.admin-add > form {
-    display: grid;
-    gap: 12px;
-    margin-bottom: 20px;
-    padding: 16px;
-    border: 1px solid var(--color-border);
-    background: var(--plate-rivets), var(--color-surface);
-    box-shadow: var(--bevel-raised);
-}
-
-.admin-add > form .button {
-    justify-self: start;
-}
-
 /* Colonnes : vignette, article, catégorie, prix, stock, tendance, actions */
 .admin-products tbody td:nth-child(7) {
     display: flex;
@@ -73,12 +31,6 @@
 }
 
 @media (max-width: 767px) {
-    .admin-add > summary {
-        position: static;
-        width: 100%;
-        margin-bottom: 16px;
-    }
-
     /* Chaque article devient une carte : vignette, nom et tendance, catégorie et prix, stock, actions. */
     .admin-page.admin-products table,
     .admin-page.admin-products tbody {

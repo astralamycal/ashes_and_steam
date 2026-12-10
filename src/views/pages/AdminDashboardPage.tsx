@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import type { AdminOrderDto, AirStatusDto, DecreeDto } from "../../shared/dto/index.ts";
 import { orderStatusLabels } from "../adminApi.ts";
+import AdminCounter from "../components/AdminCounter.tsx";
 import Loaded from "../components/Loaded.tsx";
 import { formatCopper, orderNumber } from "../money.ts";
 import { useApi } from "../useApi.ts";
@@ -16,27 +17,6 @@ const shortcuts = [
 
 const weekDays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-// Sans donnée (pas encore de route ou chargement raté), le compteur affiche « N/A ».
-function Counter({
-    label,
-    value,
-    delta,
-}: {
-    label: string;
-    value?: string | number;
-    delta?: string;
-}) {
-    return (
-        <div className="admin-plate admin-counter">
-            <p className="admin-counter-label">
-                {label}
-                {delta && <span className="admin-counter-delta">{delta}</span>}
-            </p>
-            <p className="admin-screen admin-counter-value">{value ?? "N/A"}</p>
-        </div>
-    );
-}
-
 export default function AdminDashboardPage() {
     const air = useApi<AirStatusDto>("/air");
     const users = useApi<{ total: number }>("/admin/users?limit=1");
@@ -49,10 +29,10 @@ export default function AdminDashboardPage() {
             <h1>Tableau de bord</h1>
             <p className="admin-subtitle">Salle des machines · état de la colonie en direct</p>
             <div className="admin-dashboard-grid">
-                <Counter label="Habitants" value={users.data?.total} />
-                <Counter label="Commandes du jour" />
-                <Counter label="Cuivre encaissé" />
-                <Counter
+                <AdminCounter label="Habitants" value={users.data?.total} />
+                <AdminCounter label="Commandes du jour" />
+                <AdminCounter label="Cuivre encaissé" />
+                <AdminCounter
                     label="Votes en cours"
                     value={decrees.data?.filter((d) => d.open).length}
                 />
