@@ -9,6 +9,7 @@ import PageNav from "../components/PageNav.tsx";
 import ProductCard from "../components/ProductCard.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import SortMenu from "../components/SortMenu.tsx";
+import Loading from "../components/Loading.tsx";
 import { useLikes } from "../likes.ts";
 import type { Category, CopperValue, Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
@@ -220,7 +221,7 @@ export default function StorefrontPage() {
         <section className="storefront">
             <h1>Comptoir</h1>
             {products.loading ? (
-                <p role="status">Chargement des articles…</p>
+                <Loading label="Chargement des articles…" />
             ) : products.data ? (
                 <Storefront
                     products={products.data}

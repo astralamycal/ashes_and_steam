@@ -1,0 +1,33 @@
+/* Chargement (Figma, charte « Écran de l'abri », Kit d'interface) : rouage laiton de 32 px
+   puis le texte, 8 px plus loin. */
+.loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: var(--font-content);
+    font-size: 13px;
+    color: var(--color-text);
+}
+
+.loading-gear {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    background: var(--color-button);
+    mask: url("../icons/loading-gear.svg") center / contain no-repeat;
+    animation: loading-gear-spin 2.4s linear infinite;
+}
+
+@keyframes loading-gear-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Mouvement réduit demandé : le rouage reste visible mais ne tourne plus. */
+@media (prefers-reduced-motion: reduce) {
+    .loading-gear {
+        animation: none;
+    }
+}
