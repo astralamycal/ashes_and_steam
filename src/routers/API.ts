@@ -103,12 +103,6 @@ const updateCartItemBody = z
     })
     .strict();
 
-const mailTestBody = z
-    .object({
-        to: z.string().trim().email(),
-    })
-    .strict();
-
 export class API {
     readonly router: ReturnType<typeof Router>;
 
@@ -165,17 +159,6 @@ export class API {
         router.patch("/me", requireAuthenticated, validateBody(updateMeSchema), me.update);
         router.get("/me/export", requireAuthenticated, me.exportData);
         router.delete("/me", requireAuthenticated, validateBody(deleteMeSchema), me.remove);
-
-        if (process.env.NODE_ENV !== "production") {
-            router.post("/test/mailer", validateBody(mailTestBody), async (req, res) => {
-                const { to } = req.body as z.infer<typeof mailTestBody>;
-                await mailer.testConnection();
-                const twoFactor =
-                    services.twoFactor ?? new TwoFactorService(undefined, twoFactorGenerator);
-                await twoFactor.sendTwoFactorCode(to);
-                res.status(200).json({ data: { message: "2FA code sent" } });
-            });
-        }
 
         router.get("/cart", requireAuthenticated, cart.get);
         router.post(
