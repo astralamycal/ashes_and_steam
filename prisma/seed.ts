@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { Prisma, PrismaClient } from "../generated/prisma/client.ts";
-import { EventType, Roles, Status } from "../generated/prisma/enums.ts";
+import { PrismaClient } from "../generated/prisma/client.ts";
+import { EventType, Roles } from "../generated/prisma/enums.ts";
 import { hashPassword } from "../src/utils/password.ts";
 
 const connectionString = process.env.DATABASE_URL;
@@ -25,10 +25,10 @@ const prisma = new PrismaClient({
 });
 
 const categories = [
-    { name: "Field Equipment" },
+    { name: "Équipement de terrain" },
     { name: "Provisions" },
-    { name: "Maintenance Supplies" },
-    { name: "Signals and Safety" },
+    { name: "Fournitures de maintenance" },
+    { name: "Signaux et sécurité" },
     { name: "Shitpost" },
 ];
 
@@ -295,73 +295,73 @@ const products = [
         image_url: "/images/products/fuser_éclérante.png",
     },
     {
-        name: "Brass Hand Lantern",
-        category: "Field Equipment",
-        description: "A reliable oil lantern for the tunnels.",
+        name: "Lanterne à main en laiton",
+        category: "Équipement de terrain",
+        description: "Une lanterne à huile fiable pour les tunnels.",
         unit_price: "24.00",
         base_price: "12.00",
         stock: 18,
     },
     {
-        name: "Boiler Repair Kit",
-        category: "Maintenance Supplies",
-        description: "Essential tools and seals for boiler repairs.",
+        name: "Kit de réparation de chaudière",
+        category: "Fournitures de maintenance",
+        description: "Outils et joints essentiels pour les réparations de chaudière.",
         unit_price: "38.75",
         base_price: "23.00",
         stock: 12,
     },
     {
-        name: "Smoked Ration Pack",
+        name: "Pack de rations fumées",
         category: "Provisions",
-        description: "A compact, long-lasting ration pack.",
+        description: "Un pack de rations compact et de longue conservation.",
         unit_price: "8.25",
         base_price: "4.10",
         stock: 75,
     },
     {
-        name: "Wool Filter Mask",
-        category: "Signals and Safety",
-        description: "A washable mask for dusty air shafts.",
+        name: "Masque filtrant en laine",
+        category: "Signaux et sécurité",
+        description: "Un masque lavable pour les conduits d'air poussiéreux.",
         unit_price: "16.00",
         base_price: "8.00",
         stock: 30,
     },
     {
-        name: "Coal Briquette Bundle",
+        name: "Lot de briquettes de charbon",
         category: "Provisions",
-        description: "Compressed fuel for small stoves.",
+        description: "Combustible compressé pour petits poêles.",
         unit_price: "19.50",
         base_price: "9.75",
         stock: 50,
     },
     {
-        name: "Insulated Work Gloves",
-        category: "Field Equipment",
-        description: "Heat-resistant gloves for maintenance crews.",
+        name: "Gants de travail isolants",
+        category: "Équipement de terrain",
+        description: "Gants résistants à la chaleur pour les équipes de maintenance.",
         unit_price: "21.00",
         base_price: "10.50",
         stock: 22,
     },
     {
-        name: "Signal Flare Set",
-        category: "Signals and Safety",
-        description: "Three bright flares for emergency signaling.",
+        name: "Lot de fusées de signalisation",
+        category: "Signaux et sécurité",
+        description: "Trois fusées lumineuses pour la signalisation d'urgence.",
         unit_price: "14.75",
         base_price: "7.25",
         stock: 35,
     },
     {
-        name: "Water Purification Tin",
+        name: "Boîte de purification d'eau",
         category: "Provisions",
-        description: "Portable tablets for treating drinking water.",
+        description: "Comprimés portatifs pour traiter l'eau potable.",
         unit_price: "6.50",
         base_price: "3.20",
         stock: 90,
     },
     {
-        name: "Steam Gauge",
-        category: "Maintenance Supplies",
-        description: "A replacement pressure gauge for field equipment.",
+        name: "Manomètre à vapeur",
+        category: "Fournitures de maintenance",
+        description: "Un manomètre de rechange pour l'équipement de terrain.",
         unit_price: "32.00",
         base_price: "17.00",
         stock: 9,
@@ -370,22 +370,22 @@ const products = [
 
 const events = [
     {
-        title: "Northern Depot Ravitaillement",
+        title: "Ravitaillement du dépôt nord",
         type: EventType.RAVITAILLEMENT,
         date: new Date("2026-12-08T08:00:00.000Z"),
     },
     {
-        title: "Boiler 3 Maintenance",
+        title: "Maintenance de la chaudière 3",
         type: EventType.MAINTENANCE,
         date: new Date("2026-12-10T09:00:00.000Z"),
     },
     {
-        title: "Lower Deck Couvre-feu",
+        title: "Couvre-feu du pont inférieur",
         type: EventType.COUVRE_FEU,
         date: new Date("2026-12-12T20:00:00.000Z"),
     },
     {
-        title: "Market Hall Gathering",
+        title: "Rassemblement de la halle du marché",
         type: EventType.AUTRE,
         date: new Date("2026-12-14T15:00:00.000Z"),
     },
@@ -525,14 +525,16 @@ async function seed() {
 
     const decreeFixtures = [
         {
-            title: "Ration the emergency coal reserve",
-            description: "Reserve coal for the boiler and medical ward until the next delivery.",
+            title: "Rationner la réserve de charbon d'urgence",
+            description:
+                "Réserver le charbon pour la chaudière et l'infirmerie jusqu'à la prochaine livraison.",
             expiration: new Date("2027-01-15T23:59:59.000Z"),
             open: true,
         },
         {
-            title: "Close the east service tunnel",
-            description: "The east service tunnel remains closed pending structural repairs.",
+            title: "Fermer le tunnel de service est",
+            description:
+                "Le tunnel de service est reste fermé en attendant les réparations structurelles.",
             expiration: new Date("2026-11-30T23:59:59.000Z"),
             open: false,
         },
@@ -608,63 +610,8 @@ async function seed() {
         data: { authorized_code: { connect: { id: promoCode.id } } },
     });
 
-    // Commandes de seed_user datées par rapport au jour du seed, pour les graphiques admin
-    // (ventes des 7 derniers jours, codes promo utilisés sur 30 jours). Relancer le seed les
-    // ramène sur les jours précédant la date du jour.
-    const orderFixtures: { daysAgo: number; quantity: number; promo: boolean; status: Status }[] = [
-        { daysAgo: 0, quantity: 2, promo: false, status: Status.PAID },
-        { daysAgo: 0, quantity: 1, promo: true, status: Status.PAID },
-        { daysAgo: 1, quantity: 3, promo: false, status: Status.PAID },
-        { daysAgo: 2, quantity: 1, promo: true, status: Status.PAID },
-        { daysAgo: 3, quantity: 1, promo: false, status: Status.PENDING },
-        { daysAgo: 4, quantity: 4, promo: false, status: Status.PAID },
-        { daysAgo: 6, quantity: 2, promo: true, status: Status.PAID },
-        { daysAgo: 9, quantity: 1, promo: true, status: Status.PAID },
-        { daysAgo: 12, quantity: 2, promo: false, status: Status.FAILED },
-        { daysAgo: 16, quantity: 1, promo: true, status: Status.PAID },
-        { daysAgo: 17, quantity: 3, promo: true, status: Status.PAID },
-        { daysAgo: 24, quantity: 2, promo: true, status: Status.PAID },
-    ];
-    const orderedProduct = await prisma.product.findUniqueOrThrow({
-        where: { name: products[0].name },
-        select: { id: true, unit_price: true },
-    });
-    for (const [index, order] of orderFixtures.entries()) {
-        const date = new Date();
-        date.setUTCHours(10 + (index % 8), 0, 0, 0);
-        date.setUTCDate(date.getUTCDate() - order.daysAgo);
-        const subtotal = orderedProduct.unit_price.mul(order.quantity);
-        // Comme au paiement : la remise est un montant fixe, plafonné au sous-total.
-        const discount = order.promo
-            ? Prisma.Decimal.min(promoCode.discount, subtotal)
-            : new Prisma.Decimal(0);
-        const data = {
-            user_id: seededUsers[0].id,
-            total_price: subtotal.sub(discount).toFixed(2),
-            discountAmount: discount.toFixed(2),
-            promo_code_id: order.promo ? promoCode.id : null,
-            status: order.status,
-            date,
-        };
-        await prisma.transaction.upsert({
-            where: { stripeSessionId: `seed-order-${index + 1}` },
-            update: data,
-            create: {
-                ...data,
-                stripeSessionId: `seed-order-${index + 1}`,
-                products: {
-                    create: {
-                        product_id: orderedProduct.id,
-                        quantity: order.quantity,
-                        unitPrice: orderedProduct.unit_price,
-                    },
-                },
-            },
-        });
-    }
-
     console.info(
-        "Seeded 3 accounts, 4 categories, 10 categorized products with price history, 2 promo codes, 2 decrees with votes, 4 events, 30 copper values, and 12 orders.",
+        "Seeded 3 accounts, 4 categories, 10 categorized products with price history, 2 promo codes, 2 decrees with votes, 4 events, and 30 copper values.",
     );
 }
 
