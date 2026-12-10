@@ -149,7 +149,15 @@ export default function AdminUsersPage() {
                                             </td>
                                         </tr>
                                     ))}
-                                    <FillerRows count={limit - list.length} columns={7} />
+                                    <FillerRows
+                                        count={limit - list.length}
+                                        columns={7}
+                                        empty={
+                                            list.length === 0
+                                                ? "Aucun habitant ne correspond à la recherche."
+                                                : undefined
+                                        }
+                                    />
                                 </tbody>
                             </table>
                             </div>
