@@ -1,11 +1,11 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
 import type {
     CreateDecreeInput,
     UpdateDecreeStatusInput,
-} from "../shared/schemas/decree.schema.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
-import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
+} from "../../shared/schemas/decree.schema.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
+import { isPrismaErrorCode } from "../../utils/PrismaErrors.ts";
 
 const decreeSelect = {
     id: true,

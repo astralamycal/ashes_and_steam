@@ -1,8 +1,8 @@
-import { Prisma } from "../../generated/prisma/client.ts";
-import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { broadcast } from "./ws/Connection.ts";
-import { ApiError } from "../middlewares/errors.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
+import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { broadcast } from "../ws/Connection.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 
 const logSelect = {
     id: true,

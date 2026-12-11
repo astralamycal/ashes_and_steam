@@ -1,7 +1,7 @@
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
-import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
-import { signalPriceChange } from "./pricing.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
+import { isPrismaErrorCode } from "../../utils/PrismaErrors.ts";
+import { signalPriceChange } from "../economy/pricing.ts";
 
 interface ProductLikeOperations {
     product: {

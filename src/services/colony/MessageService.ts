@@ -1,9 +1,9 @@
-import { Prisma } from "../../generated/prisma/client.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import type { CreateMessageInput } from "../shared/schemas/message.schema.ts";
-import { ApiError } from "../middlewares/errors.ts";
-import { toMessageDto } from "../mappers/toDto.ts";
-import { broadcast } from "./ws/Connection.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import type { CreateMessageInput } from "../../shared/schemas/message.schema.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import { toMessageDto } from "../../mappers/colony.mapper.ts";
+import { broadcast } from "../ws/Connection.ts";
 
 const messageSelect = {
     id: true,

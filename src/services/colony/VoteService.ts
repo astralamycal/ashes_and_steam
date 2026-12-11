@@ -1,9 +1,9 @@
-import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { CastVoteInput } from "../shared/schemas/vote.schema.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
+import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
+import type { CastVoteInput } from "../../shared/schemas/vote.schema.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
 import { logEvent } from "./LogService.ts";
-import { isPrismaErrorCode } from "../utils/PrismaErrors.ts";
+import { isPrismaErrorCode } from "../../utils/PrismaErrors.ts";
 
 interface VoteDatabase {
     decree: {

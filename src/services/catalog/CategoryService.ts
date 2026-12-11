@@ -1,10 +1,10 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
 import type {
     CreateCategoryInput,
     UpdateCategoryInput,
-} from "../shared/schemas/category.schema.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
+} from "../../shared/schemas/category.schema.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../../utils/PrismaErrors.ts";
 
 const categorySelect = { id: true, name: true } as const;
 type CategoryRecord = Prisma.CategoryGetPayload<{ select: typeof categorySelect }>;

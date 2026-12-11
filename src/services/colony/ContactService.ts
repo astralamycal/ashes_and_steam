@@ -1,6 +1,6 @@
-import type { ContactInput } from "../shared/schemas/contact.schema.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
-import { MailService } from "./mailer/MailService.ts";
+import type { ContactInput } from "../../shared/schemas/contact.schema.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
+import { MailService } from "../mailer/MailService.ts";
 
 export interface ContactServiceContract {
     sendContactMessage(input: ContactInput): Promise<{ message: string }>;

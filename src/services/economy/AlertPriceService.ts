@@ -1,6 +1,6 @@
-import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { broadcast } from "./ws/Connection.ts";
+import { Prisma, type PrismaClient } from "../../../generated/prisma/client.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { broadcast } from "../ws/Connection.ts";
 
 export const ALERT_PRICE_FACTOR = 1.1;
 const SALES_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;

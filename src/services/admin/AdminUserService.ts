@@ -1,12 +1,12 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
 import type {
     CreateAdminUserInput,
     UpdateAdminUserInput,
-} from "../shared/schemas/adminUser.schema.ts";
-import { hashPassword } from "../utils/password.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
-import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
+} from "../../shared/schemas/adminUser.schema.ts";
+import { hashPassword } from "../../utils/password.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../../utils/PrismaErrors.ts";
 
 const userSelect = {
     id: true,

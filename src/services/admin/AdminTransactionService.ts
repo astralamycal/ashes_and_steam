@@ -1,7 +1,7 @@
-import { Prisma } from "../../generated/prisma/client.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import type { AdminSalesStatsDto } from "../shared/dto/index.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import type { AdminSalesStatsDto } from "../../shared/dto/index.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
 
 const transactionSelect = {
     id: true,

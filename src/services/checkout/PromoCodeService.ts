@@ -1,11 +1,11 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
 import type {
     CreatePromoCodeInput,
     UpdatePromoCodeInput,
-} from "../shared/schemas/promoCode.schema.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { ApiServiceError } from "./ApiServiceError.ts";
-import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
+} from "../../shared/schemas/promoCode.schema.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { ApiServiceError } from "../ApiServiceError.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../../utils/PrismaErrors.ts";
 
 const promoCodeSelect = {
     id: true,

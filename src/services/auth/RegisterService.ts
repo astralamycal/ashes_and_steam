@@ -3,7 +3,7 @@ import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { Prisma, type User } from "../../../generated/prisma/client.ts";
 import type { RegisterInput } from "../../shared/schemas/auth.schema.ts";
 import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
-import { logEvent, type LogService } from "../LogService.ts";
+import { logEvent, type LogService } from "../colony/LogService.ts";
 import { ApiError } from "../../middlewares/errors.ts";
 import {
     getPrismaErrorFields,

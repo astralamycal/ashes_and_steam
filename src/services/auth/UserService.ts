@@ -1,6 +1,6 @@
-import { hashPassword } from "../utils/password.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
-import { Prisma, type User } from "../../generated/prisma/client.ts";
+import { hashPassword } from "../../utils/password.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
+import { Prisma, type User } from "../../../generated/prisma/client.ts";
 
 export interface CreateUserInput {
     username: string;

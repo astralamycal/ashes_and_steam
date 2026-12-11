@@ -1,9 +1,9 @@
-import { Prisma } from "../../generated/prisma/client.ts";
-import { LogCategory, Type } from "../../generated/prisma/enums.ts";
-import type { CreateEventInput, UpdateEventInput } from "../shared/schemas/event.schema.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { Prisma } from "../../../generated/prisma/client.ts";
+import { LogCategory, Type } from "../../../generated/prisma/enums.ts";
+import type { CreateEventInput, UpdateEventInput } from "../../shared/schemas/event.schema.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { logEvent } from "./LogService.ts";
-import { mapPrismaError, type PrismaErrorMappings } from "../utils/PrismaErrors.ts";
+import { mapPrismaError, type PrismaErrorMappings } from "../../utils/PrismaErrors.ts";
 
 const eventSelect = { id: true, title: true, type: true, date: true } as const;
 type EventRecord = Prisma.EventGetPayload<{ select: typeof eventSelect }>;

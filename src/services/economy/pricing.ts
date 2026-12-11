@@ -1,5 +1,5 @@
-import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
-import { getPrismaClient } from "../utils/PrismaClient.ts";
+import { Prisma, type PrismaClient } from "../../../generated/prisma/client.ts";
+import { getPrismaClient } from "../../utils/PrismaClient.ts";
 import { alertPriceService, type AlertPriceService } from "./AlertPriceService.ts";
 
 const Decimal = Prisma.Decimal;
