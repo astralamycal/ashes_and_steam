@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useOutletContext } from "react-router";
 import type { CartDto, MeProfileDto, ValidatedPromoCodeDto } from "../../shared/dto/index.ts";
 import type { UpdateCartItemInput } from "../../shared/schemas/cart.schema.ts";
@@ -6,111 +6,16 @@ import type { ValidatePromoCodeInput } from "../../shared/schemas/promoCode.sche
 import { api } from "../api.ts";
 import { notifyCartChanged, purchaseErrorMessage } from "../cartApi.ts";
 import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
-import QuantityInput from "../components/QuantityInput.tsx";
 import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
 import type { Cart, CartLine, Promo } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import CartLineRow from "./CartLineRow.tsx";
+import PromoForm from "./PromoForm.tsx";
 import "../assets/styles/cart.css";
 import "../assets/styles/cart-mobile.css";
-
-type LineProps = {
-    line: CartLine;
-    onQuantity: (line: CartLine, quantity: number) => void;
-    onRemove: () => void;
-};
-
-function Line({ line, onQuantity, onRemove }: LineProps) {
-    const { productId, name, imageUrl, category, unitPrice, quantity, stock, subtotal } = line;
-    const [draft, setDraft] = useState(String(quantity));
-    // shortcut: GET /api/cart ne renvoie pas le stock, plafond provisoire ; le serveur refuse le surplus.
-    const max = stock ?? 99;
-
-    const inRange = (next: number) => Number.isInteger(next) && next >= 1 && next <= max;
-
-    function change(value: string) {
-        setDraft(value);
-        const next = Number(value);
-        // Une saisie invalide reste affichée avec son erreur ; le total garde la dernière valide.
-        if (inRange(next) && next !== quantity) {
-            onQuantity(line, next);
-        }
-    }
-
-    return (
-        <tr>
-            {/* Vignette décorative : le nom suit dans l'en-tête de ligne. */}
-            <td className="cart-thumb">
-                {imageUrl ? <img src={imageUrl} alt="" /> : <span className="thumb-placeholder" />}
-            </td>
-            <th scope="row">
-                <Link to={`/products/${productId}`}>{name}</Link>
-                {category && <p>{category.name}</p>}
-            </th>
-            <td className="cart-price">{formatCopper(unitPrice)}</td>
-            <td className="cart-quantity">
-                {/* L'en-tête « Quantité » le montre déjà : le libellé reste pour les lecteurs d'écran. */}
-                <QuantityInput
-                    hideLabel
-                    label={`Quantité de ${name}`}
-                    value={draft}
-                    max={max}
-                    error={inRange(Number(draft)) ? undefined : `Entre 1 et ${max}.`}
-                    onChange={change}
-                />
-            </td>
-            <td className="cart-subtotal">{formatCopper(subtotal)}</td>
-            <td className="cart-remove">
-                <Button variant="secondary" aria-label={`Retirer ${name}`} onClick={onRemove}>
-                    Retirer
-                </Button>
-            </td>
-        </tr>
-    );
-}
-
-type PromoFormProps = {
-    promo?: Promo;
-    discount: string;
-    error?: string;
-    onApply: (code: string) => void;
-    onClear: () => void;
-};
-
-function PromoForm({ promo, discount, error, onApply, onClear }: PromoFormProps) {
-    const form = useRef<HTMLFormElement>(null);
-
-    // Le focus sur le champ fait lire son erreur au lecteur d'écran.
-    useEffect(() => {
-        if (error) form.current?.querySelector("input")?.focus();
-    }, [error]);
-
-    function submit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        onApply(String(new FormData(event.currentTarget).get("code")));
-    }
-
-    return (
-        <>
-            <form ref={form} className="promo-form" onSubmit={submit} noValidate>
-                <Field label="Code promo" name="code" autoComplete="off" error={error} />
-                <Button type="submit" variant="secondary">
-                    Appliquer
-                </Button>
-            </form>
-            {/* Toujours présent, pour que le lecteur d'écran annonce le code appliqué. */}
-            <p role="status">{promo && `${promo.code} appliqué : −${formatCopper(discount)}.`}</p>
-            {promo && (
-                <Button variant="secondary" onClick={onClear}>
-                    Retirer le code
-                </Button>
-            )}
-        </>
-    );
-}
 
 type CartViewProps = {
     cart: Cart;
@@ -184,7 +89,7 @@ export function CartView({
                         </thead>
                         <tbody>
                             {items.map((line) => (
-                                <Line
+                                <CartLineRow
                                     key={line.productId}
                                     line={line}
                                     onQuantity={onQuantity}
