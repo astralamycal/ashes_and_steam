@@ -22,6 +22,10 @@ set_env_value() {
     local key=$1
     local value=$2
     local escaped tmp_file found=false line
+    # .env values must stay on one physical line. Stripe rejects API secrets
+    # containing a copied CR/LF at the end of the key.
+    value=${value//$'\r'/}
+    value=${value//$'\n'/}
     escaped=${value//\\/\\\\}
     escaped=${escaped//\"/\\\"}
     tmp_file="${ENV_FILE}.tmp"
