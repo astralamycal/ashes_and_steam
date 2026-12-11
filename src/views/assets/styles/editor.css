@@ -137,6 +137,16 @@
 .admin-page.editor .editor-copper .admin-add > summary {
     position: static;
     width: 100%;
+    /* Libellé centré, avec de la marge s'il passe sur deux lignes. */
+    padding: 6px 12px;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* « ▼ -0,1 % » ne se coupe pas avant le signe pour cent. */
+.admin-page.editor .admin-counter-delta {
+    white-space: nowrap;
 }
 
 .admin-page.editor .editor-copper .admin-add > form {
@@ -145,6 +155,136 @@
 
 .admin-page.editor .editor-copper-note {
     margin-top: 14px;
+}
+
+/* Jusqu'à 1023 px : chaque article devient une carte. Vignette à gauche ; nom ; prix et stock ;
+   vues et Modifier. */
+@media (max-width: 1023px) {
+    .admin-page.editor table,
+    .admin-page.editor tbody {
+        display: block;
+        background: none;
+    }
+
+    .admin-page.editor thead {
+        display: none;
+    }
+
+    .admin-page.editor tbody tr {
+        display: grid;
+        grid-template-columns: 56px auto auto minmax(0, 1fr);
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        padding: 10px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
+    }
+
+    .admin-page.editor tbody :is(th, td) {
+        height: auto;
+        padding: 0;
+    }
+
+    .admin-page.editor tbody th {
+        white-space: normal;
+    }
+
+    .admin-page.editor tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .admin-page.editor .admin-thumb-cell {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        width: 56px;
+        padding-right: 6px;
+    }
+
+    .admin-page.editor .admin-thumb {
+        width: 56px;
+        height: 56px;
+    }
+
+    .admin-page.editor tbody th {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .admin-page.editor tbody td:nth-child(3),
+    .admin-page.editor tbody td:nth-child(4),
+    .admin-page.editor tbody td:nth-child(5) {
+        font-size: 12px;
+    }
+
+    .admin-page.editor tbody td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .admin-page.editor tbody td:nth-child(4) {
+        grid-column: 3 / -1;
+        grid-row: 2;
+    }
+
+    .admin-page.editor tbody td:nth-child(4)::before {
+        content: "· stock ";
+    }
+
+    /* Vues sous le prix, à gauche de Modifier : la ligne du prix ne déborde plus à 320 px. */
+    .admin-page.editor tbody td:nth-child(5) {
+        grid-column: 2 / 4;
+        grid-row: 3;
+    }
+
+    .admin-page.editor tbody td:nth-child(5)::after {
+        content: " vues";
+    }
+
+    .admin-page.editor tbody td:nth-child(6) {
+        grid-column: 4;
+        grid-row: 3;
+        justify-self: end;
+    }
+}
+
+/* Tablette (768 à 839 px) : le titre est trop long pour garder « Ajouter un article » à côté.
+   Le bouton passe sous le sous-titre, à gauche, sans changer de taille. */
+@media (min-width: 768px) and (max-width: 839px) {
+    .admin-page.editor > .admin-add > summary {
+        position: static;
+        margin-bottom: 16px;
+    }
+}
+
+/* Petit ordinateur et tablette (768 à 1023 px) : le tableau ne tient pas dans la colonne (Vues
+   et Modifier coupés). Les articles passent en cartes compactes, dans la plaque. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .admin-page.editor .editor-table {
+        border: 0;
+        background: none;
+    }
+
+    .admin-page.editor tbody tr {
+        grid-template-columns: 44px auto auto minmax(0, 1fr);
+        gap: 4px 6px;
+        margin-bottom: 8px;
+        padding: 8px;
+    }
+
+    .admin-page.editor .admin-thumb-cell {
+        width: 44px;
+    }
+
+    .admin-page.editor .admin-thumb {
+        width: 44px;
+        height: 44px;
+    }
+
+    .admin-page.editor table .button {
+        min-height: 26px;
+    }
 }
 
 @media (max-width: 767px) {
@@ -219,79 +359,5 @@
         overflow: visible;
         border: 0;
         background: none;
-    }
-
-    /* Chaque article devient une carte : vignette, nom, « prix · stock · vues », Modifier. */
-    .admin-page.editor table,
-    .admin-page.editor tbody {
-        display: block;
-        background: none;
-    }
-
-    .admin-page.editor thead {
-        display: none;
-    }
-
-    .admin-page.editor tbody tr {
-        display: grid;
-        grid-template-columns: 56px auto auto minmax(0, 1fr);
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 12px;
-        padding: 10px;
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        box-shadow: var(--bevel-raised);
-    }
-
-    .admin-page.editor tbody :is(th, td) {
-        height: auto;
-        padding: 0;
-    }
-
-    .admin-page.editor tbody td[colspan] {
-        grid-column: 1 / -1;
-    }
-
-    .admin-page.editor .admin-thumb-cell {
-        grid-column: 1;
-        grid-row: 1 / 4;
-        width: 56px;
-        padding-right: 6px;
-    }
-
-    .admin-page.editor .admin-thumb {
-        width: 56px;
-        height: 56px;
-    }
-
-    .admin-page.editor tbody th {
-        grid-column: 2 / -1;
-        grid-row: 1;
-    }
-
-    .admin-page.editor tbody td:nth-child(3),
-    .admin-page.editor tbody td:nth-child(4),
-    .admin-page.editor tbody td:nth-child(5) {
-        grid-row: 2;
-        font-size: 12px;
-    }
-
-    .admin-page.editor tbody td:nth-child(4)::before {
-        content: "· stock ";
-    }
-
-    .admin-page.editor tbody td:nth-child(5)::before {
-        content: "· ";
-    }
-
-    .admin-page.editor tbody td:nth-child(5)::after {
-        content: " vues";
-    }
-
-    .admin-page.editor tbody td:nth-child(6) {
-        grid-column: 2 / -1;
-        grid-row: 3;
-        justify-self: end;
     }
 }
