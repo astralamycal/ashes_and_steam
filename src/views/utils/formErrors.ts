@@ -1,5 +1,5 @@
 import type { ZodType } from "zod";
-import type { ApiClientError, ApiFieldError } from "./api.ts";
+import type { ApiClientError, ApiFieldError } from "../api/api.ts";
 
 export type FieldErrors = Record<string, string>;
 

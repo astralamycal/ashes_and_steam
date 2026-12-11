@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useApi } from "./useApi.ts";
 import { useSocket } from "./useSocket.ts";
-import type { AirStatusDto } from "../shared/dto/index.ts";
+import type { AirStatusDto } from "../../shared/dto/index.ts";
 
 // Nombre de barres du graphique « Dernières mesures » (maquette).
 export const AIR_HISTORY_SIZE = 24;

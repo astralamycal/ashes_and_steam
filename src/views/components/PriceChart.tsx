@@ -1,5 +1,5 @@
-import { formatCopper } from "../money.ts";
-import type { PricePoint } from "../priceHistory.ts";
+import { formatCopper } from "../utils/money.ts";
+import type { PricePoint } from "../utils/priceHistory.ts";
 import "../assets/styles/price-chart.css";
 
 const formatDay = (date: string) =>

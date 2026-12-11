@@ -1,5 +1,5 @@
-import type { CopperValue } from "../shopTypes.ts";
-import { formatCopper, formatPercent } from "../money.ts";
+import type { CopperValue } from "../api/shopTypes.ts";
+import { formatCopper, formatPercent } from "../utils/money.ts";
 
 export default function CopperRateIndicator({ value, trend }: CopperValue) {
     return (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, isRouteErrorResponse, useLocation, useRouteError } from "react-router";
-import { ApiClientError } from "../api.ts";
+import { ApiClientError } from "../api/api.ts";
 import "../assets/styles/error.css";
 import "../assets/styles/error-mobile.css";
 

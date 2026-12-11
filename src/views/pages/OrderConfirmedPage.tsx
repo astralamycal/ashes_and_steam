@@ -6,9 +6,9 @@ import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
 import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { formatCopper, lineTotal, orderNumber } from "../money.ts";
-import type { Purchase } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
+import { formatCopper, lineTotal, orderNumber } from "../utils/money.ts";
+import type { Purchase } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import "../assets/styles/order-confirmed.css";
 

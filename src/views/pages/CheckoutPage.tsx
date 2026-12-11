@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useOutletContext, useSearchParams } from "react-router";
 import type { CartDto, MeProfileDto, ValidatedPromoCodeDto } from "../../shared/dto/index.ts";
-import { api } from "../api.ts";
-import { purchaseErrorMessage } from "../cartApi.ts";
+import { api } from "../api/api.ts";
+import { purchaseErrorMessage } from "../api/cartApi.ts";
 import Button from "../components/Button.tsx";
 import CheckoutSteps from "../components/CheckoutSteps.tsx";
 import Message from "../components/Message.tsx";
 import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { discountOf, formatCopper, fromCents, toCents } from "../money.ts";
-import type { Cart, Promo } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
+import { discountOf, formatCopper, fromCents, toCents } from "../utils/money.ts";
+import type { Cart, Promo } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
 import "../assets/styles/checkout.css";
 
 type PaymentProps = {

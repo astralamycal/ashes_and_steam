@@ -7,7 +7,7 @@ import type {
     ValidatedPromoCodeDto,
     MeProfileDto,
     CartDto,
-} from "../shared/dto/index.ts";
+} from "../../shared/dto/index.ts";
 
 // Réponses de l'API boutique. Les champs facultatifs ne sont pas encore tous renvoyés.
 export type Category = CategoryDto;

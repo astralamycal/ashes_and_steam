@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ApiClientError, api } from "../api.ts";
+import { ApiClientError, api } from "../api/api.ts";
 import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
 import "../assets/styles/auth-register.css";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import PasswordField from "../components/PasswordField.tsx";
-import { authFailure, fieldErrors, validate } from "../formErrors.ts";
-import { passwordStrength } from "../passwordStrength.ts";
+import { authFailure, fieldErrors, validate } from "../utils/formErrors.ts";
+import { passwordStrength } from "../utils/passwordStrength.ts";
 import { registerSchema } from "../../shared/schemas/auth.schema.ts";
 
 const benefits = [

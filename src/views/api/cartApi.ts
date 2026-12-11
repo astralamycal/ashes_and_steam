@@ -1,5 +1,5 @@
-import type { CartDto } from "../shared/dto/index.ts";
-import type { AddCartItemInput } from "../shared/schemas/cart.schema.ts";
+import type { CartDto } from "../../shared/dto/index.ts";
+import type { AddCartItemInput } from "../../shared/schemas/cart.schema.ts";
 import { ApiClientError, api } from "./api.ts";
 
 // Le compteur du panier dans l'en-tête se met à jour quand une page modifie le panier.

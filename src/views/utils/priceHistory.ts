@@ -1,4 +1,4 @@
-import type { ProductPriceHistoryDto } from "../shared/dto/index.ts";
+import type { ProductPriceHistoryDto } from "../../shared/dto/index.ts";
 
 // Réponse de GET /api/products/:id/prices, du plus ancien au plus récent.
 export type PricePoint = ProductPriceHistoryDto;

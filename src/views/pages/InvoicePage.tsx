@@ -4,9 +4,9 @@ import Button from "../components/Button.tsx";
 import Message from "../components/Message.tsx";
 import Loading from "../components/Loading.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../money.ts";
-import type { Purchase } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
+import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../utils/money.ts";
+import type { Purchase } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import "../assets/styles/invoice.css";
 

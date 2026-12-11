@@ -1,4 +1,4 @@
-import type { EntryDto, EventDto, ShiftDto } from "../shared/dto/index.ts";
+import type { EntryDto, EventDto, ShiftDto } from "../../shared/dto/index.ts";
 
 export type Shift = ShiftDto;
 export type ShiftNote = EntryDto;

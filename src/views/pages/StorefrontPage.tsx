@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
 import type { CategoryDto, CopperValueDto, ProductDto } from "../../shared/dto/index.ts";
-import { addCartItem, cartErrorMessage } from "../cartApi.ts";
+import { addCartItem, cartErrorMessage } from "../api/cartApi.ts";
 import Button from "../components/Button.tsx";
 import CopperRateIndicator from "../components/CopperRateIndicator.tsx";
 import Message from "../components/Message.tsx";
@@ -10,11 +10,11 @@ import ProductCard from "../components/ProductCard.tsx";
 import type { Role } from "../components/sidebarItems.ts";
 import SortMenu from "../components/SortMenu.tsx";
 import Loading from "../components/Loading.tsx";
-import { useLikes } from "../likes.ts";
-import type { Category, CopperValue, Product } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
-import { useCardFit } from "../useCardFit.ts";
-import { useMediaQuery } from "../useMediaQuery.ts";
+import { useLikes } from "../api/likes.ts";
+import type { Category, CopperValue, Product } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
+import { useCardFit } from "../hooks/useCardFit.ts";
+import { useMediaQuery } from "../hooks/useMediaQuery.ts";
 import "../assets/styles/store-nav.css";
 
 const sorts: Record<string, { label: string; compare: (a: Product, b: Product) => number }> = {

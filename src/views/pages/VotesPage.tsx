@@ -6,7 +6,7 @@ import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import Pagination from "../components/Pagination.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { useApi } from "../useApi.ts";
+import { useApi } from "../hooks/useApi.ts";
 import "../assets/styles/votes.css";
 
 // `/me` ne renvoie plus les votes depuis les DTO : on les lit dans l'export du compte.

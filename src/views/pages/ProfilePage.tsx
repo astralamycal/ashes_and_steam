@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { roleLabels } from "../adminApi.ts";
-import { ApiClientError, api } from "../api.ts";
-import { formatCopper } from "../money.ts";
+import { roleLabels } from "../api/adminApi.ts";
+import { ApiClientError, api } from "../api/api.ts";
+import { formatCopper } from "../utils/money.ts";
 import "../assets/styles/profile.css";
 import "../assets/styles/profile-mobile.css";
 

@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { formatCopper, formatPercent } from "../money.ts";
-import type { Product } from "../shopTypes.ts";
+import { formatCopper, formatPercent } from "../utils/money.ts";
+import type { Product } from "../api/shopTypes.ts";
 import Button from "./Button.tsx";
 import Card from "./Card.tsx";
 import { LikeIcon, TrendDownIcon, TrendUpIcon } from "./Icons.tsx";

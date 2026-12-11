@@ -6,15 +6,15 @@ import type {
     AirStatusDto,
     DecreeDto,
 } from "../../shared/dto/index.ts";
-import { orderStatusLabels, useAdminAction } from "../adminApi.ts";
-import { api } from "../api.ts";
+import { orderStatusLabels, useAdminAction } from "../api/adminApi.ts";
+import { api } from "../api/api.ts";
 import AdminCounter from "../components/AdminCounter.tsx";
 import Button from "../components/Button.tsx";
 import ConfirmDelete from "../components/ConfirmDelete.tsx";
 import Message from "../components/Message.tsx";
 import Loaded from "../components/Loaded.tsx";
-import { formatCopper, orderNumber } from "../money.ts";
-import { useApi } from "../useApi.ts";
+import { formatCopper, orderNumber } from "../utils/money.ts";
+import { useApi } from "../hooks/useApi.ts";
 import "../assets/styles/admin-dashboard.css";
 
 const shortcuts = [

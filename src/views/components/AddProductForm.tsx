@@ -1,8 +1,8 @@
 import type { FormEvent } from "react";
-import { useAdminAction } from "../adminApi.ts";
-import { api } from "../api.ts";
-import type { Category } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
+import { useAdminAction } from "../api/adminApi.ts";
+import { api } from "../api/api.ts";
+import type { Category } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
 import Button from "./Button.tsx";
 import Field from "./Field.tsx";
 import Loaded from "./Loaded.tsx";

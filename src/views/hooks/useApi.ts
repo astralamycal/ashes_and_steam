@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ApiClientError, api } from "./api.ts";
+import { ApiClientError, api } from "../api/api.ts";
 
 type ApiState<T> = { data?: T; error?: ApiClientError; loading: boolean };
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { eventTypes } from "../adminApi.ts";
+import { eventTypes } from "../api/adminApi.ts";
 import {
     countLabel,
     dayKey,
@@ -10,7 +10,7 @@ import {
     shifts,
     type Shift,
     type ShiftNote,
-} from "../calendar.ts";
+} from "../utils/calendar.ts";
 import Button from "./Button.tsx";
 import Card from "./Card.tsx";
 import Message from "./Message.tsx";

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import { ApiClientError } from "../src/views/api.ts";
+import { ApiClientError } from "../src/views/api/api.ts";
 import {
     dayKey,
     dayLabel,
@@ -12,7 +12,7 @@ import {
     monthDays,
     parseDay,
     type ShiftNote,
-} from "../src/views/calendar.ts";
+} from "../src/views/utils/calendar.ts";
 import CalendarGrid from "../src/views/components/CalendarGrid.tsx";
 import DayDetail from "../src/views/components/DayDetail.tsx";
 import { noteErrorMessage, ShiftNoteForm } from "../src/views/pages/ShiftNotePage.tsx";

@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import type { EventDto } from "../../../shared/dto/index.ts";
-import { eventTypes, useAdminAction } from "../../adminApi.ts";
-import { api } from "../../api.ts";
+import { eventTypes, useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
 import Button from "../../components/Button.tsx";
 import ConfirmDelete from "../../components/ConfirmDelete.tsx";
 import Field from "../../components/Field.tsx";
 import Loaded from "../../components/Loaded.tsx";
 import Message from "../../components/Message.tsx";
-import { useApi } from "../../useApi.ts";
-import { useFitCount } from "../../useFitCount.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import { useFitCount } from "../../hooks/useFitCount.ts";
 import "../../assets/styles/admin-events.css";
 
 // Valeur d'un champ datetime-local (heure locale) à partir d'une date ISO.

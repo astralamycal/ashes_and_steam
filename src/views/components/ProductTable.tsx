@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { useAdminAction } from "../adminApi.ts";
-import { api } from "../api.ts";
-import { formatCopper } from "../money.ts";
-import type { Product } from "../shopTypes.ts";
-import { useFitCount } from "../useFitCount.ts";
+import { useAdminAction } from "../api/adminApi.ts";
+import { api } from "../api/api.ts";
+import { formatCopper } from "../utils/money.ts";
+import type { Product } from "../api/shopTypes.ts";
+import { useFitCount } from "../hooks/useFitCount.ts";
 import Button from "./Button.tsx";
 import ConfirmDelete from "./ConfirmDelete.tsx";
 import Field from "./Field.tsx";

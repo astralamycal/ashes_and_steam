@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
-import { adminErrorMessage } from "../adminApi.ts";
-import { api, ApiClientError } from "../api.ts";
+import { adminErrorMessage } from "../api/adminApi.ts";
+import { api, ApiClientError } from "../api/api.ts";
 import Button from "../components/Button.tsx";
 import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { useApi } from "../useApi.ts";
+import { useApi } from "../hooks/useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import { isOpen, type MyVotes } from "./VotesPage.tsx";
 import type { DecreeDto, VoteSummaryDto } from "../../shared/dto/index.ts";

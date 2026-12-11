@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import type { CartDto, PublicUser } from "../../shared/dto/index.ts";
-import { ApiClientError, api } from "../api";
-import { CART_CHANGED } from "../cartApi.ts";
-import { useAirStatus } from "../useAirStatus.ts";
+import { ApiClientError, api } from "../api/api";
+import { CART_CHANGED } from "../api/cartApi.ts";
+import { useAirStatus } from "../hooks/useAirStatus.ts";
 import "../assets/styles/layout.css";
 import Footer from "./Footer.tsx";
 import Header from "./Header.tsx";

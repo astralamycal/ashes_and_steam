@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import InvoicePage, { Invoice } from "../src/views/pages/InvoicePage.tsx";
 import { PurchaseList } from "../src/views/pages/PurchasesPage.tsx";
-import type { Purchase } from "../src/views/shopTypes.ts";
+import type { Purchase } from "../src/views/api/shopTypes.ts";
 
 const order: Purchase = {
     id: 12,

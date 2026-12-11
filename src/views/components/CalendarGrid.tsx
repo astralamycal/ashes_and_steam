@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { dayKey, dayLabel, loadLevel, loadLabels, monthDays } from "../calendar.ts";
+import { dayKey, dayLabel, loadLevel, loadLabels, monthDays } from "../utils/calendar.ts";
 import type { EventDto } from "../../shared/dto/index.ts";
 
 const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];

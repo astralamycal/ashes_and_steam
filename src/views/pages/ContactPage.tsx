@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { contactSchema } from "../../shared/schemas/contact.schema.ts";
-import { ApiClientError, api } from "../api.ts";
+import { ApiClientError, api } from "../api/api.ts";
 import "../assets/styles/contact.css";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
-import { fieldErrors, validate, type FieldErrors } from "../formErrors.ts";
+import { fieldErrors, validate, type FieldErrors } from "../utils/formErrors.ts";
 
 const labels = {
     name: "Indiquez votre nom (100 caractères maximum).",

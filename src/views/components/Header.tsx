@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useMatches, useSearchParams } from "react-router";
-import { api } from "../api.ts";
-import { formatCopper } from "../money.ts";
-import type { Me } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
+import { api } from "../api/api.ts";
+import { formatCopper } from "../utils/money.ts";
+import type { Me } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
 import type { Role } from "./sidebarItems.ts";
 
 const defaultTitle = "Ashes & Steam";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { adminErrorMessage } from "../adminApi.ts";
-import type { ApiClientError } from "../api.ts";
+import { adminErrorMessage } from "../api/adminApi.ts";
+import type { ApiClientError } from "../api/api.ts";
 import Button from "./Button.tsx";
 import Message from "./Message.tsx";
 import Loading from "./Loading.tsx";

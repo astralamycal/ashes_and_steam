@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fitCards } from "./cardGrid.ts";
+import { fitCards } from "../utils/cardGrid.ts";
 
 // Nombre de cartes qui tiennent dans la zone de la liste, sans ascenseur.
 // `fit` reste indéfini sur mobile, où la page défile normalement.

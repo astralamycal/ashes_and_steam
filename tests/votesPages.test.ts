@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import { ApiClientError } from "../src/views/api.ts";
+import { ApiClientError } from "../src/views/api/api.ts";
 import type { DecreeDto } from "../src/shared/dto/index.ts";
 import { DecreeList } from "../src/views/pages/VotesPage.tsx";
 import { VoteView, voteErrorMessage } from "../src/views/pages/VotePage.tsx";

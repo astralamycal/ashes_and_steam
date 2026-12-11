@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublicLogDto } from "../../shared/dto/index.ts";
 import Loading from "../components/Loading.tsx";
 import Pagination from "../components/Pagination.tsx";
-import { useFitCount } from "../useFitCount.ts";
-import { useMediaQuery } from "../useMediaQuery.ts";
+import { useFitCount } from "../hooks/useFitCount.ts";
+import { useMediaQuery } from "../hooks/useMediaQuery.ts";
 import {
     categories,
     logTypeLabels,

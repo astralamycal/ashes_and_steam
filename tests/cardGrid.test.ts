@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fitCards } from "../src/views/cardGrid.ts";
+import { fitCards } from "../src/views/utils/cardGrid.ts";
 
 test("a wide, tall area gets two rows of nearly square cards", () => {
     const fit = fitCards({ width: 1180, height: 521, gapX: 16, gapY: 12 });

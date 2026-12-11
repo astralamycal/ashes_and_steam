@@ -1,8 +1,8 @@
 import AddProductForm from "../../components/AddProductForm.tsx";
 import Loaded from "../../components/Loaded.tsx";
 import ProductTable from "../../components/ProductTable.tsx";
-import type { Product } from "../../shopTypes.ts";
-import { useApi } from "../../useApi.ts";
+import type { Product } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
 import "../../assets/styles/admin-products.css";
 
 export default function AdminProductsPage() {

@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router";
-import { useAdminAction } from "../adminApi.ts";
-import { api } from "../api.ts";
-import { dayKey, groupByDay, loadLabels, noteDay, parseDay, type ShiftNote } from "../calendar.ts";
+import { useAdminAction } from "../api/adminApi.ts";
+import { api } from "../api/api.ts";
+import {
+    dayKey,
+    groupByDay,
+    loadLabels,
+    noteDay,
+    parseDay,
+    type ShiftNote,
+} from "../utils/calendar.ts";
 import Button from "../components/Button.tsx";
 import CalendarGrid from "../components/CalendarGrid.tsx";
 import ConfirmDelete from "../components/ConfirmDelete.tsx";
@@ -10,7 +17,7 @@ import DayDetail from "../components/DayDetail.tsx";
 import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import type { Role } from "../components/sidebarItems.ts";
-import { useApi } from "../useApi.ts";
+import { useApi } from "../hooks/useApi.ts";
 import type { EventDto } from "../../shared/dto/index.ts";
 import "../assets/styles/calendar.css";
 

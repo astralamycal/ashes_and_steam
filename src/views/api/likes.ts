@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ProductLikeDto } from "../shared/dto/index.ts";
+import type { ProductLikeDto } from "../../shared/dto/index.ts";
 import { ApiClientError, api } from "./api.ts";
 
 // Réponse de POST et DELETE /api/products/:id/likes.

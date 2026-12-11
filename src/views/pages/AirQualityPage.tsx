@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
 import Loading from "../components/Loading.tsx";
 import type { AirStatusDto } from "../../shared/dto/index.ts";
-import { useAirReadings } from "../useAirStatus.ts";
+import { useAirReadings } from "../hooks/useAirStatus.ts";
 import "../assets/styles/air-quality.css";
 
 // Intervalle de AIR_UPDATE_INTERVAL_MS côté serveur (AirService).

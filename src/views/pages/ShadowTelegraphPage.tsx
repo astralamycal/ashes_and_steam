@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { createMessageSchema } from "../../shared/schemas/message.schema.ts";
-import { ApiClientError, api } from "../api.ts";
+import { ApiClientError, api } from "../api/api.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
-import { useApi } from "../useApi.ts";
-import { useSocket } from "../useSocket.ts";
+import { useApi } from "../hooks/useApi.ts";
+import { useSocket } from "../hooks/useSocket.ts";
 import type { MessageDto } from "../../shared/dto/index.ts";
 import "../assets/styles/telegraph.css";
 

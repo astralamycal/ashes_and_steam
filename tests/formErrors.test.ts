@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ApiClientError } from "../src/views/api.ts";
-import { authFailure, fieldErrors, validate } from "../src/views/formErrors.ts";
+import { ApiClientError } from "../src/views/api/api.ts";
+import { authFailure, fieldErrors, validate } from "../src/views/utils/formErrors.ts";
 import { registerSchema } from "../src/shared/schemas/auth.schema.ts";
 
 test("a 400 with details shows each message under its field, the first one winning", () => {

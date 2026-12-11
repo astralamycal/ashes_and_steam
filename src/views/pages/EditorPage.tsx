@@ -1,7 +1,7 @@
 import { useCallback, useState, type FormEvent } from "react";
 import type { CopperValueDto } from "../../shared/dto/index.ts";
-import { useAdminAction } from "../adminApi.ts";
-import { api } from "../api.ts";
+import { useAdminAction } from "../api/adminApi.ts";
+import { api } from "../api/api.ts";
 import AddProductForm from "../components/AddProductForm.tsx";
 import AdminCounter from "../components/AdminCounter.tsx";
 import Button from "../components/Button.tsx";
@@ -9,9 +9,9 @@ import Field from "../components/Field.tsx";
 import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import Pagination from "../components/Pagination.tsx";
-import { formatCopper, formatPercent } from "../money.ts";
-import type { Product } from "../shopTypes.ts";
-import { useApi } from "../useApi.ts";
+import { formatCopper, formatPercent } from "../utils/money.ts";
+import type { Product } from "../api/shopTypes.ts";
+import { useApi } from "../hooks/useApi.ts";
 import EditorCopperPanel from "./EditorCopperPanel.tsx";
 import "../assets/styles/editor.css";
 
