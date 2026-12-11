@@ -1,73 +1,23 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { ApiClientError, api } from "../api.ts";
-import { loadCurrentUser } from "../auth.ts";
+import { api } from "../api.ts";
 import Button from "../components/Button.tsx";
 import Field from "../components/Field.tsx";
 import Message from "../components/Message.tsx";
 import Modal from "../components/Modal.tsx";
+import ProfileEditForm from "./ProfileEditForm.tsx";
+import {
+    confirmations,
+    type EditableProfile,
+    type ProfileChanges,
+    type PageMessage,
+    isSessionAuthenticationError,
+    loadEditableProfile,
+    downloadJson,
+} from "./editProfile.ts";
 import "../assets/styles/profile.css";
 import "../assets/styles/profile-mobile.css";
 import "../assets/styles/profile-edit.css";
-
-const confirmations = {
-    save: { title: "Enregistrer mes modifications", button: "Confirmer" },
-    export: { title: "Télécharger mes données", button: "Confirmer le téléchargement" },
-    delete: { title: "Supprimer mon compte", button: "Supprimer définitivement" },
-};
-
-type EditableProfile = {
-    username: string;
-    email: string;
-};
-
-type ProfileChanges = {
-    username: string;
-    currentPassword: string;
-    newPassword: string;
-};
-
-type PageMessage = {
-    variant: "success" | "error";
-    text: string;
-};
-
-function isSessionAuthenticationError(error: unknown): error is ApiClientError {
-    return (
-        error instanceof ApiClientError && error.status === 401 && error.code === "UNAUTHENTICATED"
-    );
-}
-
-export async function loadEditableProfile(redirectTo: (path: string) => void) {
-    const user = await loadCurrentUser(redirectTo);
-    if (!user) {
-        return null;
-    }
-
-    try {
-        const profile = await api<EditableProfile>("/me");
-        return { username: profile.username, email: profile.email };
-    } catch (error) {
-        if (error instanceof ApiClientError && error.status === 401) {
-            redirectTo("/login");
-            return null;
-        }
-
-        throw error;
-    }
-}
-
-function downloadJson(data: unknown) {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "ashes-and-steam-data.json";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 
 export default function EditProfilePage() {
     const navigate = useNavigate();
@@ -222,70 +172,13 @@ export default function EditProfilePage() {
             {loadError && <Message variant="error">{loadError}</Message>}
             {pageMessage && <Message variant={pageMessage.variant}>{pageMessage.text}</Message>}
             {profile && (
-                <>
-                    <form
-                        ref={formRef}
-                        key={`${profile.username}:${profile.email}`}
-                        className="profile-form"
-                        onSubmit={saveProfile}
-                    >
-                        <div className="profile-form-main">
-                            <Field
-                                label="Nom d’utilisateur"
-                                name="username"
-                                autoComplete="username"
-                                defaultValue={profile.username}
-                                maxLength={255}
-                                required
-                            />
-                            <Field
-                                label="E-mail (non modifiable)"
-                                name="email"
-                                type="email"
-                                autoComplete="email"
-                                defaultValue={profile.email}
-                                disabled
-                            />
-                            <Button type="submit" className="profile-button-gold">
-                                Enregistrer
-                            </Button>
-                            <p className="profile-form-note">
-                                Un code 2FA est demandé pour valider.
-                            </p>
-                        </div>
-                        <fieldset className="profile-block profile-password">
-                            <legend>Mot de passe</legend>
-                            <Field
-                                label="Mot de passe actuel"
-                                name="currentPassword"
-                                type="password"
-                                autoComplete="current-password"
-                            />
-                            <Field
-                                label="Nouveau mot de passe"
-                                name="newPassword"
-                                type="password"
-                                autoComplete="new-password"
-                                minLength={8}
-                            />
-                        </fieldset>
-                    </form>
-
-                    <section className="profile-block profile-data">
-                        <h2>Mes données (RGPD)</h2>
-                        <p>Télécharger une copie ou supprimer définitivement mon compte.</p>
-                        <Button variant="secondary" onClick={() => openModal("export")}>
-                            Télécharger
-                        </Button>
-                        <Button
-                            variant="secondary"
-                            className="profile-button-gold"
-                            onClick={() => openModal("delete")}
-                        >
-                            Supprimer le compte
-                        </Button>
-                    </section>
-                </>
+                <ProfileEditForm
+                    profile={profile}
+                    formRef={formRef}
+                    onSubmit={saveProfile}
+                    onExport={() => openModal("export")}
+                    onDelete={() => openModal("delete")}
+                />
             )}
 
             <Modal

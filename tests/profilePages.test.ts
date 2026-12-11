@@ -4,7 +4,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import EditProfilePage from "../src/views/pages/EditProfilePage.tsx";
-import { loadEditableProfile } from "../src/views/pages/EditProfilePage.tsx";
+import { loadEditableProfile } from "../src/views/pages/editProfile.ts";
 import { loadProfile, ProfileDetails } from "../src/views/pages/ProfilePage.tsx";
 import PurchasesPage, { loadPurchases, PurchaseList } from "../src/views/pages/PurchasesPage.tsx";
 import type { Purchase } from "../src/views/shopTypes.ts";
