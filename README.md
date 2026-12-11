@@ -86,11 +86,3 @@ Le backend est découpé par couche, puis par domaine métier. Les mêmes domain
 | Esteban | BDD, Back assist           |
 | Robin   | Back Main                  |
 | Gabriel | Back assist et testeur     |
-
-## Validation par l'équipe
-
-Merci à chacun de relire et valider cette structure avant le début des développements :
-
-- [ ] `@astralamycal`
-- [ ] `@nihiloow`
-- [ ] `@maximemlly`
