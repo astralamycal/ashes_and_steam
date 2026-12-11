@@ -4,13 +4,8 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import {
-    filterLogs,
-    loadLogs,
-    mergeLogs,
-    parseLog,
-    SurvivorLogList,
-} from "../src/views/pages/SurvivorsPage.tsx";
+import { filterLogs, loadLogs, mergeLogs, parseLog } from "../src/views/pages/survivorLogs.ts";
+import { SurvivorLogList } from "../src/views/components/SurvivorLogList.tsx";
 import SurvivorsPage from "../src/views/pages/SurvivorsPage.tsx";
 import type { PublicLogDto } from "../src/shared/dto/index.ts";
 
