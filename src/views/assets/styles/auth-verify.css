@@ -1,8 +1,9 @@
 /* Vérification 2FA : une seule plaque centrée, code en six cases, renvoi du code. */
 .auth-verify {
     --auth-resend-bg: #1c241d;
-    --auth-code-box: 70px;
-    --auth-code-gap: 16px;
+    /* Taille maximale des cases ; elles rétrécissent avec la largeur du champ (voir .auth-code). */
+    --auth-code-box-max: 70px;
+    --auth-code-gap-max: 16px;
 }
 
 .auth-verify .auth-form,
@@ -63,13 +64,17 @@
     margin-inline: 24px;
 }
 
-/* Code 2FA : six cases dessinées en fond, un chiffre par case (pas = 1ch + letter-spacing). */
+/* Code 2FA : six cases dessinées en fond, un chiffre par case (pas = 1ch + letter-spacing).
+   Les cases suivent la largeur du champ (jamais coupées) et sont centrées, libellé aligné dessus. */
 .auth-verify .auth-code {
+    --auth-code-gap: min(var(--auth-code-gap-max), 3.2cqi);
+    --auth-code-box: min(var(--auth-code-box-max), (100cqi - 5 * var(--auth-code-gap) - 2px) / 6);
     --auth-code-line: var(--color-border);
     --auth-code-width: calc(6 * var(--auth-code-box) + 5 * var(--auth-code-gap));
     /* Plus large que les cases : l'espacement après le 6e chiffre ne doit pas faire défiler le champ. */
     width: calc(var(--auth-code-width) + var(--auth-code-gap) + (var(--auth-code-box) - 1ch) / 2);
-    height: 84px;
+    height: calc(var(--auth-code-box) * 1.2);
+    margin-left: max(0px, (100cqi - var(--auth-code-width)) / 2);
     padding: 0 0 0 calc((var(--auth-code-box) - 1ch) / 2);
     border: 0;
     background:
@@ -93,15 +98,42 @@
         linear-gradient(var(--color-bg) 0 0) 0 0 / var(--auth-code-width) 100% no-repeat;
     box-shadow: none;
     font-family: var(--font-title);
-    font-size: 60px;
+    font-size: calc(var(--auth-code-box) * 0.86);
     letter-spacing: calc(var(--auth-code-box) + var(--auth-code-gap) - 1ch);
     text-shadow: 0 0 5px rgb(155 229 138 / 50%);
 }
 
 /* Le champ déborde des cases (voir plus haut) : on coupe ce surplus invisible, curseur compris. */
 .auth-verify .field:has(.auth-code) {
+    container-type: inline-size;
     min-width: 0;
     overflow: clip;
+}
+
+.auth-verify .field:has(.auth-code) > .field-label {
+    padding-left: max(
+        0px,
+        (
+                100cqi - 6 *
+                    min(
+                        var(--auth-code-box-max),
+                        (100cqi - 5 * min(var(--auth-code-gap-max), 3.2cqi) - 2px) / 6
+                    ) -
+                    5 * min(var(--auth-code-gap-max), 3.2cqi)
+            ) /
+            2
+    );
+}
+
+/* 768 à 939 px (barre latérale affichée) : plaque plus étroite, marges intérieures réduites. */
+@media (min-width: 768px) and (max-width: 939px) {
+    .auth-verify .auth-form {
+        padding-inline: 40px;
+    }
+
+    .auth-verify .auth-form > h2 {
+        margin-inline: -39px;
+    }
 }
 
 /* Erreur : cases en or ; focus (avec ou sans erreur) : cases en vert clair.
@@ -135,8 +167,8 @@
 
 @media (max-width: 767px) {
     .auth-verify {
-        --auth-code-box: 48px;
-        --auth-code-gap: 9px;
+        --auth-code-box-max: 48px;
+        --auth-code-gap-max: 9px;
     }
 
     .auth-verify .auth-form {
@@ -153,24 +185,12 @@
         margin-left: 0;
     }
 
-    .auth-verify .auth-code {
-        height: 62px;
-        font-size: 44px;
-    }
-
     .auth-verify .auth-resend {
         width: 100%;
         min-height: 34px;
     }
 
-    /* Les six cases suivent la largeur du champ : à 320 px, 48 px par case ne tiennent pas. */
-    .auth-verify .field:has(.auth-code) {
-        container-type: inline-size;
-    }
-
     .auth-verify .auth-code {
-        --auth-code-gap: min(9px, 2.5cqi);
-        --auth-code-box: min(48px, (100cqi - 5 * var(--auth-code-gap) - 2px) / 6);
         height: calc(var(--auth-code-box) * 1.3);
         font-size: calc(var(--auth-code-box) * 0.9);
     }

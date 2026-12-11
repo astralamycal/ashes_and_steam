@@ -43,8 +43,9 @@
     flex: none;
 }
 
-/* Grand écran : la pagination flotte en haut à droite, à côté du titre, pour ne pas réduire les cartes. */
-@media (min-width: 768px) {
+/* Grand écran : la pagination flotte en haut à droite, à côté du titre, pour ne pas réduire les cartes.
+   Sous 900 px, elle chevaucherait le titre : elle reste à sa place, sous les filtres. */
+@media (min-width: 900px) {
     .storefront {
         position: relative;
     }
@@ -64,6 +65,31 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 16px;
+}
+
+/* Filtres sur plusieurs rangées : le tri s'aligne sur la première au lieu de flotter au milieu. */
+@media (min-width: 768px) {
+    .storefront-controls {
+        align-items: start;
+    }
+}
+
+/* 768 à 899 px : filtres sur toute la largeur, tri en dessous, puis la pagination. */
+@media (min-width: 768px) and (max-width: 899px) {
+    .storefront-controls {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .storefront .storefront-controls > .sort-menu {
+        grid-column: 1;
+        justify-self: start;
+        margin-top: 0;
+    }
+
+    .storefront > .page-nav {
+        margin-top: 12px;
+    }
 }
 
 /* Seule la liste d'articles défile : titre, filtres, tri et pagination restent en place. */
