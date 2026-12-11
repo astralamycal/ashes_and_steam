@@ -1,0 +1,73 @@
+import type { FormEvent } from "react";
+import type { CopperValueDto } from "../../shared/dto/index.ts";
+import { useAdminAction } from "../adminApi.ts";
+import { api } from "../api.ts";
+import Button from "../components/Button.tsx";
+import Field from "../components/Field.tsx";
+import Loaded from "../components/Loaded.tsx";
+import Message from "../components/Message.tsx";
+import PriceChart from "../components/PriceChart.tsx";
+import type { useApi } from "../useApi.ts";
+
+type EditorCopperPanelProps = {
+    copper: ReturnType<typeof useApi<CopperValueDto[]>>;
+    // Cours publiés, du plus ancien au plus récent.
+    history: CopperValueDto[];
+};
+
+export default function EditorCopperPanel({ copper, history }: EditorCopperPanelProps) {
+    const publish = useAdminAction(copper.retry);
+
+    async function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const value = Number(new FormData(form).get("value"));
+        if (
+            await publish.run(
+                () => api("/copper-values", { method: "POST", body: { value } }),
+                "Impossible de publier le cours.",
+            )
+        )
+            form.reset();
+    }
+
+    return (
+        <section className="admin-plate editor-copper">
+            <h2>Cours du cuivre</h2>
+            <Loaded state={copper}>
+                {() =>
+                    history.length > 0 ? (
+                        <PriceChart
+                            points={history.slice(-7).map((row) => ({
+                                id: row.id,
+                                price: row.value,
+                                createdAt: row.date,
+                            }))}
+                        />
+                    ) : (
+                        <Message variant="empty">Aucun cours publié pour le moment.</Message>
+                    )
+                }
+            </Loaded>
+            <p className="editor-copper-period">7 derniers jours</p>
+            <details className="admin-add editor-publish">
+                <summary>Publier un nouveau cours</summary>
+                <form onSubmit={submit}>
+                    <Field
+                        label="Nouveau cours (Cu)"
+                        name="value"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    />
+                    <Button type="submit">Publier</Button>
+                </form>
+            </details>
+            {publish.error && <Message variant="error">{publish.error}</Message>}
+            <p className="editor-copper-note">
+                Les prix suivent le cours et la demande automatiquement.
+            </p>
+        </section>
+    );
+}

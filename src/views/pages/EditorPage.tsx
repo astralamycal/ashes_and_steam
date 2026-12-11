@@ -9,10 +9,10 @@ import Field from "../components/Field.tsx";
 import Loaded from "../components/Loaded.tsx";
 import Message from "../components/Message.tsx";
 import Pagination from "../components/Pagination.tsx";
-import PriceChart from "../components/PriceChart.tsx";
 import { formatCopper, formatPercent } from "../money.ts";
 import type { Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
+import EditorCopperPanel from "./EditorCopperPanel.tsx";
 import "../assets/styles/editor.css";
 
 // Même seuil que le tableau admin : en dessous, le stock est signalé en rouge.
@@ -57,7 +57,6 @@ export default function EditorPage() {
         return () => observer.disconnect();
     }, []);
     const update = useAdminAction(products.retry);
-    const publish = useAdminAction(copper.retry);
 
     const all = products.data ?? [];
     const current = Math.min(page, Math.max(0, Math.ceil(all.length / pageSize) - 1));
@@ -86,19 +85,6 @@ export default function EditorPage() {
             "Impossible d'enregistrer : le prix a au plus deux décimales, le stock est un entier.",
         );
         if (saved) setEditing(null);
-    }
-
-    async function submit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const value = Number(new FormData(form).get("value"));
-        if (
-            await publish.run(
-                () => api("/copper-values", { method: "POST", body: { value } }),
-                "Impossible de publier le cours.",
-            )
-        )
-            form.reset();
     }
 
     return (
@@ -234,43 +220,7 @@ export default function EditorPage() {
                 </Loaded>
             </section>
 
-            <section className="admin-plate editor-copper">
-                <h2>Cours du cuivre</h2>
-                <Loaded state={copper}>
-                    {() =>
-                        history.length > 0 ? (
-                            <PriceChart
-                                points={history.slice(-7).map((row) => ({
-                                    id: row.id,
-                                    price: row.value,
-                                    createdAt: row.date,
-                                }))}
-                            />
-                        ) : (
-                            <Message variant="empty">Aucun cours publié pour le moment.</Message>
-                        )
-                    }
-                </Loaded>
-                <p className="editor-copper-period">7 derniers jours</p>
-                <details className="admin-add editor-publish">
-                    <summary>Publier un nouveau cours</summary>
-                    <form onSubmit={submit}>
-                        <Field
-                            label="Nouveau cours (Cu)"
-                            name="value"
-                            type="number"
-                            min="0.01"
-                            step="0.01"
-                            required
-                        />
-                        <Button type="submit">Publier</Button>
-                    </form>
-                </details>
-                {publish.error && <Message variant="error">{publish.error}</Message>}
-                <p className="editor-copper-note">
-                    Les prix suivent le cours et la demande automatiquement.
-                </p>
-            </section>
+            <EditorCopperPanel copper={copper} history={history} />
         </section>
     );
 }
