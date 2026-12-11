@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { AdminOrderDto, OrderStatus } from "../../../shared/dto/index.ts";
-import { orderStatusLabels } from "../../adminApi.ts";
-import FillerRows from "../../components/FillerRows.tsx";
-import Loaded from "../../components/Loaded.tsx";
-import Pagination from "../../components/Pagination.tsx";
-import { formatCopper, orderNumber } from "../../money.ts";
-import { useApi } from "../../useApi.ts";
-import { useFitCount } from "../../useFitCount.ts";
+import { orderStatusLabels } from "../../api/adminApi.ts";
+import FillerRows from "../../components/ui/FillerRows.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import { formatCopper, orderNumber } from "../../utils/money.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import { useFitCount } from "../../hooks/useFitCount.ts";
 import "../../assets/styles/admin-orders.css";
 
 // Lignes affichées avant la mesure de l'écran, et sur mobile.

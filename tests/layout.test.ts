@@ -4,9 +4,9 @@ import { type ComponentType, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import Header from "../src/views/components/Header.tsx";
-import Sidebar from "../src/views/components/Sidebar.tsx";
-import type { Role } from "../src/views/components/sidebarItems.ts";
+import Header from "../src/views/components/layout/Header.tsx";
+import Sidebar from "../src/views/components/layout/Sidebar.tsx";
+import type { Role } from "../src/views/components/layout/sidebarItems.ts";
 
 function render(component: ComponentType<{ role: Role }>, role: Role) {
     const router = createMemoryRouter([

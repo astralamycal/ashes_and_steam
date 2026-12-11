@@ -1,0 +1,200 @@
+import { useState } from "react";
+import { useOutletContext, useSearchParams } from "react-router";
+import type { CategoryDto, CopperValueDto, ProductDto } from "../../../shared/dto/index.ts";
+import { addCartItem, cartErrorMessage } from "../../api/cartApi.ts";
+import Button from "../../components/ui/Button.tsx";
+import CopperRateIndicator from "../../components/shop/CopperRateIndicator.tsx";
+import Message from "../../components/ui/Message.tsx";
+import PageNav from "../../components/ui/PageNav.tsx";
+import ProductCard from "../../components/shop/ProductCard.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import SortMenu from "../../components/ui/SortMenu.tsx";
+import Loading from "../../components/ui/Loading.tsx";
+import { useLikes } from "../../api/likes.ts";
+import type { Category, CopperValue, Product } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import { useCardFit } from "../../hooks/useCardFit.ts";
+import { useMediaQuery } from "../../hooks/useMediaQuery.ts";
+import "../../assets/styles/store-nav.css";
+
+const sorts: Record<string, { label: string; compare: (a: Product, b: Product) => number }> = {
+    likes: { label: "les plus aimés", compare: (a, b) => b.likeCount - a.likeCount },
+    price: {
+        label: "prix croissant",
+        compare: (a, b) => Number(a.unitPrice) - Number(b.unitPrice),
+    },
+    // L'API ne renvoie pas de date de création : l'identifiant le plus grand est le plus récent.
+    newest: { label: "les plus récents", compare: (a, b) => b.id - a.id },
+};
+
+// Grand écran : deux rangées de quatre cartes avant la mesure de la place disponible.
+// Mobile : toute la page défile, six rangées de deux cartes par page.
+const pageSize = { wide: 8, narrow: 12 };
+
+type StorefrontProps = {
+    products: Product[];
+    categories: Category[];
+    copper?: CopperValue;
+    connected: boolean;
+    // Identifiants des articles aimés par le compte connecté.
+    likedIds?: number[];
+};
+
+export function Storefront({
+    products,
+    categories,
+    copper,
+    connected,
+    likedIds = [],
+}: StorefrontProps) {
+    // Filtre et tri dans l'adresse : ils survivent au retour arrière et se partagent.
+    const [params, setParams] = useSearchParams();
+    const category = params.get("category");
+    const query = (params.get("q") ?? "").trim().toLowerCase();
+    const sort = Object.hasOwn(sorts, params.get("sort") ?? "") ? params.get("sort")! : "likes";
+    const [status, setStatus] = useState("");
+    const likes = useLikes(setStatus);
+
+    // Le compteur et l'état du j'aime suivent la dernière réponse du serveur.
+    const current = products.map((product) => ({
+        ...product,
+        likeCount: likes.states[product.id]?.likes ?? product.likeCount,
+        likedByMe: likes.states[product.id]?.liked ?? likedIds.includes(product.id),
+    }));
+
+    const matching = current
+        .filter((product) => !category || product.category.name === category)
+        .filter((product) => product.name.toLowerCase().includes(query))
+        .sort(sorts[sort].compare);
+    const defaultSize = useMediaQuery("(max-width: 767px)") ? pageSize.narrow : pageSize.wide;
+    const hasItems = matching.length > 0;
+    // Pas de défilement : on affiche autant d'articles que la place disponible en contient.
+    const { scrollRef, fit } = useCardFit(hasItems);
+    const size = fit ?? defaultSize;
+    const pages = Math.max(1, Math.ceil(matching.length / size));
+    // Une adresse périmée (page trop grande ou illisible) retombe sur une page existante.
+    const page = Math.min(Math.max(1, Math.trunc(Number(params.get("page"))) || 1), pages);
+    const shown = matching.slice((page - 1) * size, page * size);
+
+    function setParam(name: string, value: string | null) {
+        setParams(
+            (current) => {
+                if (value) current.set(name, value);
+                else current.delete(name);
+                // Un autre filtre ou tri ramène à la première page.
+                if (name !== "page") current.delete("page");
+                return current;
+            },
+            { replace: true },
+        );
+    }
+
+    async function add({ id, name }: Product) {
+        try {
+            await addCartItem(id, 1);
+            setStatus(`${name} ajouté à votre panier.`);
+        } catch (error) {
+            setStatus(cartErrorMessage(error));
+        }
+    }
+
+    return (
+        <>
+            <p>
+                {matching.length} {matching.length === 1 ? "article" : "articles"} · les prix
+                suivent le cours du cuivre
+            </p>
+            {copper && <CopperRateIndicator {...copper} />}
+
+            <div className="storefront-controls">
+                <div className="category-filters" role="group" aria-label="Catégorie">
+                    {[null, ...categories.map((item) => item.name)].map((name) => (
+                        <Button
+                            key={name ?? "Tous"}
+                            variant={category === name ? "primary" : "secondary"}
+                            aria-pressed={category === name}
+                            onClick={() => setParam("category", name)}
+                        >
+                            {name ?? "Tous"}
+                        </Button>
+                    ))}
+                </div>
+
+                <SortMenu
+                    label="Trier"
+                    options={Object.entries(sorts).map(([value, { label }]) => ({ value, label }))}
+                    value={sort}
+                    onChange={(value) => setParam("sort", value)}
+                />
+            </div>
+
+            {/* Toujours présent, pour que le lecteur d'écran annonce l'ajout. */}
+            <p role="status">{status}</p>
+
+            <PageNav
+                page={page}
+                pages={pages}
+                onChange={(next) => setParam("page", next === 1 ? null : String(next))}
+            />
+
+            {shown.length === 0 ? (
+                <Message variant="empty">
+                    {query
+                        ? "Aucun article ne correspond à votre recherche."
+                        : category
+                          ? "Aucun article dans cette catégorie."
+                          : "Aucun article en vente pour le moment."}
+                </Message>
+            ) : (
+                <div className="product-scroll" ref={scrollRef}>
+                    <ul className="product-list">
+                        {shown.map((product) => (
+                            <li key={product.id}>
+                                <ProductCard
+                                    product={product}
+                                    connected={connected}
+                                    onAdd={() => add(product)}
+                                    onLike={() => likes.toggle(product.id, product.likedByMe)}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </>
+    );
+}
+
+export default function StorefrontPage() {
+    const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
+    const products = useApi<ProductDto[]>("/products");
+    // Sans catégories ni cours, la boutique reste utilisable.
+    const categories = useApi<CategoryDto[]>("/categories");
+    const copper = useApi<CopperValueDto>("/copper-values/latest");
+    // Réservée aux comptes connectés : un invité recevrait une erreur 401.
+    const liked = useApi<ProductDto[]>(connected ? "/products/liked" : null);
+
+    return (
+        <section className="storefront">
+            <h1>Comptoir</h1>
+            {products.loading ? (
+                <Loading label="Chargement des articles…" />
+            ) : products.data ? (
+                <Storefront
+                    products={products.data}
+                    categories={categories.data ?? []}
+                    copper={copper.data}
+                    connected={connected}
+                    likedIds={liked.data?.map((product) => product.id)}
+                />
+            ) : (
+                <Message variant="error">
+                    Impossible de charger les articles.{" "}
+                    <Button variant="secondary" onClick={products.retry}>
+                        Réessayer
+                    </Button>
+                </Message>
+            )}
+        </section>
+    );
+}

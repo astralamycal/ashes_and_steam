@@ -1,16 +1,16 @@
 import { useState } from "react";
 import type { AdminUserDto } from "../../../shared/dto/index.ts";
-import { roleLabels, useAdminAction } from "../../adminApi.ts";
-import { api } from "../../api.ts";
-import Button from "../../components/Button.tsx";
-import ConfirmDelete from "../../components/ConfirmDelete.tsx";
-import FillerRows from "../../components/FillerRows.tsx";
-import Loaded from "../../components/Loaded.tsx";
-import Message from "../../components/Message.tsx";
-import Pagination from "../../components/Pagination.tsx";
-import { formatCopper } from "../../money.ts";
-import { useApi } from "../../useApi.ts";
-import { useFitCount } from "../../useFitCount.ts";
+import { roleLabels, useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
+import Button from "../../components/ui/Button.tsx";
+import ConfirmDelete from "../../components/ui/ConfirmDelete.tsx";
+import FillerRows from "../../components/ui/FillerRows.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import { formatCopper } from "../../utils/money.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import { useFitCount } from "../../hooks/useFitCount.ts";
 import "../../assets/styles/admin-users.css";
 
 // Lignes affichées avant la mesure de l'écran, et sur mobile.

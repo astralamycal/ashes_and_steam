@@ -9,9 +9,9 @@ import {
     loadLogs,
     mergeLogs,
     parseLog,
-    SurvivorLogList,
-} from "../src/views/pages/SurvivorsPage.tsx";
-import SurvivorsPage from "../src/views/pages/SurvivorsPage.tsx";
+} from "../src/views/pages/colony/survivorLogs.ts";
+import { SurvivorLogList } from "../src/views/pages/colony/SurvivorLogList.tsx";
+import SurvivorsPage from "../src/views/pages/colony/SurvivorsPage.tsx";
 import type { PublicLogDto } from "../src/shared/dto/index.ts";
 
 const entries: PublicLogDto[] = [
