@@ -59,12 +59,16 @@ init.sh
 
 ### Code source (`src/`)
 
-- **`src/routers/`** : définition des endpoints de l'API (et des événements temps réel). Les routes restent fines : elles appliquent les middlewares d'authentification, de droits et de validation, puis délèguent au contrôleur.
-- **`src/controllers/`** : gestion des requêtes et réponses HTTP. Récupère les données validées de la requête (`req`), appelle le service métier correspondant et renvoie la réponse JSON avec le bon code HTTP (`200`, `201`, `401`, `403`, `404`, `500`...).
-- **`src/services/`** : cœur de la logique métier et des règles du domaine (gestion des rôles, authentification/2FA, calcul des prix et remises, achats/transactions, votes sur les décrets, notes de quart, fluctuation de la bourse du cuivre, simulation de toxicité, messagerie/logs).
-- **`src/shared/`** : schémas Zod, DTO et types partagés entre le backend et le frontend.
-- **`src/middlewares/`** : authentification, rôles, validation des requêtes et gestion centralisée des erreurs.
-- **`src/utils/`** : fonctions utilitaires génériques et réutilisables.
+Le backend est découpé par couche, puis par domaine métier. Les mêmes domaines se retrouvent dans chaque couche : `auth` (inscription, connexion, 2FA), `account` (profil, export RGPD, suppression du compte), `catalog` (articles, likes, catégories), `economy` (cours du cuivre, variation des prix, alerte rouge), `checkout` (panier, codes promo, achats, Stripe), `admin` (gestion des habitants et des commandes) et `colony` (événements, notes, décrets, votes, messages, journal, qualité de l'air, contact).
+
+- **`src/routers/`** : `API.ts` crée les contrôleurs et branche les routes ; `routes/<domaine>.routes.ts` déclare les endpoints d'un domaine. Les routes restent fines : authentification, droits, validation, puis délégation au contrôleur.
+- **`src/controllers/<domaine>/`** : gestion des requêtes et réponses HTTP. Récupère les données validées (`req`), appelle le service et renvoie la réponse JSON avec le bon code HTTP. `requestHelpers.ts` regroupe la lecture des paramètres commune à tous les contrôleurs.
+- **`src/services/<domaine>/`** : logique métier et règles du domaine. Les types et contrats volumineux d'un service vivent à côté de lui (`*.types.ts`) ; `mailer/` envoie les e-mails, `ws/` gère les connexions WebSocket.
+- **`src/mappers/`** : conversion des données de la base en DTO, un fichier par domaine (`<domaine>.mapper.ts`).
+- **`src/shared/`** : schémas Zod et DTO partagés entre le backend et le frontend.
+- **`src/middlewares/`** : authentification, rôles, validation des requêtes, limitation de débit et gestion centralisée des erreurs.
+- **`src/utils/`** : client Prisma, traduction des erreurs Prisma, hachage des mots de passe, masquage des adresses e-mail.
+- **`prisma/seed.ts`** : données de démonstration ; les données sont dans `prisma/seed/data/` et chaque étape dans `prisma/seed/steps/`.
 - **`src/views/`** : interface utilisateur frontend en React :
     - **`src/views/pages/`** : pages principales de l'application (vitrine, panier/facture, calendrier de rotation, dashboard admin, télégraphe de l'ombre, contact, journal des survivants).
     - **`src/views/assets/`** : fichiers statiques de l'interface (styles CSS 3, icônes SVG, polices, médias).
