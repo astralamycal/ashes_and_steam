@@ -69,10 +69,11 @@ Le backend est découpé par couche, puis par domaine métier. Les mêmes domain
 - **`src/middlewares/`** : authentification, rôles, validation des requêtes, limitation de débit et gestion centralisée des erreurs.
 - **`src/utils/`** : client Prisma, traduction des erreurs Prisma, hachage des mots de passe, masquage des adresses e-mail.
 - **`prisma/seed.ts`** : données de démonstration ; les données sont dans `prisma/seed/data/` et chaque étape dans `prisma/seed/steps/`.
-- **`src/views/`** : interface utilisateur frontend en React :
-    - **`src/views/pages/`** : pages principales de l'application (vitrine, panier/facture, calendrier de rotation, dashboard admin, télégraphe de l'ombre, contact, journal des survivants).
+- **`src/views/`** : interface utilisateur frontend en React. `App.tsx` déclare les routes, `main.tsx` monte l'application.
+    - **`src/views/pages/<domaine>/`** : une page par route, rangée par domaine : `auth` (connexion, inscription, 2FA), `shop` (comptoir, article, panier, paiement, facture), `account` (profil, achats), `colony` (calendrier, notes, votes, télégraphe, journal, qualité de l'air), `admin` et `editor`. Les morceaux qui ne servent qu'à une page (sous-composants, logique) sont rangés à côté d'elle. `ErrorPage`, `LegalPage` et `ContactPage` restent à la racine.
+    - **`src/views/components/<groupe>/`** : composants React réutilisables : `ui` (boutons, champs, messages, pagination), `layout` (en-tête, menu, pied de page, contrôle des rôles), puis `auth`, `shop`, `calendar`, `admin` et `colony`.
+    - **`src/views/api/`** : appels à l'API et types des réponses ; **`src/views/hooks/`** : hooks React (`useApi`, `useSocket`, mesures d'écran) ; **`src/views/utils/`** : fonctions pures (montants, dates, grille de cartes, erreurs de formulaire).
     - **`src/views/assets/`** : fichiers statiques de l'interface (styles CSS 3, icônes SVG, polices, médias).
-    - **`src/views/components/`** : composants React réutilisables.
 
 ## Rôle de l'équipe
 
