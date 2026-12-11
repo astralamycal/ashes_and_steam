@@ -209,13 +209,15 @@
     aspect-ratio: 1;
     margin-top: 28px;
     background: var(--color-surface);
+    /* Le cercle et le rouage suivent le plus petit côté quand la plaque n'est plus carrée. */
+    container-type: size;
 }
 
 .vote-illustration::before {
     content: "";
     position: absolute;
     inset: 0;
-    width: 52%;
+    width: 52cqmin;
     aspect-ratio: 1;
     margin: auto;
     box-sizing: border-box;
@@ -229,7 +231,7 @@
     position: absolute;
     inset: 0;
     background: var(--color-hover);
-    mask: url("../icons/nav-logo-gear.svg") center / 27% no-repeat;
+    mask: url("../icons/nav-logo-gear.svg") center / 27cqmin no-repeat;
 }
 
 /* Bloc de décision : 552 px de large, au moins la hauteur de l'illustration. */
