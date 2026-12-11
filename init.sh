@@ -25,6 +25,7 @@ set_env_value() {
     escaped=${value//\\/\\\\}
     escaped=${escaped//\"/\\\"}
     tmp_file="${ENV_FILE}.tmp"
+    : > "$tmp_file"
     while IFS= read -r line || [[ -n "$line" ]]; do
         if [[ "$line" == "$key="* ]]; then
             printf '%s="%s"\n' "$key" "$escaped" >> "$tmp_file"
@@ -178,9 +179,23 @@ fi
 
 seed_password="$(get_env_value SEED_PASSWORD)"
 if [[ ${#seed_password} -lt 12 ]]; then
-    echo "SEED_PASSWORD in .env must contain at least 12 characters." >&2
-    exit 1
+    if ! command -v openssl >/dev/null 2>&1; then
+        echo "OpenSSL is required to generate a valid SEED_PASSWORD." >&2
+        exit 1
+    fi
+    if ! seed_password="$(openssl rand -hex 16)"; then
+        echo "Failed to generate SEED_PASSWORD with OpenSSL." >&2
+        exit 1
+    fi
+    if [[ ${#seed_password} -lt 12 ]]; then
+        echo "OpenSSL generated an invalid SEED_PASSWORD." >&2
+        exit 1
+    fi
+    set_env_value SEED_PASSWORD "$seed_password"
+    echo "SEED_PASSWORD was missing or too short; generated a new development seed password."
 fi
+# Make the validated .env value win over any stale SEED_PASSWORD exported by the shell.
+export SEED_PASSWORD="$seed_password"
 frontend_port="$(get_env_value FRONTEND_PORT)"
 
 chmod 600 "$ENV_FILE"
@@ -192,10 +207,19 @@ if ! "${compose[@]}" config --quiet; then
 fi
 
 echo "Building and starting the app, database, and migrations..."
-"${compose[@]}" up --build -d
+if ! "${compose[@]}" up --build -d; then
+    echo "Docker Compose could not start the app. Recent service status and logs follow:" >&2
+    "${compose[@]}" ps -a >&2 || true
+    "${compose[@]}" logs --no-color --tail 80 db migrate backend >&2 || true
+    exit 1
+fi
 
 echo "Seeding development accounts and sample data..."
-"${compose[@]}" run --rm --no-deps backend ./node_modules/.bin/prisma db seed --config prisma7.config.ts
+if ! "${compose[@]}" run --rm --no-deps backend ./node_modules/.bin/prisma db seed --config prisma7.config.ts; then
+    echo "Seeding failed. Recent database and backend logs follow:" >&2
+    "${compose[@]}" logs --no-color --tail 80 db migrate backend >&2 || true
+    exit 1
+fi
 
 cat <<MESSAGE
 

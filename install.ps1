@@ -264,8 +264,15 @@ if ($Interactive) {
 
 $seedPassword = Get-EnvValue 'SEED_PASSWORD'
 if ($seedPassword.Length -lt 12) {
-    Fail 'SEED_PASSWORD in .env must contain at least 12 characters.'
+    $seedPassword = New-RandomHex 16
+    if ($seedPassword.Length -lt 12) {
+        Fail 'Failed to generate a valid SEED_PASSWORD.'
+    }
+    Set-EnvValue 'SEED_PASSWORD' $seedPassword
+    Write-Host 'SEED_PASSWORD was missing or too short; generated a new development seed password.'
 }
+# Make the validated .env value win over any stale SEED_PASSWORD exported by the shell.
+$env:SEED_PASSWORD = $seedPassword
 $frontendPort = Get-EnvValue 'FRONTEND_PORT'
 if (-not $frontendPort) { $frontendPort = '8080' }
 
@@ -275,6 +282,12 @@ Protect-EnvFile
 
 $compose = @('compose', '--env-file', $EnvFile, '--project-directory', $ScriptDir, '-f', $ComposeFile)
 
+function Show-ComposeDiagnostics([string[]]$ComposeArgs, [string[]]$Services) {
+    [Console]::Error.WriteLine('Recent Docker Compose service status and logs follow:')
+    Invoke-Native 'docker' ($ComposeArgs + @('ps', '-a')) | Out-Null
+    Invoke-Native 'docker' (($ComposeArgs + @('logs', '--no-color', '--tail', '80')) + $Services) | Out-Null
+}
+
 if (-not (Test-Native 'docker' ($compose + @('config', '--quiet')))) {
     Invoke-Native 'docker' ($compose + @('config', '--quiet')) | Out-Null
     Fail "Compose configuration is invalid. Check the values in $EnvFile."
@@ -282,6 +295,7 @@ if (-not (Test-Native 'docker' ($compose + @('config', '--quiet')))) {
 
 Write-Host 'Building and starting the app, database, and migrations...'
 if ((Invoke-Native 'docker' ($compose + @('up', '--build', '-d'))) -ne 0) {
+    Show-ComposeDiagnostics $compose @('db', 'migrate', 'backend')
     Fail 'docker compose up failed.'
 }
 
@@ -289,6 +303,7 @@ Write-Host 'Seeding development accounts and sample data...'
 $seedArgs = $compose + @('run', '--rm', '--no-deps', 'backend',
                          './node_modules/.bin/prisma', 'db', 'seed', '--config', 'prisma7.config.ts')
 if ((Invoke-Native 'docker' $seedArgs) -ne 0) {
+    Show-ComposeDiagnostics $compose @('db', 'migrate', 'backend')
     Fail 'Seeding failed.'
 }
 
