@@ -75,6 +75,9 @@ function Write-EnvLines([string[]]$Lines) {
 }
 
 function Set-EnvValue([string]$Key, [string]$Value) {
+    # Keep every dotenv value on one physical line. This also removes a CR/LF
+    # accidentally included when a Stripe key is pasted into the prompt.
+    $Value = $Value -replace '[\r\n]', ''
     $escaped = $Value.Replace('\', '\\').Replace('"', '\"')
     $newLine = "$Key=`"$escaped`""
     $found   = $false
