@@ -2,14 +2,14 @@ import type { RequestHandler } from "express";
 import {
     copperValueQuerySchema,
     type CreateCopperValueInput,
-} from "../shared/schemas/copperValue.schema.ts";
+} from "../../shared/schemas/copperValue.schema.ts";
 import {
     CopperValueService,
     type CopperValueServiceContract,
-} from "../services/CopperValueService.ts";
-import { toCopperValueDto } from "../mappers/toDto.ts";
-import { mapServiceError, parseQuery } from "./HelperController.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+} from "../../services/economy/CopperValueService.ts";
+import { toCopperValueDto } from "../../mappers/catalog.mapper.ts";
+import { mapServiceError, parseQuery } from "../requestHelpers.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
 
 export class CopperValueController {
     private service?: CopperValueServiceContract;

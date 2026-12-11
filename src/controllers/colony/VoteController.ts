@@ -1,10 +1,10 @@
 import type { Request, RequestHandler } from "express";
-import type { CastVoteInput } from "../shared/schemas/vote.schema.ts";
-import { toVoteSummaryDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { ApiError } from "../middlewares/errors.ts";
-import { VoteService, type VoteServiceContract } from "../services/VoteService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+import type { CastVoteInput } from "../../shared/schemas/vote.schema.ts";
+import { toVoteSummaryDto } from "../../mappers/colony.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import { VoteService, type VoteServiceContract } from "../../services/colony/VoteService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class VoteController {
     private service?: VoteServiceContract;

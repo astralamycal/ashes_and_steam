@@ -1,10 +1,10 @@
 import type { Request, RequestHandler } from "express";
-import type { ShiftNoteInput, UpdateShiftNoteInput } from "../shared/schemas/entry.schema.ts";
-import { toEntryDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { ApiError } from "../middlewares/errors.ts";
-import { EntryService, type EntryServiceContract } from "../services/EntryService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+import type { ShiftNoteInput, UpdateShiftNoteInput } from "../../shared/schemas/entry.schema.ts";
+import { toEntryDto } from "../../mappers/colony.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import { EntryService, type EntryServiceContract } from "../../services/colony/EntryService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class EntryController {
     private service?: EntryServiceContract;

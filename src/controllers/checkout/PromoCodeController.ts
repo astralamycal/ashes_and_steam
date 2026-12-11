@@ -1,14 +1,17 @@
 import type { Request, RequestHandler } from "express";
-import { ApiError } from "../middlewares/errors.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 import type {
     CreatePromoCodeInput,
     UpdatePromoCodeInput,
     ValidatePromoCodeInput,
-} from "../shared/schemas/promoCode.schema.ts";
-import { toPromoCodeDto, toValidatedPromoCodeDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { PromoCodeService, type PromoCodeServiceContract } from "../services/PromoCodeService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+} from "../../shared/schemas/promoCode.schema.ts";
+import { toPromoCodeDto, toValidatedPromoCodeDto } from "../../mappers/checkout.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import {
+    PromoCodeService,
+    type PromoCodeServiceContract,
+} from "../../services/checkout/PromoCodeService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class PromoCodeController {
     private service?: PromoCodeServiceContract;

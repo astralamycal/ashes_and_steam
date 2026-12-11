@@ -2,12 +2,12 @@ import type { Request, RequestHandler } from "express";
 import type {
     CreateDecreeInput,
     UpdateDecreeStatusInput,
-} from "../shared/schemas/decree.schema.ts";
-import { toDecreeDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { ApiError } from "../middlewares/errors.ts";
-import { DecreeService, type DecreeServiceContract } from "../services/DecreeService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+} from "../../shared/schemas/decree.schema.ts";
+import { toDecreeDto } from "../../mappers/colony.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import { DecreeService, type DecreeServiceContract } from "../../services/colony/DecreeService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class DecreeController {
     private service?: DecreeServiceContract;

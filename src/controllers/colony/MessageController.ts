@@ -2,12 +2,15 @@ import type { Request, RequestHandler } from "express";
 import {
     listMessagesQuerySchema,
     type CreateMessageInput,
-} from "../shared/schemas/message.schema.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { ApiError } from "../middlewares/errors.ts";
-import { MessageService, type MessageServiceContract } from "../services/MessageService.ts";
-import { toMessageDto } from "../mappers/toDto.ts";
-import { parseQuery } from "./HelperController.ts";
+} from "../../shared/schemas/message.schema.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import {
+    MessageService,
+    type MessageServiceContract,
+} from "../../services/colony/MessageService.ts";
+import { toMessageDto } from "../../mappers/colony.mapper.ts";
+import { parseQuery } from "../requestHelpers.ts";
 
 export class MessageController {
     private service?: MessageServiceContract;

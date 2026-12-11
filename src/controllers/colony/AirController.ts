@@ -1,9 +1,9 @@
 import type { RequestHandler } from "express";
-import type { AirAlertInput } from "../shared/schemas/air.schema.ts";
-import { toAirStatusDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { AirService, type AirServiceContract } from "../services/AirService.ts";
-import { mapServiceError } from "./HelperController.ts";
+import type { AirAlertInput } from "../../shared/schemas/air.schema.ts";
+import { toAirStatusDto } from "../../mappers/colony.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { AirService, type AirServiceContract } from "../../services/colony/AirService.ts";
+import { mapServiceError } from "../requestHelpers.ts";
 
 export class AirController {
     private service?: AirServiceContract;

@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
-import { logQuerySchema } from "../shared/schemas/log.schema.ts";
-import { toLogDto } from "../mappers/toDto.ts";
-import { LogService, type LogServiceContract } from "../services/LogService.ts";
-import { parseQuery } from "./HelperController.ts";
+import { logQuerySchema } from "../../shared/schemas/log.schema.ts";
+import { toLogDto } from "../../mappers/colony.mapper.ts";
+import { LogService, type LogServiceContract } from "../../services/colony/LogService.ts";
+import { parseQuery } from "../requestHelpers.ts";
 
 export class LogController {
     private service?: LogServiceContract;

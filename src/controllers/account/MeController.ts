@@ -1,14 +1,14 @@
 import type { Request, RequestHandler } from "express";
-import { ApiError } from "../middlewares/errors.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 import {
     exportMeQuerySchema,
     type DeleteMeInput,
     type UpdateMeInput,
-} from "../shared/schemas/me.schema.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { toMeProfileDto } from "../mappers/toDto.ts";
-import { MeService, type MeServiceContract } from "../services/MeService.ts";
-import { mapServiceError } from "./HelperController.ts";
+} from "../../shared/schemas/me.schema.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { toMeProfileDto } from "../../mappers/account.mapper.ts";
+import { MeService, type MeServiceContract } from "../../services/account/MeService.ts";
+import { mapServiceError } from "../requestHelpers.ts";
 
 export class MeController {
     private service?: MeServiceContract;

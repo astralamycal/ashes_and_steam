@@ -1,15 +1,18 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-import { Roles } from "../../generated/prisma/enums.ts";
-import { ApiError } from "../middlewares/errors.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { Roles } from "../../../generated/prisma/enums.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
 import {
     type CreateAdminUserInput,
     type UpdateAdminUserInput,
-} from "../shared/schemas/adminUser.schema.ts";
-import { toAdminUserDto } from "../mappers/toDto.ts";
-import { AdminUserService, type AdminUserServiceContract } from "../services/AdminUserService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+} from "../../shared/schemas/adminUser.schema.ts";
+import { toAdminUserDto } from "../../mappers/user.mapper.ts";
+import {
+    AdminUserService,
+    type AdminUserServiceContract,
+} from "../../services/admin/AdminUserService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 const listUsersQuerySchema = z
     .object({

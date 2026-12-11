@@ -1,11 +1,11 @@
 import type { Request, RequestHandler } from "express";
-import { toProductLikeDto } from "../mappers/toDto.ts";
-import { ApiError } from "../middlewares/errors.ts";
+import { toProductLikeDto } from "../../mappers/catalog.mapper.ts";
+import { ApiError } from "../../middlewares/errors.ts";
 import {
     ProductLikeService,
     type ProductLikeServiceContract,
-} from "../services/ProductLikeService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+} from "../../services/catalog/ProductLikeService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class ProductLikeController {
     private service?: ProductLikeServiceContract;

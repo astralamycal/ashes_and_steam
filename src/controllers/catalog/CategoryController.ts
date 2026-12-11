@@ -2,11 +2,14 @@ import type { RequestHandler } from "express";
 import type {
     CreateCategoryInput,
     UpdateCategoryInput,
-} from "../shared/schemas/category.schema.ts";
-import { toCategoryDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { CategoryService, type CategoryServiceContract } from "../services/CategoryService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+} from "../../shared/schemas/category.schema.ts";
+import { toCategoryDto } from "../../mappers/catalog.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import {
+    CategoryService,
+    type CategoryServiceContract,
+} from "../../services/catalog/CategoryService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class CategoryController {
     private service?: CategoryServiceContract;

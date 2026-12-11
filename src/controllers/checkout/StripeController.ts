@@ -1,9 +1,10 @@
 import type { Request, RequestHandler } from "express";
-import { ApiError } from "../middlewares/errors.ts";
-import type { StripeCheckoutInput } from "../shared/schemas/stripe.schema.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { StripeService, type StripeServiceContract } from "../services/StripeService.ts";
-import { mapServiceError } from "./HelperController.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import type { StripeCheckoutInput } from "../../shared/schemas/stripe.schema.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { StripeService } from "../../services/checkout/StripeService.ts";
+import type { StripeServiceContract } from "../../services/checkout/stripe.types.ts";
+import { mapServiceError } from "../requestHelpers.ts";
 
 type RawBodyRequest = Request & { body: Buffer };
 

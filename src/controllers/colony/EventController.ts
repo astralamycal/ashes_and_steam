@@ -1,9 +1,9 @@
 import type { RequestHandler } from "express";
-import type { CreateEventInput, UpdateEventInput } from "../shared/schemas/event.schema.ts";
-import { toEventDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { EventService, type EventServiceContract } from "../services/EventService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+import type { CreateEventInput, UpdateEventInput } from "../../shared/schemas/event.schema.ts";
+import { toEventDto } from "../../mappers/colony.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { EventService, type EventServiceContract } from "../../services/colony/EventService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class EventController {
     private service?: EventServiceContract;

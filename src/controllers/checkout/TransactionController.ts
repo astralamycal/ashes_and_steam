@@ -1,14 +1,14 @@
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-import { ApiError } from "../middlewares/errors.ts";
-import type { CheckoutInput } from "../shared/schemas/transaction.schema.ts";
-import { toOrderDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import type { CheckoutInput } from "../../shared/schemas/transaction.schema.ts";
+import { toOrderDto } from "../../mappers/checkout.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
 import {
     TransactionService,
     type TransactionServiceContract,
-} from "../services/TransactionService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+} from "../../services/checkout/TransactionService.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 const listQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).default(50),

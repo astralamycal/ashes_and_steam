@@ -1,7 +1,10 @@
-import type { ContactInput } from "../shared/schemas/contact.schema.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { ContactService, type ContactServiceContract } from "../services/ContactService.ts";
-import { mapServiceError } from "./HelperController.ts";
+import type { ContactInput } from "../../shared/schemas/contact.schema.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import {
+    ContactService,
+    type ContactServiceContract,
+} from "../../services/colony/ContactService.ts";
+import { mapServiceError } from "../requestHelpers.ts";
 
 export class ContactController {
     private service?: ContactServiceContract;

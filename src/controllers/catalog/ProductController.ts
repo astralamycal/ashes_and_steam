@@ -1,10 +1,14 @@
 import type { Request, RequestHandler } from "express";
-import { ApiError } from "../middlewares/errors.ts";
-import type { CreateProductInput, UpdateProductInput } from "../shared/schemas/product.schema.ts";
-import { toProductDto, toProductPriceHistoryDto } from "../mappers/toDto.ts";
-import type { ValidatedBodyHandler } from "../middlewares/validateBody.ts";
-import { ProductService, type ProductServiceContract } from "../services/ProductService.ts";
-import { mapServiceError, parseIdParam } from "./HelperController.ts";
+import { ApiError } from "../../middlewares/errors.ts";
+import type {
+    CreateProductInput,
+    UpdateProductInput,
+} from "../../shared/schemas/product.schema.ts";
+import { toProductDto, toProductPriceHistoryDto } from "../../mappers/catalog.mapper.ts";
+import type { ValidatedBodyHandler } from "../../middlewares/validateBody.ts";
+import { ProductService } from "../../services/catalog/ProductService.ts";
+import type { ProductServiceContract } from "../../services/catalog/product.types.ts";
+import { mapServiceError, parseIdParam } from "../requestHelpers.ts";
 
 export class ProductController {
     private service?: ProductServiceContract;
