@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ApiClientError, api } from "../api/api.ts";
-import { loadCurrentUser } from "../api/auth.ts";
-import Message from "../components/ui/Message.tsx";
-import Pagination from "../components/ui/Pagination.tsx";
-import "../assets/styles/profile.css";
-import "../assets/styles/profile-mobile.css";
-import "../assets/styles/purchases.css";
-import { formatCopper, orderNumber } from "../utils/money.ts";
-import type { Purchase } from "../api/shopTypes.ts";
+import { ApiClientError, api } from "../../api/api.ts";
+import { loadCurrentUser } from "../../api/auth.ts";
+import Message from "../../components/ui/Message.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import "../../assets/styles/profile.css";
+import "../../assets/styles/profile-mobile.css";
+import "../../assets/styles/purchases.css";
+import { formatCopper, orderNumber } from "../../utils/money.ts";
+import type { Purchase } from "../../api/shopTypes.ts";
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });

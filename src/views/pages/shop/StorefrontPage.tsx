@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
-import type { CategoryDto, CopperValueDto, ProductDto } from "../../shared/dto/index.ts";
-import { addCartItem, cartErrorMessage } from "../api/cartApi.ts";
-import Button from "../components/ui/Button.tsx";
-import CopperRateIndicator from "../components/shop/CopperRateIndicator.tsx";
-import Message from "../components/ui/Message.tsx";
-import PageNav from "../components/ui/PageNav.tsx";
-import ProductCard from "../components/shop/ProductCard.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import SortMenu from "../components/ui/SortMenu.tsx";
-import Loading from "../components/ui/Loading.tsx";
-import { useLikes } from "../api/likes.ts";
-import type { Category, CopperValue, Product } from "../api/shopTypes.ts";
-import { useApi } from "../hooks/useApi.ts";
-import { useCardFit } from "../hooks/useCardFit.ts";
-import { useMediaQuery } from "../hooks/useMediaQuery.ts";
-import "../assets/styles/store-nav.css";
+import type { CategoryDto, CopperValueDto, ProductDto } from "../../../shared/dto/index.ts";
+import { addCartItem, cartErrorMessage } from "../../api/cartApi.ts";
+import Button from "../../components/ui/Button.tsx";
+import CopperRateIndicator from "../../components/shop/CopperRateIndicator.tsx";
+import Message from "../../components/ui/Message.tsx";
+import PageNav from "../../components/ui/PageNav.tsx";
+import ProductCard from "../../components/shop/ProductCard.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import SortMenu from "../../components/ui/SortMenu.tsx";
+import Loading from "../../components/ui/Loading.tsx";
+import { useLikes } from "../../api/likes.ts";
+import type { Category, CopperValue, Product } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import { useCardFit } from "../../hooks/useCardFit.ts";
+import { useMediaQuery } from "../../hooks/useMediaQuery.ts";
+import "../../assets/styles/store-nav.css";
 
 const sorts: Record<string, { label: string; compare: (a: Product, b: Product) => number }> = {
     likes: { label: "les plus aimés", compare: (a, b) => b.likeCount - a.likeCount },

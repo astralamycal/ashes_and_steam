@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { ApiClientError, api } from "../api/api.ts";
-import AuthForm, { type FormResult } from "../components/auth/AuthForm.tsx";
-import "../assets/styles/auth-verify.css";
-import AuthSteps from "../components/auth/AuthSteps.tsx";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import Message from "../components/ui/Message.tsx";
-import { authFailure, fieldErrors, validate } from "../utils/formErrors.ts";
-import { verifyTwoFactorSchema } from "../../shared/schemas/auth.schema.ts";
+import { ApiClientError, api } from "../../api/api.ts";
+import AuthForm, { type FormResult } from "../../components/auth/AuthForm.tsx";
+import "../../assets/styles/auth-verify.css";
+import AuthSteps from "../../components/auth/AuthSteps.tsx";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import Message from "../../components/ui/Message.tsx";
+import { authFailure, fieldErrors, validate } from "../../utils/formErrors.ts";
+import { verifyTwoFactorSchema } from "../../../shared/schemas/auth.schema.ts";
 
 const RESEND_DELAY = 45;
 const labels = { code: "Saisissez les 6 chiffres du code." };

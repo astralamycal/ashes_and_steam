@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
 import { useOutletContext, Link } from "react-router";
-import { type DecreeDto, type UserVoteDto } from "../../shared/dto/index.ts";
-import Card from "../components/ui/Card.tsx";
-import Loaded from "../components/ui/Loaded.tsx";
-import Message from "../components/ui/Message.tsx";
-import Pagination from "../components/ui/Pagination.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import { useApi } from "../hooks/useApi.ts";
-import "../assets/styles/votes.css";
+import { type DecreeDto, type UserVoteDto } from "../../../shared/dto/index.ts";
+import Card from "../../components/ui/Card.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import "../../assets/styles/votes.css";
 
 // `/me` ne renvoie plus les votes depuis les DTO : on les lit dans l'export du compte.
 export type MyVotes = { votes: UserVoteDto[] };

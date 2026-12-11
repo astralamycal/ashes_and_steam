@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import LoginPage from "../src/views/pages/LoginPage.tsx";
-import RegisterPage from "../src/views/pages/RegisterPage.tsx";
-import TwoFactorPage from "../src/views/pages/TwoFactorPage.tsx";
+import LoginPage from "../src/views/pages/auth/LoginPage.tsx";
+import RegisterPage from "../src/views/pages/auth/RegisterPage.tsx";
+import TwoFactorPage from "../src/views/pages/auth/TwoFactorPage.tsx";
 import { passwordStrength } from "../src/views/utils/passwordStrength.ts";
 
 const render = (page: () => ReactElement) =>

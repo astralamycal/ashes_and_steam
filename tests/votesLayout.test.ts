@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allocateRows } from "../src/views/pages/VotesPage.tsx";
+import { allocateRows } from "../src/views/pages/colony/VotesPage.tsx";
 
 const sizes = { head: 42, card: 184, gap: 24, pager: 52, empty: 24 };
 

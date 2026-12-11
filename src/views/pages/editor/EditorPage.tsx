@@ -1,19 +1,19 @@
 import { useCallback, useState, type FormEvent } from "react";
-import type { CopperValueDto } from "../../shared/dto/index.ts";
-import { useAdminAction } from "../api/adminApi.ts";
-import { api } from "../api/api.ts";
-import AddProductForm from "../components/admin/AddProductForm.tsx";
-import AdminCounter from "../components/admin/AdminCounter.tsx";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import Loaded from "../components/ui/Loaded.tsx";
-import Message from "../components/ui/Message.tsx";
-import Pagination from "../components/ui/Pagination.tsx";
-import { formatCopper, formatPercent } from "../utils/money.ts";
-import type { Product } from "../api/shopTypes.ts";
-import { useApi } from "../hooks/useApi.ts";
+import type { CopperValueDto } from "../../../shared/dto/index.ts";
+import { useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
+import AddProductForm from "../../components/admin/AddProductForm.tsx";
+import AdminCounter from "../../components/admin/AdminCounter.tsx";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import { formatCopper, formatPercent } from "../../utils/money.ts";
+import type { Product } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
 import EditorCopperPanel from "./EditorCopperPanel.tsx";
-import "../assets/styles/editor.css";
+import "../../assets/styles/editor.css";
 
 // Même seuil que le tableau admin : en dessous, le stock est signalé en rouge.
 const LOW_STOCK = 5;

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ApiClientError, api } from "../api/api.ts";
-import AuthForm, { type FormResult } from "../components/auth/AuthForm.tsx";
-import "../assets/styles/auth-register.css";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import PasswordField from "../components/ui/PasswordField.tsx";
-import { authFailure, fieldErrors, validate } from "../utils/formErrors.ts";
-import { passwordStrength } from "../utils/passwordStrength.ts";
-import { registerSchema } from "../../shared/schemas/auth.schema.ts";
+import { ApiClientError, api } from "../../api/api.ts";
+import AuthForm, { type FormResult } from "../../components/auth/AuthForm.tsx";
+import "../../assets/styles/auth-register.css";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import PasswordField from "../../components/ui/PasswordField.tsx";
+import { authFailure, fieldErrors, validate } from "../../utils/formErrors.ts";
+import { passwordStrength } from "../../utils/passwordStrength.ts";
+import { registerSchema } from "../../../shared/schemas/auth.schema.ts";
 
 const benefits = [
     "Acheter au comptoir avec votre cuivre",

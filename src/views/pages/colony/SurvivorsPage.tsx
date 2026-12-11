@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PublicLogDto } from "../../shared/dto/index.ts";
-import Loading from "../components/ui/Loading.tsx";
-import Pagination from "../components/ui/Pagination.tsx";
-import { useFitCount } from "../hooks/useFitCount.ts";
-import { useMediaQuery } from "../hooks/useMediaQuery.ts";
+import type { PublicLogDto } from "../../../shared/dto/index.ts";
+import Loading from "../../components/ui/Loading.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import { useFitCount } from "../../hooks/useFitCount.ts";
+import { useMediaQuery } from "../../hooks/useMediaQuery.ts";
 import {
     categories,
     logTypeLabels,
@@ -15,8 +15,8 @@ import {
     filterLogs,
     loadLogs,
 } from "./survivorLogs.ts";
-import { LiveStatus, SurvivorLogList } from "./colony/SurvivorLogList.tsx";
-import "../assets/styles/survivors.css";
+import { LiveStatus, SurvivorLogList } from "./SurvivorLogList.tsx";
+import "../../assets/styles/survivors.css";
 
 // Entrées par page avant la mesure de l'écran.
 const PER_PAGE = 6;

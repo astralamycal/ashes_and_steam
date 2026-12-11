@@ -1,14 +1,14 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { createMessageSchema } from "../../shared/schemas/message.schema.ts";
-import { ApiClientError, api } from "../api/api.ts";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import Loaded from "../components/ui/Loaded.tsx";
-import Message from "../components/ui/Message.tsx";
-import { useApi } from "../hooks/useApi.ts";
-import { useSocket } from "../hooks/useSocket.ts";
-import type { MessageDto } from "../../shared/dto/index.ts";
-import "../assets/styles/telegraph.css";
+import { createMessageSchema } from "../../../shared/schemas/message.schema.ts";
+import { ApiClientError, api } from "../../api/api.ts";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import { useApi } from "../../hooks/useApi.ts";
+import { useSocket } from "../../hooks/useSocket.ts";
+import type { MessageDto } from "../../../shared/dto/index.ts";
+import "../../assets/styles/telegraph.css";
 
 type History = { messages: MessageDto[]; total: number };
 

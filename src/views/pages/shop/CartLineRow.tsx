@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import Button from "../components/ui/Button.tsx";
-import QuantityInput from "../components/ui/QuantityInput.tsx";
-import { formatCopper } from "../utils/money.ts";
-import type { CartLine } from "../api/shopTypes.ts";
+import Button from "../../components/ui/Button.tsx";
+import QuantityInput from "../../components/ui/QuantityInput.tsx";
+import { formatCopper } from "../../utils/money.ts";
+import type { CartLine } from "../../api/shopTypes.ts";
 
 type CartLineRowProps = {
     line: CartLine;

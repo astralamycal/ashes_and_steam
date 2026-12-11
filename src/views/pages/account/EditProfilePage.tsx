@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { api } from "../api/api.ts";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import Message from "../components/ui/Message.tsx";
-import Modal from "../components/ui/Modal.tsx";
+import { api } from "../../api/api.ts";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import Message from "../../components/ui/Message.tsx";
+import Modal from "../../components/ui/Modal.tsx";
 import ProfileEditForm from "./ProfileEditForm.tsx";
 import {
     confirmations,
@@ -15,9 +15,9 @@ import {
     loadEditableProfile,
     downloadJson,
 } from "./editProfile.ts";
-import "../assets/styles/profile.css";
-import "../assets/styles/profile-mobile.css";
-import "../assets/styles/profile-edit.css";
+import "../../assets/styles/profile.css";
+import "../../assets/styles/profile-mobile.css";
+import "../../assets/styles/profile-edit.css";
 
 export default function EditProfilePage() {
     const navigate = useNavigate();

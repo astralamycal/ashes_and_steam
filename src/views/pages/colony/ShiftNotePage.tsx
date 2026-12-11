@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
-import { adminErrorMessage } from "../api/adminApi.ts";
-import { api, ApiClientError } from "../api/api.ts";
-import { dayKey, parseDay, shifts, type Shift, type ShiftNote } from "../utils/calendar.ts";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import Loaded from "../components/ui/Loaded.tsx";
-import Message from "../components/ui/Message.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import { useApi } from "../hooks/useApi.ts";
-import ErrorPage from "./ErrorPage.tsx";
-import "../assets/styles/calendar.css";
+import { adminErrorMessage } from "../../api/adminApi.ts";
+import { api, ApiClientError } from "../../api/api.ts";
+import { dayKey, parseDay, shifts, type Shift, type ShiftNote } from "../../utils/calendar.ts";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import ErrorPage from "../ErrorPage.tsx";
+import "../../assets/styles/calendar.css";
 
 // Le serveur répond en anglais : on affiche un message français selon le code d'erreur.
 export function noteErrorMessage(error: unknown) {

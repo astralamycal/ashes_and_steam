@@ -1,23 +1,23 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
-import type { ProductDto, ProductPriceHistoryDto } from "../../shared/dto/index.ts";
-import Button from "../components/ui/Button.tsx";
-import { LikeIcon } from "../components/ui/Icons.tsx";
-import Message from "../components/ui/Message.tsx";
-import PriceChart from "../components/shop/PriceChart.tsx";
-import { badge, ProductBadge, Trend } from "../components/shop/ProductCard.tsx";
-import QuantityInput from "../components/ui/QuantityInput.tsx";
-import Loading from "../components/ui/Loading.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import { addCartItem, cartErrorMessage } from "../api/cartApi.ts";
-import { useLikes } from "../api/likes.ts";
-import { formatCopper, lineTotal } from "../utils/money.ts";
-import { lastWeek, priceTrend, type PricePoint } from "../utils/priceHistory.ts";
-import type { Product } from "../api/shopTypes.ts";
-import { useApi } from "../hooks/useApi.ts";
-import ErrorPage from "./ErrorPage.tsx";
-import "../assets/styles/product.css";
-import "../assets/styles/product-compact.css";
+import type { ProductDto, ProductPriceHistoryDto } from "../../../shared/dto/index.ts";
+import Button from "../../components/ui/Button.tsx";
+import { LikeIcon } from "../../components/ui/Icons.tsx";
+import Message from "../../components/ui/Message.tsx";
+import PriceChart from "../../components/shop/PriceChart.tsx";
+import { badge, ProductBadge, Trend } from "../../components/shop/ProductCard.tsx";
+import QuantityInput from "../../components/ui/QuantityInput.tsx";
+import Loading from "../../components/ui/Loading.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import { addCartItem, cartErrorMessage } from "../../api/cartApi.ts";
+import { useLikes } from "../../api/likes.ts";
+import { formatCopper, lineTotal } from "../../utils/money.ts";
+import { lastWeek, priceTrend, type PricePoint } from "../../utils/priceHistory.ts";
+import type { Product } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import ErrorPage from "../ErrorPage.tsx";
+import "../../assets/styles/product.css";
+import "../../assets/styles/product-compact.css";
 
 // « like » : le bouton J'aime, rangé sur la ligne quantité / panier comme sur la maquette.
 function Purchase({ product, like }: { product: Product; like: ReactNode }) {

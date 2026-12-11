@@ -1,5 +1,5 @@
-import { ApiClientError, api } from "../api/api.ts";
-import { loadCurrentUser } from "../api/auth.ts";
+import { ApiClientError, api } from "../../api/api.ts";
+import { loadCurrentUser } from "../../api/auth.ts";
 
 export const confirmations = {
     save: { title: "Enregistrer mes modifications", button: "Confirmer" },

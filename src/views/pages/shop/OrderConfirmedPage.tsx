@@ -1,16 +1,16 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useOutletContext, useParams, useSearchParams } from "react-router";
-import type { MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
-import Button from "../components/ui/Button.tsx";
-import CheckoutSteps from "../components/shop/CheckoutSteps.tsx";
-import Message from "../components/ui/Message.tsx";
-import Loading from "../components/ui/Loading.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import { formatCopper, lineTotal, orderNumber } from "../utils/money.ts";
-import type { Purchase } from "../api/shopTypes.ts";
-import { useApi } from "../hooks/useApi.ts";
-import ErrorPage from "./ErrorPage.tsx";
-import "../assets/styles/order-confirmed.css";
+import type { MeProfileDto, OrderDto } from "../../../shared/dto/index.ts";
+import Button from "../../components/ui/Button.tsx";
+import CheckoutSteps from "../../components/shop/CheckoutSteps.tsx";
+import Message from "../../components/ui/Message.tsx";
+import Loading from "../../components/ui/Loading.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import { formatCopper, lineTotal, orderNumber } from "../../utils/money.ts";
+import type { Purchase } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import ErrorPage from "../ErrorPage.tsx";
+import "../../assets/styles/order-confirmed.css";
 
 const formatDateTime = (date: string) =>
     new Date(date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });

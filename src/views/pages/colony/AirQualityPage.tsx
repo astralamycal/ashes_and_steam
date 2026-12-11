@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import ToxicityIndicator from "../components/colony/ToxicityIndicator.tsx";
-import Loading from "../components/ui/Loading.tsx";
-import type { AirStatusDto } from "../../shared/dto/index.ts";
-import { useAirReadings } from "../hooks/useAirStatus.ts";
-import "../assets/styles/air-quality.css";
+import ToxicityIndicator from "../../components/colony/ToxicityIndicator.tsx";
+import Loading from "../../components/ui/Loading.tsx";
+import type { AirStatusDto } from "../../../shared/dto/index.ts";
+import { useAirReadings } from "../../hooks/useAirStatus.ts";
+import "../../assets/styles/air-quality.css";
 
 // Intervalle de AIR_UPDATE_INTERVAL_MS côté serveur (AirService).
 const MEASURE_EVERY_S = 10;

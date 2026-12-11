@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
-import { adminErrorMessage } from "../api/adminApi.ts";
-import { api, ApiClientError } from "../api/api.ts";
-import Button from "../components/ui/Button.tsx";
-import Loaded from "../components/ui/Loaded.tsx";
-import Message from "../components/ui/Message.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import { useApi } from "../hooks/useApi.ts";
-import ErrorPage from "./ErrorPage.tsx";
+import { adminErrorMessage } from "../../api/adminApi.ts";
+import { api, ApiClientError } from "../../api/api.ts";
+import Button from "../../components/ui/Button.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import ErrorPage from "../ErrorPage.tsx";
 import { isOpen, type MyVotes } from "./VotesPage.tsx";
-import type { DecreeDto, VoteSummaryDto } from "../../shared/dto/index.ts";
-import "../assets/styles/votes.css";
+import type { DecreeDto, VoteSummaryDto } from "../../../shared/dto/index.ts";
+import "../../assets/styles/votes.css";
 
 // Le serveur répond en anglais : on affiche un message français selon le code d'erreur.
 export function voteErrorMessage(error: unknown) {

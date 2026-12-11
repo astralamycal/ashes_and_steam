@@ -1,13 +1,13 @@
 import { Link, useNavigate } from "react-router";
-import { ApiClientError, api } from "../api/api.ts";
-import AuthForm, { type FormResult } from "../components/auth/AuthForm.tsx";
-import "../assets/styles/auth-login.css";
-import AuthSteps from "../components/auth/AuthSteps.tsx";
-import Button from "../components/ui/Button.tsx";
-import Field from "../components/ui/Field.tsx";
-import PasswordField from "../components/ui/PasswordField.tsx";
-import { authFailure, fieldErrors, validate } from "../utils/formErrors.ts";
-import { loginSchema } from "../../shared/schemas/auth.schema.ts";
+import { ApiClientError, api } from "../../api/api.ts";
+import AuthForm, { type FormResult } from "../../components/auth/AuthForm.tsx";
+import "../../assets/styles/auth-login.css";
+import AuthSteps from "../../components/auth/AuthSteps.tsx";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import PasswordField from "../../components/ui/PasswordField.tsx";
+import { authFailure, fieldErrors, validate } from "../../utils/formErrors.ts";
+import { loginSchema } from "../../../shared/schemas/auth.schema.ts";
 
 const terminalLines = [
     "ABRI N°13 · TERMINAL D'ACCÈS",

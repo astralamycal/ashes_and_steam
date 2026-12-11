@@ -1,5 +1,5 @@
-import { api } from "../api/api.ts";
-import type { LogCategory as PublicLogCategory, PublicLogDto } from "../../shared/dto/index.ts";
+import { api } from "../../api/api.ts";
+import type { LogCategory as PublicLogCategory, PublicLogDto } from "../../../shared/dto/index.ts";
 
 const pageSize = 50;
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router";
-import { useAdminAction } from "../api/adminApi.ts";
-import { api } from "../api/api.ts";
+import { useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
 import {
     dayKey,
     groupByDay,
@@ -9,17 +9,17 @@ import {
     noteDay,
     parseDay,
     type ShiftNote,
-} from "../utils/calendar.ts";
-import Button from "../components/ui/Button.tsx";
-import CalendarGrid from "../components/calendar/CalendarGrid.tsx";
-import ConfirmDelete from "../components/ui/ConfirmDelete.tsx";
-import DayDetail from "../components/calendar/DayDetail.tsx";
-import Loaded from "../components/ui/Loaded.tsx";
-import Message from "../components/ui/Message.tsx";
-import type { Role } from "../components/layout/sidebarItems.ts";
-import { useApi } from "../hooks/useApi.ts";
-import type { EventDto } from "../../shared/dto/index.ts";
-import "../assets/styles/calendar.css";
+} from "../../utils/calendar.ts";
+import Button from "../../components/ui/Button.tsx";
+import CalendarGrid from "../../components/calendar/CalendarGrid.tsx";
+import ConfirmDelete from "../../components/ui/ConfirmDelete.tsx";
+import DayDetail from "../../components/calendar/DayDetail.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import Message from "../../components/ui/Message.tsx";
+import type { Role } from "../../components/layout/sidebarItems.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import type { EventDto } from "../../../shared/dto/index.ts";
+import "../../assets/styles/calendar.css";
 
 export default function RotationCalendarPage() {
     const connected = (useOutletContext<Role>() ?? "Guest") !== "Guest";
