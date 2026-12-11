@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ConfirmDelete from "../src/views/components/ConfirmDelete.tsx";
-import Field from "../src/views/components/Field.tsx";
-import Message from "../src/views/components/Message.tsx";
+import ConfirmDelete from "../src/views/components/ui/ConfirmDelete.tsx";
+import Field from "../src/views/components/ui/Field.tsx";
+import Message from "../src/views/components/ui/Message.tsx";
 
 test("a field links its label and its error to the control", () => {
     const html = renderToStaticMarkup(

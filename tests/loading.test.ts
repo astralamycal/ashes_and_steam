@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import Loading from "../src/views/components/Loading.tsx";
+import Loading from "../src/views/components/ui/Loading.tsx";
 
 test("the loading gear is decorative and the text is announced as a status", () => {
     const html = renderToStaticMarkup(createElement(Loading, { label: "Chargement du panier…" }));

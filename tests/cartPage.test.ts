@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
-import type { Role } from "../src/views/components/sidebarItems.ts";
-import CartPage, { CartView } from "../src/views/pages/CartPage.tsx";
-import type { Cart } from "../src/views/shopTypes.ts";
+import type { Role } from "../src/views/components/layout/sidebarItems.ts";
+import CartPage, { CartView } from "../src/views/pages/shop/CartPage.tsx";
+import type { Cart } from "../src/views/api/shopTypes.ts";
 
 const cart: Cart = {
     total: "102.00",

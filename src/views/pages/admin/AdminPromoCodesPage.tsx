@@ -1,14 +1,14 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 import type { AdminSalesStatsDto, PromoCodeDto } from "../../../shared/dto/index.ts";
-import { formatDate, useAdminAction } from "../../adminApi.ts";
-import { api } from "../../api.ts";
-import Button from "../../components/Button.tsx";
-import Field from "../../components/Field.tsx";
-import Message from "../../components/Message.tsx";
-import Pagination from "../../components/Pagination.tsx";
-import { formatCopper } from "../../money.ts";
-import { useApi } from "../../useApi.ts";
-import { useFitCount } from "../../useFitCount.ts";
+import { formatDate, useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
+import Button from "../../components/ui/Button.tsx";
+import Field from "../../components/ui/Field.tsx";
+import Message from "../../components/ui/Message.tsx";
+import Pagination from "../../components/ui/Pagination.tsx";
+import { formatCopper } from "../../utils/money.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import { useFitCount } from "../../hooks/useFitCount.ts";
 import "../../assets/styles/admin-promo-codes.css";
 
 // Codes affichés avant la mesure de l'écran, et sur mobile (tous).

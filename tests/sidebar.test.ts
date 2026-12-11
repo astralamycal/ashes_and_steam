@@ -4,8 +4,12 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import Sidebar from "../src/views/components/Sidebar.tsx";
-import { sections, sidebarSections, type Role } from "../src/views/components/sidebarItems.ts";
+import Sidebar from "../src/views/components/layout/Sidebar.tsx";
+import {
+    sections,
+    sidebarSections,
+    type Role,
+} from "../src/views/components/layout/sidebarItems.ts";
 
 const items = sidebarSections.flatMap((section) => section.items);
 

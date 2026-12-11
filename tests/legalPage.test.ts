@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import Footer from "../src/views/components/Footer.tsx";
+import Footer from "../src/views/components/layout/Footer.tsx";
 import LegalPage from "../src/views/pages/LegalPage.tsx";
 
 const render = (component: () => ReturnType<typeof LegalPage>) =>

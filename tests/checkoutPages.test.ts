@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
-import type { Role } from "../src/views/components/sidebarItems.ts";
-import CheckoutPage, { Payment } from "../src/views/pages/CheckoutPage.tsx";
-import OrderConfirmedPage, { OrderConfirmed } from "../src/views/pages/OrderConfirmedPage.tsx";
-import type { Cart, Purchase } from "../src/views/shopTypes.ts";
+import type { Role } from "../src/views/components/layout/sidebarItems.ts";
+import CheckoutPage, { Payment } from "../src/views/pages/shop/CheckoutPage.tsx";
+import OrderConfirmedPage, { OrderConfirmed } from "../src/views/pages/shop/OrderConfirmedPage.tsx";
+import type { Cart, Purchase } from "../src/views/api/shopTypes.ts";
 
 const cart: Cart = {
     total: "102.00",

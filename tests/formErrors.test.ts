@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ApiClientError } from "../src/views/api.ts";
-import { authFailure, fieldErrors, validate } from "../src/views/formErrors.ts";
+import { ApiClientError } from "../src/views/api/api.ts";
+import { authFailure, fieldErrors, validate } from "../src/views/utils/formErrors.ts";
 import { registerSchema } from "../src/shared/schemas/auth.schema.ts";
 
 test("a 400 with details shows each message under its field, the first one winning", () => {
@@ -50,7 +50,7 @@ test("taken e-mail and username attach to their field, other errors to the form"
 test("a field error is announced on its field through aria-describedby", async () => {
     const { createElement } = await import("react");
     const { renderToStaticMarkup } = await import("react-dom/server");
-    const { default: Field } = await import("../src/views/components/Field.tsx");
+    const { default: Field } = await import("../src/views/components/ui/Field.tsx");
     const html = renderToStaticMarkup(
         createElement(Field, {
             label: "E-mail",
