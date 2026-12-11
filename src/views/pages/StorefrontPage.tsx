@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
 import type { CategoryDto, CopperValueDto, ProductDto } from "../../shared/dto/index.ts";
 import { addCartItem, cartErrorMessage } from "../cartApi.ts";
@@ -13,7 +13,7 @@ import Loading from "../components/Loading.tsx";
 import { useLikes } from "../likes.ts";
 import type { Category, CopperValue, Product } from "../shopTypes.ts";
 import { useApi } from "../useApi.ts";
-import { fitCards } from "../cardGrid.ts";
+import { useCardFit } from "../useCardFit.ts";
 import { useMediaQuery } from "../useMediaQuery.ts";
 import "../assets/styles/store-nav.css";
 
@@ -67,65 +67,14 @@ export function Storefront({
         .filter((product) => product.name.toLowerCase().includes(query))
         .sort(sorts[sort].compare);
     const defaultSize = useMediaQuery("(max-width: 767px)") ? pageSize.narrow : pageSize.wide;
+    const hasItems = matching.length > 0;
     // Pas de défilement : on affiche autant d'articles que la place disponible en contient.
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const [fit, setFit] = useState<number>();
+    const { scrollRef, fit } = useCardFit(hasItems);
     const size = fit ?? defaultSize;
     const pages = Math.max(1, Math.ceil(matching.length / size));
     // Une adresse périmée (page trop grande ou illisible) retombe sur une page existante.
     const page = Math.min(Math.max(1, Math.trunc(Number(params.get("page"))) || 1), pages);
     const shown = matching.slice((page - 1) * size, page * size);
-
-    const hasItems = matching.length > 0;
-    useEffect(() => {
-        const box = scrollRef.current;
-        if (!box) return;
-        const measure = () => {
-            const list = box.firstElementChild;
-            const card = list?.firstElementChild;
-            if (!list || !(card instanceof HTMLElement)) return;
-            // Mobile : la page défile normalement, le nombre d'articles par page est fixe.
-            if (window.matchMedia("(max-width: 767px)").matches) {
-                if (list instanceof HTMLElement) {
-                    list.style.removeProperty("--columns");
-                    list.style.removeProperty("--card-height");
-                }
-                setFit(undefined);
-                return;
-            }
-            const style = getComputedStyle(list);
-            const top = parseFloat(style.marginTop) || 0;
-            // Grand écran : colonnes et hauteur de carte calculées pour remplir la zone.
-            const fitted = fitCards({
-                width: box.clientWidth,
-                // 1 px de marge : les arrondis feraient apparaître l'ascenseur.
-                height: box.clientHeight - top - 1,
-                gapX: parseFloat(style.columnGap) || 0,
-                gapY: parseFloat(style.rowGap) || 0,
-            });
-            if (fitted && list instanceof HTMLElement) {
-                list.style.setProperty("--columns", String(fitted.columns));
-                list.style.setProperty("--card-height", `${fitted.cardHeight}px`);
-                setFit(fitted.columns * fitted.rows);
-                return;
-            }
-            if (list instanceof HTMLElement) {
-                list.style.removeProperty("--columns");
-                list.style.removeProperty("--card-height");
-            }
-            const columns = style.gridTemplateColumns.split(" ").length;
-            const gap = parseFloat(style.rowGap) || 0;
-            const rows = Math.floor((box.clientHeight - top + gap) / (card.offsetHeight + gap));
-            // Une rangée au minimum : sur un écran très bas, la liste défile en dernier recours.
-            setFit(columns * Math.max(1, rows));
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(box);
-        // La hauteur d'une carte peut changer sans que la zone bouge (police, image chargée).
-        if (box.firstElementChild) observer.observe(box.firstElementChild);
-        return () => observer.disconnect();
-    }, [hasItems]);
 
     function setParam(name: string, value: string | null) {
         setParams(
