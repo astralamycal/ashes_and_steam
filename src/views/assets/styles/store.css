@@ -139,7 +139,8 @@
     display: grid;
     /* Colonnes et hauteur de carte fixées par StorefrontPage pour remplir la zone. */
     grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
-    grid-auto-rows: var(--card-height, auto);
+    /* La rangée grandit si un titre sur deux lignes ne tient plus dans la hauteur calculée. */
+    grid-auto-rows: minmax(var(--card-height, auto), auto);
     gap: 12px 16px;
     margin-top: 14px;
 }
