@@ -25,7 +25,9 @@ const ROW_HEIGHT = 56;
 // Pas vertical d'une ligne : la plus haute ligne affichée, marge comprise (cartes de hauteur variable).
 function rowStep(box: HTMLElement): number {
     const rows = [...box.querySelectorAll<HTMLElement>("tbody tr")];
-    const steps = rows.map((row) => row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom));
+    const steps = rows.map(
+        (row) => row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom),
+    );
     return Math.max(ROW_HEIGHT, ...steps);
 }
 // En dessous, les articles sont des cartes et la page défile comme sur la maquette mobile.
