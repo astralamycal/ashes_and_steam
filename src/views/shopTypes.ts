@@ -3,7 +3,6 @@ import type {
     CategoryDto,
     CopperValueDto,
     OrderDto,
-    OrderItemDto,
     ProductDto,
     ValidatedPromoCodeDto,
     MeProfileDto,
@@ -31,8 +30,6 @@ export type Cart = Omit<CartDto, "items"> & { items: CartLine[] };
 
 // POST /api/promo-codes/validate : remise en montant fixe de cuivre.
 export type Promo = ValidatedPromoCodeDto;
-
-export type PurchaseLine = OrderItemDto;
 
 // GET et POST /api/transactions.
 export type Purchase = OrderDto;
