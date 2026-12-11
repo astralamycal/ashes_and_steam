@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LogCategory, Type } from "../generated/prisma/enums.ts";
-import { isSafePublicLogMessage, LogService, LogServiceError } from "../src/services/LogService.ts";
+import {
+    isSafePublicLogMessage,
+    LogService,
+    LogServiceError,
+} from "../src/services/colony/LogService.ts";
 
 const sampleLog = {
     id: 1,

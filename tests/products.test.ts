@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import { ProductService } from "../src/services/ProductService.ts";
-import { setPriceRefresher } from "../src/services/pricing.ts";
+import { ProductService } from "../src/services/catalog/ProductService.ts";
+import { setPriceRefresher } from "../src/services/economy/pricing.ts";
 import type { CreateProductInput } from "../src/shared/schemas/product.schema.ts";
 
 interface TestProduct {

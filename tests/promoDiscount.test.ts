@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { TransactionService } from "../src/services/TransactionService.ts";
+import { TransactionService } from "../src/services/checkout/TransactionService.ts";
 import { createCheckoutDatabase, type CheckoutPromoCode } from "./helpers/checkoutDatabase.ts";
 
 const userId = 42;

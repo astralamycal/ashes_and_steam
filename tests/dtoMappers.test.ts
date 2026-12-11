@@ -1,20 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
+import { toAdminOrderDto, toPromoCodeDto } from "../src/mappers/checkout.mapper.ts";
 import {
-    toAdminOrderDto,
     toAirStatusDto,
-    toCopperValueDto,
     toDecreeDto,
     toEntryDto,
     toEventDto,
     toLogDto,
     toMessageDto,
-    toProductDto,
-    toProductLikeDto,
-    toPromoCodeDto,
-    toPublicUser,
-} from "../src/mappers/toDto.ts";
+} from "../src/mappers/colony.mapper.ts";
+import { toCopperValueDto, toProductDto, toProductLikeDto } from "../src/mappers/catalog.mapper.ts";
+import { toPublicUser } from "../src/mappers/user.mapper.ts";
 
 test("public user conversion omits sensitive account fields", () => {
     const user = {

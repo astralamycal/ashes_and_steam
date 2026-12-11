@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ContactService } from "../src/services/ContactService.ts";
+import { ContactService } from "../src/services/colony/ContactService.ts";
 
 test("contact service escapes HTML and strips header line breaks", async () => {
     const previousContact = process.env.CONTACT_EMAIL;

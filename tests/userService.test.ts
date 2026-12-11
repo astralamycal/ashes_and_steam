@@ -6,7 +6,7 @@ import {
     UserService,
     type CreateUserInput,
     type UpdateUserInput,
-} from "../src/services/UserService.ts";
+} from "../src/services/auth/UserService.ts";
 
 function createFakePrisma() {
     const users: User[] = [];

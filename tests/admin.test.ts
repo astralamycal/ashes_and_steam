@@ -6,10 +6,10 @@ import express from "express";
 import { Prisma } from "../generated/prisma/client.ts";
 import { apiErrorHandler } from "../src/middlewares/errors.ts";
 import { createApiRouter } from "../src/routers/API.ts";
-import type { AdminTransactionServiceContract } from "../src/services/AdminTransactionService.ts";
-import type { AdminUserServiceContract } from "../src/services/AdminUserService.ts";
-import type { CategoryServiceContract } from "../src/services/CategoryService.ts";
-import type { PromoCodeServiceContract } from "../src/services/PromoCodeService.ts";
+import type { AdminTransactionServiceContract } from "../src/services/admin/AdminTransactionService.ts";
+import type { AdminUserServiceContract } from "../src/services/admin/AdminUserService.ts";
+import type { CategoryServiceContract } from "../src/services/catalog/CategoryService.ts";
+import type { PromoCodeServiceContract } from "../src/services/checkout/PromoCodeService.ts";
 
 type Role = "Guest" | "User" | "Editor" | "Admin";
 

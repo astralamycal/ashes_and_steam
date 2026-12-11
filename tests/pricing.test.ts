@@ -12,7 +12,7 @@ import {
     type PriceInputs,
     type PriceRefreshDatabase,
     type PricingDatabase,
-} from "../src/services/pricing.ts";
+} from "../src/services/economy/pricing.ts";
 
 const quiet: PriceInputs = {
     basePrice: "20.00",

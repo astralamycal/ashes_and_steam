@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LogCategory } from "../generated/prisma/enums.ts";
-import { LogService } from "../src/services/LogService.ts";
-import { MessageService, MessageServiceError } from "../src/services/MessageService.ts";
+import { LogService } from "../src/services/colony/LogService.ts";
+import { MessageService, MessageServiceError } from "../src/services/colony/MessageService.ts";
 
 test("message creation uses the supplied session user as sender", async () => {
     let savedMessage:

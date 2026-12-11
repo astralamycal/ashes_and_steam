@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import { CopperValueService } from "../src/services/CopperValueService.ts";
+import { CopperValueService } from "../src/services/economy/CopperValueService.ts";
 
 test("listValues limits the query to the requested number of days", async () => {
     let query: { where?: { date: { gte: Date } }; skip: number; take: number } | undefined;

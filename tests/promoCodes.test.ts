@@ -10,7 +10,7 @@ import { ApiServiceError } from "../src/services/ApiServiceError.ts";
 import {
     PromoCodeService,
     type PromoCodeServiceContract,
-} from "../src/services/PromoCodeService.ts";
+} from "../src/services/checkout/PromoCodeService.ts";
 
 type Role = "Guest" | "User" | "Editor" | "Admin";
 

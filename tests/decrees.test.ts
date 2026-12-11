@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import { VoteService } from "../src/services/VoteService.ts";
+import { VoteService } from "../src/services/colony/VoteService.ts";
 
 interface TestDecree {
     id: number;

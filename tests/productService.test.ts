@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
-import { ProductService } from "../src/services/ProductService.ts";
+import { ProductService } from "../src/services/catalog/ProductService.ts";
 
 test("an editor cannot update product fields other than price or stock", async () => {
     let databaseCalled = false;

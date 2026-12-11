@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LogCategory, Type } from "../generated/prisma/enums.ts";
-import { AirService } from "../src/services/AirService.ts";
+import { AirService } from "../src/services/colony/AirService.ts";
 
 test("air service starts normal, triggers manual red alert, broadcasts, and clears", async () => {
     const logged: { type: Type; message: string; category: LogCategory; userId?: number }[] = [];

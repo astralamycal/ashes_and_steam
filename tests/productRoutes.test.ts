@@ -7,7 +7,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 import { apiErrorHandler } from "../src/middlewares/errors.ts";
 import { createApiRouter } from "../src/routers/API.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
-import type { ProductServiceContract } from "../src/services/ProductService.ts";
+import type { ProductServiceContract } from "../src/services/catalog/product.types.ts";
 import { createProductSchema, updateProductSchema } from "../src/shared/schemas/product.schema.ts";
 
 type Role = "Guest" | "User" | "Editor" | "Admin";
