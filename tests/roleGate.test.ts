@@ -4,8 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryRouter, Outlet } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import RoleGate from "../src/views/components/RoleGate.tsx";
-import type { Role } from "../src/views/components/sidebarItems.ts";
+import RoleGate from "../src/views/components/layout/RoleGate.tsx";
+import type { Role } from "../src/views/components/layout/sidebarItems.ts";
 
 // Rend /admin derrière la garde avec le rôle donné.
 function visit(role: Role, roles: Role[]) {

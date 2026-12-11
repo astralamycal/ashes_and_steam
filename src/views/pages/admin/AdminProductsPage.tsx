@@ -1,6 +1,6 @@
-import AddProductForm from "../../components/AddProductForm.tsx";
-import Loaded from "../../components/Loaded.tsx";
-import ProductTable from "../../components/ProductTable.tsx";
+import AddProductForm from "../../components/admin/AddProductForm.tsx";
+import Loaded from "../../components/ui/Loaded.tsx";
+import ProductTable from "../../components/admin/ProductTable.tsx";
 import type { Product } from "../../api/shopTypes.ts";
 import { useApi } from "../../hooks/useApi.ts";
 import "../../assets/styles/admin-products.css";

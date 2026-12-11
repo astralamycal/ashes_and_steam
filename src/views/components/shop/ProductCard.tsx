@@ -1,10 +1,10 @@
 import { Link } from "react-router";
-import { formatCopper, formatPercent } from "../utils/money.ts";
-import type { Product } from "../api/shopTypes.ts";
-import Button from "./Button.tsx";
-import Card from "./Card.tsx";
-import { LikeIcon, TrendDownIcon, TrendUpIcon } from "./Icons.tsx";
-import "../assets/styles/store.css";
+import { formatCopper, formatPercent } from "../../utils/money.ts";
+import type { Product } from "../../api/shopTypes.ts";
+import Button from "../ui/Button.tsx";
+import Card from "../ui/Card.tsx";
+import { LikeIcon, TrendDownIcon, TrendUpIcon } from "../ui/Icons.tsx";
+import "../../assets/styles/store.css";
 
 type ProductCardProps = {
     product: Product;

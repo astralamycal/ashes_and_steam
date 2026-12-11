@@ -13,8 +13,8 @@ import {
     parseDay,
     type ShiftNote,
 } from "../src/views/utils/calendar.ts";
-import CalendarGrid from "../src/views/components/CalendarGrid.tsx";
-import DayDetail from "../src/views/components/DayDetail.tsx";
+import CalendarGrid from "../src/views/components/calendar/CalendarGrid.tsx";
+import DayDetail from "../src/views/components/calendar/DayDetail.tsx";
 import { noteErrorMessage, ShiftNoteForm } from "../src/views/pages/ShiftNotePage.tsx";
 import type { EventDto } from "../src/shared/dto/index.ts";
 

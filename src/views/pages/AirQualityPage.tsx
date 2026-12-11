@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import ToxicityIndicator from "../components/ToxicityIndicator.tsx";
-import Loading from "../components/Loading.tsx";
+import ToxicityIndicator from "../components/colony/ToxicityIndicator.tsx";
+import Loading from "../components/ui/Loading.tsx";
 import type { AirStatusDto } from "../../shared/dto/index.ts";
 import { useAirReadings } from "../hooks/useAirStatus.ts";
 import "../assets/styles/air-quality.css";

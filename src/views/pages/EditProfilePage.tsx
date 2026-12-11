@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../api/api.ts";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
-import Message from "../components/Message.tsx";
-import Modal from "../components/Modal.tsx";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
+import Message from "../components/ui/Message.tsx";
+import Modal from "../components/ui/Modal.tsx";
 import ProfileEditForm from "./ProfileEditForm.tsx";
 import {
     confirmations,

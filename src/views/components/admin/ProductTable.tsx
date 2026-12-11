@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
-import { useAdminAction } from "../api/adminApi.ts";
-import { api } from "../api/api.ts";
-import { formatCopper } from "../utils/money.ts";
-import type { Product } from "../api/shopTypes.ts";
-import { useFitCount } from "../hooks/useFitCount.ts";
-import Button from "./Button.tsx";
-import ConfirmDelete from "./ConfirmDelete.tsx";
-import Field from "./Field.tsx";
-import { Trend } from "./ProductCard.tsx";
-import FillerRows from "./FillerRows.tsx";
-import Message from "./Message.tsx";
-import Pagination from "./Pagination.tsx";
+import { useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
+import { formatCopper } from "../../utils/money.ts";
+import type { Product } from "../../api/shopTypes.ts";
+import { useFitCount } from "../../hooks/useFitCount.ts";
+import Button from "../ui/Button.tsx";
+import ConfirmDelete from "../ui/ConfirmDelete.tsx";
+import Field from "../ui/Field.tsx";
+import { Trend } from "../shop/ProductCard.tsx";
+import FillerRows from "../ui/FillerRows.tsx";
+import Message from "../ui/Message.tsx";
+import Pagination from "../ui/Pagination.tsx";
 
 // Rouge dans la maquette : en dessous, l'article est signalé en stock bas.
 const LOW_STOCK = 5;

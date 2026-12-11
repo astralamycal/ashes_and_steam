@@ -1,4 +1,4 @@
-import "../assets/styles/loading.css";
+import "../../assets/styles/loading.css";
 
 // Rouage de la charte (« Kit d'interface ») qui tourne pendant un chargement.
 export default function Loading({

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import "../assets/styles/auth.css";
-import type { FieldErrors } from "../utils/formErrors.ts";
-import Message from "./Message.tsx";
+import "../../assets/styles/auth.css";
+import type { FieldErrors } from "../../utils/formErrors.ts";
+import Message from "../ui/Message.tsx";
 
 export type FormResult = { fields?: FieldErrors; form?: string } | void;
 

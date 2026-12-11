@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { eventTypes } from "../api/adminApi.ts";
+import { eventTypes } from "../../api/adminApi.ts";
 import {
     countLabel,
     dayKey,
@@ -10,11 +10,11 @@ import {
     shifts,
     type Shift,
     type ShiftNote,
-} from "../utils/calendar.ts";
-import Button from "./Button.tsx";
-import Card from "./Card.tsx";
-import Message from "./Message.tsx";
-import type { EventDto } from "../../shared/dto/index.ts";
+} from "../../utils/calendar.ts";
+import Button from "../ui/Button.tsx";
+import Card from "../ui/Card.tsx";
+import Message from "../ui/Message.tsx";
+import type { EventDto } from "../../../shared/dto/index.ts";
 
 const time = (iso: string) =>
     new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });

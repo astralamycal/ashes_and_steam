@@ -1,12 +1,12 @@
 import type { FormEvent } from "react";
-import { useAdminAction } from "../api/adminApi.ts";
-import { api } from "../api/api.ts";
-import type { Category } from "../api/shopTypes.ts";
-import { useApi } from "../hooks/useApi.ts";
-import Button from "./Button.tsx";
-import Field from "./Field.tsx";
-import Loaded from "./Loaded.tsx";
-import Message from "./Message.tsx";
+import { useAdminAction } from "../../api/adminApi.ts";
+import { api } from "../../api/api.ts";
+import type { Category } from "../../api/shopTypes.ts";
+import { useApi } from "../../hooks/useApi.ts";
+import Button from "../ui/Button.tsx";
+import Field from "../ui/Field.tsx";
+import Loaded from "../ui/Loaded.tsx";
+import Message from "../ui/Message.tsx";
 
 // « + Ajouter un article » : bouton dépliable partagé par les articles admin et l'atelier de l'éditeur.
 export default function AddProductForm({ onCreated }: { onCreated: () => void }) {

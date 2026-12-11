@@ -1,6 +1,6 @@
 import type { FormEvent, Ref } from "react";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
 import type { EditableProfile } from "./editProfile.ts";
 
 type ProfileEditFormProps = {

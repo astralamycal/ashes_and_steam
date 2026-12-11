@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import type { AirStatusDto } from "../../shared/dto/index.ts";
+import type { AirStatusDto } from "../../../shared/dto/index.ts";
 
 // Vitesse du défilement en pixels par seconde : la même sur tous les écrans.
 const SPEED = 60;

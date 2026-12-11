@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "../assets/styles/Message.css";
+import "../../assets/styles/Message.css";
 
 type MessageProps = {
     variant: "success" | "error" | "empty";

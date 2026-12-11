@@ -8,11 +8,11 @@ import type {
 } from "../../shared/dto/index.ts";
 import { orderStatusLabels, useAdminAction } from "../api/adminApi.ts";
 import { api } from "../api/api.ts";
-import AdminCounter from "../components/AdminCounter.tsx";
-import Button from "../components/Button.tsx";
-import ConfirmDelete from "../components/ConfirmDelete.tsx";
-import Message from "../components/Message.tsx";
-import Loaded from "../components/Loaded.tsx";
+import AdminCounter from "../components/admin/AdminCounter.tsx";
+import Button from "../components/ui/Button.tsx";
+import ConfirmDelete from "../components/ui/ConfirmDelete.tsx";
+import Message from "../components/ui/Message.tsx";
+import Loaded from "../components/ui/Loaded.tsx";
 import { formatCopper, orderNumber } from "../utils/money.ts";
 import { useApi } from "../hooks/useApi.ts";
 import "../assets/styles/admin-dashboard.css";

@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import Layout from "./components/Layout";
-import RoleGate from "./components/RoleGate";
+import Layout from "./components/layout/Layout";
+import RoleGate from "./components/layout/RoleGate";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AirQualityPage from "./pages/AirQualityPage";
 import CartPage from "./pages/CartPage";

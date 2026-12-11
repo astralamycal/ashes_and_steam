@@ -2,11 +2,11 @@ import type { FormEvent } from "react";
 import type { CopperValueDto } from "../../shared/dto/index.ts";
 import { useAdminAction } from "../api/adminApi.ts";
 import { api } from "../api/api.ts";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
-import Loaded from "../components/Loaded.tsx";
-import Message from "../components/Message.tsx";
-import PriceChart from "../components/PriceChart.tsx";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
+import Loaded from "../components/ui/Loaded.tsx";
+import Message from "../components/ui/Message.tsx";
+import PriceChart from "../components/shop/PriceChart.tsx";
 import type { useApi } from "../hooks/useApi.ts";
 
 type EditorCopperPanelProps = {

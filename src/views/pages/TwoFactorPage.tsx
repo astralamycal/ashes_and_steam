@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ApiClientError, api } from "../api/api.ts";
-import AuthForm, { type FormResult } from "../components/AuthForm.tsx";
+import AuthForm, { type FormResult } from "../components/auth/AuthForm.tsx";
 import "../assets/styles/auth-verify.css";
-import AuthSteps from "../components/AuthSteps.tsx";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
-import Message from "../components/Message.tsx";
+import AuthSteps from "../components/auth/AuthSteps.tsx";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
+import Message from "../components/ui/Message.tsx";
 import { authFailure, fieldErrors, validate } from "../utils/formErrors.ts";
 import { verifyTwoFactorSchema } from "../../shared/schemas/auth.schema.ts";
 

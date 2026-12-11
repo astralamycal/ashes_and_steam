@@ -1,9 +1,9 @@
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
 import type { AdminOrderDto, MeProfileDto, OrderDto } from "../../shared/dto/index.ts";
-import Button from "../components/Button.tsx";
-import Message from "../components/Message.tsx";
-import Loading from "../components/Loading.tsx";
-import type { Role } from "../components/sidebarItems.ts";
+import Button from "../components/ui/Button.tsx";
+import Message from "../components/ui/Message.tsx";
+import Loading from "../components/ui/Loading.tsx";
+import type { Role } from "../components/layout/sidebarItems.ts";
 import { formatCopper, fromCents, lineTotal, orderNumber, toCents } from "../utils/money.ts";
 import type { Purchase } from "../api/shopTypes.ts";
 import { useApi } from "../hooks/useApi.ts";

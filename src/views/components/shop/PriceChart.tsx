@@ -1,6 +1,6 @@
-import { formatCopper } from "../utils/money.ts";
-import type { PricePoint } from "../utils/priceHistory.ts";
-import "../assets/styles/price-chart.css";
+import { formatCopper } from "../../utils/money.ts";
+import type { PricePoint } from "../../utils/priceHistory.ts";
+import "../../assets/styles/price-chart.css";
 
 const formatDay = (date: string) =>
     new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });

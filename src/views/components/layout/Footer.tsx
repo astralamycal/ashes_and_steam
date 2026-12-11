@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { api } from "../api/api.ts";
+import { api } from "../../api/api.ts";
 
 export default function Footer() {
     const [apiStatus, setApiStatus] = useState("…");

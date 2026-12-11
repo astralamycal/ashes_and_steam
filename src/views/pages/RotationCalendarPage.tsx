@@ -10,13 +10,13 @@ import {
     parseDay,
     type ShiftNote,
 } from "../utils/calendar.ts";
-import Button from "../components/Button.tsx";
-import CalendarGrid from "../components/CalendarGrid.tsx";
-import ConfirmDelete from "../components/ConfirmDelete.tsx";
-import DayDetail from "../components/DayDetail.tsx";
-import Loaded from "../components/Loaded.tsx";
-import Message from "../components/Message.tsx";
-import type { Role } from "../components/sidebarItems.ts";
+import Button from "../components/ui/Button.tsx";
+import CalendarGrid from "../components/calendar/CalendarGrid.tsx";
+import ConfirmDelete from "../components/ui/ConfirmDelete.tsx";
+import DayDetail from "../components/calendar/DayDetail.tsx";
+import Loaded from "../components/ui/Loaded.tsx";
+import Message from "../components/ui/Message.tsx";
+import type { Role } from "../components/layout/sidebarItems.ts";
 import { useApi } from "../hooks/useApi.ts";
 import type { EventDto } from "../../shared/dto/index.ts";
 import "../assets/styles/calendar.css";

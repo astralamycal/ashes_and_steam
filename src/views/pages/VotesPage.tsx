@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import { useOutletContext, Link } from "react-router";
 import { type DecreeDto, type UserVoteDto } from "../../shared/dto/index.ts";
-import Card from "../components/Card.tsx";
-import Loaded from "../components/Loaded.tsx";
-import Message from "../components/Message.tsx";
-import Pagination from "../components/Pagination.tsx";
-import type { Role } from "../components/sidebarItems.ts";
+import Card from "../components/ui/Card.tsx";
+import Loaded from "../components/ui/Loaded.tsx";
+import Message from "../components/ui/Message.tsx";
+import Pagination from "../components/ui/Pagination.tsx";
+import type { Role } from "../components/layout/sidebarItems.ts";
 import { useApi } from "../hooks/useApi.ts";
 import "../assets/styles/votes.css";
 

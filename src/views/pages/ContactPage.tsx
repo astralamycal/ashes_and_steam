@@ -3,9 +3,9 @@ import { Link } from "react-router";
 import { contactSchema } from "../../shared/schemas/contact.schema.ts";
 import { ApiClientError, api } from "../api/api.ts";
 import "../assets/styles/contact.css";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
-import Message from "../components/Message.tsx";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
+import Message from "../components/ui/Message.tsx";
 import { fieldErrors, validate, type FieldErrors } from "../utils/formErrors.ts";
 
 const labels = {

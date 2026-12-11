@@ -50,7 +50,7 @@ test("taken e-mail and username attach to their field, other errors to the form"
 test("a field error is announced on its field through aria-describedby", async () => {
     const { createElement } = await import("react");
     const { renderToStaticMarkup } = await import("react-dom/server");
-    const { default: Field } = await import("../src/views/components/Field.tsx");
+    const { default: Field } = await import("../src/views/components/ui/Field.tsx");
     const html = renderToStaticMarkup(
         createElement(Field, {
             label: "E-mail",

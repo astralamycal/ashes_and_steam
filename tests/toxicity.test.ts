@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { renderToStaticMarkup } from "react-dom/server";
-import TelegraphBanner from "../src/views/components/TelegraphBanner.tsx";
+import TelegraphBanner from "../src/views/components/layout/TelegraphBanner.tsx";
 import { AirQualityView, elapsed } from "../src/views/pages/AirQualityPage.tsx";
 
 const status = (level: number, alert: boolean) => ({

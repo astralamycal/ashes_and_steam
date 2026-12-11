@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router";
-import "../assets/styles/sideBar.css";
+import "../../assets/styles/sideBar.css";
 import { itemsForRole, sections, type Role } from "./sidebarItems.ts";
 
 type SidebarProps = {

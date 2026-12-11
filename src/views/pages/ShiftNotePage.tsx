@@ -3,11 +3,11 @@ import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 
 import { adminErrorMessage } from "../api/adminApi.ts";
 import { api, ApiClientError } from "../api/api.ts";
 import { dayKey, parseDay, shifts, type Shift, type ShiftNote } from "../utils/calendar.ts";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
-import Loaded from "../components/Loaded.tsx";
-import Message from "../components/Message.tsx";
-import type { Role } from "../components/sidebarItems.ts";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
+import Loaded from "../components/ui/Loaded.tsx";
+import Message from "../components/ui/Message.tsx";
+import type { Role } from "../components/layout/sidebarItems.ts";
 import { useApi } from "../hooks/useApi.ts";
 import ErrorPage from "./ErrorPage.tsx";
 import "../assets/styles/calendar.css";

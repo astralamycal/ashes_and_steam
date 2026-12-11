@@ -1,6 +1,6 @@
 import type { Ref } from "react";
-import type { PublicLogDto } from "../../shared/dto/index.ts";
-import { logTypeLabels, displayLogMessage } from "../pages/survivorLogs.ts";
+import type { PublicLogDto } from "../../../shared/dto/index.ts";
+import { logTypeLabels, displayLogMessage } from "../survivorLogs.ts";
 
 export function LiveStatus({ announcement }: { announcement: string }) {
     return (

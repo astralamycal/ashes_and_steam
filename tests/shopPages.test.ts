@@ -11,8 +11,8 @@ import { discountOf, formatCopper, lineTotal } from "../src/views/utils/money.ts
 import { lastWeek, priceTrend, type PricePoint } from "../src/views/utils/priceHistory.ts";
 import type { Product } from "../src/views/api/shopTypes.ts";
 import { ProductDetail } from "../src/views/pages/ProductPage.tsx";
-import PageNav, { pageItems } from "../src/views/components/PageNav.tsx";
-import SortMenu from "../src/views/components/SortMenu.tsx";
+import PageNav, { pageItems } from "../src/views/components/ui/PageNav.tsx";
+import SortMenu from "../src/views/components/ui/SortMenu.tsx";
 import { Storefront } from "../src/views/pages/StorefrontPage.tsx";
 
 const shop = (

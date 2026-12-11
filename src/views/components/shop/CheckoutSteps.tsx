@@ -1,4 +1,4 @@
-import Steps from "./Steps.tsx";
+import Steps from "../ui/Steps.tsx";
 
 export default function CheckoutSteps({ current }: { current: 2 | 4 }) {
     return (

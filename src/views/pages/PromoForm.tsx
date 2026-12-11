@@ -1,6 +1,6 @@
 import { useEffect, useRef, type FormEvent } from "react";
-import Button from "../components/Button.tsx";
-import Field from "../components/Field.tsx";
+import Button from "../components/ui/Button.tsx";
+import Field from "../components/ui/Field.tsx";
 import { formatCopper } from "../utils/money.ts";
 import type { Promo } from "../api/shopTypes.ts";
 

@@ -1,4 +1,4 @@
-import Steps from "./Steps.tsx";
+import Steps from "../ui/Steps.tsx";
 
 export default function AuthSteps({ current }: { current: 1 | 2 }) {
     return (
