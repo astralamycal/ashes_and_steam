@@ -9,7 +9,7 @@ import { createApiRouter } from "../src/routers/API.ts";
 import {
     TransactionService,
     type TransactionServiceContract,
-} from "../src/services/TransactionService.ts";
+} from "../src/services/checkout/TransactionService.ts";
 
 type Role = "Guest" | "User" | "Editor" | "Admin";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AuthController, TwoFactorDeliveryError } from "../src/controllers/AuthController.ts";
+import { AuthController, TwoFactorDeliveryError } from "../src/controllers/auth/AuthController.ts";
 
 function createResponse() {
     let status = 200;

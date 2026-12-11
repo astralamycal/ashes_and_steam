@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import { AdminTransactionService } from "../src/services/AdminTransactionService.ts";
+import { AdminTransactionService } from "../src/services/admin/AdminTransactionService.ts";
 
 const now = new Date("2026-12-10T15:00:00.000Z");
 const paid = (date: string, total: string, promo: number | null = null) => ({

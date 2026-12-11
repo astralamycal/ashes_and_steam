@@ -10,12 +10,12 @@ import {
 } from "./src/services/ws/Connection.ts";
 import { createServer } from "node:http";
 import { createPostgresStore, createSessionMiddleware } from "./src/middlewares/session.ts";
-import { UserService } from "./src/services/UserService.ts";
+import { UserService } from "./src/services/auth/UserService.ts";
 import {
     COPPER_UPDATE_INTERVAL_MS,
     CopperValueService,
-} from "./src/services/CopperValueService.ts";
-import { createDatabasePriceRefresher, setPriceRefresher } from "./src/services/pricing.ts";
+} from "./src/services/economy/CopperValueService.ts";
+import { createDatabasePriceRefresher, setPriceRefresher } from "./src/services/economy/pricing.ts";
 
 const port = process.env.PORT || 3000;
 

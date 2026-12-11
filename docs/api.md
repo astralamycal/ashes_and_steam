@@ -126,7 +126,7 @@ inconnue), 409 (conflit de compte, ressource utilisée ou stock insuffisant),
 | GET     | `/api/copper-values/latest`              | Invité, utilisateur, éditeur, admin | Renvoie le dernier cours du cuivre (`200`), ou `404` si aucun cours n'existe                                                                                                                                                                                                      |
 | POST    | `/api/copper-values`                     | Éditeur, admin                      | Corps `{ "value": 19.5 }`; fixe un nouveau cours du cuivre, calcule la tendance et diffuse sur le WebSocket public (`201`)                                                                                                                                                        |
 
-| Les routes documentées sont enregistrées dans `src/routers/API.ts`. Toute |
+| Les routes sont déclarées dans `src/routers/routes/`, un fichier par domaine. Toute |
 | route `/api/test/*` est supprimée et renvoie `404`. Les produits nécessitent |
 | une catégorie; les catégories se consultent publiquement et leur gestion est |
 | réservée à l'admin. Les créations et suppressions sont refusées en cas de |

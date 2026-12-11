@@ -7,11 +7,11 @@ import { Prisma } from "../generated/prisma/client.ts";
 import { apiErrorHandler } from "../src/middlewares/errors.ts";
 import { createApiRouter } from "../src/routers/API.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
-import { setPriceRefresher } from "../src/services/pricing.ts";
+import { setPriceRefresher } from "../src/services/economy/pricing.ts";
 import {
     ProductLikeService,
     type ProductLikeServiceContract,
-} from "../src/services/ProductLikeService.ts";
+} from "../src/services/catalog/ProductLikeService.ts";
 
 interface LikeKey {
     product_id: number;

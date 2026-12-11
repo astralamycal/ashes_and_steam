@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
 import { ApiServiceError } from "../src/services/ApiServiceError.ts";
-import { StripeService } from "../src/services/StripeService.ts";
+import { StripeService } from "../src/services/checkout/StripeService.ts";
 
 test("StripeService creates a PENDING transaction and completes it idempotently on webhook", async () => {
     const previousWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET;

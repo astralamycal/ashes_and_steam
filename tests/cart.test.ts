@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Prisma } from "../generated/prisma/client.ts";
-import { CartService } from "../src/services/CartService.ts";
+import { CartService } from "../src/services/checkout/CartService.ts";
 
 interface TestProduct {
     id: number;

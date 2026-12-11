@@ -54,7 +54,7 @@ describe(
             const { default: session } = await import("express-session");
             const { createApp } = await import("../src/app.ts");
             const { createSessionMiddleware } = await import("../src/middlewares/session.ts");
-            const { UserService } = await import("../src/services/UserService.ts");
+            const { UserService } = await import("../src/services/auth/UserService.ts");
             const { getPrismaClient } = await import("../src/utils/PrismaClient.ts");
             db = getPrismaClient();
 
