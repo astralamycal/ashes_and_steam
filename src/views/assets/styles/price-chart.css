@@ -63,6 +63,11 @@
     transform: translateX(-100%);
 }
 
+/* Un seul point (article tout neuf) : sa date part du point, vers la droite. */
+.price-chart-days li:first-child:last-child {
+    transform: none;
+}
+
 .price-chart summary {
     margin-top: 10px;
     font-size: 13px;

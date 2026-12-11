@@ -67,6 +67,8 @@
     border: 1px solid var(--color-plate-header);
     background: var(--color-bg);
     object-fit: contain;
+    /* Image introuvable : le cadre garde sa taille au lieu de se réduire au texte de remplacement. */
+    display: block;
 }
 
 /* Miniatures de 98 × 96 px, la sélectionnée cerclée d'or (maquette 268:3704) */
@@ -157,6 +159,52 @@
     min-height: 40px;
 }
 
+/* Plaque étroite sur tablette et petit ordinateur : « Ajouter au panier » garde son libellé sur
+   une ligne. « J'aime » devient un bouton carré (cœur seul, nom lu par les lecteurs d'écran) ;
+   sous 330 px, l'ajout passe sur toute la largeur sous la quantité. La hauteur ne change pas
+   au-dessus de 330 px, la fiche tient toujours dans l'écran. */
+.purchase-plate {
+    container-type: inline-size;
+}
+
+@media (min-width: 768px) {
+    @container (max-width: 439px) {
+        .purchase-form {
+            grid-template-columns: auto minmax(0, 1fr) 40px;
+        }
+
+        /* Texte à taille nulle : invisible, mais toujours lu ; le cœur garde ses 24 px. */
+        .purchase-form > .button-secondary {
+            min-width: 0;
+            padding: 0;
+            font-size: 0;
+        }
+
+        .purchase-form > .button-secondary svg {
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+        }
+    }
+
+    @container (max-width: 329px) {
+        .purchase-form {
+            grid-template-columns: auto minmax(40px, 1fr);
+            gap: 12px;
+        }
+
+        .purchase-form > .button-secondary {
+            justify-self: end;
+            width: 40px;
+        }
+
+        .purchase-form > button[type="submit"] {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+    }
+}
+
 /* « J'aime » à plat, simple filet comme sur la maquette */
 .purchase-form > .button-secondary {
     border-color: var(--color-border);
@@ -235,7 +283,8 @@
 }
 
 /* Mobile : une colonne, image avant le titre comme sur la maquette */
-@media (max-width: 767px) {
+/* 767,98 px : pas de trou entre 767 et 768 px quand le zoom donne une largeur décimale. */
+@media (max-width: 767.98px) {
     .product {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
