@@ -13,7 +13,7 @@ Application web fullstack pour la zone franche de **Cendres et Vapeur**, dévelo
 ### Préréquis
 
 - Node 24
-- Avoir un compte [Stripe](https://stripe.com) 
+- Avoir un compte [Stripe](https://stripe.com)
 - Stripe dans le terminal
 
 ### Installation en local:
@@ -26,11 +26,12 @@ cd ashes_and_steam
 **Préparation stripe**
 
 Préréquis: Avoir un compte [Stripe](https://stripe.com) et Stripe installé dans le terminal
-  
+
 ```shell
 stripe login
 stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:8080/api/stripe/webhook
 ```
+
 Puis:
 
 **Pour Windows**
